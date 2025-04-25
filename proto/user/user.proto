@@ -1,0 +1,27 @@
+syntax = "proto3";
+
+package user;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Acad600-TPA/WEB-PL-242/services/user-service";
+
+message User {
+  string id = 1;
+  string username = 2;
+  string password = 3;
+  google.protobuf.Timestamp created_at = 4;
+  google.protobuf.Timestamp updated_at = 5;
+}
+
+message FindUserByUsernameRequest {
+  string username = 1;
+}
+
+message FindUserByUsernameResponse {
+  User user = 1;
+}
+
+service UserService {
+  rpc FindUserByUsername(FindUserByUsernameRequest) returns (FindUserByUsernameResponse);
+}
