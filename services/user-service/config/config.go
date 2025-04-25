@@ -2,8 +2,6 @@ package config
 
 import (
 	"os"
-
-	"github.com/joho/godotenv"
 )
 
 type Config struct {
@@ -31,16 +29,12 @@ func GetInstance() *Config {
 		return config
 	}
 
-	if err := godotenv.Load("../../.env"); err != nil {
-		panic("Failed to load .env file!")
-	}
-
 	config = &Config{
-		PostgresUsername: getEnv("USER_SERVICE_POSTGRES_DB_USER"),
-		PostgresPassword: getEnv("USER_SERVICE_POSTGRES_DB_PASSWORD"),
-		PostgresHost:     getEnv("USER_SERVICE_POSTGRES_HOST"),
-		PostgresPort:     getEnv("USER_SERVICE_POSTGRES_PORT"),
-		PostgresDB:       getEnv("USER_SERVICE_POSTGRES_DB"),
+		PostgresUsername: getEnv("DATABASE_USER"),
+		PostgresPassword: getEnv("DATABASE_PASSWORD"),
+		PostgresHost:     getEnv("DATABASE_HOST"),
+		PostgresPort:     getEnv("DATABASE_PORT"),
+		PostgresDB:       getEnv("DATABASE_NAME"),
 	}
 
 	return config
