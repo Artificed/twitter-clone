@@ -4,9 +4,9 @@ services:
     container_name: user-db
     restart: unless-stopped
     environment:
-      POSTGRES_DB: ${USER_DB}
-      POSTGRES_USER: ${USER_DB_USER}
-      POSTGRES_PASSWORD: ${USER_DB_PASSWORD}
+      POSTGRES_DB: ${USER_SERVICE_POSTGRES_DB}
+      POSTGRES_USER: ${USER_SERVICE_POSTGRES_DB_USER}
+      POSTGRES_PASSWORD: ${USER_SERVICE_POSTGRES_DB_PASSWORD}
     volumes:
       - user-db-data:/var/lib/postgresql/data
     healthcheck:
@@ -14,8 +14,13 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
-    # ports:
-    #   - "54321:5432"
+
+  # user-service:
+  #   image: user-service
+  #   container_name: user-db
+  #   depends_on:
+  #     - user-db
+  #   restart: unless-stopped
 
 volumes:
   user-db-data:
