@@ -20,21 +20,22 @@ services:
 
   user-service:
     build:
-      context: ./services/user-service/
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: ./services/user-service/Dockerfile
     container_name: user-service
     depends_on:
       user-db:
         condition: service_healthy
-    restart: unless-stopped
+    # restart: unless-stopped
     environment:
       DATABASE_HOST: user-db
       DATABASE_PORT: 5432
       DATABASE_NAME: ${POSTGRES_USER_DB}
       DATABASE_USER: ${POSTGRES_USER}
       DATABASE_PASSWORD: ${POSTGRES_PASSWORD}
+      GRPC_PORT: ${GRPC_PORT}
     ports:
-      - "8000:8000"
+      - "${GRPC_PORT:-50051}:${GRPC_PORT:-50051}"
 
 volumes:
   user-db-data:
