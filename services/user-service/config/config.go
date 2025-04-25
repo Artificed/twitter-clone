@@ -31,16 +31,16 @@ func GetInstance() *Config {
 		return config
 	}
 
-	if err := godotenv.Load(); err != nil {
+	if err := godotenv.Load("../../.env"); err != nil {
 		panic("Failed to load .env file!")
 	}
 
 	config = &Config{
-		PostgresUsername: getEnv("POSTGRES_USERNAME"),
-		PostgresPassword: getEnv("POSTGRES_PASSWORD"),
-		PostgresHost:     getEnv("POSTGRES_HOST"),
-		PostgresPort:     getEnv("POSTGRES_PORT"),
-		PostgresDB:       getEnv("POSTGRES_DB"),
+		PostgresUsername: getEnv("USER_SERVICE_POSTGRES_DB_USER"),
+		PostgresPassword: getEnv("USER_SERVICE_POSTGRES_DB_PASSWORD"),
+		PostgresHost:     getEnv("USER_SERVICE_POSTGRES_HOST"),
+		PostgresPort:     getEnv("USER_SERVICE_POSTGRES_PORT"),
+		PostgresDB:       getEnv("USER_SERVICE_POSTGRES_DB"),
 	}
 
 	return config
