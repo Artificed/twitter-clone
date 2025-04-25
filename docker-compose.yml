@@ -33,9 +33,24 @@ services:
       DATABASE_NAME: ${POSTGRES_USER_DB}
       DATABASE_USER: ${POSTGRES_USER}
       DATABASE_PASSWORD: ${POSTGRES_PASSWORD}
-      GRPC_PORT: ${GRPC_PORT}
+      GRPC_PORT: ${USER_SERVICE_GRPC_PORT}
     ports:
-      - "${GRPC_PORT:-50051}:${GRPC_PORT:-50051}"
+      - "${USER_SERVICE_GRPC_PORT}:${USER_SERVICE_GRPC_PORT}"
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: api-gateway/Dockerfile
+    container_name: api-gateway
+    restart: unless-stopped
+    ports:
+      - "${GATEWAY_HTTP_PORT}:${GATEWAY_HTTP_PORT}"
+    environment:
+      GATEWAY_HTTP_PORT: ${GATEWAY_HTTP_PORT}
+      USER_SERVICE_GRPC_ADDRESS: ${USER_SERVICE_GRPC_ADDRESS}
+      FRONTEND_URL: ${FRONTEND_URL}
+    depends_on:
+      - user-service
 
 volumes:
   user-db-data:
