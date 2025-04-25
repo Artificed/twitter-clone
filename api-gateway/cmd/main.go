@@ -1,0 +1,57 @@
+package main
+
+import (
+	"fmt"
+	"log"
+	"net/http"
+	"time"
+
+	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/config"
+	userclient "github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/client/user"
+	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/handlers"
+	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/router"
+
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/credentials/insecure"
+)
+
+func main() {
+	log.Println("Starting API Gateway...")
+
+	cfg := config.GetInstance()
+
+	log.Printf("Attempting to connect to User Service at %s", cfg.UserServiceAddress)
+	userConn, err := grpc.NewClient(
+		cfg.UserServiceAddress, // e.g., "dns:///user-service:50051"
+		grpc.WithTransportCredentials(insecure.NewCredentials()),
+	)
+	if err != nil {
+		log.Fatalf("CRITICAL: Failed to connect to user service: %v", err)
+	}
+	defer userConn.Close()
+	log.Println("Connected to User Service.")
+
+	userGrpcClient := userclient.NewGRPCClient(userConn)
+	userHttpHandler := handlers.NewUserHandler(userGrpcClient)
+
+	httpRouter := router.NewRouter(
+		userHttpHandler,
+	)
+
+	serverAddr := fmt.Sprintf(":%s", cfg.GatewayHttpPort)
+	log.Printf("API Gateway listening on %s", serverAddr)
+
+	httpServer := &http.Server{
+		Addr:         serverAddr,
+		Handler:      httpRouter,
+		ReadTimeout:  5 * time.Second,
+		WriteTimeout: 10 * time.Second,
+		IdleTimeout:  120 * time.Second,
+	}
+
+	if err := httpServer.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+		log.Fatalf("CRITICAL: Could not listen on %s: %v\n", serverAddr, err)
+	}
+
+	log.Println("API Gateway shut down.")
+}
