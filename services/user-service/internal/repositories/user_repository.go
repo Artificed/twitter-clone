@@ -40,6 +40,18 @@ func (r *userRepository) FindUserById(id string) (*models.User, error) {
 	return user, nil
 }
 
+func (r *userRepository) FindUserByUsername(username string) (*models.User, error) {
+	var user *models.User
+
+	result := r.db.Where("username = ?", username).First(&user)
+
+	if result.Error != nil {
+		return nil, result.Error
+	}
+
+	return user, nil
+}
+
 func (r *userRepository) InsertUser(user *models.User) (*models.User, error) {
 	result := r.db.Create(user)
 
