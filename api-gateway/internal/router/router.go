@@ -2,9 +2,13 @@ package router
 
 import (
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/config"
+	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/docs"
+	_ "github.com/Acad600-TPA/WEB-PL-242/api-gateway/docs"
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/handlers"
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
+	swaggerFiles "github.com/swaggo/files"
+	ginSwagger "github.com/swaggo/gin-swagger"
 )
 
 func NewRouter(userHandler *handlers.UserHandler) *gin.Engine {
@@ -20,6 +24,15 @@ func NewRouter(userHandler *handlers.UserHandler) *gin.Engine {
 
 	router.Use(corsConfig)
 	router.GET("/find-user/:username", userHandler.FindUserByUsername)
+
+	docs.SwaggerInfo.Title = "API Gateway"
+	docs.SwaggerInfo.Description = "API Gateway for WEB-PL-242"
+	docs.SwaggerInfo.Version = "1.0"
+	docs.SwaggerInfo.Host = "localhost:8080"
+	docs.SwaggerInfo.BasePath = ""
+	docs.SwaggerInfo.Schemes = []string{"http", "https"}
+
+	router.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
 
 	return router
 }

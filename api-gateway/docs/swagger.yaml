@@ -1,0 +1,43 @@
+basePath: /
+definitions:
+  handlers.User:
+    properties:
+      id:
+        type: string
+      password:
+        type: string
+      username:
+        type: string
+    type: object
+host: localhost:8080
+info:
+  contact: {}
+  description: API Gateway for WEB-PL-242
+  title: API Gateway
+  version: "1.0"
+paths:
+  /find-user/{username}:
+    get:
+      consumes:
+      - application/json
+      description: Get a user by their username
+      parameters:
+      - description: Username
+        in: path
+        name: username
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers.User'
+      summary: Find user by username
+      tags:
+      - users
+schemes:
+- http
+- https
+swagger: "2.0"

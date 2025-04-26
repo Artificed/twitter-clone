@@ -1,3 +1,10 @@
+// @title       API Gateway
+// @version     1.0
+// @description API Gateway for WEB-PL-242
+// @host        localhost:8080
+// @BasePath    /
+// @schemes     http https
+
 package main
 
 import (
@@ -22,7 +29,7 @@ func main() {
 
 	log.Printf("Attempting to connect to User Service at %s", cfg.UserServiceAddress)
 	userConn, err := grpc.NewClient(
-		cfg.UserServiceAddress, // e.g., "dns:///user-service:50051"
+		cfg.UserServiceAddress,
 		grpc.WithTransportCredentials(insecure.NewCredentials()),
 	)
 	if err != nil {
