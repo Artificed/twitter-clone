@@ -10,7 +10,11 @@ type Config struct {
 	PostgresHost     string
 	PostgresPort     string
 	PostgresDB       string
-	GRPCPort         string
+
+	GRPCPort string
+
+	RedisHost string
+	RedisPort string
 }
 
 var config *Config
@@ -36,7 +40,11 @@ func GetInstance() *Config {
 		PostgresHost:     getEnv("DATABASE_HOST"),
 		PostgresPort:     getEnv("DATABASE_PORT"),
 		PostgresDB:       getEnv("DATABASE_NAME"),
-		GRPCPort:         getEnv("GRPC_PORT"),
+
+		GRPCPort: getEnv("GRPC_PORT"),
+
+		RedisHost: getEnv("REDIS_HOST"),
+		RedisPort: getEnv("REDIS_PORT"),
 	}
 
 	return config
