@@ -2,12 +2,13 @@ package handlers
 
 import (
 	"context"
-	"fmt"
+	"errors"
 
 	pb "github.com/Acad600-TPA/WEB-PL-242/proto/user"
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/contracts"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
+	"gorm.io/gorm"
 )
 
 type UserServer struct {
@@ -26,12 +27,11 @@ func (s *UserServer) FindUserByUsername(ctx context.Context, req *pb.FindUserByU
 
 	userModel, err := s.Repo.FindUserByUsername(req.Username)
 	if err != nil {
-		fmt.Printf("Error fetching user %s: %v\n", req.Username, err)
-		return nil, status.Errorf(codes.Internal, "Failed to retrieve user: %v", err)
-	}
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, status.Errorf(codes.NotFound, "User with username %s not found", req.Username)
+		}
 
-	if userModel == nil {
-		return nil, status.Errorf(codes.NotFound, "User with name %s not found", req.Username)
+		return nil, status.Errorf(codes.Internal, "Failed to retrieve user due to an internal error")
 	}
 
 	pbUser := &pb.User{
