@@ -11,10 +11,10 @@ import (
 )
 
 type UserService struct {
-	userRepository *repositories.UserRepository
+	userRepository *repositories.UserRepositoryCache
 }
 
-func NewUserService(userRepository *repositories.UserRepository) *UserService {
+func NewUserService(userRepository *repositories.UserRepositoryCache) *UserService {
 	return &UserService{
 		userRepository: userRepository,
 	}

@@ -11,6 +11,7 @@ import (
 
 	pb "github.com/Acad600-TPA/WEB-PL-242/proto/user"
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/config"
+	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/cache"
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/db"
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/handlers"
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/repositories"
@@ -51,9 +52,13 @@ func main() {
 	db.Migrate()
 	log.Println("Migration attempted.")
 
+	log.Println("Fetching redis instance...")
+	redis := cache.GetRedisClient()
+
 	log.Println("Initializing repositories and handlers...")
 	userRepository := repositories.NewUserRepository(dbConn)
-	userService := services.NewUserService(userRepository)
+	userRepositoryCache := repositories.NewUserRepositoryCache(userRepository, redis)
+	userService := services.NewUserService(userRepositoryCache)
 	userGrpcHandler := handlers.NewUserHandler(userService)
 
 	cfg := config.GetInstance()
