@@ -6,6 +6,7 @@ import (
 
 	_ "github.com/Acad600-TPA/WEB-PL-242/api-gateway/docs"
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/client/user"
+	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/dtos/user"
 	pb "github.com/Acad600-TPA/WEB-PL-242/proto/user"
 	"github.com/gin-gonic/gin"
 )
@@ -18,12 +19,6 @@ func NewUserHandler(userClient user.Client) *UserHandler {
 	return &UserHandler{
 		UserClient: userClient,
 	}
-}
-
-type User struct {
-	ID       string `json:"id" gorm:"primary_key;"`
-	Username string `json:"username"`
-	Password string `json:"password"`
 }
 
 // FindUserByUsername godoc
@@ -49,7 +44,7 @@ func (h *UserHandler) FindUserByUsername(c *gin.Context) {
 
 	userProto, err := h.UserClient.FindUserByUsername(c.Request.Context(), grpcRequest)
 
-	userModel := User{
+	userModel := userdto.FindUserByUsernameResponse{
 		ID:       userProto.Id,
 		Username: userProto.Username,
 		Password: userProto.Password,
