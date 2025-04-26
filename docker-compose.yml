@@ -26,7 +26,7 @@ services:
     depends_on:
       user-db:
         condition: service_healthy
-    # restart: unless-stopped
+    restart: unless-stopped
     environment:
       DATABASE_HOST: user-db
       DATABASE_PORT: 5432
@@ -52,5 +52,25 @@ services:
     depends_on:
       - user-service
 
+  rabbitmq:
+    image: rabbitmq:3-management
+    restart: unless-stopped
+    hostname: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS}
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
 volumes:
   user-db-data:
+  rabbitmq_data:
