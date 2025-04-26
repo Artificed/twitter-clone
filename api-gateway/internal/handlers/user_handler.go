@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"errors"
 	"net/http"
 
 	_ "github.com/Acad600-TPA/WEB-PL-242/api-gateway/docs"
@@ -39,7 +40,7 @@ func (h *UserHandler) FindUserByUsername(c *gin.Context) {
 	username := c.Param("username")
 
 	if username == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Username field is required!"})
+		c.JSON(http.StatusBadRequest, errors.New("Username field is required!"))
 		return
 	}
 

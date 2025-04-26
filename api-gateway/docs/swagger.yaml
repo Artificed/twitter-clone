@@ -1,6 +1,6 @@
 basePath: /
 definitions:
-  handlers.User:
+  userdto.FindUserByUsernameResponse:
     properties:
       id:
         type: string
@@ -33,7 +33,32 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/handlers.User'
+            $ref: '#/definitions/userdto.FindUserByUsernameResponse'
+        "400":
+          description: 'error": "Username field is required!" or gRPC InvalidArgument
+            message'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: 'error": "User not found'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 'error": "Internal server error'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "503":
+          description: 'error": "User service unavailable'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
       summary: Find user by username
       tags:
       - users
