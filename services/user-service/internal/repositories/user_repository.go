@@ -1,22 +1,21 @@
 package repositories
 
 import (
-	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/contracts"
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/models"
 	"gorm.io/gorm"
 )
 
-type userRepository struct {
+type UserRepository struct {
 	db *gorm.DB
 }
 
-func NewUserRepository(db *gorm.DB) contracts.UserRepository {
-	return &userRepository{
+func NewUserRepository(db *gorm.DB) *UserRepository {
+	return &UserRepository{
 		db: db,
 	}
 }
 
-func (r *userRepository) GetUsers() ([]*models.User, error) {
+func (r *UserRepository) GetUsers() ([]*models.User, error) {
 	var users []*models.User
 
 	result := r.db.Find(&users)
@@ -28,7 +27,7 @@ func (r *userRepository) GetUsers() ([]*models.User, error) {
 	return users, nil
 }
 
-func (r *userRepository) FindUserById(id string) (*models.User, error) {
+func (r *UserRepository) FindUserById(id string) (*models.User, error) {
 	var user *models.User
 
 	result := r.db.Where("id = ?", id).First(&user)
@@ -40,7 +39,7 @@ func (r *userRepository) FindUserById(id string) (*models.User, error) {
 	return user, nil
 }
 
-func (r *userRepository) FindUserByUsername(username string) (*models.User, error) {
+func (r *UserRepository) FindUserByUsername(username string) (*models.User, error) {
 	var user *models.User
 
 	result := r.db.Where("username = ?", username).First(&user)
@@ -52,7 +51,7 @@ func (r *userRepository) FindUserByUsername(username string) (*models.User, erro
 	return user, nil
 }
 
-func (r *userRepository) InsertUser(user *models.User) (*models.User, error) {
+func (r *UserRepository) InsertUser(user *models.User) (*models.User, error) {
 	result := r.db.Create(user)
 
 	if result.Error != nil {

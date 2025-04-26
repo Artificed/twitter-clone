@@ -14,6 +14,7 @@ import (
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/db"
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/handlers"
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/repositories"
+	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/services"
 
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/reflection"
@@ -52,11 +53,13 @@ func main() {
 
 	log.Println("Initializing repositories and handlers...")
 	userRepository := repositories.NewUserRepository(dbConn)
-	userGrpcHandler := handlers.NewUserServer(userRepository)
+	userService := services.NewUserService(userRepository)
+	userGrpcHandler := handlers.NewUserHandler(userService)
 
 	cfg := config.GetInstance()
 	log.Printf("Configuring gRPC server on port: %s", cfg.GRPCPort)
 	grpcServer := grpc.NewServer()
+
 	pb.RegisterUserServiceServer(grpcServer, userGrpcHandler)
 	reflection.Register(grpcServer)
 	log.Println("gRPC server configured.")
