@@ -1,8 +1,0 @@
-package db
-
-import "github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/models"
-
-func Migrate() {
-	db := GetDB()
-	db.AutoMigrate(&models.User{})
-}

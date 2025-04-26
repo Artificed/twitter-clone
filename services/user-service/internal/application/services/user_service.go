@@ -3,18 +3,19 @@ package services
 import (
 	"errors"
 
-	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/models"
-	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/repositories"
+	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/models"
+	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/repositories"
+	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/services"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"gorm.io/gorm"
 )
 
 type UserService struct {
-	userRepository *repositories.UserRepositoryCache
+	userRepository repositories.UserRepository
 }
 
-func NewUserService(userRepository *repositories.UserRepositoryCache) *UserService {
+func NewUserService(userRepository repositories.UserRepository) services.UserService {
 	return &UserService{
 		userRepository: userRepository,
 	}

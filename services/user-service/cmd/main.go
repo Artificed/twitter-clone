@@ -11,11 +11,11 @@ import (
 
 	pb "github.com/Acad600-TPA/WEB-PL-242/proto/user"
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/config"
-	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/cache"
-	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/db"
-	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/handlers"
-	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/repositories"
-	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/services"
+	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/application/handlers"
+	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/application/services"
+	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/infrastructure/cache"
+	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/infrastructure/db"
+	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/infrastructure/repositories"
 
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/reflection"
@@ -57,7 +57,7 @@ func main() {
 
 	log.Println("Initializing repositories and handlers...")
 	userRepository := repositories.NewUserRepository(dbConn)
-	userRepositoryCache := repositories.NewUserRepositoryCache(userRepository, redis)
+	userRepositoryCache := repositories.NewUserRepositoryCache(&userRepository, redis)
 	userService := services.NewUserService(userRepositoryCache)
 	userGrpcHandler := handlers.NewUserHandler(userService)
 

@@ -6,23 +6,24 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/models"
+	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/models"
+	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/repositories"
 	"github.com/redis/go-redis/v9"
 )
 
-type UserRepositoryCache struct {
-	userRepository *UserRepository
+type userRepositoryCache struct {
+	userRepository repositories.UserRepository
 	redis          *redis.Client
 }
 
-func NewUserRepositoryCache(userRepository *UserRepository, redis *redis.Client) *UserRepositoryCache {
-	return &UserRepositoryCache{
-		userRepository: userRepository,
+func NewUserRepositoryCache(userRepository *repositories.UserRepository, redis *redis.Client) repositories.UserRepository {
+	return &userRepositoryCache{
+		userRepository: *userRepository,
 		redis:          redis,
 	}
 }
 
-func (c *UserRepositoryCache) FindUserByUsername(username string) (*models.User, error) {
+func (c *userRepositoryCache) FindUserByUsername(username string) (*models.User, error) {
 	ctx := context.Background()
 	cacheKey := fmt.Sprintf("user:username:%s", username)
 

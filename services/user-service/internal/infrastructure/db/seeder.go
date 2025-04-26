@@ -1,7 +1,7 @@
 package db
 
 import (
-	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/models"
+	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/models"
 	"golang.org/x/crypto/bcrypt"
 )
 
