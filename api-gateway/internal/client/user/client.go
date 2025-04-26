@@ -3,7 +3,7 @@ package user
 import (
 	"context"
 
-	pb "github.com/Acad600-TPA/WEB-PL-242/pkg/proto/user"
+	pb "github.com/Acad600-TPA/WEB-PL-242/proto/user"
 )
 
 type Client interface {

@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	pb "github.com/Acad600-TPA/WEB-PL-242/pkg/proto/user"
+	pb "github.com/Acad600-TPA/WEB-PL-242/proto/user"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"

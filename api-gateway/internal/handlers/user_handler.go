@@ -6,7 +6,7 @@ import (
 
 	_ "github.com/Acad600-TPA/WEB-PL-242/api-gateway/docs"
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/client/user"
-	pb "github.com/Acad600-TPA/WEB-PL-242/pkg/proto/user"
+	pb "github.com/Acad600-TPA/WEB-PL-242/proto/user"
 	"github.com/gin-gonic/gin"
 )
 

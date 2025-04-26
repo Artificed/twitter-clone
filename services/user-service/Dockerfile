@@ -3,7 +3,7 @@ FROM golang:1.24.1-alpine AS builder
 WORKDIR /build
 COPY go.mod ./
 COPY services/user-service/go.mod services/user-service/go.sum ./services/user-service/
-COPY pkg/proto/user/ ./pkg/proto/user/
+COPY proto/user/ ./proto/user/
 
 WORKDIR /build/services/user-service
 RUN go mod download

@@ -3,7 +3,7 @@ FROM golang:1.24.1-alpine AS builder
 WORKDIR /build
 COPY go.mod ./
 COPY api-gateway/go.mod api-gateway/go.sum ./api-gateway/
-COPY pkg/proto/user/ ./pkg/proto/user/
+COPY proto/user/ ./proto/user/
 
 WORKDIR /build/api-gateway
 RUN go mod download

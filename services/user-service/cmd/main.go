@@ -9,7 +9,7 @@ import (
 	"syscall"
 	"time"
 
-	pb "github.com/Acad600-TPA/WEB-PL-242/pkg/proto/user"
+	pb "github.com/Acad600-TPA/WEB-PL-242/proto/user"
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/config"
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/db"
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/handlers"
