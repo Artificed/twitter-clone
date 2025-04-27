@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"context"
+	"log"
 	"time"
 
 	pb "github.com/Acad600-TPA/WEB-PL-242/proto/user"
@@ -11,11 +12,15 @@ import (
 
 type userHandler struct {
 	pb.UnimplementedUserServiceServer
-	userService services.UserService
+	userService             services.UserService
+	securityQuestionService services.SecurityQuestionService
 }
 
-func NewUserHandler(userService services.UserService) *userHandler {
-	return &userHandler{userService: userService}
+func NewUserHandler(securityQuestionService services.SecurityQuestionService, userService services.UserService) *userHandler {
+	return &userHandler{
+		securityQuestionService: securityQuestionService,
+		userService:             userService,
+	}
 }
 
 func (s *userHandler) FindUserByUsername(ctx context.Context, req *pb.FindUserByUsernameRequest) (*pb.FindUserByUsernameResponse, error) {
@@ -50,6 +55,19 @@ func (s *userHandler) RegisterUser(ctx context.Context, req *pb.RegisterUserRequ
 	)
 	if err != nil {
 		return nil, err
+	}
+
+	log.Println(len(req.SecurityQuestionData))
+
+	for _, data := range req.SecurityQuestionData {
+		_, err := s.securityQuestionService.CreateSecurityQuestion(
+			createdUser.ID.String(),
+			data.Question,
+			data.Answer,
+		)
+		if err != nil {
+			return nil, err
+		}
 	}
 
 	pbUser := &pb.User{

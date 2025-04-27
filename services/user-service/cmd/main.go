@@ -56,10 +56,14 @@ func main() {
 	redis := cache.GetRedisClient()
 
 	log.Println("Initializing repositories and handlers...")
+	securityQuestionRepository := repositories.NewSecurityQuestionRepository(dbConn)
+	securityQuestionRepositoryCache := repositories.NewSecurityQuestionRepositoryCache(&securityQuestionRepository, redis)
+	securityQuestionService := services.NewSecurityQuestionService(securityQuestionRepositoryCache)
+
 	userRepository := repositories.NewUserRepository(dbConn)
 	userRepositoryCache := repositories.NewUserRepositoryCache(&userRepository, redis)
-	userService := services.NewUserService(userRepositoryCache)
-	userGrpcHandler := handlers.NewUserHandler(userService)
+	userService := services.NewUserService(securityQuestionRepositoryCache, userRepositoryCache)
+	userGrpcHandler := handlers.NewUserHandler(securityQuestionService, userService)
 
 	cfg := config.GetInstance()
 	log.Printf("Configuring gRPC server on port: %s", cfg.GRPCPort)

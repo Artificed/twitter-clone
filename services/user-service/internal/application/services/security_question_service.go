@@ -2,6 +2,7 @@ package services
 
 import (
 	"errors"
+	"log"
 
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/models"
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/repositories"
@@ -25,6 +26,8 @@ func (s *SecurityQuestionService) CreateSecurityQuestion(userID string, question
 	if userID == "" || question == "" || answer == "" {
 		return "", status.Errorf(codes.InvalidArgument, "missing required fields")
 	}
+
+	log.Println("Creating a security question!")
 
 	securityQuestion := &models.SecurityQuestion{
 		UserID:   userID,

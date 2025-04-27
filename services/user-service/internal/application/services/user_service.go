@@ -2,6 +2,7 @@ package services
 
 import (
 	"errors"
+	"log"
 	"time"
 
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/models"
@@ -13,12 +14,14 @@ import (
 )
 
 type UserService struct {
-	userRepository repositories.UserRepository
+	securityQuestionRepository repositories.SecurityQuestionRepository
+	userRepository             repositories.UserRepository
 }
 
-func NewUserService(userRepository repositories.UserRepository) services.UserService {
+func NewUserService(securityQuestionRepository repositories.SecurityQuestionRepository, userRepository repositories.UserRepository) services.UserService {
 	return &UserService{
-		userRepository: userRepository,
+		securityQuestionRepository: securityQuestionRepository,
+		userRepository:             userRepository,
 	}
 }
 
@@ -36,6 +39,8 @@ func (s *UserService) RegisterUser(
 		gender == "" || profileImage == "" || bannerImage == "" {
 		return nil, errors.New("missing required fields")
 	}
+
+	log.Println("Creating a user!")
 
 	user := &models.User{
 		Name:         name,
