@@ -11,6 +11,6 @@ message LoginUserResponse {
   string token_string = 1;
 }
 
-service UserService {
+service AuthService {
   rpc LoginUser(LoginUserRequest) returns (LoginUserResponse);
 }

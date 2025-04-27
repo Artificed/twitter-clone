@@ -1,0 +1,25 @@
+package handlers
+
+import (
+	"context"
+
+	pb "github.com/Acad600-TPA/WEB-PL-242/proto/auth"
+	"github.com/Acad600-TPA/WEB-PL-242/services/auth-service/internal/services"
+)
+
+type loginHandler struct {
+	pb.UnimplementedAuthServiceServer
+}
+
+func NewUserHandler() *loginHandler {
+	return &loginHandler{}
+}
+
+func (s *loginHandler) LoginUser(ctx context.Context, req *pb.LoginUserRequest) (*pb.LoginUserResponse, error) {
+	token, err := services.Login(req.Username, req.Password)
+	if err != nil {
+		return nil, err
+	}
+
+	return &pb.LoginUserResponse{TokenString: *token}, nil
+}

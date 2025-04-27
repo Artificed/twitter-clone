@@ -4,8 +4,11 @@ import (
 	"log"
 	"net"
 
-	"github.com/Artificed/TPA-Web/services/auth-service/config"
+	pb "github.com/Acad600-TPA/WEB-PL-242/proto/auth"
+	"github.com/Acad600-TPA/WEB-PL-242/services/auth-service/config"
+	"github.com/Acad600-TPA/WEB-PL-242/services/auth-service/internal/handlers"
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/reflection"
 )
 
 func main() {
@@ -19,6 +22,9 @@ func main() {
 	}
 
 	grpcServer := grpc.NewServer()
+	authHandler := handlers.NewUserHandler()
+	pb.RegisterAuthServiceServer(grpcServer, authHandler)
+	reflection.Register(grpcServer)
 
 	log.Printf("Auth gRPC server listening on :%s", cfg.GRPCPort)
 	if err := grpcServer.Serve(lis); err != nil {

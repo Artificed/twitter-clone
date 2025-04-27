@@ -127,7 +127,7 @@ const file_proto_auth_auth_proto_rawDesc = "" +
 	"\bpassword\x18\x02 \x01(\tR\bpassword\"6\n" +
 	"\x11LoginUserResponse\x12!\n" +
 	"\ftoken_string\x18\x01 \x01(\tR\vtokenString2A\n" +
-	"\vUserService\x122\n" +
+	"\vAuthService\x122\n" +
 	"\tLoginUser\x12\x11.LoginUserRequest\x1a\x12.LoginUserResponseB9Z7github.com/Acad600-TPA/WEB-PL-242/services/auth-serviceb\x06proto3"
 
 var (
@@ -148,8 +148,8 @@ var file_proto_auth_auth_proto_goTypes = []any{
 	(*LoginUserResponse)(nil), // 1: LoginUserResponse
 }
 var file_proto_auth_auth_proto_depIdxs = []int32{
-	0, // 0: UserService.LoginUser:input_type -> LoginUserRequest
-	1, // 1: UserService.LoginUser:output_type -> LoginUserResponse
+	0, // 0: AuthService.LoginUser:input_type -> LoginUserRequest
+	1, // 1: AuthService.LoginUser:output_type -> LoginUserResponse
 	1, // [1:2] is the sub-list for method output_type
 	0, // [0:1] is the sub-list for method input_type
 	0, // [0:0] is the sub-list for extension type_name
