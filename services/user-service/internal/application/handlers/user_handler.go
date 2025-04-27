@@ -7,6 +7,7 @@ import (
 
 	pb "github.com/Acad600-TPA/WEB-PL-242/proto/user"
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/services"
+	"golang.org/x/crypto/bcrypt"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
@@ -43,11 +44,16 @@ func (s *userHandler) RegisterUser(ctx context.Context, req *pb.RegisterUserRequ
 	t := req.DateOfBirth.AsTime()
 	dateOfBirth = &t
 
+	encryptedPassword, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
+	if err != nil {
+		return nil, err
+	}
+
 	createdUser, err := s.userService.RegisterUser(
 		req.Name,
 		req.Username,
 		req.Email,
-		req.Password,
+		string(encryptedPassword),
 		req.Gender,
 		req.ProfileImageUrl,
 		req.BannerImageUrl,
