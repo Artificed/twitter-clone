@@ -17,11 +17,23 @@ func NewUserRepository(db *gorm.DB) repositories.UserRepository {
 }
 
 func (r *userRepository) RegisterUser(user *models.User) (*models.User, error) {
-    result := r.db.Create(user)
-    if result.Error != nil {
-        return nil, result.Error
-    }
-    return user, nil
+	result := r.db.Create(user)
+	if result.Error != nil {
+		return nil, result.Error
+	}
+	return user, nil
+}
+
+func (r *userRepository) FindUserByUsername(username string) (*models.User, error) {
+	var user *models.User
+
+	result := r.db.Where("username = ?", username).First(&user)
+
+	if result.Error != nil {
+		return nil, result.Error
+	}
+
+	return user, nil
 }
 
 // func (r *userRepository) GetUsers() ([]*models.User, error) {
@@ -40,28 +52,6 @@ func (r *userRepository) RegisterUser(user *models.User) (*models.User, error) {
 // 	var user *models.User
 //
 // 	result := r.db.Where("id = ?", id).First(&user)
-//
-// 	if result.Error != nil {
-// 		return nil, result.Error
-// 	}
-//
-// 	return user, nil
-// }
-
-func (r *userRepository) FindUserByUsername(username string) (*models.User, error) {
-	var user *models.User
-
-	result := r.db.Where("username = ?", username).First(&user)
-
-	if result.Error != nil {
-		return nil, result.Error
-	}
-
-	return user, nil
-}
-
-// func (r *userRepository) InsertUser(user *models.User) (*models.User, error) {
-// 	result := r.db.Create(user)
 //
 // 	if result.Error != nil {
 // 		return nil, result.Error

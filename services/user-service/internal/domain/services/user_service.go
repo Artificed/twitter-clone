@@ -19,4 +19,3 @@ type UserService interface {
 		dateOfBirth *time.Time,
 	) (*models.User, error)
 }
-
