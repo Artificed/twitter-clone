@@ -1,0 +1,37 @@
+syntax = "proto3";
+
+package security_question;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Acad600-TPA/WEB-PL-242/services/user-service";
+
+service SecurityQuestionService {
+  rpc CreateSecurityQuestion(CreateSecurityQuestionRequest) returns (CreateSecurityQuestionResponse) {}
+  rpc GetSecurityQuestionByUserID(GetSecurityQuestionByUserIdRequest) returns (GetSecurityQuestionByUserIdResponse) {}
+}
+
+message SecurityQuestion {
+  string id = 1;
+  string user_id = 2;
+  string question = 3;
+  string answer = 4;
+  google.protobuf.Timestamp created_at = 5;
+  google.protobuf.Timestamp updated_at = 6;
+}
+
+message CreateSecurityQuestionRequest {
+  SecurityQuestion SecurityQuestion = 1;
+}
+
+message CreateSecurityQuestionResponse {
+  string id = 1;
+}
+
+message GetSecurityQuestionByUserIdRequest {
+  string user_id = 1;
+}
+
+message GetSecurityQuestionByUserIdResponse {
+  SecurityQuestion SecurityQuestion = 1;
+}
