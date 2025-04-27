@@ -8,6 +8,10 @@ type Config struct {
 	GatewayHttpPort    string
 	UserServiceAddress string
 	FrontendUrl        string
+
+	SupabaseUrl    string
+	SupabaseKey    string
+	SupabaseBucket string
 }
 
 var config *Config
@@ -31,6 +35,9 @@ func GetInstance() *Config {
 		FrontendUrl:        getEnv("FRONTEND_URL"),
 		UserServiceAddress: getEnv("USER_SERVICE_GRPC_ADDRESS"),
 		GatewayHttpPort:    getEnv("GATEWAY_HTTP_PORT"),
+		SupabaseUrl:        getEnv("SUPABASE_URL"),
+		SupabaseKey:        getEnv("SUPABASE_KEY"),
+		SupabaseBucket:     getEnv("SUPABASE_BUCKET"),
 	}
 
 	return config

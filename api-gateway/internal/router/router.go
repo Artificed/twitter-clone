@@ -16,7 +16,7 @@ func NewRouter(userHandler *handlers.UserHandler) *gin.Engine {
 
 	conf := config.GetInstance()
 	corsConfig := cors.New(cors.Config{
-		AllowOrigins:     []string{"http://" + conf.FrontendUrl},
+		AllowOrigins:     []string{"http://" + conf.FrontendUrl, "http://localhost:8080"},
 		AllowMethods:     []string{"GET", "POST", "DELETE", "PATCH", "PUT"},
 		AllowHeaders:     []string{"Content-Type", "Authorization"},
 		AllowCredentials: true,
@@ -24,6 +24,7 @@ func NewRouter(userHandler *handlers.UserHandler) *gin.Engine {
 
 	router.Use(corsConfig)
 	router.GET("/find-user/:username", userHandler.FindUserByUsername)
+	router.POST("/register", userHandler.RegisterUser)
 
 	docs.SwaggerInfo.Title = "API Gateway"
 	docs.SwaggerInfo.Description = "API Gateway for WEB-PL-242"

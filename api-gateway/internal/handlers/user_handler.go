@@ -7,10 +7,12 @@ import (
 	_ "github.com/Acad600-TPA/WEB-PL-242/api-gateway/docs"
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/client/user"
 	userdto "github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/dtos/user"
+	utils "github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/utils"
 	pb "github.com/Acad600-TPA/WEB-PL-242/proto/user"
 	"github.com/gin-gonic/gin"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
 type UserHandler struct {
@@ -80,4 +82,108 @@ func (h *UserHandler) FindUserByUsername(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, userModel)
+}
+
+// RegisterUser godoc
+// @Summary Register a new user
+// @Description Register a new user (with optional profile/banner images)
+// @Tags users
+// @Accept multipart/form-data
+// @Produce json
+// @Param name             formData string true  "Name"
+// @Param username         formData string true  "Username"
+// @Param email            formData string true  "Email"
+// @Param password         formData string true  "Password"
+// @Param confirm_password formData string true  "Confirm Password"
+// @Param gender           formData string false "Gender"
+// @Param profile_image    formData file   false "Profile Image"
+// @Param banner_image     formData file   false "Banner Image"
+// @Param date_of_birth    formData string false "Date of Birth" format(date)
+// @Success 201 {object} userdto.RegisterUserResponse
+// @Failure 400 {object} map[string]string "Validation error or gRPC InvalidArgument message"
+// @Failure 500 {object} map[string]string "Internal server error"
+// @Failure 503 {object} map[string]string "User service unavailable"
+// @Router /register [post]
+func (h *UserHandler) RegisterUser(c *gin.Context) {
+	var req userdto.RegisterUserRequest
+	if err := c.ShouldBind(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	var profileImageUrl, bannerImageUrl string
+
+	if req.ProfileImage == nil || req.BannerImage == nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": errors.New("profile image and banner image needs to be set")})
+		return
+	}
+
+	profileImageUrl, err := utils.UploadImageToSupabase(req.ProfileImage, "profiles/"+req.ProfileImage.Filename)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to upload profile image to supabase: " + err.Error()})
+		return
+	}
+
+	bannerImageUrl, err = utils.UploadImageToSupabase(req.BannerImage, "banners/"+req.BannerImage.Filename)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to upload banner image to supabase: " + err.Error()})
+		return
+	}
+
+	grpcReq := &pb.RegisterUserRequest{
+		Name:            req.Name,
+		Username:        req.Username,
+		Email:           req.Email,
+		Password:        req.Password,
+		ConfirmPassword: req.ConfirmPassword,
+		Gender:          req.Gender,
+		ProfileImageUrl: profileImageUrl,
+		BannerImageUrl:  bannerImageUrl,
+	}
+	if !req.DateOfBirth.IsZero() {
+		grpcReq.DateOfBirth = timestamppb.New(req.DateOfBirth)
+	}
+
+	res, err := h.UserClient.RegisterUser(c.Request.Context(), grpcReq)
+	if err != nil {
+		st, ok := status.FromError(err)
+		if ok {
+			switch st.Code() {
+			case codes.InvalidArgument:
+				c.JSON(http.StatusBadRequest, gin.H{"error": st.Message()})
+			case codes.Unavailable:
+				c.JSON(http.StatusServiceUnavailable, gin.H{"error": "User service is temporarily unavailable"})
+			default:
+				c.JSON(http.StatusInternalServerError, gin.H{"error": "An unexpected error occurred communicating with the user service"})
+			}
+		} else {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "An internal server error occurred"})
+		}
+		return
+	}
+
+	user := res.User
+	userModel := userdto.RegisterUserResponse{
+		ID:              user.Id,
+		Name:            user.Name,
+		Username:        user.Username,
+		Email:           user.Email,
+		Gender:          user.Gender,
+		ProfileImageUrl: user.ProfileImageUrl,
+		BannerImageUrl:  user.BannerImageUrl,
+		DateOfBirth:     user.DateOfBirth.AsTime(),
+		Bio:             user.Bio,
+		IsAdmin:         user.IsAdmin,
+		IsVerified:      user.IsVerified,
+		IsActive:        user.IsActive,
+		IsBanned:        user.IsBanned,
+		IsPrivate:       user.IsPrivate,
+		PinnedThreadID:  user.PinnedThreadId,
+		PinnedReplyID:   user.PinnedReplyId,
+		CreatedAt:       user.CreatedAt.AsTime(),
+		UpdatedAt:       user.UpdatedAt.AsTime(),
+		LastLoginAt:     user.LastLoginAt.AsTime(),
+	}
+
+	c.JSON(http.StatusCreated, userModel)
 }

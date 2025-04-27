@@ -33,3 +33,12 @@ func (c *grpcClient) FindUserByUsername(ctx context.Context, req *pb.FindUserByU
 
 	return res.User, nil
 }
+
+func (c *grpcClient) RegisterUser(ctx context.Context, req *pb.RegisterUserRequest) (*pb.RegisterUserResponse, error) {
+    res, err := c.userServiceClient.RegisterUser(ctx, req)
+    if err != nil {
+        fmt.Printf("gRPC Client: RegisterUser failed: %v\n", err)
+        return nil, err
+    }
+    return res, nil
+}
