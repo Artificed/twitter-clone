@@ -2,6 +2,8 @@ package services
 
 import (
 	"errors"
+	"regexp"
+	"strings"
 	"time"
 
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/models"
@@ -41,6 +43,47 @@ func (s *UserService) RegisterUser(
 		return nil, errors.New("missing required fields")
 	}
 
+	nameRegex := regexp.MustCompile(`^[A-Za-z ]{5,}$`)
+	if !nameRegex.MatchString(name) {
+		return nil, errors.New("name must be at least 5 characters and contain only letters and spaces")
+	}
+
+	existingUser, err := s.userRepository.FindUserByUsername(username)
+	if err == nil && existingUser != nil {
+		return nil, errors.New("username already taken")
+	} else if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
+		return nil, err
+	}
+
+	emailRegex := regexp.MustCompile(`^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.com$`)
+	if !emailRegex.MatchString(email) {
+		return nil, errors.New("invalid email format, must follow pattern: name@domain.com")
+	}
+
+	existingUserByEmail, err := s.userRepository.FindUserByEmail(email)
+	if err == nil && existingUserByEmail != nil {
+		return nil, errors.New("email already registered")
+	} else if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
+		return nil, err
+	}
+
+	if err := validatePassword(password); err != nil {
+		return nil, err
+	}
+
+	if gender != "male" && gender != "female" {
+		return nil, errors.New("gender must be either male or female")
+	}
+
+	if dateOfBirth == nil {
+		return nil, errors.New("date of birth is required")
+	} else {
+		age := calculateAge(*dateOfBirth)
+		if age < 13 {
+			return nil, errors.New("user must be at least 13 years old")
+		}
+	}
+
 	encryptedPassword, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
 	if err != nil {
 		return nil, err
@@ -65,6 +108,50 @@ func (s *UserService) RegisterUser(
 		return nil, err
 	}
 	return createdUser, nil
+}
+
+func validatePassword(password string) error {
+	var errMessages []string
+
+	if len(password) < 8 {
+		errMessages = append(errMessages, "password must be at least 8 characters long")
+	}
+
+	if !regexp.MustCompile(`[A-Z]`).MatchString(password) {
+		errMessages = append(errMessages, "password must contain at least one uppercase letter")
+	}
+
+	if !regexp.MustCompile(`[a-z]`).MatchString(password) {
+		errMessages = append(errMessages, "password must contain at least one lowercase letter")
+	}
+
+	if !regexp.MustCompile(`[0-9]`).MatchString(password) {
+		errMessages = append(errMessages, "password must contain at least one number")
+	}
+
+	if !regexp.MustCompile(`[^A-Za-z0-9]`).MatchString(password) {
+		errMessages = append(errMessages, "password must contain at least one symbol")
+	}
+
+	if len(errMessages) > 0 {
+		return errors.New(strings.Join(errMessages, "; "))
+	}
+
+	return nil
+}
+
+// Calculate age from date of birth
+func calculateAge(birthDate time.Time) int {
+	today := time.Now()
+	age := today.Year() - birthDate.Year()
+
+	// Check if birthday has occurred this year
+	if today.Month() < birthDate.Month() ||
+		(today.Month() == birthDate.Month() && today.Day() < birthDate.Day()) {
+		age--
+	}
+
+	return age
 }
 
 func (s *UserService) FindUserByUsername(username string) (*models.User, error) {
