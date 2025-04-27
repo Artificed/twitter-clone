@@ -23,6 +23,20 @@ func NewUserRepositoryCache(userRepository *repositories.UserRepository, redis *
 	}
 }
 
+func (c *userRepositoryCache) RegisterUser(user *models.User) (*models.User, error) {
+	createdUser, err := c.userRepository.RegisterUser(user)
+	if err != nil {
+		return nil, err
+	}
+
+	ctx := context.Background()
+	cacheKey := fmt.Sprintf("user:id:%s", createdUser.ID)
+	data, _ := json.Marshal(createdUser)
+	c.redis.Set(ctx, cacheKey, data, 24*time.Hour)
+
+	return createdUser, nil
+}
+
 func (c *userRepositoryCache) FindUserByUsername(username string) (*models.User, error) {
 	ctx := context.Background()
 	cacheKey := fmt.Sprintf("user:username:%s", username)

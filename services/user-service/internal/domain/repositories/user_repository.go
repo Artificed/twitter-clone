@@ -4,4 +4,5 @@ import "github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/
 
 type UserRepository interface {
 	FindUserByUsername(username string) (*models.User, error)
+	RegisterUser(user *models.User) (*models.User, error)
 }

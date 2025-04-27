@@ -8,10 +8,41 @@ option go_package = "github.com/Acad600-TPA/WEB-PL-242/services/user-service";
 
 message User {
   string id = 1;
+  string name = 2;
+  string username = 3;
+  string email = 4;
+  string password_hash = 5;
+  string gender = 6;
+  string profile_image_url = 7;
+  string banner_image_url = 8;
+  google.protobuf.Timestamp date_of_birth = 9;
+  string bio = 10;
+  bool is_admin = 11;
+  bool is_verified = 12;
+  bool is_active = 13;
+  bool is_banned = 14;
+  bool is_private = 15;
+  string pinned_thread_id = 16;
+  string pinned_reply_id = 17;
+  google.protobuf.Timestamp created_at = 18;
+  google.protobuf.Timestamp updated_at = 19;
+  google.protobuf.Timestamp last_login_at = 20;
+}
+
+message RegisterUserRequest {
+  string name = 1;
   string username = 2;
-  string password = 3;
-  google.protobuf.Timestamp created_at = 4;
-  google.protobuf.Timestamp updated_at = 5;
+  string email = 3;
+  string password = 4;
+  string confirm_password = 5;
+  string gender = 6;
+  string profile_image_url = 7;
+  string banner_image_url = 8;
+  google.protobuf.Timestamp date_of_birth = 9;
+}
+
+message RegisterUserResponse {
+  User user = 1;
 }
 
 message FindUserByUsernameRequest {
@@ -23,5 +54,7 @@ message FindUserByUsernameResponse {
 }
 
 service UserService {
+  rpc RegisterUser(RegisterUserRequest) returns (RegisterUserResponse);
+
   rpc FindUserByUsername(FindUserByUsernameRequest) returns (FindUserByUsernameResponse);
 }

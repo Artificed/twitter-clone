@@ -16,6 +16,14 @@ func NewUserRepository(db *gorm.DB) repositories.UserRepository {
 	}
 }
 
+func (r *userRepository) RegisterUser(user *models.User) (*models.User, error) {
+    result := r.db.Create(user)
+    if result.Error != nil {
+        return nil, result.Error
+    }
+    return user, nil
+}
+
 // func (r *userRepository) GetUsers() ([]*models.User, error) {
 // 	var users []*models.User
 //

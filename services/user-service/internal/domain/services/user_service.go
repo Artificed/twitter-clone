@@ -1,7 +1,22 @@
 package services
 
-import "github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/models"
+import (
+	"time"
+
+	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/models"
+)
 
 type UserService interface {
 	FindUserByUsername(username string) (*models.User, error)
+	RegisterUser(
+		name string,
+		username string,
+		email string,
+		password string,
+		gender string,
+		profileImage string,
+		bannerImage string,
+		dateOfBirth *time.Time,
+	) (*models.User, error)
 }
+

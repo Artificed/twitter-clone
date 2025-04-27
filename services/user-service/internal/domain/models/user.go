@@ -8,11 +8,26 @@ import (
 )
 
 type User struct {
-	ID        uuid.UUID `json:"id" gorm:"primary_key;type:uuid;"`
-	Username  string    `json:"username"`
-	Password  string    `json:"password"`
-	CreatedAt time.Time `json:"createdAt"`
-	UpdatedAt time.Time `json:"updatedAt"`
+	ID             uuid.UUID  `json:"id" gorm:"primary_key;type:uuid;"`
+	Name           string     `json:"name"`
+	Username       string     `json:"username"`
+	Email          string     `json:"email"`
+	PasswordHash   string     `json:"password_hash"`
+	Gender         string     `json:"gender"`
+	ProfileImage   string     `json:"profile_image_url"`
+	BannerImage    string     `json:"banner_image_url"`
+	DateOfBirth    time.Time  `json:"date_of_birth"`
+	Bio            string     `json:"bio"`
+	IsAdmin        bool       `json:"is_admin"`
+	IsVerified     bool       `json:"is_verified"`
+	IsActive       bool       `json:"is_active"`
+	IsBanned       bool       `json:"is_banned"`
+	IsPrivate      bool       `json:"is_private"`
+	PinnedThreadID *uuid.UUID `json:"pinned_thread_id"`
+	PinnedReplyID  *uuid.UUID `json:"pinned_reply_id"`
+	CreatedAt      time.Time  `json:"created_at"`
+	UpdatedAt      time.Time  `json:"updated_at"`
+	LastLoginAt    *time.Time `json:"last_login_at"`
 }
 
 func (user *User) BeforeCreate(tx *gorm.DB) (err error) {

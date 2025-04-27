@@ -71,7 +71,7 @@ func (h *UserHandler) FindUserByUsername(c *gin.Context) {
 	userModel := userdto.FindUserByUsernameResponse{
 		ID:       userProto.Id,
 		Username: userProto.Username,
-		Password: userProto.Password,
+		Password: userProto.PasswordHash,
 	}
 
 	if err != nil {

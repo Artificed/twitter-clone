@@ -2,6 +2,7 @@ package services
 
 import (
 	"errors"
+	"time"
 
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/models"
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/repositories"
@@ -19,6 +20,41 @@ func NewUserService(userRepository repositories.UserRepository) services.UserSer
 	return &UserService{
 		userRepository: userRepository,
 	}
+}
+
+func (s *UserService) RegisterUser(
+	name string,
+	username string,
+	email string,
+	password string,
+	gender string,
+	profileImage string,
+	bannerImage string,
+	dateOfBirth *time.Time,
+) (*models.User, error) {
+	if name == "" || username == "" || email == "" || password == "" ||
+		gender == "" || profileImage == "" || bannerImage == "" {
+		return nil, errors.New("missing required fields")
+	}
+
+	user := &models.User{
+		Name:         name,
+		Username:     username,
+		Email:        email,
+		PasswordHash: password,
+		Gender:       gender,
+		ProfileImage: profileImage,
+		BannerImage:  bannerImage,
+	}
+	if dateOfBirth != nil {
+		user.DateOfBirth = *dateOfBirth
+	}
+
+	createdUser, err := s.userRepository.RegisterUser(user)
+	if err != nil {
+		return nil, err
+	}
+	return createdUser, nil
 }
 
 func (s *UserService) FindUserByUsername(username string) (*models.User, error) {
