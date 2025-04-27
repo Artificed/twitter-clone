@@ -9,9 +9,18 @@ definitions:
     type: object
   authdto.LoginUserResponse:
     properties:
-      accessToken:
+      access_token:
         type: string
-      refreshToken:
+      refresh_token:
+        type: string
+    type: object
+  userdto.FindUserByIdResponse:
+    properties:
+      id:
+        type: string
+      password:
+        type: string
+      username:
         type: string
     type: object
   userdto.FindUserByUsernameResponse:
@@ -73,6 +82,51 @@ info:
   title: API Gateway
   version: "1.0"
 paths:
+  /find-user-by-id/{id}:
+    get:
+      consumes:
+      - application/json
+      description: Find a user by their unique ID
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/userdto.FindUserByIdResponse'
+        "400":
+          description: 'error": "ID field is required!" or gRPC InvalidArgument message'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: 'error": "User not found'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 'error": "Internal server error'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "503":
+          description: 'error": "User service unavailable'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Find a user by ID
+      tags:
+      - users
   /find-user/{username}:
     get:
       consumes:
