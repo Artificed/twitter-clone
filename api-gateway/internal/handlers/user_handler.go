@@ -86,7 +86,7 @@ func (h *UserHandler) FindUserByUsername(c *gin.Context) {
 
 // RegisterUser godoc
 // @Summary Register a new user
-// @Description Register a new user (with optional profile/banner images)
+// @Description Register a new user (profile and banner images are required)
 // @Tags users
 // @Accept multipart/form-data
 // @Produce json
@@ -96,20 +96,22 @@ func (h *UserHandler) FindUserByUsername(c *gin.Context) {
 // @Param password         formData string true  "Password"
 // @Param confirm_password formData string true  "Confirm Password"
 // @Param gender           formData string false "Gender"
-// @Param profile_image    formData file   false "Profile Image"
-// @Param banner_image     formData file   false "Banner Image"
+// @Param profile_image    formData file   true  "Profile Image"
+// @Param banner_image     formData file   true  "Banner Image"
 // @Param date_of_birth    formData string false "Date of Birth" format(date)
+// @Param security_question_data formData string false "Security Questions and Answers as JSON array. Example: [{\"question\":\"What is your pet's name?\",\"answer\":\"Fluffy\"}]"
 // @Success 201 {object} userdto.RegisterUserResponse
 // @Failure 400 {object} map[string]string "Validation error or gRPC InvalidArgument message"
 // @Failure 500 {object} map[string]string "Internal server error"
 // @Failure 503 {object} map[string]string "User service unavailable"
 // @Router /register [post]
 func (h *UserHandler) RegisterUser(c *gin.Context) {
-	var req userdto.RegisterUserRequest
-	if err := c.ShouldBind(&req); err != nil {
+	req, err := userdto.ParseRegisterUserRequest(c)
+	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
+	// Use req as your parsed RegisterUserRequest
 
 	var profileImageUrl, bannerImageUrl string
 
@@ -118,7 +120,7 @@ func (h *UserHandler) RegisterUser(c *gin.Context) {
 		return
 	}
 
-	profileImageUrl, err := utils.UploadImageToSupabase(req.ProfileImage, "profiles/"+req.ProfileImage.Filename)
+	profileImageUrl, err = utils.UploadImageToSupabase(req.ProfileImage, "profiles/"+req.ProfileImage.Filename)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to upload profile image to supabase: " + err.Error()})
 		return
@@ -130,16 +132,27 @@ func (h *UserHandler) RegisterUser(c *gin.Context) {
 		return
 	}
 
-	grpcReq := &pb.RegisterUserRequest{
-		Name:            req.Name,
-		Username:        req.Username,
-		Email:           req.Email,
-		Password:        req.Password,
-		ConfirmPassword: req.ConfirmPassword,
-		Gender:          req.Gender,
-		ProfileImageUrl: profileImageUrl,
-		BannerImageUrl:  bannerImageUrl,
+	var securityQuestions []*pb.SecurityQuestionData
+	for _, q := range req.SecurityQuestionData {
+		securityQuestions = append(securityQuestions, &pb.SecurityQuestionData{
+			Question: q.Question,
+			Answer:   q.Answer,
+		})
 	}
+
+	grpcReq := &pb.RegisterUserRequest{
+		Name:                 req.Name,
+		Username:             req.Username,
+		Email:                req.Email,
+		Password:             req.Password,
+		ConfirmPassword:      req.ConfirmPassword,
+		Gender:               req.Gender,
+		ProfileImageUrl:      profileImageUrl,
+		BannerImageUrl:       bannerImageUrl,
+		DateOfBirth:          timestamppb.New(req.DateOfBirth),
+		SecurityQuestionData: securityQuestions,
+	}
+
 	if !req.DateOfBirth.IsZero() {
 		grpcReq.DateOfBirth = timestamppb.New(req.DateOfBirth)
 	}
