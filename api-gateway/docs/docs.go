@@ -164,6 +164,12 @@ const docTemplate = `{
                         "description": "Security Questions and Answers as JSON array. Example: [{\\",
                         "name": "security_question_data",
                         "in": "formData"
+                    },
+                    {
+                        "type": "boolean",
+                        "description": "Subscribed to newsletter",
+                        "name": "subscribed_to_newsletter",
+                        "in": "formData"
                     }
                 ],
                 "responses": {
@@ -272,6 +278,9 @@ const docTemplate = `{
                 },
                 "profile_image_url": {
                     "type": "string"
+                },
+                "subscribed_to_newsletter": {
+                    "type": "boolean"
                 },
                 "updated_at": {
                     "type": "string"

@@ -52,6 +52,7 @@ func (s *userHandler) RegisterUser(ctx context.Context, req *pb.RegisterUserRequ
 		req.ProfileImageUrl,
 		req.BannerImageUrl,
 		dateOfBirth,
+		req.SubscribedToNewsletter,
 	)
 	if err != nil {
 		return nil, err
@@ -71,14 +72,15 @@ func (s *userHandler) RegisterUser(ctx context.Context, req *pb.RegisterUserRequ
 	}
 
 	pbUser := &pb.User{
-		Id:              createdUser.ID.String(),
-		Name:            createdUser.Name,
-		Username:        createdUser.Username,
-		Email:           createdUser.Email,
-		PasswordHash:    createdUser.PasswordHash,
-		Gender:          createdUser.Gender,
-		ProfileImageUrl: createdUser.ProfileImage,
-		BannerImageUrl:  createdUser.BannerImage,
+		Id:                     createdUser.ID.String(),
+		Name:                   createdUser.Name,
+		Username:               createdUser.Username,
+		Email:                  createdUser.Email,
+		PasswordHash:           createdUser.PasswordHash,
+		Gender:                 createdUser.Gender,
+		ProfileImageUrl:        createdUser.ProfileImage,
+		BannerImageUrl:         createdUser.BannerImage,
+		SubscribedToNewsletter: createdUser.SubscribedToNewsletter,
 	}
 	if !createdUser.DateOfBirth.IsZero() {
 		pbUser.DateOfBirth = timestamppb.New(createdUser.DateOfBirth)

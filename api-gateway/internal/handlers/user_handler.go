@@ -100,6 +100,7 @@ func (h *UserHandler) FindUserByUsername(c *gin.Context) {
 // @Param banner_image     formData file   true  "Banner Image"
 // @Param date_of_birth    formData string false "Date of Birth" format(date)
 // @Param security_question_data formData string false "Security Questions and Answers as JSON array. Example: [{\"question\":\"What is your pet's name?\",\"answer\":\"Fluffy\"}]"
+// @Param subscribed_to_newsletter formData boolean false "Subscribed to newsletter"
 // @Success 201 {object} userdto.RegisterUserResponse
 // @Failure 400 {object} map[string]string "Validation error or gRPC InvalidArgument message"
 // @Failure 500 {object} map[string]string "Internal server error"
@@ -141,16 +142,17 @@ func (h *UserHandler) RegisterUser(c *gin.Context) {
 	}
 
 	grpcReq := &pb.RegisterUserRequest{
-		Name:                 req.Name,
-		Username:             req.Username,
-		Email:                req.Email,
-		Password:             req.Password,
-		ConfirmPassword:      req.ConfirmPassword,
-		Gender:               req.Gender,
-		ProfileImageUrl:      profileImageUrl,
-		BannerImageUrl:       bannerImageUrl,
-		DateOfBirth:          timestamppb.New(req.DateOfBirth),
-		SecurityQuestionData: securityQuestions,
+		Name:                   req.Name,
+		Username:               req.Username,
+		Email:                  req.Email,
+		Password:               req.Password,
+		ConfirmPassword:        req.ConfirmPassword,
+		Gender:                 req.Gender,
+		ProfileImageUrl:        profileImageUrl,
+		BannerImageUrl:         bannerImageUrl,
+		DateOfBirth:            timestamppb.New(req.DateOfBirth),
+		SecurityQuestionData:   securityQuestions,
+		SubscribedToNewsletter: req.SubscribedToNewsletter,
 	}
 
 	if !req.DateOfBirth.IsZero() {
@@ -177,25 +179,26 @@ func (h *UserHandler) RegisterUser(c *gin.Context) {
 
 	user := res.User
 	userModel := userdto.RegisterUserResponse{
-		ID:              user.Id,
-		Name:            user.Name,
-		Username:        user.Username,
-		Email:           user.Email,
-		Gender:          user.Gender,
-		ProfileImageUrl: user.ProfileImageUrl,
-		BannerImageUrl:  user.BannerImageUrl,
-		DateOfBirth:     user.DateOfBirth.AsTime(),
-		Bio:             user.Bio,
-		IsAdmin:         user.IsAdmin,
-		IsVerified:      user.IsVerified,
-		IsActive:        user.IsActive,
-		IsBanned:        user.IsBanned,
-		IsPrivate:       user.IsPrivate,
-		PinnedThreadID:  user.PinnedThreadId,
-		PinnedReplyID:   user.PinnedReplyId,
-		CreatedAt:       user.CreatedAt.AsTime(),
-		UpdatedAt:       user.UpdatedAt.AsTime(),
-		LastLoginAt:     user.LastLoginAt.AsTime(),
+		ID:                     user.Id,
+		Name:                   user.Name,
+		Username:               user.Username,
+		Email:                  user.Email,
+		Gender:                 user.Gender,
+		ProfileImageUrl:        user.ProfileImageUrl,
+		BannerImageUrl:         user.BannerImageUrl,
+		DateOfBirth:            user.DateOfBirth.AsTime(),
+		Bio:                    user.Bio,
+		IsAdmin:                user.IsAdmin,
+		IsVerified:             user.IsVerified,
+		IsActive:               user.IsActive,
+		IsBanned:               user.IsBanned,
+		IsPrivate:              user.IsPrivate,
+		PinnedThreadID:         user.PinnedThreadId,
+		PinnedReplyID:          user.PinnedReplyId,
+		CreatedAt:              user.CreatedAt.AsTime(),
+		UpdatedAt:              user.UpdatedAt.AsTime(),
+		LastLoginAt:            user.LastLoginAt.AsTime(),
+		SubscribedToNewsletter: user.SubscribedToNewsletter,
 	}
 
 	c.JSON(http.StatusCreated, userModel)

@@ -23,29 +23,30 @@ const (
 )
 
 type User struct {
-	state           protoimpl.MessageState `protogen:"open.v1"`
-	Id              string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Name            string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	Username        string                 `protobuf:"bytes,3,opt,name=username,proto3" json:"username,omitempty"`
-	Email           string                 `protobuf:"bytes,4,opt,name=email,proto3" json:"email,omitempty"`
-	PasswordHash    string                 `protobuf:"bytes,5,opt,name=password_hash,json=passwordHash,proto3" json:"password_hash,omitempty"`
-	Gender          string                 `protobuf:"bytes,6,opt,name=gender,proto3" json:"gender,omitempty"`
-	ProfileImageUrl string                 `protobuf:"bytes,7,opt,name=profile_image_url,json=profileImageUrl,proto3" json:"profile_image_url,omitempty"`
-	BannerImageUrl  string                 `protobuf:"bytes,8,opt,name=banner_image_url,json=bannerImageUrl,proto3" json:"banner_image_url,omitempty"`
-	DateOfBirth     *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=date_of_birth,json=dateOfBirth,proto3" json:"date_of_birth,omitempty"`
-	Bio             string                 `protobuf:"bytes,10,opt,name=bio,proto3" json:"bio,omitempty"`
-	IsAdmin         bool                   `protobuf:"varint,11,opt,name=is_admin,json=isAdmin,proto3" json:"is_admin,omitempty"`
-	IsVerified      bool                   `protobuf:"varint,12,opt,name=is_verified,json=isVerified,proto3" json:"is_verified,omitempty"`
-	IsActive        bool                   `protobuf:"varint,13,opt,name=is_active,json=isActive,proto3" json:"is_active,omitempty"`
-	IsBanned        bool                   `protobuf:"varint,14,opt,name=is_banned,json=isBanned,proto3" json:"is_banned,omitempty"`
-	IsPrivate       bool                   `protobuf:"varint,15,opt,name=is_private,json=isPrivate,proto3" json:"is_private,omitempty"`
-	PinnedThreadId  string                 `protobuf:"bytes,16,opt,name=pinned_thread_id,json=pinnedThreadId,proto3" json:"pinned_thread_id,omitempty"`
-	PinnedReplyId   string                 `protobuf:"bytes,17,opt,name=pinned_reply_id,json=pinnedReplyId,proto3" json:"pinned_reply_id,omitempty"`
-	CreatedAt       *timestamppb.Timestamp `protobuf:"bytes,18,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	UpdatedAt       *timestamppb.Timestamp `protobuf:"bytes,19,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
-	LastLoginAt     *timestamppb.Timestamp `protobuf:"bytes,20,opt,name=last_login_at,json=lastLoginAt,proto3" json:"last_login_at,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	state                  protoimpl.MessageState `protogen:"open.v1"`
+	Id                     string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Name                   string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	Username               string                 `protobuf:"bytes,3,opt,name=username,proto3" json:"username,omitempty"`
+	Email                  string                 `protobuf:"bytes,4,opt,name=email,proto3" json:"email,omitempty"`
+	PasswordHash           string                 `protobuf:"bytes,5,opt,name=password_hash,json=passwordHash,proto3" json:"password_hash,omitempty"`
+	Gender                 string                 `protobuf:"bytes,6,opt,name=gender,proto3" json:"gender,omitempty"`
+	ProfileImageUrl        string                 `protobuf:"bytes,7,opt,name=profile_image_url,json=profileImageUrl,proto3" json:"profile_image_url,omitempty"`
+	BannerImageUrl         string                 `protobuf:"bytes,8,opt,name=banner_image_url,json=bannerImageUrl,proto3" json:"banner_image_url,omitempty"`
+	DateOfBirth            *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=date_of_birth,json=dateOfBirth,proto3" json:"date_of_birth,omitempty"`
+	Bio                    string                 `protobuf:"bytes,10,opt,name=bio,proto3" json:"bio,omitempty"`
+	IsAdmin                bool                   `protobuf:"varint,11,opt,name=is_admin,json=isAdmin,proto3" json:"is_admin,omitempty"`
+	IsVerified             bool                   `protobuf:"varint,12,opt,name=is_verified,json=isVerified,proto3" json:"is_verified,omitempty"`
+	IsActive               bool                   `protobuf:"varint,13,opt,name=is_active,json=isActive,proto3" json:"is_active,omitempty"`
+	IsBanned               bool                   `protobuf:"varint,14,opt,name=is_banned,json=isBanned,proto3" json:"is_banned,omitempty"`
+	IsPrivate              bool                   `protobuf:"varint,15,opt,name=is_private,json=isPrivate,proto3" json:"is_private,omitempty"`
+	PinnedThreadId         string                 `protobuf:"bytes,16,opt,name=pinned_thread_id,json=pinnedThreadId,proto3" json:"pinned_thread_id,omitempty"`
+	PinnedReplyId          string                 `protobuf:"bytes,17,opt,name=pinned_reply_id,json=pinnedReplyId,proto3" json:"pinned_reply_id,omitempty"`
+	CreatedAt              *timestamppb.Timestamp `protobuf:"bytes,18,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	UpdatedAt              *timestamppb.Timestamp `protobuf:"bytes,19,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	LastLoginAt            *timestamppb.Timestamp `protobuf:"bytes,20,opt,name=last_login_at,json=lastLoginAt,proto3" json:"last_login_at,omitempty"`
+	SubscribedToNewsletter bool                   `protobuf:"varint,21,opt,name=subscribed_to_newsletter,json=subscribedToNewsletter,proto3" json:"subscribed_to_newsletter,omitempty"`
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
 }
 
 func (x *User) Reset() {
@@ -218,6 +219,13 @@ func (x *User) GetLastLoginAt() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *User) GetSubscribedToNewsletter() bool {
+	if x != nil {
+		return x.SubscribedToNewsletter
+	}
+	return false
+}
+
 type SecurityQuestionData struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Question      string                 `protobuf:"bytes,1,opt,name=question,proto3" json:"question,omitempty"`
@@ -271,19 +279,20 @@ func (x *SecurityQuestionData) GetAnswer() string {
 }
 
 type RegisterUserRequest struct {
-	state                protoimpl.MessageState  `protogen:"open.v1"`
-	Name                 string                  `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	Username             string                  `protobuf:"bytes,2,opt,name=username,proto3" json:"username,omitempty"`
-	Email                string                  `protobuf:"bytes,3,opt,name=email,proto3" json:"email,omitempty"`
-	Password             string                  `protobuf:"bytes,4,opt,name=password,proto3" json:"password,omitempty"`
-	ConfirmPassword      string                  `protobuf:"bytes,5,opt,name=confirm_password,json=confirmPassword,proto3" json:"confirm_password,omitempty"`
-	Gender               string                  `protobuf:"bytes,6,opt,name=gender,proto3" json:"gender,omitempty"`
-	ProfileImageUrl      string                  `protobuf:"bytes,7,opt,name=profile_image_url,json=profileImageUrl,proto3" json:"profile_image_url,omitempty"`
-	BannerImageUrl       string                  `protobuf:"bytes,8,opt,name=banner_image_url,json=bannerImageUrl,proto3" json:"banner_image_url,omitempty"`
-	DateOfBirth          *timestamppb.Timestamp  `protobuf:"bytes,9,opt,name=date_of_birth,json=dateOfBirth,proto3" json:"date_of_birth,omitempty"`
-	SecurityQuestionData []*SecurityQuestionData `protobuf:"bytes,10,rep,name=security_question_data,json=securityQuestionData,proto3" json:"security_question_data,omitempty"`
-	unknownFields        protoimpl.UnknownFields
-	sizeCache            protoimpl.SizeCache
+	state                  protoimpl.MessageState  `protogen:"open.v1"`
+	Name                   string                  `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Username               string                  `protobuf:"bytes,2,opt,name=username,proto3" json:"username,omitempty"`
+	Email                  string                  `protobuf:"bytes,3,opt,name=email,proto3" json:"email,omitempty"`
+	Password               string                  `protobuf:"bytes,4,opt,name=password,proto3" json:"password,omitempty"`
+	ConfirmPassword        string                  `protobuf:"bytes,5,opt,name=confirm_password,json=confirmPassword,proto3" json:"confirm_password,omitempty"`
+	Gender                 string                  `protobuf:"bytes,6,opt,name=gender,proto3" json:"gender,omitempty"`
+	ProfileImageUrl        string                  `protobuf:"bytes,7,opt,name=profile_image_url,json=profileImageUrl,proto3" json:"profile_image_url,omitempty"`
+	BannerImageUrl         string                  `protobuf:"bytes,8,opt,name=banner_image_url,json=bannerImageUrl,proto3" json:"banner_image_url,omitempty"`
+	DateOfBirth            *timestamppb.Timestamp  `protobuf:"bytes,9,opt,name=date_of_birth,json=dateOfBirth,proto3" json:"date_of_birth,omitempty"`
+	SecurityQuestionData   []*SecurityQuestionData `protobuf:"bytes,10,rep,name=security_question_data,json=securityQuestionData,proto3" json:"security_question_data,omitempty"`
+	SubscribedToNewsletter bool                    `protobuf:"varint,11,opt,name=subscribed_to_newsletter,json=subscribedToNewsletter,proto3" json:"subscribed_to_newsletter,omitempty"`
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
 }
 
 func (x *RegisterUserRequest) Reset() {
@@ -384,6 +393,13 @@ func (x *RegisterUserRequest) GetSecurityQuestionData() []*SecurityQuestionData 
 		return x.SecurityQuestionData
 	}
 	return nil
+}
+
+func (x *RegisterUserRequest) GetSubscribedToNewsletter() bool {
+	if x != nil {
+		return x.SubscribedToNewsletter
+	}
+	return false
 }
 
 type RegisterUserResponse struct {
@@ -522,7 +538,7 @@ var File_proto_user_user_proto protoreflect.FileDescriptor
 
 const file_proto_user_user_proto_rawDesc = "" +
 	"\n" +
-	"\x15proto/user/user.proto\x12\x04user\x1a\x1fgoogle/protobuf/timestamp.proto\"\xde\x05\n" +
+	"\x15proto/user/user.proto\x12\x04user\x1a\x1fgoogle/protobuf/timestamp.proto\"\x98\x06\n" +
 	"\x04User\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1a\n" +
@@ -548,10 +564,11 @@ const file_proto_user_user_proto_rawDesc = "" +
 	"created_at\x18\x12 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
 	"\n" +
 	"updated_at\x18\x13 \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x12>\n" +
-	"\rlast_login_at\x18\x14 \x01(\v2\x1a.google.protobuf.TimestampR\vlastLoginAt\"J\n" +
+	"\rlast_login_at\x18\x14 \x01(\v2\x1a.google.protobuf.TimestampR\vlastLoginAt\x128\n" +
+	"\x18subscribed_to_newsletter\x18\x15 \x01(\bR\x16subscribedToNewsletter\"J\n" +
 	"\x14SecurityQuestionData\x12\x1a\n" +
 	"\bquestion\x18\x01 \x01(\tR\bquestion\x12\x16\n" +
-	"\x06answer\x18\x02 \x01(\tR\x06answer\"\xa2\x03\n" +
+	"\x06answer\x18\x02 \x01(\tR\x06answer\"\xdc\x03\n" +
 	"\x13RegisterUserRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1a\n" +
 	"\busername\x18\x02 \x01(\tR\busername\x12\x14\n" +
@@ -563,7 +580,8 @@ const file_proto_user_user_proto_rawDesc = "" +
 	"\x10banner_image_url\x18\b \x01(\tR\x0ebannerImageUrl\x12>\n" +
 	"\rdate_of_birth\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\vdateOfBirth\x12P\n" +
 	"\x16security_question_data\x18\n" +
-	" \x03(\v2\x1a.user.SecurityQuestionDataR\x14securityQuestionData\"6\n" +
+	" \x03(\v2\x1a.user.SecurityQuestionDataR\x14securityQuestionData\x128\n" +
+	"\x18subscribed_to_newsletter\x18\v \x01(\bR\x16subscribedToNewsletter\"6\n" +
 	"\x14RegisterUserResponse\x12\x1e\n" +
 	"\x04user\x18\x01 \x01(\v2\n" +
 	".user.UserR\x04user\"7\n" +

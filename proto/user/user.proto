@@ -27,6 +27,7 @@ message User {
   google.protobuf.Timestamp created_at = 18;
   google.protobuf.Timestamp updated_at = 19;
   google.protobuf.Timestamp last_login_at = 20;
+  bool subscribed_to_newsletter = 21;
 }
 
 message SecurityQuestionData {
@@ -45,6 +46,7 @@ message RegisterUserRequest {
   string banner_image_url = 8;
   google.protobuf.Timestamp date_of_birth = 9;
   repeated SecurityQuestionData security_question_data = 10;
+  bool subscribed_to_newsletter = 11;
 }
 
 message RegisterUserResponse {

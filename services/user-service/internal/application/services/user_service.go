@@ -2,7 +2,6 @@ package services
 
 import (
 	"errors"
-	"log"
 	"time"
 
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/models"
@@ -34,22 +33,22 @@ func (s *UserService) RegisterUser(
 	profileImage string,
 	bannerImage string,
 	dateOfBirth *time.Time,
+	subscribedToNewsletter bool,
 ) (*models.User, error) {
 	if name == "" || username == "" || email == "" || password == "" ||
 		gender == "" || profileImage == "" || bannerImage == "" {
 		return nil, errors.New("missing required fields")
 	}
 
-	log.Println("Creating a user!")
-
 	user := &models.User{
-		Name:         name,
-		Username:     username,
-		Email:        email,
-		PasswordHash: password,
-		Gender:       gender,
-		ProfileImage: profileImage,
-		BannerImage:  bannerImage,
+		Name:                   name,
+		Username:               username,
+		Email:                  email,
+		PasswordHash:           password,
+		Gender:                 gender,
+		ProfileImage:           profileImage,
+		BannerImage:            bannerImage,
+		SubscribedToNewsletter: subscribedToNewsletter,
 	}
 	if dateOfBirth != nil {
 		user.DateOfBirth = *dateOfBirth

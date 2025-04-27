@@ -45,6 +45,8 @@ definitions:
         type: string
       profile_image_url:
         type: string
+      subscribed_to_newsletter:
+        type: boolean
       updated_at:
         type: string
       username:
@@ -157,6 +159,10 @@ paths:
         in: formData
         name: security_question_data
         type: string
+      - description: Subscribed to newsletter
+        in: formData
+        name: subscribed_to_newsletter
+        type: boolean
       produces:
       - application/json
       responses:
