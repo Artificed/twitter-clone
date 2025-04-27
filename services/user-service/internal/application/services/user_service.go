@@ -7,6 +7,7 @@ import (
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/models"
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/repositories"
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/services"
+	"golang.org/x/crypto/bcrypt"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"gorm.io/gorm"
@@ -40,11 +41,16 @@ func (s *UserService) RegisterUser(
 		return nil, errors.New("missing required fields")
 	}
 
+	encryptedPassword, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+	if err != nil {
+		return nil, err
+	}
+
 	user := &models.User{
 		Name:                   name,
 		Username:               username,
 		Email:                  email,
-		PasswordHash:           password,
+		PasswordHash:           string(encryptedPassword),
 		Gender:                 gender,
 		ProfileImage:           profileImage,
 		BannerImage:            bannerImage,

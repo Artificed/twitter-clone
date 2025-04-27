@@ -42,7 +42,7 @@ func (h *UserHandler) FindUserByUsername(c *gin.Context) {
 	username := c.Param("username")
 
 	if username == "" {
-		c.JSON(http.StatusBadRequest, errors.New("Username field is required!"))
+		c.JSON(http.StatusBadRequest, errors.New("username field is required"))
 		return
 	}
 
@@ -74,11 +74,6 @@ func (h *UserHandler) FindUserByUsername(c *gin.Context) {
 		ID:       userProto.Id,
 		Username: userProto.Username,
 		Password: userProto.PasswordHash,
-	}
-
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, err.Error())
-		return
 	}
 
 	c.JSON(http.StatusOK, userModel)
