@@ -29,6 +29,11 @@ message User {
   google.protobuf.Timestamp last_login_at = 20;
 }
 
+message SecurityQuestionData {
+  string question = 1;
+  string answer = 2;
+}
+
 message RegisterUserRequest {
   string name = 1;
   string username = 2;
@@ -39,6 +44,7 @@ message RegisterUserRequest {
   string profile_image_url = 7;
   string banner_image_url = 8;
   google.protobuf.Timestamp date_of_birth = 9;
+  repeated SecurityQuestionData security_question_data = 10;
 }
 
 message RegisterUserResponse {

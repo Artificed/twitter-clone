@@ -218,24 +218,77 @@ func (x *User) GetLastLoginAt() *timestamppb.Timestamp {
 	return nil
 }
 
+type SecurityQuestionData struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Question      string                 `protobuf:"bytes,1,opt,name=question,proto3" json:"question,omitempty"`
+	Answer        string                 `protobuf:"bytes,2,opt,name=answer,proto3" json:"answer,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SecurityQuestionData) Reset() {
+	*x = SecurityQuestionData{}
+	mi := &file_proto_user_user_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SecurityQuestionData) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SecurityQuestionData) ProtoMessage() {}
+
+func (x *SecurityQuestionData) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_user_user_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SecurityQuestionData.ProtoReflect.Descriptor instead.
+func (*SecurityQuestionData) Descriptor() ([]byte, []int) {
+	return file_proto_user_user_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *SecurityQuestionData) GetQuestion() string {
+	if x != nil {
+		return x.Question
+	}
+	return ""
+}
+
+func (x *SecurityQuestionData) GetAnswer() string {
+	if x != nil {
+		return x.Answer
+	}
+	return ""
+}
+
 type RegisterUserRequest struct {
-	state           protoimpl.MessageState `protogen:"open.v1"`
-	Name            string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	Username        string                 `protobuf:"bytes,2,opt,name=username,proto3" json:"username,omitempty"`
-	Email           string                 `protobuf:"bytes,3,opt,name=email,proto3" json:"email,omitempty"`
-	Password        string                 `protobuf:"bytes,4,opt,name=password,proto3" json:"password,omitempty"`
-	ConfirmPassword string                 `protobuf:"bytes,5,opt,name=confirm_password,json=confirmPassword,proto3" json:"confirm_password,omitempty"`
-	Gender          string                 `protobuf:"bytes,6,opt,name=gender,proto3" json:"gender,omitempty"`
-	ProfileImageUrl string                 `protobuf:"bytes,7,opt,name=profile_image_url,json=profileImageUrl,proto3" json:"profile_image_url,omitempty"`
-	BannerImageUrl  string                 `protobuf:"bytes,8,opt,name=banner_image_url,json=bannerImageUrl,proto3" json:"banner_image_url,omitempty"`
-	DateOfBirth     *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=date_of_birth,json=dateOfBirth,proto3" json:"date_of_birth,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	state                protoimpl.MessageState  `protogen:"open.v1"`
+	Name                 string                  `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Username             string                  `protobuf:"bytes,2,opt,name=username,proto3" json:"username,omitempty"`
+	Email                string                  `protobuf:"bytes,3,opt,name=email,proto3" json:"email,omitempty"`
+	Password             string                  `protobuf:"bytes,4,opt,name=password,proto3" json:"password,omitempty"`
+	ConfirmPassword      string                  `protobuf:"bytes,5,opt,name=confirm_password,json=confirmPassword,proto3" json:"confirm_password,omitempty"`
+	Gender               string                  `protobuf:"bytes,6,opt,name=gender,proto3" json:"gender,omitempty"`
+	ProfileImageUrl      string                  `protobuf:"bytes,7,opt,name=profile_image_url,json=profileImageUrl,proto3" json:"profile_image_url,omitempty"`
+	BannerImageUrl       string                  `protobuf:"bytes,8,opt,name=banner_image_url,json=bannerImageUrl,proto3" json:"banner_image_url,omitempty"`
+	DateOfBirth          *timestamppb.Timestamp  `protobuf:"bytes,9,opt,name=date_of_birth,json=dateOfBirth,proto3" json:"date_of_birth,omitempty"`
+	SecurityQuestionData []*SecurityQuestionData `protobuf:"bytes,10,rep,name=security_question_data,json=securityQuestionData,proto3" json:"security_question_data,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
 }
 
 func (x *RegisterUserRequest) Reset() {
 	*x = RegisterUserRequest{}
-	mi := &file_proto_user_user_proto_msgTypes[1]
+	mi := &file_proto_user_user_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -247,7 +300,7 @@ func (x *RegisterUserRequest) String() string {
 func (*RegisterUserRequest) ProtoMessage() {}
 
 func (x *RegisterUserRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_user_user_proto_msgTypes[1]
+	mi := &file_proto_user_user_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -260,7 +313,7 @@ func (x *RegisterUserRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RegisterUserRequest.ProtoReflect.Descriptor instead.
 func (*RegisterUserRequest) Descriptor() ([]byte, []int) {
-	return file_proto_user_user_proto_rawDescGZIP(), []int{1}
+	return file_proto_user_user_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *RegisterUserRequest) GetName() string {
@@ -326,6 +379,13 @@ func (x *RegisterUserRequest) GetDateOfBirth() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *RegisterUserRequest) GetSecurityQuestionData() []*SecurityQuestionData {
+	if x != nil {
+		return x.SecurityQuestionData
+	}
+	return nil
+}
+
 type RegisterUserResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	User          *User                  `protobuf:"bytes,1,opt,name=user,proto3" json:"user,omitempty"`
@@ -335,7 +395,7 @@ type RegisterUserResponse struct {
 
 func (x *RegisterUserResponse) Reset() {
 	*x = RegisterUserResponse{}
-	mi := &file_proto_user_user_proto_msgTypes[2]
+	mi := &file_proto_user_user_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -347,7 +407,7 @@ func (x *RegisterUserResponse) String() string {
 func (*RegisterUserResponse) ProtoMessage() {}
 
 func (x *RegisterUserResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_user_user_proto_msgTypes[2]
+	mi := &file_proto_user_user_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -360,7 +420,7 @@ func (x *RegisterUserResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RegisterUserResponse.ProtoReflect.Descriptor instead.
 func (*RegisterUserResponse) Descriptor() ([]byte, []int) {
-	return file_proto_user_user_proto_rawDescGZIP(), []int{2}
+	return file_proto_user_user_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *RegisterUserResponse) GetUser() *User {
@@ -379,7 +439,7 @@ type FindUserByUsernameRequest struct {
 
 func (x *FindUserByUsernameRequest) Reset() {
 	*x = FindUserByUsernameRequest{}
-	mi := &file_proto_user_user_proto_msgTypes[3]
+	mi := &file_proto_user_user_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -391,7 +451,7 @@ func (x *FindUserByUsernameRequest) String() string {
 func (*FindUserByUsernameRequest) ProtoMessage() {}
 
 func (x *FindUserByUsernameRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_user_user_proto_msgTypes[3]
+	mi := &file_proto_user_user_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -404,7 +464,7 @@ func (x *FindUserByUsernameRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FindUserByUsernameRequest.ProtoReflect.Descriptor instead.
 func (*FindUserByUsernameRequest) Descriptor() ([]byte, []int) {
-	return file_proto_user_user_proto_rawDescGZIP(), []int{3}
+	return file_proto_user_user_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *FindUserByUsernameRequest) GetUsername() string {
@@ -423,7 +483,7 @@ type FindUserByUsernameResponse struct {
 
 func (x *FindUserByUsernameResponse) Reset() {
 	*x = FindUserByUsernameResponse{}
-	mi := &file_proto_user_user_proto_msgTypes[4]
+	mi := &file_proto_user_user_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -435,7 +495,7 @@ func (x *FindUserByUsernameResponse) String() string {
 func (*FindUserByUsernameResponse) ProtoMessage() {}
 
 func (x *FindUserByUsernameResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_user_user_proto_msgTypes[4]
+	mi := &file_proto_user_user_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -448,7 +508,7 @@ func (x *FindUserByUsernameResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FindUserByUsernameResponse.ProtoReflect.Descriptor instead.
 func (*FindUserByUsernameResponse) Descriptor() ([]byte, []int) {
-	return file_proto_user_user_proto_rawDescGZIP(), []int{4}
+	return file_proto_user_user_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *FindUserByUsernameResponse) GetUser() *User {
@@ -488,7 +548,10 @@ const file_proto_user_user_proto_rawDesc = "" +
 	"created_at\x18\x12 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
 	"\n" +
 	"updated_at\x18\x13 \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x12>\n" +
-	"\rlast_login_at\x18\x14 \x01(\v2\x1a.google.protobuf.TimestampR\vlastLoginAt\"\xd0\x02\n" +
+	"\rlast_login_at\x18\x14 \x01(\v2\x1a.google.protobuf.TimestampR\vlastLoginAt\"J\n" +
+	"\x14SecurityQuestionData\x12\x1a\n" +
+	"\bquestion\x18\x01 \x01(\tR\bquestion\x12\x16\n" +
+	"\x06answer\x18\x02 \x01(\tR\x06answer\"\xa2\x03\n" +
 	"\x13RegisterUserRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1a\n" +
 	"\busername\x18\x02 \x01(\tR\busername\x12\x14\n" +
@@ -498,7 +561,9 @@ const file_proto_user_user_proto_rawDesc = "" +
 	"\x06gender\x18\x06 \x01(\tR\x06gender\x12*\n" +
 	"\x11profile_image_url\x18\a \x01(\tR\x0fprofileImageUrl\x12(\n" +
 	"\x10banner_image_url\x18\b \x01(\tR\x0ebannerImageUrl\x12>\n" +
-	"\rdate_of_birth\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\vdateOfBirth\"6\n" +
+	"\rdate_of_birth\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\vdateOfBirth\x12P\n" +
+	"\x16security_question_data\x18\n" +
+	" \x03(\v2\x1a.user.SecurityQuestionDataR\x14securityQuestionData\"6\n" +
 	"\x14RegisterUserResponse\x12\x1e\n" +
 	"\x04user\x18\x01 \x01(\v2\n" +
 	".user.UserR\x04user\"7\n" +
@@ -523,32 +588,34 @@ func file_proto_user_user_proto_rawDescGZIP() []byte {
 	return file_proto_user_user_proto_rawDescData
 }
 
-var file_proto_user_user_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
+var file_proto_user_user_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
 var file_proto_user_user_proto_goTypes = []any{
 	(*User)(nil),                       // 0: user.User
-	(*RegisterUserRequest)(nil),        // 1: user.RegisterUserRequest
-	(*RegisterUserResponse)(nil),       // 2: user.RegisterUserResponse
-	(*FindUserByUsernameRequest)(nil),  // 3: user.FindUserByUsernameRequest
-	(*FindUserByUsernameResponse)(nil), // 4: user.FindUserByUsernameResponse
-	(*timestamppb.Timestamp)(nil),      // 5: google.protobuf.Timestamp
+	(*SecurityQuestionData)(nil),       // 1: user.SecurityQuestionData
+	(*RegisterUserRequest)(nil),        // 2: user.RegisterUserRequest
+	(*RegisterUserResponse)(nil),       // 3: user.RegisterUserResponse
+	(*FindUserByUsernameRequest)(nil),  // 4: user.FindUserByUsernameRequest
+	(*FindUserByUsernameResponse)(nil), // 5: user.FindUserByUsernameResponse
+	(*timestamppb.Timestamp)(nil),      // 6: google.protobuf.Timestamp
 }
 var file_proto_user_user_proto_depIdxs = []int32{
-	5, // 0: user.User.date_of_birth:type_name -> google.protobuf.Timestamp
-	5, // 1: user.User.created_at:type_name -> google.protobuf.Timestamp
-	5, // 2: user.User.updated_at:type_name -> google.protobuf.Timestamp
-	5, // 3: user.User.last_login_at:type_name -> google.protobuf.Timestamp
-	5, // 4: user.RegisterUserRequest.date_of_birth:type_name -> google.protobuf.Timestamp
-	0, // 5: user.RegisterUserResponse.user:type_name -> user.User
-	0, // 6: user.FindUserByUsernameResponse.user:type_name -> user.User
-	1, // 7: user.UserService.RegisterUser:input_type -> user.RegisterUserRequest
-	3, // 8: user.UserService.FindUserByUsername:input_type -> user.FindUserByUsernameRequest
-	2, // 9: user.UserService.RegisterUser:output_type -> user.RegisterUserResponse
-	4, // 10: user.UserService.FindUserByUsername:output_type -> user.FindUserByUsernameResponse
-	9, // [9:11] is the sub-list for method output_type
-	7, // [7:9] is the sub-list for method input_type
-	7, // [7:7] is the sub-list for extension type_name
-	7, // [7:7] is the sub-list for extension extendee
-	0, // [0:7] is the sub-list for field type_name
+	6,  // 0: user.User.date_of_birth:type_name -> google.protobuf.Timestamp
+	6,  // 1: user.User.created_at:type_name -> google.protobuf.Timestamp
+	6,  // 2: user.User.updated_at:type_name -> google.protobuf.Timestamp
+	6,  // 3: user.User.last_login_at:type_name -> google.protobuf.Timestamp
+	6,  // 4: user.RegisterUserRequest.date_of_birth:type_name -> google.protobuf.Timestamp
+	1,  // 5: user.RegisterUserRequest.security_question_data:type_name -> user.SecurityQuestionData
+	0,  // 6: user.RegisterUserResponse.user:type_name -> user.User
+	0,  // 7: user.FindUserByUsernameResponse.user:type_name -> user.User
+	2,  // 8: user.UserService.RegisterUser:input_type -> user.RegisterUserRequest
+	4,  // 9: user.UserService.FindUserByUsername:input_type -> user.FindUserByUsernameRequest
+	3,  // 10: user.UserService.RegisterUser:output_type -> user.RegisterUserResponse
+	5,  // 11: user.UserService.FindUserByUsername:output_type -> user.FindUserByUsernameResponse
+	10, // [10:12] is the sub-list for method output_type
+	8,  // [8:10] is the sub-list for method input_type
+	8,  // [8:8] is the sub-list for extension type_name
+	8,  // [8:8] is the sub-list for extension extendee
+	0,  // [0:8] is the sub-list for field type_name
 }
 
 func init() { file_proto_user_user_proto_init() }
@@ -562,7 +629,7 @@ func file_proto_user_user_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_user_user_proto_rawDesc), len(file_proto_user_user_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   5,
+			NumMessages:   6,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
