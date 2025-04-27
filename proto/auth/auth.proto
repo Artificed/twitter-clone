@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+option go_package = "github.com/Acad600-TPA/WEB-PL-242/services/auth-service";
+
+message LoginUserRequest {
+  string username = 1;
+  string password = 2;
+}
+
+message LoginUserResponse {
+  string token_string = 1;
+}
+
+service UserService {
+  rpc LoginUser(LoginUserRequest) returns (LoginUserResponse);
+}

@@ -63,6 +63,5 @@ message FindUserByUsernameResponse {
 
 service UserService {
   rpc RegisterUser(RegisterUserRequest) returns (RegisterUserResponse);
-
   rpc FindUserByUsername(FindUserByUsernameRequest) returns (FindUserByUsernameResponse);
 }
