@@ -9,6 +9,47 @@ definitions:
       username:
         type: string
     type: object
+  userdto.RegisterUserResponse:
+    properties:
+      banner_image_url:
+        type: string
+      bio:
+        type: string
+      created_at:
+        type: string
+      date_of_birth:
+        type: string
+      email:
+        type: string
+      gender:
+        type: string
+      id:
+        type: string
+      is_active:
+        type: boolean
+      is_admin:
+        type: boolean
+      is_banned:
+        type: boolean
+      is_private:
+        type: boolean
+      is_verified:
+        type: boolean
+      last_login_at:
+        type: string
+      name:
+        type: string
+      pinned_reply_id:
+        type: string
+      pinned_thread_id:
+        type: string
+      profile_image_url:
+        type: string
+      updated_at:
+        type: string
+      username:
+        type: string
+    type: object
 host: localhost:8080
 info:
   contact: {}
@@ -60,6 +101,82 @@ paths:
               type: string
             type: object
       summary: Find user by username
+      tags:
+      - users
+  /register:
+    post:
+      consumes:
+      - multipart/form-data
+      description: Register a new user (with optional profile/banner images)
+      parameters:
+      - description: Name
+        in: formData
+        name: name
+        required: true
+        type: string
+      - description: Username
+        in: formData
+        name: username
+        required: true
+        type: string
+      - description: Email
+        in: formData
+        name: email
+        required: true
+        type: string
+      - description: Password
+        in: formData
+        name: password
+        required: true
+        type: string
+      - description: Confirm Password
+        in: formData
+        name: confirm_password
+        required: true
+        type: string
+      - description: Gender
+        in: formData
+        name: gender
+        type: string
+      - description: Profile Image
+        in: formData
+        name: profile_image
+        type: file
+      - description: Banner Image
+        in: formData
+        name: banner_image
+        type: file
+      - description: Date of Birth
+        format: date
+        in: formData
+        name: date_of_birth
+        type: string
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/userdto.RegisterUserResponse'
+        "400":
+          description: Validation error or gRPC InvalidArgument message
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "503":
+          description: User service unavailable
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Register a new user
       tags:
       - users
 schemes:
