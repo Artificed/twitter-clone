@@ -14,6 +14,18 @@ definitions:
       refresh_token:
         type: string
     type: object
+  authdto.RefreshTokenRequest:
+    properties:
+      refresh_token:
+        type: string
+    type: object
+  authdto.RefreshTokenResponse:
+    properties:
+      access_token:
+        type: string
+      refresh_token:
+        type: string
+    type: object
   userdto.FindUserByIdResponse:
     properties:
       id:
@@ -217,6 +229,52 @@ paths:
               type: string
             type: object
       summary: Login user
+      tags:
+      - auth
+  /refresh:
+    post:
+      consumes:
+      - application/json
+      description: Refresh access token using a valid refresh token
+      parameters:
+      - description: Refresh Token
+        in: body
+        name: refreshRequest
+        required: true
+        schema:
+          $ref: '#/definitions/authdto.RefreshTokenRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/authdto.RefreshTokenResponse'
+        "400":
+          description: 'error": "Invalid request body'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: 'error": "Invalid refresh token'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 'error": "Internal server error'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "503":
+          description: 'error": "Auth service unavailable'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Refresh token
       tags:
       - auth
   /register:
