@@ -15,27 +15,39 @@ type customClaims struct {
 	IsAdmin bool `json:"isadmin"`
 }
 
-func CreateToken(userId string, isAdmin bool) (*string, error) {
-	claims := customClaims{
+func CreateToken(userId string, isAdmin bool) (*string, *string, error) {
+	accessClaims := customClaims{
 		RegisteredClaims: jwt.RegisteredClaims{
 			Issuer:    "auth-service",
 			Subject:   userId,
 			IssuedAt:  jwt.NewNumericDate(time.Now()),
-			ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Hour * 24)),
+			ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Minute * 5)),
 		},
 		IsAdmin: isAdmin,
 	}
-	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
+	accessTokenJwt := jwt.NewWithClaims(jwt.SigningMethodHS256, accessClaims)
 
-	tokenString, err := token.SignedString(secretKey)
+	accessToken, err := accessTokenJwt.SignedString(secretKey)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 
-	return &tokenString, nil
+	refreshClaims := jwt.RegisteredClaims{
+		Issuer:    "auth-service-refresh",
+		Subject:   userId,
+		IssuedAt:  jwt.NewNumericDate(time.Now()),
+		ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Hour * 24 * 30)),
+	}
+	refreshTokenJWT := jwt.NewWithClaims(jwt.SigningMethodHS256, refreshClaims)
+	refreshToken, err := refreshTokenJWT.SignedString(secretKey)
+	if err != nil {
+		return nil, nil, err
+	}
+
+	return &accessToken, &refreshToken, nil
 }
 
-func ParseToken(tokenString string) (string, bool, error) {
+func ParseJwtToken(tokenString string) (string, bool, error) {
 	token, err := jwt.ParseWithClaims(tokenString, &customClaims{}, func(token *jwt.Token) (interface{}, error) {
 		return secretKey, nil
 	})
@@ -48,4 +60,19 @@ func ParseToken(tokenString string) (string, bool, error) {
 	}
 
 	return "", false, errors.New("invalid token")
+}
+
+func ParseRefreshToken(tokenString string) (string, error) {
+	token, err := jwt.ParseWithClaims(tokenString, &jwt.RegisteredClaims{}, func(token *jwt.Token) (interface{}, error) {
+		return secretKey, nil
+	})
+	if err != nil {
+		return "", err
+	}
+
+	if claims, ok := token.Claims.(*jwt.RegisteredClaims); ok && token.Valid {
+		return claims.Subject, nil
+	}
+
+	return "", errors.New("invalid refresh token")
 }

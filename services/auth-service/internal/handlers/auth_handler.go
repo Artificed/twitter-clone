@@ -16,10 +16,10 @@ func NewUserHandler() *loginHandler {
 }
 
 func (s *loginHandler) LoginUser(ctx context.Context, req *pb.LoginUserRequest) (*pb.LoginUserResponse, error) {
-	token, err := services.Login(req.Username, req.Password)
+	accessToken, refreshToken, err := services.Login(req.Username, req.Password)
 	if err != nil {
 		return nil, err
 	}
 
-	return &pb.LoginUserResponse{TokenString: *token}, nil
+	return &pb.LoginUserResponse{AccessToken: *accessToken, RefreshToken: *refreshToken}, nil
 }

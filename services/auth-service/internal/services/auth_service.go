@@ -9,30 +9,30 @@ import (
 	"github.com/Acad600-TPA/WEB-PL-242/services/auth-service/pkg/utils"
 )
 
-func Login(username, password string) (*string, error) {
+func Login(username, password string) (*string, *string, error) {
 	userClient, conn, err := client.NewUserServiceClient()
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	defer conn.Close()
 
 	req := &pb.FindUserByUsernameRequest{Username: username}
 	res, err := userClient.FindUserByUsername(context.Background(), req)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 
 	user := res.GetUser()
 	authenticated := utils.VerifyPassword(user.PasswordHash, password)
 
 	if !authenticated {
-		return nil, errors.New("Incorrect password!")
+		return nil, nil, errors.New("Incorrect password!")
 	}
 
-	tokenString, err := utils.CreateToken(user.Id, user.IsAdmin)
+	accessToken, refreshToken, err := utils.CreateToken(user.Id, user.IsAdmin)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 
-	return tokenString, nil
+	return accessToken, refreshToken, nil
 }
