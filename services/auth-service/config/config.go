@@ -5,7 +5,8 @@ import (
 )
 
 type Config struct {
-	GRPCPort string
+	UserServerGRPCPort string
+	GRPCPort           string
 }
 
 var config *Config
@@ -26,7 +27,8 @@ func GetInstance() *Config {
 	}
 
 	config = &Config{
-		GRPCPort: getEnv("GRPC_PORT"),
+		UserServerGRPCPort: getEnv("USER_SERVER_GRPC_PORT"),
+		GRPCPort:           getEnv("GRPC_PORT"),
 	}
 
 	return config
