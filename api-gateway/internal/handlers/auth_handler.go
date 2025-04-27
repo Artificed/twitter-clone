@@ -26,7 +26,7 @@ func NewAuthHandler(authClient auth.Client) *AuthHandler {
 // @Accept json
 // @Produce json
 // @Param user body authdto.LoginUserRequest true "Login Credentials"
-// @Success 200 {object} map[string]string "token"
+// @Success 200 {object} authdto.LoginUserResponse
 // @Failure 400 {object} map[string]string "error": "Invalid request body"
 // @Failure 401 {object} map[string]string "error": "Invalid credentials"
 // @Failure 500 {object} map[string]string "error": "Internal server error"
@@ -50,7 +50,10 @@ func (a *AuthHandler) LoginUser(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{
-		"token": resp.TokenString,
-	})
+	loginResponse := authdto.LoginUserResponse{
+		AccessToken:  resp.AccessToken,
+		RefreshToken: resp.RefreshToken,
+	}
+
+	c.JSON(http.StatusOK, loginResponse)
 }
