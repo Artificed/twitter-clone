@@ -7,6 +7,13 @@ definitions:
       username:
         type: string
     type: object
+  authdto.LoginUserResponse:
+    properties:
+      accessToken:
+        type: string
+      refreshToken:
+        type: string
+    type: object
   userdto.FindUserByUsernameResponse:
     properties:
       id:
@@ -128,11 +135,9 @@ paths:
       - application/json
       responses:
         "200":
-          description: token
+          description: OK
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/authdto.LoginUserResponse'
         "400":
           description: 'error": "Invalid request body'
           schema:
