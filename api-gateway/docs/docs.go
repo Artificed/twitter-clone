@@ -85,7 +85,7 @@ const docTemplate = `{
         },
         "/register": {
             "post": {
-                "description": "Register a new user (with optional profile/banner images)",
+                "description": "Register a new user (profile and banner images are required)",
                 "consumes": [
                     "multipart/form-data"
                 ],
@@ -142,19 +142,27 @@ const docTemplate = `{
                         "type": "file",
                         "description": "Profile Image",
                         "name": "profile_image",
-                        "in": "formData"
+                        "in": "formData",
+                        "required": true
                     },
                     {
                         "type": "file",
                         "description": "Banner Image",
                         "name": "banner_image",
-                        "in": "formData"
+                        "in": "formData",
+                        "required": true
                     },
                     {
                         "type": "string",
                         "format": "date",
                         "description": "Date of Birth",
                         "name": "date_of_birth",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Security Questions and Answers as JSON array. Example: [{\\",
+                        "name": "security_question_data",
                         "in": "formData"
                     }
                 ],

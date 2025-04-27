@@ -107,7 +107,7 @@ paths:
     post:
       consumes:
       - multipart/form-data
-      description: Register a new user (with optional profile/banner images)
+      description: Register a new user (profile and banner images are required)
       parameters:
       - description: Name
         in: formData
@@ -141,15 +141,21 @@ paths:
       - description: Profile Image
         in: formData
         name: profile_image
+        required: true
         type: file
       - description: Banner Image
         in: formData
         name: banner_image
+        required: true
         type: file
       - description: Date of Birth
         format: date
         in: formData
         name: date_of_birth
+        type: string
+      - description: 'Security Questions and Answers as JSON array. Example: [{\'
+        in: formData
+        name: security_question_data
         type: string
       produces:
       - application/json
