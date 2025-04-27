@@ -1,0 +1,22 @@
+package auth
+
+import (
+	"context"
+
+	pb "github.com/Acad600-TPA/WEB-PL-242/proto/auth"
+	"google.golang.org/grpc"
+)
+
+type grpcClient struct {
+	authServiceClient pb.AuthServiceClient
+}
+
+func NewAuthGRPCClient(conn *grpc.ClientConn) Client {
+	return &grpcClient{
+		authServiceClient: pb.NewAuthServiceClient(conn),
+	}
+}
+
+func (c *grpcClient) LoginUser(ctx context.Context, req *pb.LoginUserRequest) (*pb.LoginUserResponse, error) {
+	return c.authServiceClient.LoginUser(ctx, req)
+}

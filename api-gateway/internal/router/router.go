@@ -11,7 +11,7 @@ import (
 	ginSwagger "github.com/swaggo/gin-swagger"
 )
 
-func NewRouter(userHandler *handlers.UserHandler) *gin.Engine {
+func NewRouter(userHandler *handlers.UserHandler, authHandler *handlers.AuthHandler) *gin.Engine {
 	router := gin.Default()
 
 	conf := config.GetInstance()
@@ -25,6 +25,7 @@ func NewRouter(userHandler *handlers.UserHandler) *gin.Engine {
 	router.Use(corsConfig)
 	router.GET("/find-user/:username", userHandler.FindUserByUsername)
 	router.POST("/register", userHandler.RegisterUser)
+	router.POST("/login", authHandler.LoginUser)
 
 	docs.SwaggerInfo.Title = "API Gateway"
 	docs.SwaggerInfo.Description = "API Gateway for WEB-PL-242"

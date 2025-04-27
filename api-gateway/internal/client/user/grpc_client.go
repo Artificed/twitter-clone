@@ -14,7 +14,7 @@ type grpcClient struct {
 	userServiceClient pb.UserServiceClient
 }
 
-func NewGRPCClient(conn *grpc.ClientConn) Client {
+func NewUserGRPCClient(conn *grpc.ClientConn) Client {
 	return &grpcClient{
 		userServiceClient: pb.NewUserServiceClient(conn),
 	}
@@ -35,10 +35,11 @@ func (c *grpcClient) FindUserByUsername(ctx context.Context, req *pb.FindUserByU
 }
 
 func (c *grpcClient) RegisterUser(ctx context.Context, req *pb.RegisterUserRequest) (*pb.RegisterUserResponse, error) {
-    res, err := c.userServiceClient.RegisterUser(ctx, req)
-    if err != nil {
-        fmt.Printf("gRPC Client: RegisterUser failed: %v\n", err)
-        return nil, err
-    }
-    return res, nil
+	res, err := c.userServiceClient.RegisterUser(ctx, req)
+	if err != nil {
+		fmt.Printf("gRPC Client: RegisterUser failed: %v\n", err)
+		return nil, err
+	}
+	return res, nil
 }
+

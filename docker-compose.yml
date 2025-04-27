@@ -72,6 +72,7 @@ services:
       SUPABASE_URL: ${SUPABASE_URL}
       SUPABASE_KEY: ${SUPABASE_KEY}
       SUPABASE_BUCKET: ${SUPABASE_BUCKET}
+      AUTH_SERVICE_GRPC_ADDRESS: ${AUTH_SERVICE_GRPC_ADDRESS}
     depends_on:
       - user-service
 

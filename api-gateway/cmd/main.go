@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/config"
+	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/client/auth"
 	userclient "github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/client/user"
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/handlers"
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/router"
@@ -38,11 +39,20 @@ func main() {
 	defer userConn.Close()
 	log.Println("Connected to User Service.")
 
-	userGrpcClient := userclient.NewGRPCClient(userConn)
+	userGrpcClient := userclient.NewUserGRPCClient(userConn)
 	userHttpHandler := handlers.NewUserHandler(userGrpcClient)
+
+	authConn, err := grpc.NewClient(
+		cfg.AuthServiceAddress,
+		grpc.WithTransportCredentials(insecure.NewCredentials()),
+	)
+
+	authGrpcClient := auth.NewAuthGRPCClient(authConn)
+	authHttpHandler := handlers.NewAuthHandler(authGrpcClient)
 
 	httpRouter := router.NewRouter(
 		userHttpHandler,
+		authHttpHandler,
 	)
 
 	serverAddr := fmt.Sprintf(":%s", cfg.GatewayHttpPort)

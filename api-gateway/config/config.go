@@ -7,6 +7,7 @@ import (
 type Config struct {
 	GatewayHttpPort    string
 	UserServiceAddress string
+	AuthServiceAddress string
 	FrontendUrl        string
 
 	SupabaseUrl    string
@@ -34,6 +35,7 @@ func GetInstance() *Config {
 	config = &Config{
 		FrontendUrl:        getEnv("FRONTEND_URL"),
 		UserServiceAddress: getEnv("USER_SERVICE_GRPC_ADDRESS"),
+		AuthServiceAddress: getEnv("AUTH_SERVICE_GRPC_ADDRESS"),
 		GatewayHttpPort:    getEnv("GATEWAY_HTTP_PORT"),
 		SupabaseUrl:        getEnv("SUPABASE_URL"),
 		SupabaseKey:        getEnv("SUPABASE_KEY"),

@@ -16,12 +16,12 @@ import (
 )
 
 type UserHandler struct {
-	UserClient user.Client
+	userClient user.Client
 }
 
 func NewUserHandler(userClient user.Client) *UserHandler {
 	return &UserHandler{
-		UserClient: userClient,
+		userClient: userClient,
 	}
 }
 
@@ -50,7 +50,7 @@ func (h *UserHandler) FindUserByUsername(c *gin.Context) {
 		Username: username,
 	}
 
-	userProto, err := h.UserClient.FindUserByUsername(c.Request.Context(), grpcRequest)
+	userProto, err := h.userClient.FindUserByUsername(c.Request.Context(), grpcRequest)
 	if err != nil {
 		st, ok := status.FromError(err)
 		if ok {
@@ -112,7 +112,6 @@ func (h *UserHandler) RegisterUser(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
-	// Use req as your parsed RegisterUserRequest
 
 	var profileImageUrl, bannerImageUrl string
 
@@ -159,7 +158,7 @@ func (h *UserHandler) RegisterUser(c *gin.Context) {
 		grpcReq.DateOfBirth = timestamppb.New(req.DateOfBirth)
 	}
 
-	res, err := h.UserClient.RegisterUser(c.Request.Context(), grpcReq)
+	res, err := h.userClient.RegisterUser(c.Request.Context(), grpcReq)
 	if err != nil {
 		st, ok := status.FromError(err)
 		if ok {
