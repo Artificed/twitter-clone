@@ -19,6 +19,19 @@ func NewAuthHandler(authClient auth.Client) *AuthHandler {
 	}
 }
 
+// LoginUser godoc
+// @Summary Login user
+// @Description Authenticate a user and get a JWT token
+// @Tags auth
+// @Accept json
+// @Produce json
+// @Param user body authdto.LoginUserRequest true "Login Credentials"
+// @Success 200 {object} map[string]string "token"
+// @Failure 400 {object} map[string]string "error": "Invalid request body"
+// @Failure 401 {object} map[string]string "error": "Invalid credentials"
+// @Failure 500 {object} map[string]string "error": "Internal server error"
+// @Failure 503 {object} map[string]string "error": "Auth service unavailable"
+// @Router /login [post]
 func (a *AuthHandler) LoginUser(c *gin.Context) {
 	var loginData authdto.LoginUserRequest
 	if err := c.BindJSON(&loginData); err != nil {
