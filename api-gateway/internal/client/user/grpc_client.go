@@ -43,3 +43,16 @@ func (c *grpcClient) RegisterUser(ctx context.Context, req *pb.RegisterUserReque
 	return res, nil
 }
 
+func (c *grpcClient) FindUserById(ctx context.Context, req *pb.FindUserByIdRequest) (*pb.User, error) {
+	res, err := c.userServiceClient.FindUserById(ctx, req)
+	if err != nil {
+		fmt.Printf("gRPC Client: FindUserById failed: %v\n", err)
+		return nil, err
+	}
+
+	if res == nil || res.User == nil {
+		return nil, status.Errorf(codes.NotFound, "gRPC returned nil user for ID %s", req.Id)
+	}
+
+	return res.User, nil
+}

@@ -58,3 +58,25 @@ func (c *userRepositoryCache) FindUserByUsername(username string) (*models.User,
 	c.redis.Set(ctx, cacheKey, data, 24*time.Hour)
 	return user, nil
 }
+
+func (c *userRepositoryCache) FindUserById(id string) (*models.User, error) {
+	ctx := context.Background()
+	cacheKey := fmt.Sprintf("user:id:%s", id)
+
+	value, err := c.redis.Get(ctx, cacheKey).Result()
+	if err == nil {
+		var user models.User
+		if json.Unmarshal([]byte(value), &user) == nil {
+			return &user, nil
+		}
+	}
+
+	user, err := c.userRepository.FindUserById(id)
+	if err != nil {
+		return nil, err
+	}
+
+	data, _ := json.Marshal(user)
+	c.redis.Set(ctx, cacheKey, data, 24*time.Hour)
+	return user, nil
+}

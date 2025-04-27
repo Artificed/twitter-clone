@@ -36,6 +36,18 @@ func (r *userRepository) FindUserByUsername(username string) (*models.User, erro
 	return user, nil
 }
 
+func (r *userRepository) FindUserById(id string) (*models.User, error) {
+	var user *models.User
+
+	result := r.db.Where("id = ?", id).First(&user)
+
+	if result.Error != nil {
+		return nil, result.Error
+	}
+
+	return user, nil
+}
+
 // func (r *userRepository) GetUsers() ([]*models.User, error) {
 // 	var users []*models.User
 //
@@ -46,16 +58,4 @@ func (r *userRepository) FindUserByUsername(username string) (*models.User, erro
 // 	}
 //
 // 	return users, nil
-// }
-
-// func (r *userRepository) FindUserById(id string) (*models.User, error) {
-// 	var user *models.User
-//
-// 	result := r.db.Where("id = ?", id).First(&user)
-//
-// 	if result.Error != nil {
-// 		return nil, result.Error
-// 	}
-//
-// 	return user, nil
 // }

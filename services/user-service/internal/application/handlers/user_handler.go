@@ -38,6 +38,21 @@ func (s *userHandler) FindUserByUsername(ctx context.Context, req *pb.FindUserBy
 	return &pb.FindUserByUsernameResponse{User: pbUser}, nil
 }
 
+func (s *userHandler) FindUserById(ctx context.Context, req *pb.FindUserByIdRequest) (*pb.FindUserByIdResponse, error) {
+	user, err := s.userService.FindUserById(req.Id)
+	if err != nil {
+		return nil, err
+	}
+
+	pbUser := &pb.User{
+		Id:           user.ID.String(),
+		Username:     user.Username,
+		PasswordHash: user.PasswordHash,
+	}
+
+	return &pb.FindUserByIdResponse{User: pbUser}, nil
+}
+
 func (s *userHandler) RegisterUser(ctx context.Context, req *pb.RegisterUserRequest) (*pb.RegisterUserResponse, error) {
 	var dateOfBirth *time.Time
 	t := req.DateOfBirth.AsTime()

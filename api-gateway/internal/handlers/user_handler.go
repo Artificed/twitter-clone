@@ -79,6 +79,60 @@ func (h *UserHandler) FindUserByUsername(c *gin.Context) {
 	c.JSON(http.StatusOK, userModel)
 }
 
+// FindUserById godoc
+// @Summary Find a user by ID
+// @Description Find a user by their unique ID
+// @Tags users
+// @Accept json
+// @Produce json
+// @Param id path string true "User ID"
+// @Success 200 {object} userdto.FindUserByIdResponse
+// @Failure 400 {object} map[string]string "error": "ID field is required!" or gRPC InvalidArgument message
+// @Failure 404 {object} map[string]string "error": "User not found"
+// @Failure 500 {object} map[string]string "error": "Internal server error"
+// @Failure 503 {object} map[string]string "error": "User service unavailable"
+// @Router /find-user-by-id/{id} [get]
+func (h *UserHandler) FindUserById(c *gin.Context) {
+	id := c.Param("id")
+
+	if id == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "ID field is required"})
+		return
+	}
+
+	grpcRequest := &pb.FindUserByIdRequest{
+		Id: id,
+	}
+
+	userProto, err := h.userClient.FindUserById(c.Request.Context(), grpcRequest)
+	if err != nil {
+		st, ok := status.FromError(err)
+		if ok {
+			switch st.Code() {
+			case codes.NotFound:
+				c.JSON(http.StatusNotFound, gin.H{"error": "User not found"})
+			case codes.InvalidArgument:
+				c.JSON(http.StatusBadRequest, gin.H{"error": st.Message()})
+			case codes.Unavailable:
+				c.JSON(http.StatusServiceUnavailable, gin.H{"error": "User service is temporarily unavailable"})
+			default:
+				c.JSON(http.StatusInternalServerError, gin.H{"error": "An unexpected error occurred communicating with the user service"})
+			}
+		} else {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "An internal server error occurred"})
+		}
+		return
+	}
+
+	userModel := userdto.FindUserByIdResponse{
+		ID:       userProto.Id,
+		Username: userProto.Username,
+		Password: userProto.PasswordHash,
+	}
+
+	c.JSON(http.StatusOK, userModel)
+}
+
 // RegisterUser godoc
 // @Summary Register a new user
 // @Description Register a new user (profile and banner images are required)

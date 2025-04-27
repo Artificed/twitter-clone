@@ -9,4 +9,5 @@ import (
 type Client interface {
 	RegisterUser(ctx context.Context, req *pb.RegisterUserRequest) (*pb.RegisterUserResponse, error)
 	FindUserByUsername(ctx context.Context, req *pb.FindUserByUsernameRequest) (*pb.User, error)
+	FindUserById(ctx context.Context, req *pb.FindUserByIdRequest) (*pb.User, error)
 }

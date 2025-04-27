@@ -8,6 +8,12 @@ type FindUserByUsernameResponse struct {
 	Password string `json:"password"`
 }
 
+type FindUserByIdResponse struct {
+	ID       string `json:"id" gorm:"primary_key;"`
+	Username string `json:"username"`
+	Password string `json:"password"`
+}
+
 type RegisterUserResponse struct {
 	ID                     string    `json:"id"`
 	Name                   string    `json:"name"`

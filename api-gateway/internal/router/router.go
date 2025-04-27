@@ -23,7 +23,8 @@ func NewRouter(userHandler *handlers.UserHandler, authHandler *handlers.AuthHand
 	})
 
 	router.Use(corsConfig)
-	router.GET("/find-user/:username", userHandler.FindUserByUsername)
+	router.GET("/find-user-by-username/:username", userHandler.FindUserByUsername)
+	router.GET("/find-user-by-id/:id", userHandler.FindUserById)
 	router.POST("/register", userHandler.RegisterUser)
 	router.POST("/login", authHandler.LoginUser)
 
