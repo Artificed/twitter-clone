@@ -27,6 +27,7 @@ func NewRouter(userHandler *handlers.UserHandler, authHandler *handlers.AuthHand
 	router.GET("/find-user-by-id/:id", userHandler.FindUserById)
 	router.POST("/register", userHandler.RegisterUser)
 	router.POST("/login", authHandler.LoginUser)
+	router.POST("/refresh", authHandler.RefreshToken)
 
 	docs.SwaggerInfo.Title = "API Gateway"
 	docs.SwaggerInfo.Description = "API Gateway for WEB-PL-242"

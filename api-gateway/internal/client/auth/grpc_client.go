@@ -20,3 +20,7 @@ func NewAuthGRPCClient(conn *grpc.ClientConn) Client {
 func (c *grpcClient) LoginUser(ctx context.Context, req *pb.LoginUserRequest) (*pb.LoginUserResponse, error) {
 	return c.authServiceClient.LoginUser(ctx, req)
 }
+
+func (c *grpcClient) RefreshToken(ctx context.Context, req *pb.RefreshTokenRequest) (*pb.RefreshTokenResponse, error) {
+	return c.authServiceClient.RefreshToken(ctx, req)
+}

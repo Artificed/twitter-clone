@@ -57,3 +57,41 @@ func (a *AuthHandler) LoginUser(c *gin.Context) {
 
 	c.JSON(http.StatusOK, loginResponse)
 }
+
+// RefreshToken godoc
+// @Summary Refresh token
+// @Description Refresh access token using a valid refresh token
+// @Tags auth
+// @Accept json
+// @Produce json
+// @Param refreshRequest body authdto.RefreshTokenRequest true "Refresh Token"
+// @Success 200 {object} authdto.RefreshTokenResponse
+// @Failure 400 {object} map[string]string "error": "Invalid request body"
+// @Failure 401 {object} map[string]string "error": "Invalid refresh token"
+// @Failure 500 {object} map[string]string "error": "Internal server error"
+// @Failure 503 {object} map[string]string "error": "Auth service unavailable"
+// @Router /refresh [post]
+func (a *AuthHandler) RefreshToken(c *gin.Context) {
+	var refreshData authdto.RefreshTokenRequest
+	if err := c.BindJSON(&refreshData); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	grpcRequest := &pb.RefreshTokenRequest{
+		RefreshToken: refreshData.RefreshToken,
+	}
+
+	resp, err := a.authClient.RefreshToken(c.Request.Context(), grpcRequest)
+	if err != nil {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": err.Error()})
+		return
+	}
+
+	refreshResponse := authdto.RefreshTokenResponse{
+		AccessToken:  resp.AccessToken,
+		RefreshToken: resp.RefreshToken,
+	}
+
+	c.JSON(http.StatusOK, refreshResponse)
+}

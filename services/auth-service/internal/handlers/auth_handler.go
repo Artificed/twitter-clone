@@ -23,3 +23,12 @@ func (s *loginHandler) LoginUser(ctx context.Context, req *pb.LoginUserRequest) 
 
 	return &pb.LoginUserResponse{AccessToken: *accessToken, RefreshToken: *refreshToken}, nil
 }
+
+func (s *loginHandler) RefreshToken(ctx context.Context, req *pb.RefreshTokenRequest) (*pb.RefreshTokenResponse, error) {
+	accessToken, refreshToken, err := services.RefreshToken(req.RefreshToken)
+	if err != nil {
+		return nil, err
+	}
+
+	return &pb.RefreshTokenResponse{AccessToken: *accessToken, RefreshToken: *refreshToken}, nil
+}
