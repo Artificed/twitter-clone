@@ -33,7 +33,7 @@ func (a *AuthHandler) LoginUser(c *gin.Context) {
 
 	resp, err := a.authClient.LoginUser(c.Request.Context(), grpcRequest)
 	if err != nil {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid credentials"})
+		c.JSON(http.StatusUnauthorized, gin.H{"error": err.Error()})
 		return
 	}
 

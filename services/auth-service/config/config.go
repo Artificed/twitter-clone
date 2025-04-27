@@ -6,6 +6,7 @@ import (
 
 type Config struct {
 	UserServerGRPCPort string
+	UserServiceAddress string
 	GRPCPort           string
 	JwtSecretKey       string
 }
@@ -29,6 +30,7 @@ func GetInstance() *Config {
 
 	config = &Config{
 		UserServerGRPCPort: getEnv("USER_SERVER_GRPC_PORT"),
+		UserServiceAddress: getEnv("USER_SERVICE_ADDRESS"),
 		GRPCPort:           getEnv("GRPC_PORT"),
 		JwtSecretKey:       getEnv("JWT_SECRET_KEY"),
 	}

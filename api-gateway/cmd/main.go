@@ -42,10 +42,16 @@ func main() {
 	userGrpcClient := userclient.NewUserGRPCClient(userConn)
 	userHttpHandler := handlers.NewUserHandler(userGrpcClient)
 
+	log.Printf("Attempting to connect to Auth Service at %s", cfg.AuthServiceAddress)
 	authConn, err := grpc.NewClient(
 		cfg.AuthServiceAddress,
 		grpc.WithTransportCredentials(insecure.NewCredentials()),
 	)
+	if err != nil {
+		log.Fatalf("CRITICAL: Failed to connect to auth service: %v", err)
+	}
+	defer authConn.Close()
+	log.Println("Connected to Auth Service.")
 
 	authGrpcClient := auth.NewAuthGRPCClient(authConn)
 	authHttpHandler := handlers.NewAuthHandler(authGrpcClient)
