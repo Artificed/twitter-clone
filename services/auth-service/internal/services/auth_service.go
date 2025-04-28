@@ -82,5 +82,10 @@ func GetOtp(email, recaptchaToken string) (bool, error) {
 		return false, errors.New("invalid reCAPTCHA token")
 	}
 
+	_, err = sendVerificationCode(email)
+	if err != nil {
+		return false, err
+	}
+
 	return true, nil
 }

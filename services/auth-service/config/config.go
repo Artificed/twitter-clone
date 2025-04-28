@@ -9,6 +9,8 @@ type Config struct {
 	UserServiceAddress string
 	GRPCPort           string
 	JwtSecretKey       string
+	RedisHost          string
+	RedisPort          string
 }
 
 var config *Config
@@ -33,6 +35,8 @@ func GetInstance() *Config {
 		UserServiceAddress: getEnv("USER_SERVICE_ADDRESS"),
 		GRPCPort:           getEnv("GRPC_PORT"),
 		JwtSecretKey:       getEnv("JWT_SECRET_KEY"),
+		RedisHost:          getEnv("REDIS_HOST"),
+		RedisPort:          getEnv("REDIS_PORT"),
 	}
 
 	return config
