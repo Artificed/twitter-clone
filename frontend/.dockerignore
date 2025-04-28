@@ -1,0 +1,32 @@
+node_modules
+.git
+.gitignore
+dist
+build
+*.log
+npm-debug.log
+yarn-error.log
+.DS_Store
+.env
+.vscode
+coverage
+*.tsbuildinfo
+*.swp
+*.swo
+.idea
+*.local
+*.cache
+*.lock-wscript
+*.tgz
+
+# Svelte/Vite specific
+.svelte-kit
+.svelte
+.svelte-kit-output
+
+# macOS
+Icon?
+
+# Docker
+Dockerfile
+docker-compose.yml
