@@ -37,6 +37,7 @@ const registerWithObject = async (
     "subscribed_to_newsletter",
     data.subscribed_to_newsletter.toString(),
   );
+  formData.append("verification_code", data.verification_code);
 
   formData.append(
     "security_question_data",

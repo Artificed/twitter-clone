@@ -227,43 +227,61 @@
   }
 
   async function handleStep2Submit(event: SubmitEvent) {
-    event.preventDefault(); // Manually prevent default
+    event.preventDefault();
     formError = null;
     if (!validateStep2()) {
       return;
     }
 
+    // Check if profile picture and banner are selected
+    if (!profilePicture) {
+      formError = "Profile picture is required.";
+      return;
+    }
+
+    if (!banner) {
+      formError = "Banner image is required.";
+      return;
+    }
+
     isLoading = true;
     try {
-      // --- Placeholder for API Call (Step 2) ---
-      console.log(
-        "Submitting Verification Code:",
-        verificationCode,
-        "for email:",
-        email,
-      );
-      // Replace with actual API call:
-      // await api.auth.verifyCode({ email, code: verificationCode });
+      // Create FormData directly
+      const formData = new FormData();
+      formData.append("name", name);
+      formData.append("username", username);
+      formData.append("email", email);
+      formData.append("password", password);
+      formData.append("confirm_password", confirmPassword);
+      formData.append("gender", gender);
+      formData.append("date_of_birth", dob);
+      formData.append("subscribed_to_newsletter", subscribeNewsletter.toString());
+      formData.append("verification_code", verificationCode);
+      formData.append("security_question_data", JSON.stringify(securityQuestions));
+      
+      // Add the image files
+      formData.append("profile_image", profilePicture);
+      formData.append("banner_image", banner);
 
-      // Simulate API call success
-      await new Promise((resolve) => setTimeout(resolve, 1000));
+      // Use register instead of registerWithObject to handle the form data with files
+      const response = await authService.register(formData);
+      
+      console.log("Registration response:", response);
 
-      // --- Placeholder: Assume API activates account and sends success email ---
-      console.log("Account verification successful for:", email);
-      alert(
-        "Registration successful! Check your email. Redirecting to login...",
-      ); // Replace with a proper toast notification
-      // TODO: Replace with your client-side routing logic to redirect to the login page
-      window.location.href = "/auth/login"; // Basic redirect, replace if using a router library
-    } catch (error: any) {
-      console.error("Verification Error:", error);
-      if (error.response?.data?.message) {
-        formError = error.response.data.message; // e.g., "Invalid or expired code."
-      } else {
-        formError =
-          "Verification failed. Please check the code or request a new one.";
+      if (!response.payload) {
+        throw new Error("Registration failed. Please try again.");
       }
-      errors.verificationCode = "Invalid or expired code."; // Set field error
+
+      console.log("Account registration successful for:", email);
+      alert("Registration successful! Redirecting to login...");
+      window.location.href = "/auth/login";
+    } catch (error: any) {
+      console.error("Registration Error:", error);
+      if (error.response?.data?.message) {
+        formError = error.response.data.message;
+      } else {
+        formError = error.message || "Registration failed. Please check your information and try again.";
+      }
     } finally {
       isLoading = false;
     }
@@ -532,15 +550,17 @@
 
         <div class="form-row">
           <div class="form-group file-input-group">
-            <label for="profilePicture">Profile Picture (Optional)</label>
+            <label for="profilePicture">Profile Picture (Required)</label>
             <input
               type="file"
               id="profilePicture"
               accept="image/*"
               onchange={(e) => handleFileChange(e, "profile")}
+              aria-invalid={!!errors.profilePicture}
               aria-describedby={errors.profilePicture
                 ? "profilePicture-error"
                 : undefined}
+              required
             />
             {#if profilePicturePreview}
               <img
@@ -557,13 +577,15 @@
           </div>
 
           <div class="form-group file-input-group">
-            <label for="banner">Banner Image (Optional)</label>
+            <label for="banner">Banner Image (Required)</label>
             <input
               type="file"
               id="banner"
               accept="image/*"
               onchange={(e) => handleFileChange(e, "banner")}
+              aria-invalid={!!errors.banner}
               aria-describedby={errors.banner ? "banner-error" : undefined}
+              required
             />
             {#if bannerPreview}
               <img

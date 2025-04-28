@@ -13,6 +13,7 @@ export interface RegisterUserRequest {
   date_of_birth: string;
   security_question_data: SecurityQuestionData[];
   subscribed_to_newsletter: boolean;
+  verification_code: string;
 }
 
 export interface RegisterUserFormData {
@@ -27,10 +28,10 @@ export interface RegisterUserFormData {
   date_of_birth: string;
   security_question_data: string;
   subscribed_to_newsletter: boolean | string;
+  verification_code: string;
 }
 
 export interface GetOtpRequest {
   email: string;
   recaptcha_token: string;
 }
-
