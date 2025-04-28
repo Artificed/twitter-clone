@@ -11,6 +11,11 @@ type Config struct {
 	JwtSecretKey       string
 	RedisHost          string
 	RedisPort          string
+	RabbitMQHost       string
+	RabbitMQPort       string
+	RabbitMQUsername   string
+	RabbitMQPassword   string
+	RecaptchaSecretKey string
 }
 
 var config *Config
@@ -37,6 +42,11 @@ func GetInstance() *Config {
 		JwtSecretKey:       getEnv("JWT_SECRET_KEY"),
 		RedisHost:          getEnv("REDIS_HOST"),
 		RedisPort:          getEnv("REDIS_PORT"),
+		RabbitMQHost:       getEnv("RABBITMQ_HOST"),
+		RabbitMQPort:       getEnv("RABBITMQ_PORT"),
+		RabbitMQUsername:       getEnv("RABBITMQ_USERNAME"),
+		RabbitMQPassword:       getEnv("RABBITMQ_PASSWORD"),
+		RecaptchaSecretKey: getEnv("RECAPTCHA_SECRET_KEY"),
 	}
 
 	return config
