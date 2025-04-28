@@ -1,5 +1,20 @@
 basePath: /
 definitions:
+  authdto.GetOtpRequest:
+    properties:
+      email:
+        type: string
+      recaptcha_token:
+        type: string
+    required:
+    - email
+    - recaptcha_token
+    type: object
+  authdto.GetOtpResponse:
+    properties:
+      success:
+        type: boolean
+    type: object
   authdto.LoginUserRequest:
     properties:
       password:
@@ -185,6 +200,41 @@ paths:
       summary: Find user by username
       tags:
       - users
+  /get-otp:
+    post:
+      consumes:
+      - application/json
+      description: Sends a verification code (OTP) to the user's email after validating
+        reCAPTCHA
+      parameters:
+      - description: Email and reCAPTCHA token
+        in: body
+        name: getOtpRequest
+        required: true
+        schema:
+          $ref: '#/definitions/authdto.GetOtpRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/authdto.GetOtpResponse'
+        "400":
+          description: 'error": "Invalid request body'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 'error": "Internal server error'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Request OTP for registration
+      tags:
+      - auth
   /login:
     post:
       consumes:

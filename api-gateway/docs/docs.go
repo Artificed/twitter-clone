@@ -151,6 +151,58 @@ const docTemplate = `{
                 }
             }
         },
+        "/get-otp": {
+            "post": {
+                "description": "Sends a verification code (OTP) to the user's email after validating reCAPTCHA",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "auth"
+                ],
+                "summary": "Request OTP for registration",
+                "parameters": [
+                    {
+                        "description": "Email and reCAPTCHA token",
+                        "name": "getOtpRequest",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/authdto.GetOtpRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/authdto.GetOtpResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "error\": \"Invalid request body",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "error\": \"Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/login": {
             "post": {
                 "description": "Authenticate a user and get a JWT token",
@@ -419,6 +471,29 @@ const docTemplate = `{
         }
     },
     "definitions": {
+        "authdto.GetOtpRequest": {
+            "type": "object",
+            "required": [
+                "email",
+                "recaptcha_token"
+            ],
+            "properties": {
+                "email": {
+                    "type": "string"
+                },
+                "recaptcha_token": {
+                    "type": "string"
+                }
+            }
+        },
+        "authdto.GetOtpResponse": {
+            "type": "object",
+            "properties": {
+                "success": {
+                    "type": "boolean"
+                }
+            }
+        },
         "authdto.LoginUserRequest": {
             "type": "object",
             "properties": {

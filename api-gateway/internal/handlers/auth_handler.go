@@ -96,6 +96,17 @@ func (a *AuthHandler) RefreshToken(c *gin.Context) {
 	c.JSON(http.StatusOK, refreshResponse)
 }
 
+// GetOtp godoc
+// @Summary Request OTP for registration
+// @Description Sends a verification code (OTP) to the user's email after validating reCAPTCHA
+// @Tags auth
+// @Accept json
+// @Produce json
+// @Param getOtpRequest body authdto.GetOtpRequest true "Email and reCAPTCHA token"
+// @Success 200 {object} authdto.GetOtpResponse
+// @Failure 400 {object} map[string]string "error": "Invalid request body"
+// @Failure 500 {object} map[string]string "error": "Internal server error"
+// @Router /get-otp [post]
 func (h *AuthHandler) GetOtp(c *gin.Context) {
 	var req authdto.GetOtpRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
