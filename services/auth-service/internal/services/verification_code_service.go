@@ -7,17 +7,13 @@ import (
 	"math/rand"
 	"time"
 
+	"github.com/Acad600-TPA/WEB-PL-242/services/auth-service/internal/models"
 	"github.com/Acad600-TPA/WEB-PL-242/services/auth-service/pkg/cache"
 	"github.com/Acad600-TPA/WEB-PL-242/services/auth-service/pkg/mq"
 	amqp "github.com/rabbitmq/amqp091-go"
 )
 
 var ctx = context.Background()
-
-type VerificationMessage struct {
-	Email string `json:"email"`
-	Code  int    `json:"code"`
-}
 
 func generateVerificationCode() int {
 	rand.Seed(time.Now().UnixNano())
@@ -46,25 +42,25 @@ func sendVerificationCode(email string) (int, error) {
 		queueName := "email_queue"
 
 		err = ch.ExchangeDeclare(
-			exchangeName, // name
-			"direct",     // type
-			true,         // durable
-			false,        // auto-deleted
-			false,        // internal
-			false,        // no-wait
-			nil,          // arguments
+			exchangeName,
+			"direct",
+			true,
+			false,
+			false,
+			false,
+			nil,
 		)
 		if err != nil {
 			log.Printf("Error declaring exchange %s: %v", exchangeName, err)
 		}
 
 		_, err = ch.QueueDeclare(
-			queueName, // name
-			true,      // durable
-			false,     // delete when unused
-			false,     // exclusive
-			false,     // no-wait
-			nil,       // arguments
+			queueName,
+			true,
+			false,
+			false,
+			false,
+			nil,
 		)
 		if err != nil {
 			log.Printf("Error declaring queue %s: %v", queueName, err)
@@ -81,20 +77,19 @@ func sendVerificationCode(email string) (int, error) {
 			log.Printf("Error binding queue %s to exchange %s with key %s: %v", queueName, exchangeName, routingKey, err)
 		}
 
-		message := VerificationMessage{
-			Email: email,
-			Code:  code,
+		message := models.VerificationMessage{
+			Email:            email,
+			VerificationCode: code,
 		}
 		messageBody, err := json.Marshal(message)
 		if err != nil {
 			log.Printf("Error marshalling verification message for %s: %v", email, err)
 		} else {
-			// Publish message
 			err = ch.PublishWithContext(ctx,
-				exchangeName, // exchange
-				routingKey,   // routing key
-				false,        // mandatory
-				false,        // immediate
+				exchangeName,
+				routingKey,
+				false,
+				false,
 				amqp.Publishing{
 					ContentType: "application/json",
 					Body:        messageBody,

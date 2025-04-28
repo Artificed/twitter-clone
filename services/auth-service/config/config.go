@@ -44,8 +44,8 @@ func GetInstance() *Config {
 		RedisPort:          getEnv("REDIS_PORT"),
 		RabbitMQHost:       getEnv("RABBITMQ_HOST"),
 		RabbitMQPort:       getEnv("RABBITMQ_PORT"),
-		RabbitMQUsername:       getEnv("RABBITMQ_USERNAME"),
-		RabbitMQPassword:       getEnv("RABBITMQ_PASSWORD"),
+		RabbitMQUsername:   getEnv("RABBITMQ_USERNAME"),
+		RabbitMQPassword:   getEnv("RABBITMQ_PASSWORD"),
 		RecaptchaSecretKey: getEnv("RECAPTCHA_SECRET_KEY"),
 	}
 

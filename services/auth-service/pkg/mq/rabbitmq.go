@@ -32,12 +32,6 @@ func InitRabbitMQ() {
 		log.Fatalf("Failed to connect to RabbitMQ: %v", err)
 	}
 	log.Println("Successfully connected to RabbitMQ")
-
-	// go func() {
-	// 	<-conn.NotifyClose(make(chan *amqp.Error))
-	// 	log.Println("RabbitMQ connection closed. Attempting to reconnect...")
-	// 	// Implement reconnection logic here
-	// }()
 }
 
 func GetRabbitMQChannel() (*amqp.Channel, error) {

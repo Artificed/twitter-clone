@@ -10,7 +10,6 @@ import (
 func NewUserServiceClient() (pb.UserServiceClient, *grpc.ClientConn, error) {
 	conf := config.GetInstance()
 
-	// Use the service name from docker-compose instead of localhost
 	addr := conf.UserServiceAddress
 	conn, err := grpc.NewClient(addr, grpc.WithTransportCredentials(insecure.NewCredentials()))
 	if err != nil {
