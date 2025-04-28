@@ -25,6 +25,7 @@ service AuthService {
   rpc LoginUser(LoginUserRequest) returns (LoginUserResponse);
   rpc RefreshToken(RefreshTokenRequest) returns (RefreshTokenResponse);
   rpc GetOtp(GetOtpRequest) returns (GetOtpResponse);
+  rpc VerifyOtp(VerifyOtpRequest) returns (VerifyOtpResponse);
 }
 
 message GetOtpRequest {
@@ -33,5 +34,14 @@ message GetOtpRequest {
 }
 
 message GetOtpResponse {
+  bool success = 1;
+}
+
+message VerifyOtpRequest {
+  string email = 1;
+  int32 verification_code = 2;
+}
+
+message VerifyOtpResponse {
   bool success = 1;
 }

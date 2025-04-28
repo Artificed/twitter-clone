@@ -104,3 +104,30 @@ func sendVerificationCode(email string) (int, error) {
 
 	return code, nil
 }
+
+func VerifyCodeInRedis(email string, code int) (bool, error) {
+	redis := cache.GetRedisClient()
+	key := "verification-code:" + email
+
+	// Get the stored code from Redis
+	storedCode, err := redis.Get(ctx, key).Int()
+	if err != nil {
+		log.Printf("Error retrieving verification code from Redis for %s: %v", email, err)
+		return false, err
+	}
+
+	// Check if the provided code matches the stored code
+	if storedCode != code {
+		log.Printf("Invalid verification code for %s", email)
+		return false, nil
+	}
+
+	// Code is valid, delete it from Redis so it can't be reused
+	err = redis.Del(ctx, key).Err()
+	if err != nil {
+		log.Printf("Error deleting used verification code for %s: %v", email, err)
+		// Continue even if deletion fails
+	}
+
+	return true, nil
+}

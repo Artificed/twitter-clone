@@ -87,3 +87,12 @@ func GetOtp(email, recaptchaToken string) (bool, error) {
 
 	return true, nil
 }
+
+func VerifyOtp(email string, code int32) (bool, error) {
+	verified, err := VerifyCodeInRedis(email, int(code))
+	if err != nil {
+		return false, err
+	}
+
+	return verified, nil
+}

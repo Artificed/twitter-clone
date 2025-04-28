@@ -42,3 +42,11 @@ func (s *loginHandler) GetOtp(ctx context.Context, req *pb.GetOtpRequest) (*pb.G
 	return &pb.GetOtpResponse{Success: success}, nil
 }
 
+func (s *loginHandler) VerifyOtp(ctx context.Context, req *pb.VerifyOtpRequest) (*pb.VerifyOtpResponse, error) {
+	success, err := services.VerifyOtp(req.Email, req.VerificationCode)
+	if err != nil {
+		return nil, err
+	}
+
+	return &pb.VerifyOtpResponse{Success: success}, nil
+}
