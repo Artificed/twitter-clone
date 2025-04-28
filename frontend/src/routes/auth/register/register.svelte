@@ -1,6 +1,8 @@
 <script lang="ts">
-    import type { SecurityQuestionData } from "../../../lib/api/dtos/auth/request/register";
-    import authService from "../../../lib/api/services/auth-service"
+  import { get, writable } from "svelte/store";
+  import type { SecurityQuestionData } from "../../../lib/api/dtos/auth/request/register";
+  import authService from "../../../lib/api/services/auth-service";
+  import Recaptcha from "../../../lib/components/features/Recaptcha.svelte";
 
   let currentStep = $state(1);
 
@@ -15,16 +17,19 @@
   let dob = $state("");
   // Replace single security question with an array
   let securityQuestions = $state<SecurityQuestionData[]>([
-    { question: "", answer: "" }
+    { question: "", answer: "" },
   ]);
   let subscribeNewsletter = $state(false);
   let profilePicturePreview = $state<string | null>(null);
   let bannerPreview = $state<string | null>(null);
 
   let verificationCode = $state("");
+  const recaptchaToken = writable("");
 
   let errors = $state<Record<string, string>>({});
-  let securityQuestionsErrors = $state<Array<{question?: string, answer?: string}>>([]);
+  let securityQuestionsErrors = $state<
+    Array<{ question?: string; answer?: string }>
+  >([]);
   let formError = $state<string | null>(null);
   let isLoading = $state(false);
   let verificationSent = $state(false);
@@ -49,15 +54,17 @@
       gender &&
       dob &&
       securityQuestions.length > 0 &&
-      securityQuestions.every(sq => sq.question && sq.answer)
+      securityQuestions.every((sq) => sq.question && sq.answer)
     );
   });
 
   function validateStep1() {
     const newErrors: Record<string, string> = {};
-    const newSecurityQuestionsErrors: Array<{question?: string, answer?: string}> = 
-      securityQuestions.map(() => ({}));
-    
+    const newSecurityQuestionsErrors: Array<{
+      question?: string;
+      answer?: string;
+    }> = securityQuestions.map(() => ({}));
+
     const nameRegex = /^[a-zA-Z\s]+$/;
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -119,23 +126,28 @@
 
     // Validate all security questions
     if (securityQuestions.length === 0) {
-      newErrors.securityQuestions = "At least one security question is required.";
+      newErrors.securityQuestions =
+        "At least one security question is required.";
     } else {
       securityQuestions.forEach((sq, index) => {
         if (!sq.question) {
-          newSecurityQuestionsErrors[index].question = "Please select a security question.";
+          newSecurityQuestionsErrors[index].question =
+            "Please select a security question.";
         }
         if (!sq.answer) {
-          newSecurityQuestionsErrors[index].answer = "Please provide an answer.";
+          newSecurityQuestionsErrors[index].answer =
+            "Please provide an answer.";
         }
       });
     }
 
     errors = newErrors;
     securityQuestionsErrors = newSecurityQuestionsErrors;
-    
-    return Object.keys(newErrors).length === 0 && 
-           !securityQuestionsErrors.some(err => Object.keys(err).length > 0);
+
+    return (
+      Object.keys(newErrors).length === 0 &&
+      !securityQuestionsErrors.some((err) => Object.keys(err).length > 0)
+    );
   }
 
   // Add a new security question
@@ -148,12 +160,18 @@
   function removeSecurityQuestion(index: number) {
     if (securityQuestions.length > 1) {
       securityQuestions = securityQuestions.filter((_, i) => i !== index);
-      securityQuestionsErrors = securityQuestionsErrors.filter((_, i) => i !== index);
+      securityQuestionsErrors = securityQuestionsErrors.filter(
+        (_, i) => i !== index,
+      );
     }
   }
 
   // Update a specific security question
-  function updateSecurityQuestion(index: number, field: 'question' | 'answer', value: string) {
+  function updateSecurityQuestion(
+    index: number,
+    field: "question" | "answer",
+    value: string,
+  ) {
     securityQuestions = securityQuestions.map((q, i) => {
       if (i === index) {
         return { ...q, [field]: value };
@@ -180,60 +198,28 @@
     event.preventDefault();
     formError = null;
     if (!validateStep1()) {
+      console.log("Validation failed!");
       return;
     }
-
+    if (!$recaptchaToken) {
+      console.log("Please complete the reCATCHA.");
+      formError = "Please complete the reCAPTCHA.";
+      return;
+    }
     isLoading = true;
     try {
-      // Create FormData to send multipart/form-data instead of JSON
-      const formData = new FormData();
-      
-      // Add text fields
-      formData.append('name', name);
-      formData.append('username', username);
-      formData.append('email', email);
-      formData.append('password', password);
-      formData.append('confirm_password', confirmPassword);
-      formData.append('gender', gender);
-      formData.append('date_of_birth', dob);
-      formData.append('subscribed_to_newsletter', subscribeNewsletter.toString());
-      
-      // Add file fields
-      if (profilePicture) {
-        formData.append('profile_image', profilePicture);
+      const otpResp = await authService.getOtp(email, get(recaptchaToken));
+      if (!otpResp.payload?.success) {
+        throw new Error("Failed to send verification code. Please try again.");
       }
-      if (banner) {
-        formData.append('banner_image', banner);
-      }
-      
-      // Add security question data as JSON string
-      const securityQuestionDataJSON = JSON.stringify(securityQuestions);
-      formData.append('security_question_data', securityQuestionDataJSON);
-
-      console.log("Submitting registration form data");
-      
-      // Send the registration request using our auth service
-      const response = await authService.register(formData);
-      
-      if (response.error) {
-        throw new Error(response.error);
-      }
-      
       verificationSent = true;
       startResendCooldown();
-      currentStep = 2; // Move to Step 2
-      errors = {}; // Clear previous errors
+      currentStep = 2;
+      errors = {};
     } catch (error: any) {
-      console.error("Registration Step 1 Error:", error);
-      // Handle specific errors from API (e.g., username/email taken)
-      if (error.response?.data?.message) {
-        formError = error.response.data.message;
-        // Potentially map specific API errors to field errors
-        // if (error.response.data.field === 'username') errors.username = 'Username already taken.';
-        // if (error.response.data.field === 'email') errors.email = 'Email already registered.';
-      } else {
-        formError = "An unexpected error occurred. Please try again.";
-      }
+      console.error("Get OTP Error:", error);
+      formError =
+        error.message || "An unexpected error occurred. Please try again.";
     } finally {
       isLoading = false;
     }
@@ -377,18 +363,21 @@
 
   // Filter out already selected questions to avoid duplicates
   function getAvailableQuestionsForIndex(currentIndex: number): string[] {
-    const selectedQuestions = securityQuestions.map(sq => sq.question);
+    const selectedQuestions = securityQuestions.map((sq) => sq.question);
     // Don't filter out the current question's selection (so it appears in its own dropdown)
     const currentQuestion = securityQuestions[currentIndex]?.question || "";
-    
-    return availableSecurityQuestions.filter(question => 
-      question === currentQuestion || !selectedQuestions.includes(question)
+
+    return availableSecurityQuestions.filter(
+      (question) =>
+        question === currentQuestion || !selectedQuestions.includes(question),
     );
   }
 
   // Check if a new question would be a duplicate
   function isDuplicateQuestion(value: string, index: number): boolean {
-    return securityQuestions.some((sq, i) => i !== index && sq.question === value);
+    return securityQuestions.some(
+      (sq, i) => i !== index && sq.question === value,
+    );
   }
 </script>
 
@@ -591,18 +580,22 @@
         <div class="security-questions-container">
           <div class="security-questions-header">
             <h3>Security Questions</h3>
-            <span class="security-questions-hint">Add at least one security question to help recover your account</span>
+            <span class="security-questions-hint"
+              >Add at least one security question to help recover your account</span
+            >
           </div>
 
           {#if errors.securityQuestions}
             <p class="error-message">{errors.securityQuestions}</p>
           {/if}
-          
+
           {#each securityQuestions as sq, index}
             <div class="security-question-row">
               <div class="form-row">
                 <div class="form-group">
-                  <label for={`securityQuestion-${index}`}>Question {index + 1}</label>
+                  <label for={`securityQuestion-${index}`}
+                    >Question {index + 1}</label
+                  >
                   <select
                     id={`securityQuestion-${index}`}
                     bind:value={sq.question}
@@ -618,14 +611,19 @@
                     {/each}
                   </select>
                   {#if securityQuestionsErrors[index]?.question}
-                    <p class="error-message" id={`securityQuestion-error-${index}`}>
+                    <p
+                      class="error-message"
+                      id={`securityQuestion-error-${index}`}
+                    >
                       {securityQuestionsErrors[index].question}
                     </p>
                   {/if}
                 </div>
 
                 <div class="form-group">
-                  <label for={`securityAnswer-${index}`}>Answer {index + 1}</label>
+                  <label for={`securityAnswer-${index}`}
+                    >Answer {index + 1}</label
+                  >
                   <input
                     type="text"
                     id={`securityAnswer-${index}`}
@@ -637,7 +635,10 @@
                       : undefined}
                   />
                   {#if securityQuestionsErrors[index]?.answer}
-                    <p class="error-message" id={`securityAnswer-error-${index}`}>
+                    <p
+                      class="error-message"
+                      id={`securityAnswer-error-${index}`}
+                    >
                       {securityQuestionsErrors[index].answer}
                     </p>
                   {/if}
@@ -645,8 +646,8 @@
               </div>
 
               {#if securityQuestions.length > 1}
-                <button 
-                  type="button" 
+                <button
+                  type="button"
                   class="remove-btn"
                   onclick={() => removeSecurityQuestion(index)}
                 >
@@ -656,11 +657,7 @@
             </div>
           {/each}
 
-          <button 
-            type="button" 
-            class="add-btn"
-            onclick={addSecurityQuestion}
-          >
+          <button type="button" class="add-btn" onclick={addSecurityQuestion}>
             <span class="btn-icon">+</span>
             Add another security question
           </button>
@@ -674,10 +671,13 @@
         </div>
 
         <div class="form-group recaptcha-placeholder">
-          <!-- Placeholder for reCAPTCHA -->
-          <p>[reCAPTCHA Component Placeholder]</p>
-          <!-- Add svelte-recaptcha-v2 or similar component here -->
-          <!-- Remember to get site keys from Google reCAPTCHA admin -->
+          <Recaptcha
+            siteKey="6LdbNScrAAAAAMV4uuM58GegvmuElzgCY4wSyZqB"
+            theme="light"
+            size="normal"
+            tabindex={0}
+            on:verify={(e) => recaptchaToken.set(e.detail.token)}
+          />
         </div>
 
         <button type="submit" class="submit-btn" disabled={isLoading}>
@@ -961,13 +961,12 @@
 
   .recaptcha-placeholder {
     min-height: 78px; /* Standard reCAPTCHA v2 height */
-    background-color: var(--light-gray-muted-color);
     display: flex;
     align-items: center;
     justify-content: center;
     border-radius: var(--rounded-border-radius);
     color: var(--gray-color);
-    border: 1px dashed var(--input-border-color);
+    border: 1px solid var(--input-border-color);
     margin-top: 1rem;
   }
 
@@ -1074,22 +1073,22 @@
     padding: 1rem;
     background-color: rgba(0, 0, 0, 0.02);
   }
-  
+
   .security-questions-header {
     margin-bottom: 1rem;
   }
-  
+
   .security-questions-header h3 {
     margin: 0 0 0.25rem 0;
     font-size: 1.1rem;
     color: var(--secondary-color);
   }
-  
+
   .security-questions-hint {
     font-size: 0.85rem;
     color: var(--gray-color);
   }
-  
+
   .security-question-row {
     position: relative;
     padding: 1rem;
@@ -1098,8 +1097,9 @@
     margin-bottom: 1rem;
     background-color: rgba(255, 255, 255, 0.5);
   }
-  
-  .add-btn, .remove-btn {
+
+  .add-btn,
+  .remove-btn {
     border: none;
     cursor: pointer;
     display: flex;
@@ -1107,14 +1107,14 @@
     transition: opacity 0.2s;
     font-size: 0.9rem;
   }
-  
+
   .add-btn {
     background-color: transparent;
     color: var(--secondary-color);
     padding: 0.5rem;
     margin-top: 0.5rem;
   }
-  
+
   .remove-btn {
     position: absolute;
     top: 0.5rem;
@@ -1126,17 +1126,18 @@
     border-radius: 50%;
     justify-content: center;
   }
-  
+
   .btn-icon {
     font-weight: bold;
     margin-right: 0.25rem;
   }
-  
+
   .remove-btn .btn-icon {
     margin-right: 0;
   }
-  
-  .add-btn:hover, .remove-btn:hover {
+
+  .add-btn:hover,
+  .remove-btn:hover {
     opacity: 0.8;
   }
 </style>

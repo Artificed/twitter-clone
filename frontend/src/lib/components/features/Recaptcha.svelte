@@ -1,27 +1,38 @@
 <script lang="ts">
-  import { onMount, tick } from "svelte";
+  import { onMount, tick, onDestroy } from "svelte";
 
   export let siteKey: string = "6LdbNScrAAAAAMV4uuM58GegvmuElzgCY4wSyZqB";
   export let theme: "light" | "dark" = "light";
   export let size: "normal" | "compact" = "normal";
   export let tabindex: number = 0;
 
+  import { createEventDispatcher } from "svelte";
+  const dispatch = createEventDispatcher();
+
   let response = "";
   export { response };
 
   let recaptchaContainer: HTMLDivElement;
+  let widgetId: number | null = null;
 
   function renderRecaptcha() {
     if (typeof window.grecaptcha !== "undefined" && recaptchaContainer) {
-      window.grecaptcha.render(recaptchaContainer, {
+      if (widgetId !== null) {
+        (window.grecaptcha as unknown as { reset(id: number): void }).reset(
+          widgetId,
+        );
+        return;
+      }
+      widgetId = window.grecaptcha.render(recaptchaContainer, {
         sitekey: siteKey,
         theme,
         size,
         tabindex,
         callback: (token: string) => {
-          response = token;
-          const event = new CustomEvent("verify", { detail: { token } });
-          recaptchaContainer.dispatchEvent(event);
+          // console.log("Recaptcha callback fired", token);
+          // response = token;
+          // const event = new CustomEvent("verify", { detail: { token } });
+          dispatch("verify", { token });
         },
         "expired-callback": () => {
           response = "";
@@ -79,6 +90,14 @@
     await waitForGrecaptcha();
     await tick();
     renderRecaptcha();
+  });
+
+  onDestroy(() => {
+    if (widgetId !== null && window.grecaptcha) {
+      (window.grecaptcha as unknown as { reset(id: number): void }).reset(
+        widgetId,
+      );
+    }
   });
 </script>
 
