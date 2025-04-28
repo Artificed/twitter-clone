@@ -15,6 +15,8 @@ type Config struct {
 
 	RedisHost string
 	RedisPort string
+
+	AuthServiceAddress string
 }
 
 var config *Config
@@ -45,6 +47,8 @@ func GetInstance() *Config {
 
 		RedisHost: getEnv("REDIS_HOST"),
 		RedisPort: getEnv("REDIS_PORT"),
+
+		AuthServiceAddress: getEnv("AUTH_SERVICE_ADDRESS"),
 	}
 
 	return config

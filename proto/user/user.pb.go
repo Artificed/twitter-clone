@@ -291,6 +291,7 @@ type RegisterUserRequest struct {
 	DateOfBirth            *timestamppb.Timestamp  `protobuf:"bytes,9,opt,name=date_of_birth,json=dateOfBirth,proto3" json:"date_of_birth,omitempty"`
 	SecurityQuestionData   []*SecurityQuestionData `protobuf:"bytes,10,rep,name=security_question_data,json=securityQuestionData,proto3" json:"security_question_data,omitempty"`
 	SubscribedToNewsletter bool                    `protobuf:"varint,11,opt,name=subscribed_to_newsletter,json=subscribedToNewsletter,proto3" json:"subscribed_to_newsletter,omitempty"`
+	VerificationCode       string                  `protobuf:"bytes,12,opt,name=verification_code,json=verificationCode,proto3" json:"verification_code,omitempty"`
 	unknownFields          protoimpl.UnknownFields
 	sizeCache              protoimpl.SizeCache
 }
@@ -400,6 +401,13 @@ func (x *RegisterUserRequest) GetSubscribedToNewsletter() bool {
 		return x.SubscribedToNewsletter
 	}
 	return false
+}
+
+func (x *RegisterUserRequest) GetVerificationCode() string {
+	if x != nil {
+		return x.VerificationCode
+	}
+	return ""
 }
 
 type RegisterUserResponse struct {
@@ -656,7 +664,7 @@ const file_proto_user_user_proto_rawDesc = "" +
 	"\x18subscribed_to_newsletter\x18\x15 \x01(\bR\x16subscribedToNewsletter\"J\n" +
 	"\x14SecurityQuestionData\x12\x1a\n" +
 	"\bquestion\x18\x01 \x01(\tR\bquestion\x12\x16\n" +
-	"\x06answer\x18\x02 \x01(\tR\x06answer\"\xdc\x03\n" +
+	"\x06answer\x18\x02 \x01(\tR\x06answer\"\x89\x04\n" +
 	"\x13RegisterUserRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1a\n" +
 	"\busername\x18\x02 \x01(\tR\busername\x12\x14\n" +
@@ -669,7 +677,8 @@ const file_proto_user_user_proto_rawDesc = "" +
 	"\rdate_of_birth\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\vdateOfBirth\x12P\n" +
 	"\x16security_question_data\x18\n" +
 	" \x03(\v2\x1a.user.SecurityQuestionDataR\x14securityQuestionData\x128\n" +
-	"\x18subscribed_to_newsletter\x18\v \x01(\bR\x16subscribedToNewsletter\"6\n" +
+	"\x18subscribed_to_newsletter\x18\v \x01(\bR\x16subscribedToNewsletter\x12+\n" +
+	"\x11verification_code\x18\f \x01(\tR\x10verificationCode\"6\n" +
 	"\x14RegisterUserResponse\x12\x1e\n" +
 	"\x04user\x18\x01 \x01(\v2\n" +
 	".user.UserR\x04user\"7\n" +

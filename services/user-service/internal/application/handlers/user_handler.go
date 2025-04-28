@@ -68,6 +68,7 @@ func (s *userHandler) RegisterUser(ctx context.Context, req *pb.RegisterUserRequ
 		req.BannerImageUrl,
 		dateOfBirth,
 		req.SubscribedToNewsletter,
+		req.VerificationCode,
 	)
 	if err != nil {
 		return nil, err

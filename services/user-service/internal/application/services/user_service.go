@@ -1,14 +1,18 @@
 package services
 
 import (
+	"context"
 	"errors"
 	"regexp"
+	"strconv"
 	"strings"
 	"time"
 
+	pb "github.com/Acad600-TPA/WEB-PL-242/proto/auth"
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/models"
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/repositories"
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/services"
+	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/infrastructure/client"
 	"golang.org/x/crypto/bcrypt"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -27,6 +31,37 @@ func NewUserService(securityQuestionRepository repositories.SecurityQuestionRepo
 	}
 }
 
+func (s *UserService) checkVerificationCode(verificationCode string) (bool, error) {
+	if verificationCode == "" {
+		return false, errors.New("Please enter the verification code!")
+	}
+
+	authClient, conn, err := client.NewAuthServiceClient()
+	if err != nil {
+		return false, err
+	}
+	defer conn.Close()
+
+	code, err := strconv.Atoi(verificationCode)
+	if err != nil {
+		return false, errors.New("Invalid verification code format")
+	}
+
+	req := &pb.VerifyOtpRequest{VerificationCode: int32(code)}
+
+	res, err := authClient.VerifyOtp(context.Background(), req)
+	if err != nil {
+		return false, err
+	}
+
+	success := res.GetSuccess()
+	if !success {
+		return false, err
+	}
+
+	return true, nil
+}
+
 func (s *UserService) RegisterUser(
 	name string,
 	username string,
@@ -37,7 +72,13 @@ func (s *UserService) RegisterUser(
 	bannerImage string,
 	dateOfBirth *time.Time,
 	subscribedToNewsletter bool,
+	verificationCode string,
 ) (*models.User, error) {
+	_, err := s.checkVerificationCode(verificationCode)
+	if err != nil {
+		return nil, err
+	}
+
 	if name == "" || username == "" || email == "" || password == "" ||
 		gender == "" || profileImage == "" || bannerImage == "" {
 		return nil, errors.New("missing required fields")
@@ -140,12 +181,10 @@ func validatePassword(password string) error {
 	return nil
 }
 
-// Calculate age from date of birth
 func calculateAge(birthDate time.Time) int {
 	today := time.Now()
 	age := today.Year() - birthDate.Year()
 
-	// Check if birthday has occurred this year
 	if today.Month() < birthDate.Month() ||
 		(today.Month() == birthDate.Month() && today.Day() < birthDate.Day()) {
 		age--

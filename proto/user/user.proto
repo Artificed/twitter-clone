@@ -47,6 +47,7 @@ message RegisterUserRequest {
   google.protobuf.Timestamp date_of_birth = 9;
   repeated SecurityQuestionData security_question_data = 10;
   bool subscribed_to_newsletter = 11;
+  string verification_code = 12;
 }
 
 message RegisterUserResponse {

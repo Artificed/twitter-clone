@@ -19,5 +19,6 @@ type UserService interface {
 		bannerImage string,
 		dateOfBirth *time.Time,
 		subscribedToNewsletter bool,
+		verificationCode string,
 	) (*models.User, error)
 }
