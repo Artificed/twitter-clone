@@ -10,6 +10,11 @@ type Config struct {
 	Username string
 	Password string
 	From     string
+
+	RabbitMQHost     string
+	RabbitMQPort     string
+	RabbitMQUsername string
+	RabbitMQPassword string
 }
 
 var config *Config
@@ -35,6 +40,11 @@ func GetInstance() *Config {
 		Username: getEnv("SMTP_USERNAME"),
 		Password: getEnv("SMTP_PASSWORD"),
 		From:     getEnv("SMTP_SENDER"),
+
+		RabbitMQHost:     getEnv("RABBITMQ_HOST"),
+		RabbitMQPort:     getEnv("RABBITMQ_PORT"),
+		RabbitMQUsername: getEnv("RABBITMQ_USERNAME"),
+		RabbitMQPassword: getEnv("RABBITMQ_PASSWORD"),
 	}
 
 	return config
