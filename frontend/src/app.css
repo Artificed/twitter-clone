@@ -6,15 +6,15 @@
   --screen-width: 100vw;
   --screen-height: 100vh;
 
-  --primary-color: #fafafa;
-  --secondary-color: #09090b;
-  --bg-color: #ffffff;
-  --error-color: #ef4444;
-  --text-color: #000000;
-  --focus-border-color: #09090b;
+  --primary-color: #09090b;
+  --secondary-color: #fafafa;
+  --bg-color: #09090b;
+  --error-color: #b32929;
+  --text-color: #ffffff;
+  --focus-border-color: #ffffff;
 
-  --input-border-color: #ccc;
-  --check-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Cpath d='M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z'/%3E%3C/svg%3E");
+  --input-border-color: #555555;
+  --check-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z'/%3E%3C/svg%3E");
 
   --toast-success-bg-color: #ecfdf3;
   --toast-success-border-color: #bffcd9;
@@ -28,31 +28,31 @@
   --toast-info-border-color: #dde7fd;
   --toast-info-text-color: #0973dc;
 
-  --black-color: #09090b;
-  --white-color: #ffffff;
-  --light-gray-color: #d9d9d9;
-  --light-gray-muted-color: rgba(238, 238, 239, 0.5);
-  --gray-color: #ccc;
-  --dark-gray-color: #2b2b2b;
-}
-
-[data-theme="dark"] {
-  --primary-color: #09090b;
-  --secondary-color: #fafafa;
-  --bg-color: #09090b;
-  --error-color: #b32929;
-  --text-color: #ffffff;
-  --focus-border-color: #ffffff;
-
-  --input-border-color: #555555;
-  --check-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z'/%3E%3C/svg%3E");
-
   --black-color: #ffffff;
   --white-color: #09090b;
   --light-gray-color: #2b2b2b;
   --light-gray-muted-color: rgba(43, 43, 43, 0.5);
   --gray-color: #444444;
   --dark-gray-color: #eeeeef;
+}
+
+[data-theme="light"] {
+  --primary-color: #fafafa;
+  --secondary-color: #09090b;
+  --bg-color: #ffffff;
+  --error-color: #ef4444;
+  --text-color: #000000;
+  --focus-border-color: #09090b;
+
+  --input-border-color: #ccc;
+  --check-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Cpath d='M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z'/%3E%3C/svg%3E");
+
+  --black-color: #09090b;
+  --white-color: #ffffff;
+  --light-gray-color: #d9d9d9;
+  --light-gray-muted-color: rgba(238, 238, 239, 0.5);
+  --gray-color: #ccc;
+  --dark-gray-color: #2b2b2b;
 }
 
 body,
@@ -63,6 +63,7 @@ html {
 }
 
 .page {
+  padding: 3rem;
   min-height: var(--screen-height);
   width: var(--screen-width);
   display: flex;
