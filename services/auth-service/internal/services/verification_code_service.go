@@ -3,6 +3,7 @@ package services
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"log"
 	"math/rand"
 	"time"
@@ -107,7 +108,24 @@ func sendVerificationCode(email string) (int, error) {
 
 func VerifyCodeInRedis(email string, code int) (bool, error) {
 	redis := cache.GetRedisClient()
+	if redis == nil {
+		log.Printf("Redis client is nil for %s", email)
+		return false, errors.New("redis client is unavailable")
+	}
+
 	key := "verification-code:" + email
+
+	// Check if the key exists first
+	exists, err := redis.Exists(ctx, key).Result()
+	if err != nil {
+		log.Printf("Error checking if verification code exists for %s: %v", email, err)
+		return false, err
+	}
+
+	if exists == 0 {
+		log.Printf("Verification code for %s not found or expired", email)
+		return false, errors.New("verification code not found or expired")
+	}
 
 	// Get the stored code from Redis
 	storedCode, err := redis.Get(ctx, key).Int()

@@ -31,9 +31,9 @@ func NewUserService(securityQuestionRepository repositories.SecurityQuestionRepo
 	}
 }
 
-func (s *UserService) checkVerificationCode(verificationCode string) (bool, error) {
+func (s *UserService) checkVerificationCode(email, verificationCode string) (bool, error) {
 	if verificationCode == "" {
-		return false, errors.New("Please enter the verification code!")
+		return false, errors.New("please enter the verification code")
 	}
 
 	authClient, conn, err := client.NewAuthServiceClient()
@@ -44,10 +44,13 @@ func (s *UserService) checkVerificationCode(verificationCode string) (bool, erro
 
 	code, err := strconv.Atoi(verificationCode)
 	if err != nil {
-		return false, errors.New("Invalid verification code format")
+		return false, errors.New("invalid verification code format")
 	}
 
-	req := &pb.VerifyOtpRequest{VerificationCode: int32(code)}
+	req := &pb.VerifyOtpRequest{
+		Email:            email,
+		VerificationCode: int32(code),
+	}
 
 	res, err := authClient.VerifyOtp(context.Background(), req)
 	if err != nil {
@@ -56,7 +59,7 @@ func (s *UserService) checkVerificationCode(verificationCode string) (bool, erro
 
 	success := res.GetSuccess()
 	if !success {
-		return false, err
+		return false, errors.New("invalid verification code")
 	}
 
 	return true, nil
@@ -74,7 +77,7 @@ func (s *UserService) RegisterUser(
 	subscribedToNewsletter bool,
 	verificationCode string,
 ) (*models.User, error) {
-	_, err := s.checkVerificationCode(verificationCode)
+	_, err := s.checkVerificationCode(email, verificationCode)
 	if err != nil {
 		return nil, err
 	}
