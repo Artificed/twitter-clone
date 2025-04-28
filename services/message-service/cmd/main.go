@@ -1,23 +1,14 @@
 package main
 
 import (
-	"log"
-	"net/http"
-
-	"github.com/Artificed/TPA-Web/services/message-service/config"
+	"github.com/Acad600-TPA/WEB-PL-242/services/message-service/internal/consumer"
+	mq "github.com/Acad600-TPA/WEB-PL-242/services/message-service/pkg"
 )
 
 func main() {
-	conf := config.GetInstance()
+	mq.InitRabbitMQ()
+	defer mq.CloseRabbitMQConnection()
 
-	http.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
-		w.WriteHeader(http.StatusOK)
-		w.Write([]byte("OK"))
-	})
-
-	log.Printf("[message-service] Starting server on port %s...", conf.SMTPPort)
-	err := http.ListenAndServe(":"+conf.SMTPPort, nil)
-	if err != nil {
-		log.Fatalf("[message-service] Failed to start server: %v", err)
-	}
+	go consumer.Start()
+	select {}
 }
