@@ -7,6 +7,7 @@ import (
 	pb "github.com/Acad600-TPA/WEB-PL-242/proto/auth"
 	"github.com/Acad600-TPA/WEB-PL-242/services/auth-service/config"
 	"github.com/Acad600-TPA/WEB-PL-242/services/auth-service/internal/handlers"
+	"github.com/Acad600-TPA/WEB-PL-242/services/auth-service/pkg/mq"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/reflection"
 )
@@ -14,6 +15,9 @@ import (
 func main() {
 	cfg := config.GetInstance()
 	log.Printf("Configuring gRPC server on port: %s", cfg.GRPCPort)
+
+	mq.InitRabbitMQ()
+	defer mq.CloseRabbitMQConnection()
 
 	log.Printf("Attempting to listen on :%s", cfg.GRPCPort)
 	lis, err := net.Listen("tcp", ":"+cfg.GRPCPort)
