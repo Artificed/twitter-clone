@@ -32,3 +32,15 @@ func (s *loginHandler) RefreshToken(ctx context.Context, req *pb.RefreshTokenReq
 
 	return &pb.RefreshTokenResponse{AccessToken: *accessToken, RefreshToken: *refreshToken}, nil
 }
+
+func (s *loginHandler) GetOtp(ctx context.Context, req *pb.GetOtpRequest) (*pb.GetOtpResponse, error) {
+	success, err := services.GetOtp(req.Email, req.RecaptchaToken)
+
+	if err != nil {
+		return nil, err
+	}
+
+	// I'll handle this later myself through messaging
+
+	return &pb.GetOtpResponse{Success: success}, nil
+}

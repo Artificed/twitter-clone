@@ -3,6 +3,7 @@ package services
 import (
 	"context"
 	"errors"
+	"os"
 
 	pb "github.com/Acad600-TPA/WEB-PL-242/proto/user"
 	"github.com/Acad600-TPA/WEB-PL-242/services/auth-service/internal/client"
@@ -65,4 +66,21 @@ func RefreshToken(refreshToken string) (*string, *string, error) {
 	}
 
 	return newAccessToken, newRefreshToken, nil
+}
+
+func GetOtp(email, recaptchaToken string) (bool, error) {
+	recaptchaSecret := os.Getenv("RECAPTCHA_SECRET_KEY")
+	if recaptchaSecret == "" {
+		recaptchaSecret = "6LdbNScrAAAAAGGSdIA4fPzh2CAnwtdHs_CPxKwU"
+	}
+
+	ok, err := utils.VerifyRecaptcha(recaptchaSecret, recaptchaToken)
+	if err != nil {
+		return false, errors.New("failed to verify reCAPTCHA")
+	}
+	if !ok {
+		return false, errors.New("invalid reCAPTCHA token")
+	}
+
+	return true, nil
 }

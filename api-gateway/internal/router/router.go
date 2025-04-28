@@ -3,7 +3,6 @@ package router
 import (
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/config"
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/docs"
-	_ "github.com/Acad600-TPA/WEB-PL-242/api-gateway/docs"
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/handlers"
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
@@ -23,11 +22,14 @@ func NewRouter(userHandler *handlers.UserHandler, authHandler *handlers.AuthHand
 	})
 
 	router.Use(corsConfig)
+
 	router.GET("/find-user-by-username/:username", userHandler.FindUserByUsername)
 	router.GET("/find-user-by-id/:id", userHandler.FindUserById)
 	router.POST("/register", userHandler.RegisterUser)
+
 	router.POST("/login", authHandler.LoginUser)
 	router.POST("/refresh", authHandler.RefreshToken)
+	router.POST("/get-otp", authHandler.GetOtp)
 
 	docs.SwaggerInfo.Title = "API Gateway"
 	docs.SwaggerInfo.Description = "API Gateway for WEB-PL-242"

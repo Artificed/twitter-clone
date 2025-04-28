@@ -9,3 +9,7 @@ type RefreshTokenResponse struct {
 	AccessToken  string `json:"access_token"`
 	RefreshToken string `json:"refresh_token"`
 }
+
+type GetOtpResponse struct {
+	Success bool `json:"success"`
+}

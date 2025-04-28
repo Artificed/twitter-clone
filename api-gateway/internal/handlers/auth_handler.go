@@ -95,3 +95,24 @@ func (a *AuthHandler) RefreshToken(c *gin.Context) {
 
 	c.JSON(http.StatusOK, refreshResponse)
 }
+
+func (h *AuthHandler) GetOtp(c *gin.Context) {
+	var req authdto.GetOtpRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	grpcReq := &pb.GetOtpRequest{
+		Email:          req.Email,
+		RecaptchaToken: req.RecaptchaToken,
+	}
+
+	resp, err := h.authClient.GetOtp(c.Request.Context(), grpcReq)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, authdto.GetOtpResponse{Success: resp.Success})
+}

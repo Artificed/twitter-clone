@@ -221,6 +221,102 @@ func (x *RefreshTokenResponse) GetRefreshToken() string {
 	return ""
 }
 
+type GetOtpRequest struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	Email          string                 `protobuf:"bytes,1,opt,name=email,proto3" json:"email,omitempty"`
+	RecaptchaToken string                 `protobuf:"bytes,2,opt,name=recaptcha_token,json=recaptchaToken,proto3" json:"recaptcha_token,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *GetOtpRequest) Reset() {
+	*x = GetOtpRequest{}
+	mi := &file_proto_auth_auth_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetOtpRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetOtpRequest) ProtoMessage() {}
+
+func (x *GetOtpRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_auth_auth_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetOtpRequest.ProtoReflect.Descriptor instead.
+func (*GetOtpRequest) Descriptor() ([]byte, []int) {
+	return file_proto_auth_auth_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *GetOtpRequest) GetEmail() string {
+	if x != nil {
+		return x.Email
+	}
+	return ""
+}
+
+func (x *GetOtpRequest) GetRecaptchaToken() string {
+	if x != nil {
+		return x.RecaptchaToken
+	}
+	return ""
+}
+
+type GetOtpResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Success       bool                   `protobuf:"varint,1,opt,name=success,proto3" json:"success,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetOtpResponse) Reset() {
+	*x = GetOtpResponse{}
+	mi := &file_proto_auth_auth_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetOtpResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetOtpResponse) ProtoMessage() {}
+
+func (x *GetOtpResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_auth_auth_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetOtpResponse.ProtoReflect.Descriptor instead.
+func (*GetOtpResponse) Descriptor() ([]byte, []int) {
+	return file_proto_auth_auth_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *GetOtpResponse) GetSuccess() bool {
+	if x != nil {
+		return x.Success
+	}
+	return false
+}
+
 var File_proto_auth_auth_proto protoreflect.FileDescriptor
 
 const file_proto_auth_auth_proto_rawDesc = "" +
@@ -236,10 +332,16 @@ const file_proto_auth_auth_proto_rawDesc = "" +
 	"\rrefresh_token\x18\x01 \x01(\tR\frefreshToken\"^\n" +
 	"\x14RefreshTokenResponse\x12!\n" +
 	"\faccess_token\x18\x01 \x01(\tR\vaccessToken\x12#\n" +
-	"\rrefresh_token\x18\x02 \x01(\tR\frefreshToken2~\n" +
+	"\rrefresh_token\x18\x02 \x01(\tR\frefreshToken\"N\n" +
+	"\rGetOtpRequest\x12\x14\n" +
+	"\x05email\x18\x01 \x01(\tR\x05email\x12'\n" +
+	"\x0frecaptcha_token\x18\x02 \x01(\tR\x0erecaptchaToken\"*\n" +
+	"\x0eGetOtpResponse\x12\x18\n" +
+	"\asuccess\x18\x01 \x01(\bR\asuccess2\xa9\x01\n" +
 	"\vAuthService\x122\n" +
 	"\tLoginUser\x12\x11.LoginUserRequest\x1a\x12.LoginUserResponse\x12;\n" +
-	"\fRefreshToken\x12\x14.RefreshTokenRequest\x1a\x15.RefreshTokenResponseB9Z7github.com/Acad600-TPA/WEB-PL-242/services/auth-serviceb\x06proto3"
+	"\fRefreshToken\x12\x14.RefreshTokenRequest\x1a\x15.RefreshTokenResponse\x12)\n" +
+	"\x06GetOtp\x12\x0e.GetOtpRequest\x1a\x0f.GetOtpResponseB9Z7github.com/Acad600-TPA/WEB-PL-242/services/auth-serviceb\x06proto3"
 
 var (
 	file_proto_auth_auth_proto_rawDescOnce sync.Once
@@ -253,20 +355,24 @@ func file_proto_auth_auth_proto_rawDescGZIP() []byte {
 	return file_proto_auth_auth_proto_rawDescData
 }
 
-var file_proto_auth_auth_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
+var file_proto_auth_auth_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
 var file_proto_auth_auth_proto_goTypes = []any{
 	(*LoginUserRequest)(nil),     // 0: LoginUserRequest
 	(*LoginUserResponse)(nil),    // 1: LoginUserResponse
 	(*RefreshTokenRequest)(nil),  // 2: RefreshTokenRequest
 	(*RefreshTokenResponse)(nil), // 3: RefreshTokenResponse
+	(*GetOtpRequest)(nil),        // 4: GetOtpRequest
+	(*GetOtpResponse)(nil),       // 5: GetOtpResponse
 }
 var file_proto_auth_auth_proto_depIdxs = []int32{
 	0, // 0: AuthService.LoginUser:input_type -> LoginUserRequest
 	2, // 1: AuthService.RefreshToken:input_type -> RefreshTokenRequest
-	1, // 2: AuthService.LoginUser:output_type -> LoginUserResponse
-	3, // 3: AuthService.RefreshToken:output_type -> RefreshTokenResponse
-	2, // [2:4] is the sub-list for method output_type
-	0, // [0:2] is the sub-list for method input_type
+	4, // 2: AuthService.GetOtp:input_type -> GetOtpRequest
+	1, // 3: AuthService.LoginUser:output_type -> LoginUserResponse
+	3, // 4: AuthService.RefreshToken:output_type -> RefreshTokenResponse
+	5, // 5: AuthService.GetOtp:output_type -> GetOtpResponse
+	3, // [3:6] is the sub-list for method output_type
+	0, // [0:3] is the sub-list for method input_type
 	0, // [0:0] is the sub-list for extension type_name
 	0, // [0:0] is the sub-list for extension extendee
 	0, // [0:0] is the sub-list for field type_name
@@ -283,7 +389,7 @@ func file_proto_auth_auth_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_auth_auth_proto_rawDesc), len(file_proto_auth_auth_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   4,
+			NumMessages:   6,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -24,3 +24,8 @@ func (c *grpcClient) LoginUser(ctx context.Context, req *pb.LoginUserRequest) (*
 func (c *grpcClient) RefreshToken(ctx context.Context, req *pb.RefreshTokenRequest) (*pb.RefreshTokenResponse, error) {
 	return c.authServiceClient.RefreshToken(ctx, req)
 }
+
+
+func (c *grpcClient) GetOtp(ctx context.Context, req *pb.GetOtpRequest) (*pb.GetOtpResponse, error) {
+	return c.authServiceClient.GetOtp(ctx, req)
+}

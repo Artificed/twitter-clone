@@ -24,4 +24,14 @@ message RefreshTokenResponse {
 service AuthService {
   rpc LoginUser(LoginUserRequest) returns (LoginUserResponse);
   rpc RefreshToken(RefreshTokenRequest) returns (RefreshTokenResponse);
+  rpc GetOtp(GetOtpRequest) returns (GetOtpResponse);
+}
+
+message GetOtpRequest {
+  string email = 1;
+  string recaptcha_token = 2;
+}
+
+message GetOtpResponse {
+  bool success = 1;
 }
