@@ -209,6 +209,7 @@
     isLoading = true;
     try {
       const otpResp = await authService.getOtp(email, get(recaptchaToken));
+      console.log(otpResp);
       if (!otpResp.payload?.success) {
         throw new Error("Failed to send verification code. Please try again.");
       }
@@ -216,7 +217,7 @@
       startResendCooldown();
       currentStep = 2;
       errors = {};
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Get OTP Error:", error);
       formError =
         error.message || "An unexpected error occurred. Please try again.";

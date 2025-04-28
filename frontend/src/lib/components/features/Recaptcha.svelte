@@ -29,9 +29,6 @@
         size,
         tabindex,
         callback: (token: string) => {
-          // console.log("Recaptcha callback fired", token);
-          // response = token;
-          // const event = new CustomEvent("verify", { detail: { token } });
           dispatch("verify", { token });
         },
         "expired-callback": () => {

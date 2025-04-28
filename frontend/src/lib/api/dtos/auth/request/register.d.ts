@@ -25,6 +25,12 @@ export interface RegisterUserFormData {
   profile_image?: File;
   banner_image?: File;
   date_of_birth: string;
-  security_question_data: string; 
+  security_question_data: string;
   subscribed_to_newsletter: boolean | string;
 }
+
+export interface GetOtpRequest {
+  email: string;
+  recaptcha_token: string;
+}
+

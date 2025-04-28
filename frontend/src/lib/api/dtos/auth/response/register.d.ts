@@ -20,3 +20,7 @@ export interface RegisterResponse {
   last_login_at: Timestamp;
   subscribed_to_newsletter: boolean;
 }
+
+export interface GetOtpResponse {
+  success: boolean
+}

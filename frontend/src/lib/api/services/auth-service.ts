@@ -1,36 +1,70 @@
-// Auth service for login, register, and refresh
-import apiClient from '../client/api-client';
-import type { LoginRequest } from '../dtos/auth/request/login.d';
-import type { RegisterUserRequest, RegisterUserFormData } from '../dtos/auth/request/register.d';
-import type { RegisterResponse } from '../dtos/auth/response/register.d';
-import type Response from '../client/response';
+import apiClient from "../client/api-client";
+import type { LoginRequest } from "../dtos/auth/request/login.d";
+import type {
+  GetOtpRequest,
+  RegisterUserRequest,
+} from "../dtos/auth/request/register.d";
+import type {
+  GetOtpResponse,
+  RegisterResponse,
+} from "../dtos/auth/response/register.d";
+import type Response from "../client/response";
 
-const login = async (data: LoginRequest): Promise<Response<LoginUserResponse>> => {
-  return apiClient.post<LoginUserResponse, LoginRequest>('/auth/login', data);
+const login = async (
+  data: LoginRequest,
+): Promise<Response<LoginUserResponse>> => {
+  return apiClient.post<LoginUserResponse, LoginRequest>("/auth/login", data);
 };
 
-const register = async (formData: FormData): Promise<Response<RegisterResponse>> => {
-  return apiClient.upload<RegisterResponse>('/register', formData);
+const register = async (
+  formData: FormData,
+): Promise<Response<RegisterResponse>> => {
+  return apiClient.upload<RegisterResponse>("/register", formData);
 };
 
-const registerWithObject = async (data: RegisterUserRequest): Promise<Response<RegisterResponse>> => {
+const registerWithObject = async (
+  data: RegisterUserRequest,
+): Promise<Response<RegisterResponse>> => {
   const formData = new FormData();
-  formData.append('name', data.name);
-  formData.append('username', data.username);
-  formData.append('email', data.email);
-  formData.append('password', data.password);
-  formData.append('confirm_password', data.confirm_password);
-  formData.append('gender', data.gender);
-  formData.append('date_of_birth', data.date_of_birth);
-  formData.append('subscribed_to_newsletter', data.subscribed_to_newsletter.toString());
-  
-  formData.append('security_question_data', JSON.stringify(data.security_question_data));
-  
-  return apiClient.upload<RegisterResponse>('/register', formData);
+  formData.append("name", data.name);
+  formData.append("username", data.username);
+  formData.append("email", data.email);
+  formData.append("password", data.password);
+  formData.append("confirm_password", data.confirm_password);
+  formData.append("gender", data.gender);
+  formData.append("date_of_birth", data.date_of_birth);
+  formData.append(
+    "subscribed_to_newsletter",
+    data.subscribed_to_newsletter.toString(),
+  );
+
+  formData.append(
+    "security_question_data",
+    JSON.stringify(data.security_question_data),
+  );
+
+  return apiClient.upload<RegisterResponse>("/register", formData);
 };
 
-const refresh = async (refreshToken: string): Promise<Response<LoginUserResponse>> => {
-  return apiClient.post<LoginUserResponse, { refresh_token: string }>('/auth/refresh', { refresh_token: refreshToken });
+const refresh = async (
+  refreshToken: string,
+): Promise<Response<LoginUserResponse>> => {
+  return apiClient.post<LoginUserResponse, { refresh_token: string }>(
+    "/refresh",
+    { refresh_token: refreshToken },
+  );
+};
+
+const getOtp = async (
+  email: string,
+  recaptchaToken: string,
+): Promise<Response<GetOtpResponse>> => {
+  const data: GetOtpRequest = {
+    email,
+    recaptcha_token:  recaptchaToken,
+  };
+
+  return apiClient.post<GetOtpResponse, GetOtpRequest>("/get-otp", data);
 };
 
 const authService = {
@@ -38,6 +72,7 @@ const authService = {
   register,
   registerWithObject,
   refresh,
+  getOtp,
 };
 
 export default authService;
