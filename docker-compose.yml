@@ -117,8 +117,9 @@ services:
     restart: unless-stopped
     environment:
       - PORT=4173
+      - VITE_BACKEND_URL=${VITE_BACKEND_URL}
     ports:
-      - "4173:4173"
+      - "${FRONTEND_PORT}:${FRONTEND_PORT}"
     depends_on:
       - api-gateway
 
