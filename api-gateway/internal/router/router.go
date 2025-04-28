@@ -16,7 +16,7 @@ func NewRouter(userHandler *handlers.UserHandler, authHandler *handlers.AuthHand
 
 	conf := config.GetInstance()
 	corsConfig := cors.New(cors.Config{
-		AllowOrigins:     []string{"http://" + conf.FrontendUrl, "http://localhost:8080"},
+		AllowOrigins:     []string{conf.FrontendUrl, "http://localhost:8080"},
 		AllowMethods:     []string{"GET", "POST", "DELETE", "PATCH", "PUT"},
 		AllowHeaders:     []string{"Content-Type", "Authorization"},
 		AllowCredentials: true,

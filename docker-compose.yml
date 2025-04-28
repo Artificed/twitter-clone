@@ -113,11 +113,12 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
+      args:
+        VITE_BACKEND_URL: http://localhost:${GATEWAY_HTTP_PORT}
     container_name: frontend
     restart: unless-stopped
     environment:
       - PORT=4173
-      - VITE_BACKEND_URL=${VITE_BACKEND_URL}
     ports:
       - "${FRONTEND_PORT}:${FRONTEND_PORT}"
     depends_on:

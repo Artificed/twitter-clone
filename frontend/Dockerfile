@@ -2,6 +2,10 @@ FROM node:23-alpine AS builder
 
 WORKDIR /app
 
+ARG VITE_BACKEND_URL=http://localhost:8080
+ENV VITE_BACKEND_URL=$VITE_BACKEND_URL
+RUN echo "VITE_BACKEND_URL=$VITE_BACKEND_URL" > .env
+
 COPY package.json package-lock.json* pnpm-lock.yaml* ./
 RUN \
   if [ -f package-lock.json ]; then npm ci; \
