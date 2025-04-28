@@ -24,7 +24,8 @@ type RegisterUserRequest struct {
 	BannerImage            *multipart.FileHeader `form:"banner_image"`
 	DateOfBirth            time.Time             `form:"date_of_birth" time_format:"2006-01-02"`
 	SecurityQuestionData   []SecurityQuestionData
-	SubscribedToNewsletter bool `form:"subscribed_to_newsletter"`
+	SubscribedToNewsletter bool   `form:"subscribed_to_newsletter"`
+	VerificationCode       string `form:"verification_code" binding:"required"`
 }
 
 func ParseRegisterUserRequest(c *gin.Context) (*RegisterUserRequest, error) {

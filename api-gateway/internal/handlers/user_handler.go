@@ -201,6 +201,7 @@ func (h *UserHandler) RegisterUser(c *gin.Context) {
 		DateOfBirth:            timestamppb.New(req.DateOfBirth),
 		SecurityQuestionData:   securityQuestions,
 		SubscribedToNewsletter: req.SubscribedToNewsletter,
+		VerificationCode:       req.VerificationCode,
 	}
 
 	if !req.DateOfBirth.IsZero() {
