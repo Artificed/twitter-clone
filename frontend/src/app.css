@@ -63,7 +63,7 @@ html {
 }
 
 .page {
-  height: var(--screen-height);
+  min-height: var(--screen-height);
   width: var(--screen-width);
   display: flex;
   align-items: center;

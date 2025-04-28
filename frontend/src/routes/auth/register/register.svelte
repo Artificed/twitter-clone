@@ -1,824 +1,912 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+	let currentStep = $state(1);
 
-  let name: string = "";
-  let username: string = "";
-  let email: string = "";
-  let password: string = "";
-  let confirmPassword: string = "";
-  let gender: string = "";
-  let dob: string = "";
-  let securityQuestion: string = "";
-  let securityAnswer: string = "";
-  let newsletter: boolean = false;
-  let profilePic: File | undefined;
-  let banner: File | undefined;
-  let profilePicName: string = "";
-  let bannerName: string = "";
-  let profilePicPreview: string = "";
-  let bannerPreview: string = "";
+	let name = $state('');
+	let username = $state('');
+	let email = $state('');
+	let password = $state('');
+	let confirmPassword = $state('');
+	let gender = $state('');
+	let profilePicture = $state<File | null>(null);
+	let banner = $state<File | null>(null);
+	let dob = $state('');
+	let securityQuestion = $state('');
+	let securityAnswer = $state('');
+	let subscribeNewsletter = $state(false);
+	let profilePicturePreview = $state<string | null>(null);
+	let bannerPreview = $state<string | null>(null);
 
-  function handleFileChange(event: Event, type: "profilePic" | "banner"): void {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
-    if (type === "profilePic") {
-      profilePic = file;
-      profilePicName = file ? file.name : "";
-      if (file) {
-        profilePicPreview && URL.revokeObjectURL(profilePicPreview);
-        profilePicPreview = URL.createObjectURL(file);
-      } else {
-        if (profilePicPreview) URL.revokeObjectURL(profilePicPreview);
-        profilePicPreview = "";
-      }
-    } else if (type === "banner") {
-      banner = file;
-      bannerName = file ? file.name : "";
-      if (file) {
-        bannerPreview && URL.revokeObjectURL(bannerPreview);
-        bannerPreview = URL.createObjectURL(file);
-      } else {
-        if (bannerPreview) URL.revokeObjectURL(bannerPreview);
-        bannerPreview = "";
-      }
-    }
-  }
+	let verificationCode = $state('');
 
-  let errors: Record<string, string> = {};
-  let submitting: boolean = false;
+	let errors = $state<Record<string, string>>({});
+	let formError = $state<string | null>(null);
+	let isLoading = $state(false);
+	let verificationSent = $state(false);
+	let resendCooldown = $state(0);
+	let resendTimerInterval: ReturnType<typeof setInterval> | null = null;
 
-  const securityQuestions: string[] = [
-    "What was the name of your first pet?",
-    "What city were you born in?",
-    "What is your favorite video game?",
-    "What was the name of your first school?",
-    "What was your childhood nickname?",
-  ];
+	const securityQuestions = [
+		'What was the name of your first pet?',
+		'What city were you born in?',
+		'What is your favorite video game?',
+		'What was the name of your first school?',
+		'What was your childhood nickname?'
+	];
 
-  function validateName(value: string): boolean {
-    return /^[A-Za-z ]{5,}$/.test(value);
-  }
+	const isStep1Valid = $derived(() => {
+		return (
+			name &&
+			username &&
+			email &&
+			password &&
+			confirmPassword &&
+			gender &&
+			dob &&
+			securityQuestion &&
+			securityAnswer
+		);
+	});
 
-  function validateEmail(value: string): boolean {
-    return /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.com$/.test(value);
-  }
+	function validateStep1() {
+		const newErrors: Record<string, string> = {};
+		const nameRegex = /^[a-zA-Z\s]+$/;
+		const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-  function validatePassword(value: string): boolean[] {
-    return [
-      value.length >= 8,
-      /[A-Z]/.test(value),
-      /[a-z]/.test(value),
-      /[0-9]/.test(value),
-      /[^A-Za-z0-9]/.test(value),
-    ];
-  }
+		if (name.length <= 4) {
+			newErrors.name = 'Name must be more than 4 characters.';
+		} else if (!nameRegex.test(name)) {
+			newErrors.name = 'Name cannot contain symbols or numbers.';
+		}
 
-  function getAge(dateString: string): number {
-    if (!dateString) return 0;
-    try {
-      const birthDate = new Date(dateString);
-      if (
-        isNaN(birthDate.getTime()) ||
-        birthDate.toISOString().slice(0, 10) !== dateString
-      ) {
-        return 0;
-      }
-      const today = new Date();
-      if (birthDate > today) {
-        return -1;
-      }
+		if (!username) {
+			newErrors.username = 'Username is required.';
+		}
 
-      let age = today.getFullYear() - birthDate.getFullYear();
-      const m = today.getMonth() - birthDate.getMonth();
-      if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
-        age--;
-      }
-      return age;
-    } catch (e) {
-      console.error("Error parsing date:", e);
-      return 0;
-    }
-  }
+		if (!emailRegex.test(email)) {
+			newErrors.email = 'Please enter a valid email address (e.g., name@domain.com).';
+		} 
 
-  async function checkUsernameUnique(value: string): Promise<boolean> {
-    console.warn("Checking username uniqueness (mock):", value);
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    return value.toLowerCase() !== "testuser";
-  }
+		if (password.length < 8) {
+			newErrors.password = 'Password must be at least 8 characters long.';
+		} else {
+			let passwordChecks = 0;
+			if (/[A-Z]/.test(password)) passwordChecks++; 
+			if (/[a-z]/.test(password)) passwordChecks++; 
+			if (/[0-9]/.test(password)) passwordChecks++; 
+			if (/[^A-Za-z0-9]/.test(password)) passwordChecks++;
 
-  async function checkEmailUnique(value: string): Promise<boolean> {
-    console.warn("Checking email uniqueness (mock):", value);
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    return value.toLowerCase() !== "test@example.com";
-  }
+			if (passwordChecks < 4) {
+				newErrors.password =
+					'Password must include uppercase, lowercase, number, and symbol.';
+			}
+		}
 
-  async function handleSubmit(event: Event): Promise<void> {
-    event.preventDefault();
-    errors = {};
-    submitting = true;
+		if (password !== confirmPassword) {
+			newErrors.confirmPassword = 'Passwords do not match.';
+		}
 
-    const newErrors: Record<string, string> = {};
+		if (!gender) {
+			newErrors.gender = 'Please select a gender.';
+		}
 
-    if (!name.trim()) {
-      newErrors.name = "Name is required.";
-    } else if (!validateName(name)) {
-      newErrors.name =
-        "Name must be at least 5 letters, letters and spaces only.";
-    }
+		if (!dob) {
+			newErrors.dob = 'Date of Birth is required.';
+		} else {
+			const today = new Date();
+			const birthDate = new Date(dob);
+			let age = today.getFullYear() - birthDate.getFullYear();
+			const monthDiff = today.getMonth() - birthDate.getMonth();
+			if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+				age--;
+			}
+			if (age < 13) {
+				newErrors.dob = 'You must be at least 13 years old to register.';
+			}
+		}
 
-    if (!username.trim()) {
-      newErrors.username = "Username is required.";
-    } else {
-      try {
-        const isUnique = await checkUsernameUnique(username);
-        if (!isUnique) {
-          newErrors.username = "Username already taken.";
-        }
-      } catch (error) {
-        console.error("Error checking username uniqueness:", error);
-        newErrors.username =
-          "Could not verify username uniqueness. Please try again.";
-      }
-    }
+		if (!securityQuestion) {
+			newErrors.securityQuestion = 'Please select a security question.';
+		}
+		if (!securityAnswer) {
+			newErrors.securityAnswer = 'Please provide an answer to the security question.';
+		}
 
-    if (!email.trim()) {
-      newErrors.email = "Email is required.";
-    } else if (!validateEmail(email)) {
-      newErrors.email = "Invalid email format (must end in .com).";
-    } else {
-      try {
-        const isUnique = await checkEmailUnique(email);
-        if (!isUnique) {
-          newErrors.email = "Email already registered.";
-        }
-      } catch (error) {
-        console.error("Error checking email uniqueness:", error);
-        newErrors.email =
-          "Could not verify email uniqueness. Please try again.";
-      }
-    }
+		// Profile Picture & Banner (optional validation, e.g., file type/size)
+		// if (profilePicture && profilePicture.size > MAX_SIZE) newErrors.profilePicture = 'File too large';
+		// if (banner && banner.size > MAX_SIZE) newErrors.banner = 'File too large';
 
-    const pwChecks = validatePassword(password);
-    if (!password) {
-      newErrors.password = "Password is required.";
-    } else if (!pwChecks[0]) {
-      newErrors.password = "Password must be at least 8 characters.";
-    } else if (!pwChecks[1]) {
-      newErrors.password = "Password must include an uppercase letter.";
-    } else if (!pwChecks[2]) {
-      newErrors.password = "Password must include a lowercase letter.";
-    } else if (!pwChecks[3]) {
-      newErrors.password = "Password must include a number.";
-    } else if (!pwChecks[4]) {
-      newErrors.password = "Password must include a symbol.";
-    }
+		errors = newErrors;
+		return Object.keys(newErrors).length === 0;
+	}
 
-    if (!confirmPassword) {
-      newErrors.confirmPassword = "Please confirm your password.";
-    } else if (password !== confirmPassword) {
-      newErrors.confirmPassword = "Passwords do not match.";
-    }
+	function validateStep2() {
+		const newErrors: Record<string, string> = {};
+		if (!verificationCode || verificationCode.length !== 6 || !/^\d+$/.test(verificationCode)) {
+			// Assuming a 6-digit code
+			newErrors.verificationCode = 'Please enter a valid 6-digit verification code.';
+		}
+		errors = newErrors;
+		return Object.keys(newErrors).length === 0;
+	}
 
-    if (!gender) {
-      newErrors.gender = "Please select a gender.";
-    } else if (!["male", "female"].includes(gender)) {
-      newErrors.gender = "Invalid gender selection.";
-    }
+	// --- Event Handlers ---
+	async function handleStep1Submit(event: SubmitEvent) {
+		event.preventDefault(); // Manually prevent default
+		formError = null;
+		if (!validateStep1()) {
+			return;
+		}
 
-    if (!dob) {
-      newErrors.dob = "Date of Birth is required.";
-    } else {
-      const age = getAge(dob);
-      if (age === -1) {
-        newErrors.dob = "Date of Birth cannot be in the future.";
-      } else if (age === 0 && dob) {
-        newErrors.dob = "Invalid Date of Birth format or value.";
-      } else if (age < 13) {
-        newErrors.dob = "You must be at least 13 years old.";
-      } else if (age > 120) {
-        newErrors.dob = "Please enter a valid Date of Birth.";
-      }
-    }
+		isLoading = true;
+		try {
+			// --- Placeholder for API Call (Step 1) ---
+			// const formData = new FormData();
+			// formData.append('name', name);
+			// formData.append('username', username);
+			// formData.append('email', email);
+			// formData.append('password', password);
+			// formData.append('gender', gender);
+			// formData.append('dob', dob);
+			// formData.append('securityQuestion', securityQuestion);
+			// formData.append('securityAnswer', securityAnswer);
+			// formData.append('subscribeNewsletter', String(subscribeNewsletter));
+			// if (profilePicture) formData.append('profilePicture', profilePicture);
+			// if (banner) formData.append('banner', banner);
+			// TODO: Add reCAPTCHA token to formData
 
-    if (!securityQuestion) {
-      newErrors.securityQuestion = "Please select a security question.";
-    }
-    if (!securityAnswer.trim()) {
-      newErrors.securityAnswer = "Please provide an answer.";
-    }
+			console.log('Submitting Step 1 Data:', {
+				name,
+				username,
+				email,
+				/* password excluded for logging */ gender,
+				dob,
+				securityQuestion,
+				securityAnswer,
+				subscribeNewsletter,
+				profilePicture: profilePicture?.name,
+				banner: banner?.name
+			});
+			// Replace with actual API call:
+			// await api.auth.registerStep1(formData);
 
-    if (!securityQuestion && !securityAnswer.trim()) {
-      newErrors.securityQuestion = "Select a question and provide an answer.";
-      delete newErrors.securityAnswer;
-    } else if (securityQuestion && !securityAnswer.trim()) {
-      newErrors.securityAnswer = "Please provide an answer.";
-    } else if (!securityQuestion && securityAnswer.trim()) {
-      newErrors.securityQuestion = "Please select a security question.";
-    }
+			// Simulate API call success
+			await new Promise((resolve) => setTimeout(resolve, 1500));
 
-    errors = newErrors;
+			// --- Placeholder: Assume API sends verification code ---
+			console.log('Verification code requested for:', email);
+			verificationSent = true;
+			startResendCooldown();
+			currentStep = 2; // Move to Step 2
+			errors = {}; // Clear previous errors
+			// --- End Placeholder ---
+		} catch (error: any) {
+			console.error('Registration Step 1 Error:', error);
+			// Handle specific errors from API (e.g., username/email taken)
+			if (error.response?.data?.message) {
+				formError = error.response.data.message;
+				// Potentially map specific API errors to field errors
+				// if (error.response.data.field === 'username') errors.username = 'Username already taken.';
+				// if (error.response.data.field === 'email') errors.email = 'Email already registered.';
+			} else {
+				formError = 'An unexpected error occurred. Please try again.';
+			}
+		} finally {
+			isLoading = false;
+		}
+	}
 
-    if (Object.keys(newErrors).length === 0) {
-      console.warn("Form is valid. Submitting data (mock)...");
+	async function handleStep2Submit(event: SubmitEvent) {
+		event.preventDefault(); // Manually prevent default
+		formError = null;
+		if (!validateStep2()) {
+			return;
+		}
 
-      try {
-        await new Promise((resolve) => setTimeout(resolve, 1500));
-        alert("Form valid! Proceed to next step. (Mock submission successful)");
-        console.warn("Mock submission complete.");
-      } catch (submitError) {
-        console.error("Submission Error:", submitError);
-        errors = {
-          ...errors,
-          form: "An error occurred during submission. Please try again.",
-        };
-      }
-    } else {
-      console.warn("Form has errors:", errors);
+		isLoading = true;
+		try {
+			// --- Placeholder for API Call (Step 2) ---
+			console.log('Submitting Verification Code:', verificationCode, 'for email:', email);
+			// Replace with actual API call:
+			// await api.auth.verifyCode({ email, code: verificationCode });
 
-      const firstErrorKey = Object.keys(newErrors)[0];
-      const firstInvalidElement = document.querySelector(
-        `[name="${firstErrorKey}"]`,
-      ) as HTMLElement | null;
-      firstInvalidElement?.focus();
-    }
+			// Simulate API call success
+			await new Promise((resolve) => setTimeout(resolve, 1000));
 
-    submitting = false;
-  }
+			// --- Placeholder: Assume API activates account and sends success email ---
+			console.log('Account verification successful for:', email);
+			alert('Registration successful! Check your email. Redirecting to login...'); // Replace with a proper toast notification
+			// TODO: Replace with your client-side routing logic to redirect to the login page
+			window.location.href = '/auth/login'; // Basic redirect, replace if using a router library
+			// --- End Placeholder ---
+		} catch (error: any) {
+			console.error('Verification Error:', error);
+			if (error.response?.data?.message) {
+				formError = error.response.data.message; // e.g., "Invalid or expired code."
+			} else {
+				formError = 'Verification failed. Please check the code or request a new one.';
+			}
+			errors.verificationCode = 'Invalid or expired code.'; // Set field error
+		} finally {
+			isLoading = false;
+		}
+	}
 
-  onMount(() => {
-    // Clean up previews on destroy
-    return () => {
-      if (profilePicPreview) URL.revokeObjectURL(profilePicPreview);
-      if (bannerPreview) URL.revokeObjectURL(bannerPreview);
-    };
-  });
+	async function handleResendCode() {
+		if (resendCooldown > 0) return;
+		isLoading = true;
+		formError = null;
+		errors = {}; // Clear code error
+
+		try {
+			// --- Placeholder for Resend Code API Call ---
+			console.log('Requesting resend code for:', email);
+			// Replace with actual API call:
+			// await api.auth.resendVerificationCode({ email });
+
+			// Simulate API call success
+			await new Promise((resolve) => setTimeout(resolve, 1000));
+			console.log('New verification code sent to:', email);
+			alert('A new verification code has been sent to your email.'); // Replace with toast
+			startResendCooldown();
+			// --- End Placeholder ---
+		} catch (error: any) {
+			console.error('Resend Code Error:', error);
+			formError = 'Failed to resend code. Please try again later.';
+		} finally {
+			isLoading = false;
+		}
+	}
+
+	function handleGoogleSignIn() {
+		// --- Placeholder for Google Sign-In ---
+		console.log('Initiating Google Sign-In...');
+		// This requires integrating a Google OAuth library (e.g., gapi-script or a Svelte library)
+		// 1. Initialize Google Auth client
+		// 2. Trigger Google Sign-In popup/redirect
+		// 3. Handle the response (get user profile info and token)
+		// 4. Send the token to your backend for verification and account creation/linking
+		// 5. Pre-fill form fields with Google data (name, email, profile picture)
+		// 6. User might need to fill remaining fields (username, dob, gender, security q/a)
+		alert(
+			'Google Sign-In integration needed. This would pre-fill some fields after successful authentication.'
+		);
+		// Example pre-fill (replace with actual data from Google):
+		// name = googleUser.name;
+		// email = googleUser.email;
+		// Potentially fetch profile picture URL and handle it
+	}
+
+	function handleFileChange(event: Event, type: 'profile' | 'banner') {
+		const input = event.target as HTMLInputElement;
+		if (input.files && input.files[0]) {
+			const file = input.files[0];
+			const reader = new FileReader();
+			reader.onload = (e) => {
+				if (type === 'profile') {
+					profilePicture = file;
+					profilePicturePreview = e.target?.result as string;
+				} else {
+					banner = file;
+					bannerPreview = e.target?.result as string;
+				}
+			};
+			reader.readAsDataURL(file);
+		} else {
+			// Clear if no file selected
+			if (type === 'profile') {
+				profilePicture = null;
+				profilePicturePreview = null;
+			} else {
+				banner = null;
+				bannerPreview = null;
+			}
+		}
+	}
+
+	function startResendCooldown() {
+		resendCooldown = 300; // 5 minutes = 300 seconds
+		if (resendTimerInterval) clearInterval(resendTimerInterval);
+		resendTimerInterval = setInterval(() => {
+			resendCooldown--;
+			if (resendCooldown <= 0) {
+				clearInterval(resendTimerInterval!);
+				resendTimerInterval = null;
+			}
+		}, 1000);
+	}
+
+	// Cleanup timer on component destroy
+	$effect(() => {
+		return () => {
+			if (resendTimerInterval) {
+				clearInterval(resendTimerInterval);
+			}
+		};
+	});
 </script>
 
-<div class="register-page-outer">
-  <div class="register-page-inner">
-    <form class="register-form" on:submit={handleSubmit} novalidate>
-      <h2 class="form-title">Register</h2>
+<div class="page register-page">
+	<div class="register-container">
+		{#if currentStep === 1}
+			<!-- Step 1: Registration Form -->
+			<form onsubmit={handleStep1Submit} novalidate>
+				<h2>Create Account (Step 1 of 2)</h2>
 
-      <div class="form-group">
-        <label for="name-input">Name</label>
-        <input
-          id="name-input"
-          name="name"
-          type="text"
-          bind:value={name}
-          required
-        />
-        {#if errors.name}
-          <span id="name-error" class="error-message">{errors.name}</span>
-        {/if}
-      </div>
+				<button type="button" class="google-signin-btn" onclick={handleGoogleSignIn}>
+					<!-- Add Google Icon SVG here -->
+					Sign up with Google
+				</button>
+				<p class="or-divider"><span>OR</span></p>
 
-      <div class="form-group">
-        <label for="username-input">Username</label>
-        <input
-          id="username-input"
-          name="username"
-          type="text"
-          bind:value={username}
-          required
-        />
-        {#if errors.username}
-          <span id="username-error" class="error-message">{errors.username}</span>
-        {/if}
-      </div>
+				{#if formError}
+					<p class="error-message form-error">{formError}</p>
+				{/if}
 
-      <div class="form-group full-width">
-        <label for="email-input">Email</label>
-        <input
-          id="email-input"
-          name="email"
-          type="email"
-          bind:value={email}
-          required
-        />
-        {#if errors.email}
-          <span id="email-error" class="error-message">{errors.email}</span>
-        {/if}
-      </div>
+				<div class="form-row">
+					<div class="form-group">
+						<label for="name">Full Name</label>
+						<input
+							type="text"
+							id="name"
+							bind:value={name}
+							required
+							aria-invalid={!!errors.name}
+							aria-describedby={errors.name ? 'name-error' : undefined}
+						/>
+						{#if errors.name}
+							<p class="error-message" id="name-error">{errors.name}</p>
+						{/if}
+					</div>
 
-      <div class="form-group">
-        <label for="password-input">Password</label>
-        <input
-          id="password-input"
-          name="password"
-          type="password"
-          bind:value={password}
-          required
-        />
-        {#if errors.password}
-          <span id="password-error" class="error-message">{errors.password}</span>
-        {/if}
-      </div>
+					<div class="form-group">
+						<label for="username">Username</label>
+						<input
+							type="text"
+							id="username"
+							bind:value={username}
+							required
+							aria-invalid={!!errors.username}
+							aria-describedby={errors.username ? 'username-error' : undefined}
+						/>
+						{#if errors.username}
+							<p class="error-message" id="username-error">{errors.username}</p>
+						{/if}
+					</div>
+				</div>
 
-      <div class="form-group">
-        <label for="confirmPassword-input">Confirm Password</label>
-        <input
-          id="confirmPassword-input"
-          name="confirmPassword"
-          type="password"
-          bind:value={confirmPassword}
-          required
-        />
-        {#if errors.confirmPassword}
-          <span id="confirmPassword-error" class="error-message"
-            >{errors.confirmPassword}</span
-          >
-        {/if}
-      </div>
+				<div class="form-group">
+					<label for="email">Email</label>
+					<input
+						type="email"
+						id="email"
+						bind:value={email}
+						required
+						aria-invalid={!!errors.email}
+						aria-describedby={errors.email ? 'email-error' : undefined}
+					/>
+					{#if errors.email}
+						<p class="error-message" id="email-error">{errors.email}</p>
+					{/if}
+				</div>
 
-      <div class="form-group">
-        <label for="gender-select">Gender</label>
-        <select
-          id="gender-select"
-          name="gender"
-          bind:value={gender}
-          required
-        >
-          <option value="" disabled>Select gender</option>
-          <option value="male">Male</option>
-          <option value="female">Female</option>
-        </select>
-        {#if errors.gender}
-          <span id="gender-error" class="error-message">{errors.gender}</span>
-        {/if}
-      </div>
+				<div class="form-row">
+					<div class="form-group">
+						<label for="password">Password</label>
+						<input
+							type="password"
+							id="password"
+							bind:value={password}
+							required
+							aria-invalid={!!errors.password}
+							aria-describedby={errors.password ? 'password-error' : undefined}
+						/>
+						{#if errors.password}
+							<p class="error-message" id="password-error">{errors.password}</p>
+						{/if}
+					</div>
 
-      <div class="form-group">
-        <label for="dob-input">Date of Birth</label>
-        <input
-          id="dob-input"
-          name="dob"
-          type="date"
-          bind:value={dob}
-          required
-          max={new Date().toISOString().split("T")[0]}
-          placeholder="dd/mm/yyyy"
-        />
-        {#if errors.dob}
-          <span id="dob-error" class="error-message">{errors.dob}</span>
-        {/if}
-      </div>
+					<div class="form-group">
+						<label for="confirmPassword">Confirm Password</label>
+						<input
+							type="password"
+							id="confirmPassword"
+							bind:value={confirmPassword}
+							required
+							aria-invalid={!!errors.confirmPassword}
+							aria-describedby={errors.confirmPassword ? 'confirmPassword-error' : undefined}
+						/>
+						{#if errors.confirmPassword}
+							<p class="error-message" id="confirmPassword-error">{errors.confirmPassword}</p>
+						{/if}
+					</div>
+				</div>
 
-      <div class="form-group">
-        <label for="securityQuestion-select">Security Question</label>
-        <select
-          id="securityQuestion-select"
-          name="securityQuestion"
-          bind:value={securityQuestion}
-          required
-        >
-          <option value="" disabled>Select a question</option>
-          {#each securityQuestions as q (q)}
-            <option value={q}>{q}</option>
-          {/each}
-        </select>
-        {#if errors.securityQuestion}
-          <span id="security-question-error" class="error-message"
-            >{errors.securityQuestion}</span
-          >
-        {/if}
-      </div>
+				<div class="form-row">
+					<fieldset class="form-group">
+						<legend>Gender</legend>
+						<div class="radio-group">
+							<label>
+								<input type="radio" name="gender" value="male" bind:group={gender} required /> Male
+							</label>
+							<label>
+								<input type="radio" name="gender" value="female" bind:group={gender} required /> Female
+							</label>
+						</div>
+						{#if errors.gender}
+							<p class="error-message">{errors.gender}</p>
+						{/if}
+					</fieldset>
 
-      <div class="form-group">
-        <label for="securityAnswer-input">Security Answer</label>
-        <input
-          id="securityAnswer-input"
-          name="securityAnswer"
-          type="text"
-          placeholder="Your answer"
-          bind:value={securityAnswer}
-          required
-        />
-        {#if errors.securityAnswer}
-          <span id="security-answer-error" class="error-message"
-            >{errors.securityAnswer}</span
-          >
-        {/if}
-      </div>
+					<div class="form-group">
+						<label for="dob">Date of Birth</label>
+						<input
+							type="date"
+							id="dob"
+							bind:value={dob}
+							required
+							aria-invalid={!!errors.dob}
+							aria-describedby={errors.dob ? 'dob-error' : undefined}
+						/>
+						{#if errors.dob}
+							<p class="error-message" id="dob-error">{errors.dob}</p>
+						{/if}
+					</div>
+				</div>
 
-      <div class="form-group file-input-group full-width">
-        <label for="profilePic-input">Profile Picture (Optional)</label>
-        <div class="custom-file-field">
-          <label class="custom-file-label">
-            <input
-              id="profilePic-input"
-              name="profilePic"
-              type="file"
-              accept="image/*"
-              on:change={(e) => handleFileChange(e, "profilePic")}
-              tabindex="-1"
-            />
-            <span class="custom-file-btn">Choose File</span>
-          </label>
-          <span class="custom-file-name">{profilePicName || "No file chosen"}</span>
-        </div>
-        {#if profilePicPreview}
-          <div class="image-preview">
-            <img src={profilePicPreview} alt="Profile Picture Preview" />
-          </div>
-        {/if}
-      </div>
+				<div class="form-row">
+					<div class="form-group file-input-group">
+						<label for="profilePicture">Profile Picture (Optional)</label>
+						<input
+							type="file"
+							id="profilePicture"
+							accept="image/*"
+							onchange={(e) => handleFileChange(e, 'profile')}
+							aria-describedby={errors.profilePicture ? 'profilePicture-error' : undefined}
+						/>
+						{#if profilePicturePreview}
+							<img src={profilePicturePreview} alt="Profile Preview" class="image-preview" />
+						{/if}
+						{#if errors.profilePicture}
+							<p class="error-message" id="profilePicture-error">{errors.profilePicture}</p>
+						{/if}
+					</div>
 
-      <div class="form-group file-input-group full-width">
-        <label for="banner-input">Banner (Optional)</label>
-        <div class="custom-file-field">
-          <label class="custom-file-label">
-            <input
-              id="banner-input"
-              name="banner"
-              type="file"
-              accept="image/*"
-              on:change={(e) => handleFileChange(e, "banner")}
-              tabindex="-1"
-            />
-            <span class="custom-file-btn">Choose File</span>
-          </label>
-          <span class="custom-file-name">{bannerName || "No file chosen"}</span>
-        </div>
-        {#if bannerPreview}
-          <div class="image-preview">
-            <img src={bannerPreview} alt="Banner Preview" />
-          </div>
-        {/if}
-      </div>
+					<div class="form-group file-input-group">
+						<label for="banner">Banner Image (Optional)</label>
+						<input
+							type="file"
+							id="banner"
+							accept="image/*"
+							onchange={(e) => handleFileChange(e, 'banner')}
+							aria-describedby={errors.banner ? 'banner-error' : undefined}
+						/>
+						{#if bannerPreview}
+							<img src={bannerPreview} alt="Banner Preview" class="image-preview banner-preview" />
+						{/if}
+						{#if errors.banner}
+							<p class="error-message" id="banner-error">{errors.banner}</p>
+						{/if}
+					</div>
+				</div>
 
-      <div class="form-group checkbox-group full-width">
-        <label>
-          <input type="checkbox" bind:checked={newsletter} />
-          Subscribe to newsletter
-        </label>
-      </div>
+				<div class="form-row">
+					<div class="form-group">
+						<label for="securityQuestion">Security Question</label>
+						<select
+							id="securityQuestion"
+							bind:value={securityQuestion}
+							required
+							aria-invalid={!!errors.securityQuestion}
+							aria-describedby={errors.securityQuestion ? 'securityQuestion-error' : undefined}
+						>
+							<option value="" disabled>Select a question...</option>
+							{#each securityQuestions as question}
+								<option value={question}>{question}</option>
+							{/each}
+						</select>
+						{#if errors.securityQuestion}
+							<p class="error-message" id="securityQuestion-error">{errors.securityQuestion}</p>
+						{/if}
+					</div>
 
-      {#if errors.form}
-        <div role="alert" class="form-error-general full-width">
-          {errors.form}
-        </div>
-      {/if}
+					<div class="form-group">
+						<label for="securityAnswer">Answer</label>
+						<input
+							type="text"
+							id="securityAnswer"
+							bind:value={securityAnswer}
+							required
+							aria-invalid={!!errors.securityAnswer}
+							aria-describedby={errors.securityAnswer ? 'securityAnswer-error' : undefined}
+						/>
+						{#if errors.securityAnswer}
+							<p class="error-message" id="securityAnswer-error">{errors.securityAnswer}</p>
+						{/if}
+					</div>
+				</div>
 
-      <div class="form-actions full-width">
-        <button type="submit" disabled={submitting}>
-          {#if submitting}Registering...{:else}Register{/if}
-        </button>
-        {#if !submitting}
-          <a href="/" class="back-link">Back to Landing Page</a>
-        {/if}
-      </div>
-    </form>
-  </div>
+				<div class="form-group checkbox-group">
+					<label>
+						<input type="checkbox" bind:checked={subscribeNewsletter} />
+						Subscribe to newsletter
+					</label>
+				</div>
+
+				<div class="form-group recaptcha-placeholder">
+					<!-- Placeholder for reCAPTCHA -->
+					<p>[reCAPTCHA Component Placeholder]</p>
+					<!-- Add svelte-recaptcha-v2 or similar component here -->
+					<!-- Remember to get site keys from Google reCAPTCHA admin -->
+				</div>
+
+				<button type="submit" class="submit-btn" disabled={isLoading}>
+					{#if isLoading}
+						Registering...
+					{:else}
+						Continue to Verification
+					{/if}
+				</button>
+
+				<div class="links">
+					<a href="/">Back to Landing Page</a>
+					<span>Already have an account? <a href="/auth/login">Login</a></span>
+				</div>
+			</form>
+		{:else if currentStep === 2}
+			<!-- Step 2: Verification Code Input -->
+			<form onsubmit={handleStep2Submit} novalidate>
+				<h2>Verify Your Email (Step 2 of 2)</h2>
+				<p>
+					We've sent a verification code to <strong>{email}</strong>. Please enter it below. The
+					code is valid for 5 minutes.
+				</p>
+
+				{#if formError}
+					<p class="error-message form-error">{formError}</p>
+				{/if}
+
+				<div class="form-group">
+					<label for="verificationCode">Verification Code</label>
+					<input
+						type="text"
+						id="verificationCode"
+						bind:value={verificationCode}
+						required
+						maxlength="6"
+						inputmode="numeric"
+						pattern="[0-9]*"
+						autocomplete="one-time-code"
+						aria-invalid={!!errors.verificationCode}
+						aria-describedby={errors.verificationCode ? 'verificationCode-error' : undefined}
+					/>
+					{#if errors.verificationCode}
+						<p class="error-message" id="verificationCode-error">{errors.verificationCode}</p>
+					{/if}
+				</div>
+
+				<button type="submit" class="submit-btn" disabled={isLoading}>
+					{#if isLoading}
+						Verifying...
+					{:else}
+						Verify Account
+					{/if}
+				</button>
+
+				<div class="links">
+					<button
+						type="button"
+						class="link-button"
+						onclick={handleResendCode}
+						disabled={resendCooldown > 0 || isLoading}
+					>
+						{#if resendCooldown > 0}
+							Resend Code ({Math.floor(resendCooldown / 60)}:{String(resendCooldown % 60).padStart(2, '0')})
+						{:else}
+							Resend Code
+						{/if}
+					</button>
+					<button type="button" class="link-button" onclick={() => (currentStep = 1)}>
+						Back to Registration Details
+					</button>
+				</div>
+			</form>
+		{/if}
+	</div>
 </div>
 
 <style>
-  .register-page-outer {
-    min-height: 100vh;
-    width: 100vw;
-    background: var(--primary-color);
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    overflow: auto;
-  }
+	.register-page {
+		color: var(--text-color);
+		font-family: sans-serif;
+	}
 
-  .register-page-inner {
-    width: 100%;
-    max-width: 800px;
-    margin: 2.5rem 0;
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    /* Add a min-height to help with vertical centering on tall screens */
-    min-height: 80vh;
-  }
+	.register-container {
+		background-color: var(--bg-color);
+		border-radius: var(--rounded-border-radius);
+		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+		width: 100%;
+		max-width: 1000px;
+		padding: 1.5rem 2rem;
+		border: 1px solid var(--input-border-color);
+		transition: background-color var(--transition-speed), border-color var(--transition-speed);
+	}
 
-  .register-form {
-    width: 100%;
-    max-width: 700px;
-    padding: 1.75rem 2rem;
-    border-radius: var(--rounded-border-radius);
-    background: var(--primary-color);
-    color: var(--text-color);
-    box-shadow: 0 4px 12px var(--light-gray-muted-color);
-    border: 1px solid var(--input-border-color);
+	h2 {
+		text-align: center;
+		margin-bottom: 1rem;
+		color: var(--secondary-color);
+		transition: color var(--transition-speed);
+	}
 
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1rem 1.5rem;
-    transition:
-      background-color var(--transition-speed),
-      border-color var(--transition-speed);
+	.google-signin-btn {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 100%;
+		padding: 0.75rem;
+		margin-bottom: 1rem;
+		background-color: var(--white-color);
+		color: var(--black-color);
+		border: 1px solid var(--light-gray-color);
+		border-radius: var(--rounded-border-radius);
+		cursor: pointer;
+		font-size: 1rem;
+		transition: background-color var(--fast-transition-speed);
+	}
+	.google-signin-btn:hover {
+		background-color: var(--light-gray-muted-color);
+	}
+	/* Add SVG styles for Google icon if needed */
 
-    /* Make the form scrollable if content overflows */
-    overflow-y: auto;
-    max-height: 90vh;
-  }
+	.or-divider {
+		text-align: center;
+		margin: 1rem 0;
+		color: var(--gray-color);
+		position: relative;
+		overflow: hidden;
+	}
+	.or-divider span {
+		background-color: var(--bg-color);
+		padding: 0 10px;
+		position: relative;
+		z-index: 1;
+		transition: background-color var(--transition-speed);
+	}
+	.or-divider::before,
+	.or-divider::after {
+		content: '';
+		position: absolute;
+		top: 50%;
+		width: 50%;
+		height: 1px;
+		background-color: var(--input-border-color);
+		transition: background-color var(--transition-speed);
+	}
+	.or-divider::before {
+		left: 0;
+		margin-left: -10px; /* Adjust based on span padding */
+	}
+	.or-divider::after {
+		right: 0;
+		margin-right: -10px; /* Adjust based on span padding */
+	}
 
-  .form-title,
-  .full-width,
-  .form-error-general,
-  .form-actions {
-    grid-column: 1 / -1;
-  }
+	.form-group {
+		margin-bottom: 0.85rem;
+	}
 
-  .form-title {
-    text-align: center;
-    margin-bottom: 0.75rem;
-    font-size: 1.5rem;
-    font-weight: 600;
-    color: var(--text-color);
-  }
+	label {
+		display: block;
+		margin-bottom: 0.3rem;
+		font-weight: 500;
+		color: var(--secondary-color);
+		transition: color var(--transition-speed);
+		font-size: 0.9rem;
+	}
 
-  .form-group {
-    display: flex;
-    flex-direction: column;
-  }
+	input[type='text'],
+	input[type='email'],
+	input[type='password'],
+	input[type='date'],
+	select {
+		width: 100%;
+		padding: 0.5rem 0.75rem;
+		border: 1px solid var(--input-border-color);
+		border-radius: var(--rounded-border-radius);
+		background-color: var(--bg-color);
+		color: var(--text-color);
+		font-size: 0.9rem;
+		box-sizing: border-box;
+		transition:
+			border-color var(--fast-transition-speed),
+			background-color var(--transition-speed),
+			color var(--transition-speed);
+	}
 
-  .register-form label {
-    font-weight: 500;
-    margin-bottom: 0.25rem;
-    color: var(--text-color);
-    display: block;
-    font-size: 0.875rem;
-  }
+	input:focus,
+	select:focus {
+		outline: none;
+		border-color: var(--focus-border-color);
+		box-shadow: 0 0 0 2px rgba(9, 9, 11, 0.1); /* Adjust focus ring color/opacity */
+	}
 
-  .register-form input[type="text"],
-  .register-form input[type="email"],
-  .register-form input[type="password"],
-  .register-form input[type="date"],
-  .register-form select {
-    border: 1px solid var(--input-border-color);
-    border-radius: var(--rounded-border-radius);
-    padding: 0.5rem 0.75rem;
-    font-size: 0.95rem;
-    background: var(--primary-color);
-    color: var(--text-color);
-    transition:
-      border-color var(--fast-transition-speed),
-      box-shadow var(--fast-transition-speed),
-      background-color var(--transition-speed),
-      color var(--transition-speed);
-    width: 100%;
-    line-height: 1.4;
-    height: 2.5rem;
-  }
+	input[aria-invalid='true'] {
+		border-color: var(--error-color);
+	}
+	input[aria-invalid='true']:focus {
+		box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.2); /* Error focus ring */
+	}
 
-  .register-form input::placeholder,
-  .register-form select:invalid {
-    color: var(--placeholder-color);
-    opacity: 1;
-  }
+	/* Added fieldset styles */
+	fieldset {
+		border: none;
+		padding: 0;
+		margin: 0;
+	}
+	legend {
+		padding: 0; /* Reset padding */
+		margin-bottom: 0.5rem; /* Match label margin */
+		font-weight: 500; /* Match label weight */
+		color: var(--secondary-color);
+		transition: color var(--transition-speed);
+		width: 100%; /* Ensure legend takes full width if needed */
+	}
 
-  .register-form input[type="date"] {
-    position: relative;
-  }
-  .register-form input[type="date"]:invalid::-webkit-datetime-edit {
-    color: var(--placeholder-color);
-  }
-  .register-form input[type="date"]::-webkit-calendar-picker-indicator {
-    cursor: pointer;
-    opacity: 0.6;
-    transition: opacity var(--fast-transition-speed);
-    padding-right: 0.25rem;
-  }
-  .register-form input[type="date"]::-webkit-calendar-picker-indicator:hover {
-    opacity: 1;
-  }
+	.radio-group label,
+	.checkbox-group label {
+		display: inline-flex; /* Changed from block */
+		align-items: center;
+		margin-right: 1rem; /* Spacing between radio buttons */
+		font-weight: normal; /* Labels for options are usually normal weight */
+		color: var(--text-color);
+		cursor: pointer;
+		font-size: 0.9rem; /* Match input font size */
+	}
+	.radio-group input[type='radio'],
+	.checkbox-group input[type='checkbox'] {
+		margin-right: 0.5rem;
+		accent-color: var(--secondary-color); /* Style check/radio color */
+		width: 1em; /* Consistent size */
+		height: 1em;
+	}
 
-  .register-form input:focus,
-  .register-form select:focus {
-    outline: none;
-    border-color: var(--focus-border-color);
-    box-shadow: 0 0 0 2px var(--focus-border-color);
-  }
+	.file-input-group input[type='file'] {
+		padding: 0.5rem; /* Adjust padding for file input */
+		border: 1px dashed var(--input-border-color);
+		background-color: var(--light-gray-muted-color);
+	}
+	.file-input-group input[type='file']::file-selector-button {
+		padding: 0.5rem 1rem;
+		border: none;
+		background-color: var(--secondary-color);
+		color: var(--primary-color);
+		border-radius: calc(var(--rounded-border-radius) / 2);
+		cursor: pointer;
+		margin-right: 1rem;
+		transition: background-color var(--fast-transition-speed);
+	}
+	.file-input-group input[type='file']::file-selector-button:hover {
+		opacity: 0.9;
+	}
 
-  .register-form input[aria-invalid="true"],
-  .register-form select[aria-invalid="true"] {
-    border-color: var(--error-color);
-  }
-  .register-form input[aria-invalid="true"]:focus,
-  .register-form select[aria-invalid="true"]:focus {
-    border-color: var(--error-color);
-    box-shadow: 0 0 0 2px var(--error-color);
-  }
+	.image-preview {
+		display: block;
+		max-height: 100px;
+		margin-top: 0.5rem;
+		object-fit: cover;
+		border-radius: var(--rounded-border-radius); /* Rectangular preview for banner */
+		border: 1px solid var(--input-border-color);
+	}
+	.banner-preview {
+		max-width: 100%; /* Banner preview wider */
+		max-height: 100px;
+		border-radius: var(--rounded-border-radius); /* Rectangular preview for banner */
+	}
 
-  .error-message {
-    color: var(--error-color);
-    font-size: 0.8em;
-    display: block;
-    min-height: 1.1em;
-    margin-top: 0.2rem;
-  }
+	.recaptcha-placeholder {
+		min-height: 78px; /* Standard reCAPTCHA v2 height */
+		background-color: var(--light-gray-muted-color);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		border-radius: var(--rounded-border-radius);
+		color: var(--gray-color);
+		border: 1px dashed var(--input-border-color);
+		margin-top: 1rem;
+	}
 
-  .form-error-general {
-    color: var(--error-text-color);
-    background-color: var(--error-bg-color);
-    border: 1px solid var(--error-border-color);
-    padding: 0.75rem 1.25rem;
-    border-radius: var(--rounded-border-radius);
-    margin-top: 0.5rem;
-    font-size: 0.9em;
-    text-align: center;
-  }
+	.submit-btn {
+		width: 100%;
+		padding: 0.7rem; /* Reduced button padding */
+		background-color: var(--secondary-color);
+		color: var(--primary-color);
+		border: none;
+		border-radius: var(--rounded-border-radius);
+		font-size: 1rem; /* Slightly smaller button font */
+		font-weight: bold;
+		cursor: pointer;
+		transition:
+			opacity var(--fast-transition-speed),
+			background-color var(--transition-speed),
+			color var(--transition-speed);
+		margin-top: 1rem;
+	}
+	.submit-btn:disabled {
+		opacity: 0.6;
+		cursor: not-allowed;
+	}
+	.submit-btn:not(:disabled):hover {
+		opacity: 0.9;
+	}
 
-  .file-input-group label {
-    margin-bottom: 0.25rem;
-  }
+	.error-message {
+		color: var(--error-color);
+		font-size: 0.875rem;
+		margin-top: 0.25rem;
+	}
+	.form-error {
+		text-align: center;
+		margin-bottom: 1rem;
+		padding: 0.75rem;
+		background-color: var(--toast-error-bg-color);
+		border: 1px solid var(--toast-error-border-color);
+		color: var(--toast-error-text-color);
+		border-radius: var(--rounded-border-radius);
+	}
 
-  .custom-file-field {
-    display: flex;
-    align-items: center;
-    height: 2.5rem;
-    width: 100%;
-    background: var(--primary-color);
-    border: 1px solid var(--input-border-color);
-    border-radius: var(--rounded-border-radius);
-    overflow: hidden;
-    padding: 0;
-  }
-  .custom-file-label {
-    position: relative;
-    display: flex;
-    align-items: center;
-    height: 100%;
-    margin: 0;
-  }
-  .custom-file-label input[type="file"] {
-    position: absolute;
-    left: 0;
-    top: 0;
-    opacity: 0;
-    width: 100%;
-    height: 100%;
-    cursor: pointer;
-    z-index: 2;
-  }
-  .custom-file-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 100%;
-    padding: 0 1rem;
-    background: var(--bg-color);
-    color: var(--text-color);
-    font-weight: 500;
-    font-size: 0.95rem;
-    border-right: 1px solid var(--input-border-color);
-    cursor: pointer;
-    z-index: 1;
-    white-space: nowrap;
-  }
-  .custom-file-name {
-    flex: 1;
-    padding-left: 1rem;
-    font-size: 0.95rem;
-    color: var(--text-color);
-    display: flex;
-    align-items: center;
-    height: 100%;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
+	.links {
+		margin-top: 1rem; /* Reduced margin */
+		text-align: center;
+		font-size: 0.9rem;
+		display: flex;
+		flex-direction: column; /* Stack links vertically */
+		gap: 0.5rem; /* Reduced gap */
+	}
+	.links a,
+	.links .link-button {
+		color: var(--secondary-color);
+		text-decoration: underline;
+		background: none;
+		border: none;
+		padding: 0;
+		font: inherit;
+		cursor: pointer;
+		transition: color var(--fast-transition-speed);
+	}
+	.links a:hover,
+	.links .link-button:hover:not(:disabled) {
+		opacity: 0.8;
+	}
+	.links .link-button:disabled {
+		color: var(--gray-color);
+		text-decoration: none;
+		cursor: not-allowed;
+	}
+	.links span {
+		color: var(--text-color);
+	}
 
-  .checkbox-group {
-    margin-top: 0;
-    grid-column: 1 / -1;
-    padding-top: 0.5rem;
-  }
-  .checkbox-group label {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-weight: normal;
-    margin-bottom: 0;
-    cursor: pointer;
-    font-size: 0.95rem;
-  }
-  .checkbox-group input[type="checkbox"] {
-    width: 1em;
-    height: 1em;
-    margin-top: 0;
-    flex-shrink: 0;
-    accent-color: var(--secondary-color);
-    cursor: pointer;
-    border: 1px solid var(--input-border-color);
-    border-radius: 0.15rem;
-  }
+	/* Step 2 Specific Styles */
+	#verificationCode {
+		text-align: center;
+		font-size: 1.5rem; /* Larger font for code */
+		letter-spacing: 0.5em; /* Space out digits */
+	}
 
-  .form-actions {
-    margin-top: 1rem;
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0.75rem;
-  }
+	.form-row {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 1rem; /* Reduced gap slightly */
+		margin-bottom: 0.85rem;
+		align-items: start;
+	}
 
-  .register-form button[type="submit"] {
-    background: var(--secondary-color);
-    color: var(--primary-color);
-    border: none;
-    border-radius: var(--rounded-border-radius);
-    padding: 0.6rem 1.5rem;
-    font-size: 1rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition:
-      background-color var(--fast-transition-speed),
-      opacity var(--fast-transition-speed);
-    text-align: center;
-    width: 100%;
-    height: 2.75rem;
-  }
-  .register-form button[type="submit"]:hover:not(:disabled) {
-    background-color: color-mix(
-      in srgb,
-      var(--secondary-color) 85%,
-      var(--black-color)
-    );
-  }
+	.form-row .form-group {
+		min-width: 0;
+	}
 
-  .register-form button:disabled {
-    opacity: 0.65;
-    cursor: not-allowed;
-  }
-
-  .form-actions .back-link {
-    color: var(--text-muted-color);
-    text-decoration: none;
-    font-size: 0.9rem;
-    transition: color var(--fast-transition-speed);
-    text-align: center;
-  }
-  .form-actions .back-link:hover {
-    text-decoration: underline;
-    color: var(--text-color);
-  }
-
-  .visually-hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-  }
-
-  @media (max-width: 900px) {
-    .register-page-inner {
-      max-width: 100vw;
-      margin: 1.5rem 0;
-    }
-    .register-form {
-      max-width: 98vw;
-      padding: 1.25rem 0.5rem;
-    }
-  }
-
-  @media (max-width: 640px) {
-    .register-form {
-      grid-template-columns: 1fr;
-      max-width: 98vw;
-      padding: 1.1rem 0.25rem;
-      gap: 0.75rem 0;
-      max-height: 95vh;
-    }
-    .register-page-inner {
-      margin: 0.5rem 0;
-      min-height: unset;
-    }
-    .image-preview img {
-      max-width: 90vw;
-      max-height: 120px;
-    }
-  }
-
-  .image-preview {
-    margin-top: 0.5rem;
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    max-width: 100%;
-    overflow-x: auto;
-  }
-  .image-preview img {
-    max-width: 120px;
-    max-height: 80px;
-    border-radius: 0.5rem;
-    border: 1px solid var(--input-border-color);
-    object-fit: cover;
-    background: var(--bg-color);
-    display: block;
-  }
-
-  /* Prevent file input group from stretching too much */
-  .file-input-group {
-    min-width: 0;
-    word-break: break-word;
-  }
+	/* Ensure elements NOT in a form-row take full width (redundant but safe) */
+	form > .form-group {
+		width: 100%;
+	}
 </style>
