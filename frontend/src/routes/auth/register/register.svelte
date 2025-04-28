@@ -778,7 +778,9 @@
           <button
             type="button"
             class="link-button"
-            onclick={() => (currentStep = 1)}
+            onclick={() => {
+              currentStep = 1;
+              formError = null; }}
           >
             Back to Registration Details
           </button>
