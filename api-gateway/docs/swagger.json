@@ -13,6 +13,92 @@
     "host": "localhost:8080",
     "basePath": "/",
     "paths": {
+        "/auth/google/callback": {
+            "post": {
+                "description": "Processes the OAuth callback from Google, exchanging the code for tokens",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "auth"
+                ],
+                "summary": "Process Google OAuth callback",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Authorization Code (in query param for redirects)",
+                        "name": "code",
+                        "in": "query"
+                    },
+                    {
+                        "description": "Authorization Code (in JSON body for API calls)",
+                        "name": "authRequest",
+                        "in": "body",
+                        "schema": {
+                            "$ref": "#/definitions/authdto.GoogleAuthRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/authdto.GoogleAuthResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "error\": \"Invalid request",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "error\": \"Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/auth/google/login": {
+            "get": {
+                "description": "Redirects the user to Google's OAuth consent screen",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "auth"
+                ],
+                "summary": "Initiate Google OAuth flow",
+                "responses": {
+                    "302": {
+                        "description": "Redirects to Google",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "error\": \"Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/find-user-by-id/{id}": {
             "get": {
                 "description": "Find a user by their unique ID",
@@ -216,7 +302,7 @@
                 "summary": "Login user",
                 "parameters": [
                     {
-                        "description": "Login Credentials",
+                        "description": "Login Credentials (Email and Password)",
                         "name": "user",
                         "in": "body",
                         "required": true,
@@ -492,13 +578,59 @@
                 }
             }
         },
-        "authdto.LoginUserRequest": {
+        "authdto.GoogleAuthRequest": {
             "type": "object",
             "properties": {
-                "password": {
+                "code": {
+                    "type": "string"
+                }
+            }
+        },
+        "authdto.GoogleAuthResponse": {
+            "type": "object",
+            "properties": {
+                "access_token": {
                     "type": "string"
                 },
-                "username": {
+                "refresh_token": {
+                    "type": "string"
+                },
+                "user_info": {
+                    "$ref": "#/definitions/authdto.GoogleUserInfo"
+                }
+            }
+        },
+        "authdto.GoogleUserInfo": {
+            "type": "object",
+            "properties": {
+                "email": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "picture": {
+                    "type": "string"
+                },
+                "verified_email": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "authdto.LoginUserRequest": {
+            "type": "object",
+            "required": [
+                "email",
+                "password"
+            ],
+            "properties": {
+                "email": {
+                    "type": "string"
+                },
+                "password": {
                     "type": "string"
                 }
             }

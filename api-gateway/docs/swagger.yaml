@@ -15,12 +15,42 @@ definitions:
       success:
         type: boolean
     type: object
+  authdto.GoogleAuthRequest:
+    properties:
+      code:
+        type: string
+    type: object
+  authdto.GoogleAuthResponse:
+    properties:
+      access_token:
+        type: string
+      refresh_token:
+        type: string
+      user_info:
+        $ref: '#/definitions/authdto.GoogleUserInfo'
+    type: object
+  authdto.GoogleUserInfo:
+    properties:
+      email:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      picture:
+        type: string
+      verified_email:
+        type: boolean
+    type: object
   authdto.LoginUserRequest:
     properties:
+      email:
+        type: string
       password:
         type: string
-      username:
-        type: string
+    required:
+    - email
+    - password
     type: object
   authdto.LoginUserResponse:
     properties:
@@ -109,6 +139,63 @@ info:
   title: API Gateway
   version: "1.0"
 paths:
+  /auth/google/callback:
+    post:
+      consumes:
+      - application/json
+      description: Processes the OAuth callback from Google, exchanging the code for
+        tokens
+      parameters:
+      - description: Authorization Code (in query param for redirects)
+        in: query
+        name: code
+        type: string
+      - description: Authorization Code (in JSON body for API calls)
+        in: body
+        name: authRequest
+        schema:
+          $ref: '#/definitions/authdto.GoogleAuthRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/authdto.GoogleAuthResponse'
+        "400":
+          description: 'error": "Invalid request'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 'error": "Internal server error'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Process Google OAuth callback
+      tags:
+      - auth
+  /auth/google/login:
+    get:
+      description: Redirects the user to Google's OAuth consent screen
+      produces:
+      - application/json
+      responses:
+        "302":
+          description: Redirects to Google
+          schema:
+            type: string
+        "500":
+          description: 'error": "Internal server error'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Initiate Google OAuth flow
+      tags:
+      - auth
   /find-user-by-id/{id}:
     get:
       consumes:
@@ -241,7 +328,7 @@ paths:
       - application/json
       description: Authenticate a user and get a JWT token
       parameters:
-      - description: Login Credentials
+      - description: Login Credentials (Email and Password)
         in: body
         name: user
         required: true
