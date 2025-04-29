@@ -3,6 +3,7 @@ package services
 import (
 	"context"
 	"errors"
+	"log"
 	"regexp"
 	"strconv"
 	"strings"
@@ -13,6 +14,7 @@ import (
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/repositories"
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/services"
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/infrastructure/client"
+	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/infrastructure/messaging"
 	"golang.org/x/crypto/bcrypt"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -65,6 +67,41 @@ func (s *UserService) checkVerificationCode(email, verificationCode string) (boo
 	return true, nil
 }
 
+func ValidateEmail(email string) error {
+	// Basic checks
+	if !strings.Contains(email, "@") {
+		log.Println("[DEBUG] Email validation failed: missing @")
+		return errors.New("invalid email format, missing '@'")
+	}
+
+	parts := strings.Split(email, "@")
+	if len(parts) != 2 {
+		log.Println("[DEBUG] Email validation failed: multiple @")
+		return errors.New("invalid email format, must contain exactly one '@'")
+	}
+
+	namePart := parts[0]
+	domainPart := parts[1]
+
+	if namePart == "" {
+		log.Println("[DEBUG] Email validation failed: empty name part")
+		return errors.New("invalid email format, missing name part before '@'")
+	}
+
+	if !strings.HasSuffix(domainPart, ".com") {
+		log.Println("[DEBUG] Email validation failed: domain does not end with .com")
+		return errors.New("invalid email format, domain must end with '.com'")
+	}
+
+	domainName := strings.TrimSuffix(domainPart, ".com")
+	if domainName == "" || strings.Contains(domainName, " ") {
+		log.Println("[DEBUG] Email validation failed: invalid domain name")
+		return errors.New("invalid email format, invalid domain name before '.com'")
+	}
+
+	return nil
+}
+
 func (s *UserService) RegisterUser(
 	name string,
 	username string,
@@ -77,59 +114,74 @@ func (s *UserService) RegisterUser(
 	subscribedToNewsletter bool,
 	verificationCode string,
 ) (*models.User, error) {
+	log.Printf("[DEBUG] RegisterUser called with: name=%s, username=%s, email=%s", name, username, email)
 	_, err := s.checkVerificationCode(email, verificationCode)
 	if err != nil {
+		log.Printf("[DEBUG] Verification code check failed: %v", err)
 		return nil, err
 	}
 
 	if name == "" || username == "" || email == "" || password == "" ||
 		gender == "" || profileImage == "" || bannerImage == "" {
+		log.Println("[DEBUG] Missing required fields")
 		return nil, errors.New("missing required fields")
 	}
 
 	nameRegex := regexp.MustCompile(`^[A-Za-z ]{5,}$`)
 	if !nameRegex.MatchString(name) {
+		log.Println("[DEBUG] Name validation failed")
 		return nil, errors.New("name must be at least 5 characters and contain only letters and spaces")
 	}
 
 	existingUser, err := s.userRepository.FindUserByUsername(username)
 	if err == nil && existingUser != nil {
+		log.Println("[DEBUG] Username already taken")
 		return nil, errors.New("username already taken")
 	} else if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
+		log.Printf("[DEBUG] Error checking username: %v", err)
 		return nil, err
 	}
 
-	emailRegex := regexp.MustCompile(`^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.com$`)
-	if !emailRegex.MatchString(email) {
+	err = ValidateEmail(email)
+	if err != nil {
+		log.Println("[DEBUG] Email validation failed")
 		return nil, errors.New("invalid email format, must follow pattern: name@domain.com")
 	}
 
 	existingUserByEmail, err := s.userRepository.FindUserByEmail(email)
 	if err == nil && existingUserByEmail != nil {
+		log.Println("[DEBUG] Email already registered")
 		return nil, errors.New("email already registered")
 	} else if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
+		log.Printf("[DEBUG] Error checking email: %v", err)
 		return nil, err
 	}
 
 	if err := validatePassword(password); err != nil {
+		log.Printf("[DEBUG] Password validation failed: %v", err)
 		return nil, err
 	}
 
 	if gender != "male" && gender != "female" {
+		log.Println("[DEBUG] Gender validation failed")
 		return nil, errors.New("gender must be either male or female")
 	}
 
 	if dateOfBirth == nil {
+		log.Println("[DEBUG] Date of birth is nil")
 		return nil, errors.New("date of birth is required")
 	} else {
 		age := calculateAge(*dateOfBirth)
+		log.Printf("[DEBUG] Calculated age: %d", age)
 		if age < 13 {
+			log.Println("[DEBUG] User is under 13 years old")
 			return nil, errors.New("user must be at least 13 years old")
 		}
 	}
 
 	encryptedPassword, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
 	if err != nil {
+		log.Printf("[DEBUG] Password encryption failed: %v", err)
 		return nil, err
 	}
 
@@ -147,10 +199,16 @@ func (s *UserService) RegisterUser(
 		user.DateOfBirth = *dateOfBirth
 	}
 
+	log.Printf("[DEBUG] About to create user: %+v", user)
 	createdUser, err := s.userRepository.RegisterUser(user)
 	if err != nil {
+		log.Printf("[DEBUG] User creation failed: %v", err)
 		return nil, err
 	}
+	log.Printf("[DEBUG] User created: %+v", createdUser)
+
+	messaging.SendRegistrationSuccessMessage(createdUser.Email, createdUser.Email, createdUser.ID.String())
+
 	return createdUser, nil
 }
 

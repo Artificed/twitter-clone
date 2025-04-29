@@ -1,6 +1,8 @@
 package repositories
 
 import (
+	"log"
+
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/models"
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/repositories"
 	"gorm.io/gorm"
@@ -17,10 +19,13 @@ func NewUserRepository(db *gorm.DB) repositories.UserRepository {
 }
 
 func (r *userRepository) RegisterUser(user *models.User) (*models.User, error) {
+	log.Printf("[DEBUG] userRepository.RegisterUser: input user: %+v", user)
 	result := r.db.Create(user)
 	if result.Error != nil {
+		log.Printf("[DEBUG] userRepository.RegisterUser: error: %v", result.Error)
 		return nil, result.Error
 	}
+	log.Printf("[DEBUG] userRepository.RegisterUser: created user: %+v", user)
 	return user, nil
 }
 

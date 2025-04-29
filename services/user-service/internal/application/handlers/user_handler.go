@@ -54,6 +54,7 @@ func (s *userHandler) FindUserById(ctx context.Context, req *pb.FindUserByIdRequ
 }
 
 func (s *userHandler) RegisterUser(ctx context.Context, req *pb.RegisterUserRequest) (*pb.RegisterUserResponse, error) {
+	log.Printf("[DEBUG] gRPC RegisterUser called with: username=%s, email=%s", req.Username, req.Email)
 	var dateOfBirth *time.Time
 	t := req.DateOfBirth.AsTime()
 	dateOfBirth = &t
@@ -71,18 +72,22 @@ func (s *userHandler) RegisterUser(ctx context.Context, req *pb.RegisterUserRequ
 		req.VerificationCode,
 	)
 	if err != nil {
+		log.Printf("[DEBUG] gRPC RegisterUser: userService.RegisterUser error: %v", err)
 		return nil, err
 	}
 
+	log.Printf("[DEBUG] gRPC RegisterUser: createdUser: %+v", createdUser)
 	log.Println(len(req.SecurityQuestionData))
 
 	for _, data := range req.SecurityQuestionData {
+		log.Printf("[DEBUG] Creating security question for userID=%s: Q=%s", createdUser.ID.String(), data.Question)
 		_, err := s.securityQuestionService.CreateSecurityQuestion(
 			createdUser.ID.String(),
 			data.Question,
 			data.Answer,
 		)
 		if err != nil {
+			log.Printf("[DEBUG] Error creating security question: %v", err)
 			return nil, err
 		}
 	}
