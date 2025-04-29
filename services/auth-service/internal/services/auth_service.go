@@ -45,6 +45,14 @@ func Login(email, password, recaptchaToken string) (*string, *string, error) {
 		return nil, nil, errors.New("user data not found")
 	}
 
+	if user.IsBanned {
+		return nil, nil, errors.New("account is banned")
+	}
+
+	if !user.IsActive {
+		return nil, nil, errors.New("account is not active")
+	}
+
 	authenticated := utils.VerifyPassword(user.PasswordHash, password)
 	if !authenticated {
 		return nil, nil, errors.New("incorrect password")
