@@ -5,6 +5,8 @@ import (
 
 	pb "github.com/Acad600-TPA/WEB-PL-242/proto/auth"
 	"github.com/Acad600-TPA/WEB-PL-242/services/auth-service/internal/services"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 )
 
 type loginHandler struct {
@@ -49,4 +51,34 @@ func (s *loginHandler) VerifyOtp(ctx context.Context, req *pb.VerifyOtpRequest) 
 	}
 
 	return &pb.VerifyOtpResponse{Success: success}, nil
+}
+
+func (s *loginHandler) GoogleAuth(ctx context.Context, req *pb.GoogleAuthRequest) (*pb.GoogleAuthResponse, error) {
+	accessToken, refreshToken, userData, err := services.ProcessGoogleAuth(req.Code)
+	if err != nil {
+		return nil, err
+	}
+
+	return &pb.GoogleAuthResponse{
+		AccessToken:  *accessToken,
+		RefreshToken: *refreshToken,
+		UserInfo: &pb.GoogleUserInfo{
+			Id:            userData.ID,
+			Email:         userData.Email,
+			Name:          userData.Name,
+			Picture:       userData.Picture,
+			VerifiedEmail: userData.VerifiedEmail,
+		},
+	}, nil
+}
+
+func (h *loginHandler) GetGoogleAuthURL(ctx context.Context, req *pb.GetGoogleAuthURLRequest) (*pb.GetGoogleAuthURLResponse, error) {
+	authURL, err := services.GetGoogleAuthURL(req.RedirectUrl)
+	if err != nil {
+		return nil, status.Errorf(codes.Internal, "Failed to generate Google auth URL: %v", err)
+	}
+
+	return &pb.GetGoogleAuthURLResponse{
+		Url: authURL,
+	}, nil
 }

@@ -16,6 +16,9 @@ type Config struct {
 	RabbitMQUsername   string
 	RabbitMQPassword   string
 	RecaptchaSecretKey string
+	GoogleClientId     string
+	GoogleClientSecret string
+	GoogleRedirectUrl  string
 }
 
 var config *Config
@@ -47,6 +50,9 @@ func GetInstance() *Config {
 		RabbitMQUsername:   getEnv("RABBITMQ_USERNAME"),
 		RabbitMQPassword:   getEnv("RABBITMQ_PASSWORD"),
 		RecaptchaSecretKey: getEnv("RECAPTCHA_SECRET_KEY"),
+		GoogleClientId:     getEnv("GOOGLE_CLIENT_ID"),
+		GoogleClientSecret: getEnv("GOOGLE_CLIENT_SECRET"),
+		GoogleRedirectUrl:  getEnv("GOOGLE_REDIRECT_URL"),
 	}
 
 	return config
