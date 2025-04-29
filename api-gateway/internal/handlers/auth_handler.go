@@ -10,6 +10,8 @@ import (
 	authdto "github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/dtos/auth"
 	pb "github.com/Acad600-TPA/WEB-PL-242/proto/auth"
 	"github.com/gin-gonic/gin"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 )
 
 type AuthHandler struct {
@@ -28,7 +30,7 @@ func NewAuthHandler(authClient auth.Client) *AuthHandler {
 // @Tags auth
 // @Accept json
 // @Produce json
-// @Param user body authdto.LoginUserRequest true "Login Credentials"
+// @Param user body authdto.LoginUserRequest true "Login Credentials (Email and Password)"
 // @Success 200 {object} authdto.LoginUserResponse
 // @Failure 400 {object} map[string]string "error": "Invalid request body"
 // @Failure 401 {object} map[string]string "error": "Invalid credentials"
@@ -38,18 +40,26 @@ func NewAuthHandler(authClient auth.Client) *AuthHandler {
 func (a *AuthHandler) LoginUser(c *gin.Context) {
 	var loginData authdto.LoginUserRequest
 	if err := c.BindJSON(&loginData); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request body: " + err.Error()})
 		return
 	}
 
 	grpcRequest := &pb.LoginUserRequest{
-		Username: loginData.Username,
+		Email:    loginData.Email,
 		Password: loginData.Password,
 	}
 
 	resp, err := a.authClient.LoginUser(c.Request.Context(), grpcRequest)
 	if err != nil {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": err.Error()})
+		st, ok := status.FromError(err)
+		if ok && st.Code() == codes.Unauthenticated {
+			c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid credentials"})
+		} else if ok && st.Code() == codes.Unavailable {
+			c.JSON(http.StatusServiceUnavailable, gin.H{"error": "Auth service unavailable"})
+		} else {
+			fmt.Printf("Login failed: %v\n", err)
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+		}
 		return
 	}
 

@@ -3,27 +3,38 @@ package services
 import (
 	"context"
 	"errors"
+	"fmt" 
 
-	pb "github.com/Acad600-TPA/WEB-PL-242/proto/user"
+	userpb "github.com/Acad600-TPA/WEB-PL-242/proto/user"
 	"github.com/Acad600-TPA/WEB-PL-242/services/auth-service/config"
 	"github.com/Acad600-TPA/WEB-PL-242/services/auth-service/internal/client"
 	"github.com/Acad600-TPA/WEB-PL-242/services/auth-service/pkg/utils"
+	"google.golang.org/grpc/codes"  
+	"google.golang.org/grpc/status" 
 )
 
-func Login(username, password string) (*string, *string, error) {
+func Login(email, password string) (*string, *string, error) { 
 	userClient, conn, err := client.NewUserServiceClient()
 	if err != nil {
-		return nil, nil, err
+		return nil, nil, fmt.Errorf("failed to connect to user service: %v", err)
 	}
 	defer conn.Close()
 
-	req := &pb.FindUserByUsernameRequest{Username: username}
-	res, err := userClient.FindUserByUsername(context.Background(), req)
+	req := &userpb.FindUserByEmailRequest{Email: email}
+	res, err := userClient.FindUserByEmail(context.Background(), req)
 	if err != nil {
-		return nil, nil, err
+		st, ok := status.FromError(err)
+		if ok && st.Code() == codes.NotFound {
+			return nil, nil, errors.New("user not found")
+		}
+		return nil, nil, fmt.Errorf("error finding user by email: %v", err)
 	}
 
 	user := res.GetUser()
+	if user == nil {
+		return nil, nil, errors.New("user data not found")
+	}
+
 	authenticated := utils.VerifyPassword(user.PasswordHash, password)
 
 	if !authenticated {
@@ -32,7 +43,7 @@ func Login(username, password string) (*string, *string, error) {
 
 	accessToken, refreshToken, err := utils.CreateToken(user.Id, user.IsAdmin)
 	if err != nil {
-		return nil, nil, err
+		return nil, nil, fmt.Errorf("failed to create token: %v", err)
 	}
 
 	return accessToken, refreshToken, nil
@@ -50,7 +61,7 @@ func RefreshToken(refreshToken string) (*string, *string, error) {
 		return nil, nil, err
 	}
 
-	req := &pb.FindUserByIdRequest{Id: userId}
+	req := &userpb.FindUserByIdRequest{Id: userId}
 	res, err := userClient.FindUserById(context.Background(), req)
 	if err != nil {
 		return nil, nil, err
