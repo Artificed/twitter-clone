@@ -15,7 +15,6 @@
   let profilePicture = $state<File | null>(null);
   let banner = $state<File | null>(null);
   let dob = $state("");
-  // Replace single security question with an array
   let securityQuestions = $state<SecurityQuestionData[]>([
     { question: "", answer: "" },
   ]);
@@ -32,7 +31,6 @@
   >([]);
   let formError = $state<string | null>(null);
   let isLoading = $state(false);
-  let verificationSent = $state(false);
   let resendCooldown = $state(0);
   let resendTimerInterval: ReturnType<typeof setInterval> | null = null;
 
@@ -43,20 +41,6 @@
     "What was the name of your first school?",
     "What was your childhood nickname?",
   ];
-
-  const isStep1Valid = $derived(() => {
-    return (
-      name &&
-      username &&
-      email &&
-      password &&
-      confirmPassword &&
-      gender &&
-      dob &&
-      securityQuestions.length > 0 &&
-      securityQuestions.every((sq) => sq.question && sq.answer)
-    );
-  });
 
   function validateStep1() {
     const newErrors: Record<string, string> = {};
@@ -124,7 +108,6 @@
       }
     }
 
-    // Validate all security questions
     if (securityQuestions.length === 0) {
       newErrors.securityQuestions =
         "At least one security question is required.";
@@ -150,13 +133,11 @@
     );
   }
 
-  // Add a new security question
   function addSecurityQuestion() {
     securityQuestions = [...securityQuestions, { question: "", answer: "" }];
     securityQuestionsErrors = [...securityQuestionsErrors, {}];
   }
 
-  // Remove a security question
   function removeSecurityQuestion(index: number) {
     if (securityQuestions.length > 1) {
       securityQuestions = securityQuestions.filter((_, i) => i !== index);
@@ -164,20 +145,6 @@
         (_, i) => i !== index,
       );
     }
-  }
-
-  // Update a specific security question
-  function updateSecurityQuestion(
-    index: number,
-    field: "question" | "answer",
-    value: string,
-  ) {
-    securityQuestions = securityQuestions.map((q, i) => {
-      if (i === index) {
-        return { ...q, [field]: value };
-      }
-      return q;
-    });
   }
 
   function validateStep2() {
@@ -202,7 +169,6 @@
       return;
     }
     if (!$recaptchaToken) {
-      console.log("Please complete the reCATCHA.");
       formError = "Please complete the reCAPTCHA.";
       return;
     }
@@ -213,7 +179,6 @@
       if (!otpResp.payload?.success) {
         throw new Error("Failed to send verification code. Please try again.");
       }
-      verificationSent = true;
       startResendCooldown();
       currentStep = 2;
       errors = {};
@@ -233,7 +198,6 @@
       return;
     }
 
-    // Check if profile picture and banner are selected
     if (!profilePicture) {
       formError = "Profile picture is required.";
       return;
@@ -246,7 +210,6 @@
 
     isLoading = true;
     try {
-      // Create FormData directly
       const formData = new FormData();
       formData.append("name", name);
       formData.append("username", username);
@@ -265,11 +228,9 @@
         JSON.stringify(securityQuestions),
       );
 
-      // Add the image files
       formData.append("profile_image", profilePicture);
       formData.append("banner_image", banner);
 
-      // Use register instead of registerWithObject to handle the form data with files
       const response = await authService.register(formData);
 
       console.log("Registration response:", response);
@@ -356,7 +317,6 @@
       };
       reader.readAsDataURL(file);
     } else {
-      // Clear if no file selected
       if (type === "profile") {
         profilePicture = null;
         profilePicturePreview = null;
@@ -368,7 +328,7 @@
   }
 
   function startResendCooldown() {
-    resendCooldown = 300; // 5 minutes = 300 seconds
+    resendCooldown = 300;
     if (resendTimerInterval) clearInterval(resendTimerInterval);
     resendTimerInterval = setInterval(() => {
       resendCooldown--;
@@ -379,7 +339,6 @@
     }, 1000);
   }
 
-  // Cleanup timer on component destroy
   $effect(() => {
     return () => {
       if (resendTimerInterval) {
@@ -388,22 +347,13 @@
     };
   });
 
-  // Filter out already selected questions to avoid duplicates
   function getAvailableQuestionsForIndex(currentIndex: number): string[] {
     const selectedQuestions = securityQuestions.map((sq) => sq.question);
-    // Don't filter out the current question's selection (so it appears in its own dropdown)
     const currentQuestion = securityQuestions[currentIndex]?.question || "";
 
     return availableSecurityQuestions.filter(
       (question) =>
         question === currentQuestion || !selectedQuestions.includes(question),
-    );
-  }
-
-  // Check if a new question would be a duplicate
-  function isDuplicateQuestion(value: string, index: number): boolean {
-    return securityQuestions.some(
-      (sq, i) => i !== index && sq.question === value,
     );
   }
 </script>
@@ -455,14 +405,7 @@
         <div class="form-row">
           <div class="form-group">
             <label for="name">Full Name</label>
-            <input
-              type="text"
-              id="name"
-              bind:value={name}
-              required
-              aria-invalid={!!errors.name}
-              aria-describedby={errors.name ? "name-error" : undefined}
-            />
+            <input type="text" id="name" bind:value={name} required />
             {#if errors.name}
               <p class="error-message" id="name-error">{errors.name}</p>
             {/if}
@@ -470,14 +413,7 @@
 
           <div class="form-group">
             <label for="username">Username</label>
-            <input
-              type="text"
-              id="username"
-              bind:value={username}
-              required
-              aria-invalid={!!errors.username}
-              aria-describedby={errors.username ? "username-error" : undefined}
-            />
+            <input type="text" id="username" bind:value={username} required />
             {#if errors.username}
               <p class="error-message" id="username-error">{errors.username}</p>
             {/if}
@@ -486,14 +422,7 @@
 
         <div class="form-group">
           <label for="email">Email</label>
-          <input
-            type="email"
-            id="email"
-            bind:value={email}
-            required
-            aria-invalid={!!errors.email}
-            aria-describedby={errors.email ? "email-error" : undefined}
-          />
+          <input type="email" id="email" bind:value={email} required />
           {#if errors.email}
             <p class="error-message" id="email-error">{errors.email}</p>
           {/if}
@@ -507,8 +436,6 @@
               id="password"
               bind:value={password}
               required
-              aria-invalid={!!errors.password}
-              aria-describedby={errors.password ? "password-error" : undefined}
             />
             {#if errors.password}
               <p class="error-message" id="password-error">{errors.password}</p>
@@ -522,10 +449,6 @@
               id="confirmPassword"
               bind:value={confirmPassword}
               required
-              aria-invalid={!!errors.confirmPassword}
-              aria-describedby={errors.confirmPassword
-                ? "confirmPassword-error"
-                : undefined}
             />
             {#if errors.confirmPassword}
               <p class="error-message" id="confirmPassword-error">
@@ -565,14 +488,7 @@
 
           <div class="form-group">
             <label for="dob">Date of Birth</label>
-            <input
-              type="date"
-              id="dob"
-              bind:value={dob}
-              required
-              aria-invalid={!!errors.dob}
-              aria-describedby={errors.dob ? "dob-error" : undefined}
-            />
+            <input type="date" id="dob" bind:value={dob} required />
             {#if errors.dob}
               <p class="error-message" id="dob-error">{errors.dob}</p>
             {/if}
@@ -587,10 +503,6 @@
               id="profilePicture"
               accept="image/*"
               onchange={(e) => handleFileChange(e, "profile")}
-              aria-invalid={!!errors.profilePicture}
-              aria-describedby={errors.profilePicture
-                ? "profilePicture-error"
-                : undefined}
               required
             />
             {#if profilePicturePreview}
@@ -614,8 +526,6 @@
               id="banner"
               accept="image/*"
               onchange={(e) => handleFileChange(e, "banner")}
-              aria-invalid={!!errors.banner}
-              aria-describedby={errors.banner ? "banner-error" : undefined}
               required
             />
             {#if bannerPreview}
@@ -654,10 +564,6 @@
                     id={`securityQuestion-${index}`}
                     bind:value={sq.question}
                     required
-                    aria-invalid={!!securityQuestionsErrors[index]?.question}
-                    aria-describedby={securityQuestionsErrors[index]?.question
-                      ? `securityQuestion-error-${index}`
-                      : undefined}
                   >
                     <option value="" disabled>Select a question...</option>
                     {#each getAvailableQuestionsForIndex(index) as question}
@@ -683,10 +589,6 @@
                     id={`securityAnswer-${index}`}
                     bind:value={sq.answer}
                     required
-                    aria-invalid={!!securityQuestionsErrors[index]?.answer}
-                    aria-describedby={securityQuestionsErrors[index]?.answer
-                      ? `securityAnswer-error-${index}`
-                      : undefined}
                   />
                   {#if securityQuestionsErrors[index]?.answer}
                     <p
@@ -771,10 +673,6 @@
             inputmode="numeric"
             pattern="[0-9]*"
             autocomplete="one-time-code"
-            aria-invalid={!!errors.verificationCode}
-            aria-describedby={errors.verificationCode
-              ? "verificationCode-error"
-              : undefined}
           />
           {#if errors.verificationCode}
             <p class="error-message" id="verificationCode-error">
@@ -949,14 +847,6 @@
     box-shadow: 0 0 0 2px rgba(9, 9, 11, 0.1); /* Adjust focus ring color/opacity */
   }
 
-  input[aria-invalid="true"] {
-    border-color: var(--error-color);
-  }
-  input[aria-invalid="true"]:focus {
-    box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.2); /* Error focus ring */
-  }
-
-  /* Added fieldset styles */
   fieldset {
     border: none;
     padding: 0;
@@ -1126,7 +1016,6 @@
     min-width: 0;
   }
 
-  /* Ensure elements NOT in a form-row take full width (redundant but safe) */
   form > .form-group {
     width: 100%;
   }

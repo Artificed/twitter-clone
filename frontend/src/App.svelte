@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Router, Route } from "svelte-routing";
   import Register from "./routes/auth/register/register.svelte";
-  import GoogleCallback from "./routes/auth/callback/+page.svelte";
+  import GoogleCallback from "./routes/auth/callback/GoogleCallback.svelte";
   import Login from "./routes/auth/login/login.svelte";
   import ThemeToggle from "./lib/components/ui/ThemeToggle.svelte";
 
