@@ -291,7 +291,7 @@ const docTemplate = `{
         },
         "/login": {
             "post": {
-                "description": "Authenticate a user and get a JWT token",
+                "description": "Authenticate a user and get a JWT token after verifying reCAPTCHA",
                 "consumes": [
                     "application/json"
                 ],
@@ -304,7 +304,7 @@ const docTemplate = `{
                 "summary": "Login user",
                 "parameters": [
                     {
-                        "description": "Login Credentials (Email and Password)",
+                        "description": "Login Credentials (Email, Password, Recaptcha Token)",
                         "name": "user",
                         "in": "body",
                         "required": true,
@@ -321,7 +321,7 @@ const docTemplate = `{
                         }
                     },
                     "400": {
-                        "description": "error\": \"Invalid request body",
+                        "description": "error\": \"Invalid request body\" or \"error\": \"reCAPTCHA verification failed",
                         "schema": {
                             "type": "object",
                             "additionalProperties": {
@@ -626,13 +626,17 @@ const docTemplate = `{
             "type": "object",
             "required": [
                 "email",
-                "password"
+                "password",
+                "recaptcha_token"
             ],
             "properties": {
                 "email": {
                     "type": "string"
                 },
                 "password": {
+                    "type": "string"
+                },
+                "recaptcha_token": {
                     "type": "string"
                 }
             }

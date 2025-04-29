@@ -48,9 +48,12 @@ definitions:
         type: string
       password:
         type: string
+      recaptcha_token:
+        type: string
     required:
     - email
     - password
+    - recaptcha_token
     type: object
   authdto.LoginUserResponse:
     properties:
@@ -326,9 +329,9 @@ paths:
     post:
       consumes:
       - application/json
-      description: Authenticate a user and get a JWT token
+      description: Authenticate a user and get a JWT token after verifying reCAPTCHA
       parameters:
-      - description: Login Credentials (Email and Password)
+      - description: Login Credentials (Email, Password, Recaptcha Token)
         in: body
         name: user
         required: true
@@ -342,7 +345,8 @@ paths:
           schema:
             $ref: '#/definitions/authdto.LoginUserResponse'
         "400":
-          description: 'error": "Invalid request body'
+          description: 'error": "Invalid request body" or "error": "reCAPTCHA verification
+            failed'
           schema:
             additionalProperties:
               type: string
