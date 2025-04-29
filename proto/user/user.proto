@@ -78,9 +78,17 @@ message FindUserByEmailResponse {
   User user = 1;
 }
 
+message GetAllUsersRequest {
+}
+
+message GetAllUsersResponse {
+  repeated User users = 1;
+}
+
 service UserService {
   rpc RegisterUser(RegisterUserRequest) returns (RegisterUserResponse);
   rpc FindUserByUsername(FindUserByUsernameRequest) returns (FindUserByUsernameResponse);
   rpc FindUserById(FindUserByIdRequest) returns (FindUserByIdResponse);
   rpc FindUserByEmail(FindUserByEmailRequest) returns (FindUserByEmailResponse);
+  rpc GetAllUsers(GetAllUsersRequest) returns (GetAllUsersResponse);
 }

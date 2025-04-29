@@ -630,7 +630,6 @@ func (x *FindUserByIdResponse) GetUser() *User {
 	return nil
 }
 
-// New message types for FindUserByEmail
 type FindUserByEmailRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Email         string                 `protobuf:"bytes,1,opt,name=email,proto3" json:"email,omitempty"`
@@ -719,6 +718,86 @@ func (x *FindUserByEmailResponse) GetUser() *User {
 	return nil
 }
 
+type GetAllUsersRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetAllUsersRequest) Reset() {
+	*x = GetAllUsersRequest{}
+	mi := &file_proto_user_user_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetAllUsersRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetAllUsersRequest) ProtoMessage() {}
+
+func (x *GetAllUsersRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_user_user_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetAllUsersRequest.ProtoReflect.Descriptor instead.
+func (*GetAllUsersRequest) Descriptor() ([]byte, []int) {
+	return file_proto_user_user_proto_rawDescGZIP(), []int{10}
+}
+
+type GetAllUsersResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Users         []*User                `protobuf:"bytes,1,rep,name=users,proto3" json:"users,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetAllUsersResponse) Reset() {
+	*x = GetAllUsersResponse{}
+	mi := &file_proto_user_user_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetAllUsersResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetAllUsersResponse) ProtoMessage() {}
+
+func (x *GetAllUsersResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_user_user_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetAllUsersResponse.ProtoReflect.Descriptor instead.
+func (*GetAllUsersResponse) Descriptor() ([]byte, []int) {
+	return file_proto_user_user_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *GetAllUsersResponse) GetUsers() []*User {
+	if x != nil {
+		return x.Users
+	}
+	return nil
+}
+
 var File_proto_user_user_proto protoreflect.FileDescriptor
 
 const file_proto_user_user_proto_rawDesc = "" +
@@ -785,12 +864,17 @@ const file_proto_user_user_proto_rawDesc = "" +
 	"\x05email\x18\x01 \x01(\tR\x05email\"9\n" +
 	"\x17FindUserByEmailResponse\x12\x1e\n" +
 	"\x04user\x18\x01 \x01(\v2\n" +
-	".user.UserR\x04user2\xc4\x02\n" +
+	".user.UserR\x04user\"\x14\n" +
+	"\x12GetAllUsersRequest\"7\n" +
+	"\x13GetAllUsersResponse\x12 \n" +
+	"\x05users\x18\x01 \x03(\v2\n" +
+	".user.UserR\x05users2\x88\x03\n" +
 	"\vUserService\x12E\n" +
 	"\fRegisterUser\x12\x19.user.RegisterUserRequest\x1a\x1a.user.RegisterUserResponse\x12W\n" +
 	"\x12FindUserByUsername\x12\x1f.user.FindUserByUsernameRequest\x1a .user.FindUserByUsernameResponse\x12E\n" +
 	"\fFindUserById\x12\x19.user.FindUserByIdRequest\x1a\x1a.user.FindUserByIdResponse\x12N\n" +
-	"\x0fFindUserByEmail\x12\x1c.user.FindUserByEmailRequest\x1a\x1d.user.FindUserByEmailResponseB9Z7github.com/Acad600-TPA/WEB-PL-242/services/user-serviceb\x06proto3"
+	"\x0fFindUserByEmail\x12\x1c.user.FindUserByEmailRequest\x1a\x1d.user.FindUserByEmailResponse\x12B\n" +
+	"\vGetAllUsers\x12\x18.user.GetAllUsersRequest\x1a\x19.user.GetAllUsersResponseB9Z7github.com/Acad600-TPA/WEB-PL-242/services/user-serviceb\x06proto3"
 
 var (
 	file_proto_user_user_proto_rawDescOnce sync.Once
@@ -804,7 +888,7 @@ func file_proto_user_user_proto_rawDescGZIP() []byte {
 	return file_proto_user_user_proto_rawDescData
 }
 
-var file_proto_user_user_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
+var file_proto_user_user_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
 var file_proto_user_user_proto_goTypes = []any{
 	(*User)(nil),                       // 0: user.User
 	(*SecurityQuestionData)(nil),       // 1: user.SecurityQuestionData
@@ -816,32 +900,37 @@ var file_proto_user_user_proto_goTypes = []any{
 	(*FindUserByIdResponse)(nil),       // 7: user.FindUserByIdResponse
 	(*FindUserByEmailRequest)(nil),     // 8: user.FindUserByEmailRequest
 	(*FindUserByEmailResponse)(nil),    // 9: user.FindUserByEmailResponse
-	(*timestamppb.Timestamp)(nil),      // 10: google.protobuf.Timestamp
+	(*GetAllUsersRequest)(nil),         // 10: user.GetAllUsersRequest
+	(*GetAllUsersResponse)(nil),        // 11: user.GetAllUsersResponse
+	(*timestamppb.Timestamp)(nil),      // 12: google.protobuf.Timestamp
 }
 var file_proto_user_user_proto_depIdxs = []int32{
-	10, // 0: user.User.date_of_birth:type_name -> google.protobuf.Timestamp
-	10, // 1: user.User.created_at:type_name -> google.protobuf.Timestamp
-	10, // 2: user.User.updated_at:type_name -> google.protobuf.Timestamp
-	10, // 3: user.User.last_login_at:type_name -> google.protobuf.Timestamp
-	10, // 4: user.RegisterUserRequest.date_of_birth:type_name -> google.protobuf.Timestamp
+	12, // 0: user.User.date_of_birth:type_name -> google.protobuf.Timestamp
+	12, // 1: user.User.created_at:type_name -> google.protobuf.Timestamp
+	12, // 2: user.User.updated_at:type_name -> google.protobuf.Timestamp
+	12, // 3: user.User.last_login_at:type_name -> google.protobuf.Timestamp
+	12, // 4: user.RegisterUserRequest.date_of_birth:type_name -> google.protobuf.Timestamp
 	1,  // 5: user.RegisterUserRequest.security_question_data:type_name -> user.SecurityQuestionData
 	0,  // 6: user.RegisterUserResponse.user:type_name -> user.User
 	0,  // 7: user.FindUserByUsernameResponse.user:type_name -> user.User
 	0,  // 8: user.FindUserByIdResponse.user:type_name -> user.User
 	0,  // 9: user.FindUserByEmailResponse.user:type_name -> user.User
-	2,  // 10: user.UserService.RegisterUser:input_type -> user.RegisterUserRequest
-	4,  // 11: user.UserService.FindUserByUsername:input_type -> user.FindUserByUsernameRequest
-	6,  // 12: user.UserService.FindUserById:input_type -> user.FindUserByIdRequest
-	8,  // 13: user.UserService.FindUserByEmail:input_type -> user.FindUserByEmailRequest
-	3,  // 14: user.UserService.RegisterUser:output_type -> user.RegisterUserResponse
-	5,  // 15: user.UserService.FindUserByUsername:output_type -> user.FindUserByUsernameResponse
-	7,  // 16: user.UserService.FindUserById:output_type -> user.FindUserByIdResponse
-	9,  // 17: user.UserService.FindUserByEmail:output_type -> user.FindUserByEmailResponse
-	14, // [14:18] is the sub-list for method output_type
-	10, // [10:14] is the sub-list for method input_type
-	10, // [10:10] is the sub-list for extension type_name
-	10, // [10:10] is the sub-list for extension extendee
-	0,  // [0:10] is the sub-list for field type_name
+	0,  // 10: user.GetAllUsersResponse.users:type_name -> user.User
+	2,  // 11: user.UserService.RegisterUser:input_type -> user.RegisterUserRequest
+	4,  // 12: user.UserService.FindUserByUsername:input_type -> user.FindUserByUsernameRequest
+	6,  // 13: user.UserService.FindUserById:input_type -> user.FindUserByIdRequest
+	8,  // 14: user.UserService.FindUserByEmail:input_type -> user.FindUserByEmailRequest
+	10, // 15: user.UserService.GetAllUsers:input_type -> user.GetAllUsersRequest
+	3,  // 16: user.UserService.RegisterUser:output_type -> user.RegisterUserResponse
+	5,  // 17: user.UserService.FindUserByUsername:output_type -> user.FindUserByUsernameResponse
+	7,  // 18: user.UserService.FindUserById:output_type -> user.FindUserByIdResponse
+	9,  // 19: user.UserService.FindUserByEmail:output_type -> user.FindUserByEmailResponse
+	11, // 20: user.UserService.GetAllUsers:output_type -> user.GetAllUsersResponse
+	16, // [16:21] is the sub-list for method output_type
+	11, // [11:16] is the sub-list for method input_type
+	11, // [11:11] is the sub-list for extension type_name
+	11, // [11:11] is the sub-list for extension extendee
+	0,  // [0:11] is the sub-list for field type_name
 }
 
 func init() { file_proto_user_user_proto_init() }
@@ -855,7 +944,7 @@ func file_proto_user_user_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_user_user_proto_rawDesc), len(file_proto_user_user_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   10,
+			NumMessages:   12,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
