@@ -9,7 +9,6 @@
   const userInfo: GoogleAuthResponse["user_info"] | null = null;
   let debugInfo: string | null = null;
 
-  // Function to extract parameters from URL
   function getQueryParams() {
     try {
       const params = new URLSearchParams(window.location.search);
@@ -235,4 +234,3 @@
     margin: 0;
   }
 </style>
-

@@ -70,16 +70,18 @@ const getOtp = async (
   return apiClient.post<GetOtpResponse, GetOtpRequest>("/get-otp", data);
 };
 
-// Add Google authentication methods
 const initiateGoogleAuth = () => {
-  // Get the API base URL from environment or use a default
-  const apiBaseUrl = import.meta.env.VITE_API_URL || 'http://localhost:8080';
-  // Redirect to the backend's Google auth endpoint with proper URL
+  const apiBaseUrl = import.meta.env.VITE_API_URL || "http://localhost:8080";
   window.location.href = `${apiBaseUrl}/auth/google/login`;
 };
 
-const googleAuthCallback = async (code: string): Promise<Response<GoogleAuthResponse>> => {
-  return apiClient.post<GoogleAuthResponse, { code: string }>("/auth/google/callback", { code });
+const googleAuthCallback = async (
+  code: string,
+): Promise<Response<GoogleAuthResponse>> => {
+  return apiClient.post<GoogleAuthResponse, { code: string }>(
+    "/auth/google/callback",
+    { code },
+  );
 };
 
 const authService = {
