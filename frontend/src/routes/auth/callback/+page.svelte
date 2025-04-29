@@ -3,10 +3,10 @@
   import { navigate } from "svelte-routing";
   import authService from "../../../lib/api/services/auth-service";
   import type { GoogleAuthResponse } from "../../../lib/api/dtos/auth/response/google-auth";
-  
+
   let isLoading = true;
   let error: string | null = null;
-  let userInfo: GoogleAuthResponse["user_info"] | null = null;
+  const userInfo: GoogleAuthResponse["user_info"] | null = null;
   let debugInfo: string | null = null;
 
   // Function to extract parameters from URL
@@ -18,7 +18,7 @@
         accessToken: params.get("access_token"),
         refreshToken: params.get("refresh_token"),
       };
-      
+
       console.log("URL Parameters:", result);
       return result;
     } catch (err) {
@@ -48,15 +48,15 @@
       debugInfo = null;
 
       console.log("Auth callback handler started");
-      
+
       // Get tokens from query parameters (direct redirect from backend)
       const { code, accessToken, refreshToken } = getQueryParams();
-      
+
       // Debug information for troubleshooting
       debugInfo = `URL contains: ${accessToken ? "access_token ✓" : "access_token ✗"}, 
                   ${refreshToken ? "refresh_token ✓" : "refresh_token ✗"}, 
                   ${code ? "code ✓" : "code ✗"}`;
-      
+
       // If backend already provided tokens (optimized flow)
       if (accessToken && refreshToken) {
         console.log("Received tokens directly from backend");
@@ -67,7 +67,8 @@
             navigate("/", { replace: true });
           }, 500);
         } else {
-          error = "Failed to save authentication tokens. Please try logging in directly.";
+          error =
+            "Failed to save authentication tokens. Please try logging in directly.";
         }
       } else {
         // No tokens in URL
@@ -76,7 +77,8 @@
       }
     } catch (err: any) {
       console.error("Authentication error:", err);
-      error = err.message || "An unexpected error occurred during authentication.";
+      error =
+        err.message || "An unexpected error occurred during authentication.";
       debugInfo = JSON.stringify(err);
     } finally {
       isLoading = false;
@@ -133,7 +135,9 @@
     color: var(--text-color);
   }
 
-  .loading-spinner, .error-container, .success-container {
+  .loading-spinner,
+  .error-container,
+  .success-container {
     background-color: var(--bg-color);
     border-radius: var(--rounded-border-radius);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
@@ -155,11 +159,16 @@
   }
 
   @keyframes spin {
-    0% { transform: rotate(0deg); }
-    100% { transform: rotate(360deg); }
+    0% {
+      transform: rotate(0deg);
+    }
+    100% {
+      transform: rotate(360deg);
+    }
   }
 
-  .error-icon, .success-icon {
+  .error-icon,
+  .success-icon {
     width: 60px;
     height: 60px;
     border-radius: 50%;
@@ -208,7 +217,7 @@
   .retry-button:hover {
     opacity: 0.9;
   }
-  
+
   .debug-info {
     margin-top: 1rem;
     padding: 1rem;
@@ -219,10 +228,11 @@
     max-height: 150px;
     overflow-y: auto;
   }
-  
+
   .debug-info pre {
     white-space: pre-wrap;
     word-break: break-all;
     margin: 0;
   }
 </style>
+
