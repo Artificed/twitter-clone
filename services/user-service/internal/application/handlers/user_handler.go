@@ -53,6 +53,30 @@ func (s *userHandler) FindUserById(ctx context.Context, req *pb.FindUserByIdRequ
 	return &pb.FindUserByIdResponse{User: pbUser}, nil
 }
 
+func (s *userHandler) FindUserByEmail(ctx context.Context, req *pb.FindUserByEmailRequest) (*pb.FindUserByEmailResponse, error) {
+	user, err := s.userService.FindUserByEmail(req.Email)
+	if err != nil {
+		return nil, err
+	}
+
+	pbUser := &pb.User{
+		Id:                     user.ID.String(),
+		Name:                   user.Name,
+		Username:               user.Username,
+		Email:                  user.Email,
+		PasswordHash:           user.PasswordHash,
+		Gender:                 user.Gender,
+		ProfileImageUrl:        user.ProfileImage,
+		BannerImageUrl:         user.BannerImage,
+		SubscribedToNewsletter: user.SubscribedToNewsletter,
+	}
+	if !user.DateOfBirth.IsZero() {
+		pbUser.DateOfBirth = timestamppb.New(user.DateOfBirth)
+	}
+
+	return &pb.FindUserByEmailResponse{User: pbUser}, nil
+}
+
 func (s *userHandler) RegisterUser(ctx context.Context, req *pb.RegisterUserRequest) (*pb.RegisterUserResponse, error) {
 	log.Printf("[DEBUG] gRPC RegisterUser called with: username=%s, email=%s", req.Username, req.Email)
 	var dateOfBirth *time.Time

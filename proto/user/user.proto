@@ -70,8 +70,18 @@ message FindUserByIdResponse {
   User user = 1;
 }
 
+// New message types for FindUserByEmail
+message FindUserByEmailRequest {
+  string email = 1;
+}
+
+message FindUserByEmailResponse {
+  User user = 1;
+}
+
 service UserService {
   rpc RegisterUser(RegisterUserRequest) returns (RegisterUserResponse);
   rpc FindUserByUsername(FindUserByUsernameRequest) returns (FindUserByUsernameResponse);
   rpc FindUserById(FindUserByIdRequest) returns (FindUserByIdResponse);
+  rpc FindUserByEmail(FindUserByEmailRequest) returns (FindUserByEmailResponse);
 }

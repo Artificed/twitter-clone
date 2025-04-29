@@ -287,3 +287,25 @@ func (s *UserService) FindUserById(id string) (*models.User, error) {
 
 	return userModel, nil
 }
+
+func (s *UserService) FindUserByEmail(email string) (*models.User, error) {
+	if email == "" {
+		return nil, status.Errorf(codes.InvalidArgument, "Email cannot be empty")
+	}
+
+	err := ValidateEmail(email)
+	if err != nil {
+		return nil, status.Errorf(codes.InvalidArgument, "Invalid email format: %v", err)
+	}
+
+	userModel, err := s.userRepository.FindUserByEmail(email)
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, status.Errorf(codes.NotFound, "User with email %s not found", email)
+		}
+
+		return nil, status.Errorf(codes.Internal, "Failed to retrieve user due to an internal error")
+	}
+
+	return userModel, nil
+}

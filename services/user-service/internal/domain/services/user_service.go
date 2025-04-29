@@ -9,6 +9,7 @@ import (
 type UserService interface {
 	FindUserByUsername(username string) (*models.User, error)
 	FindUserById(id string) (*models.User, error)
+	FindUserByEmail(email string) (*models.User, error)
 	RegisterUser(
 		name string,
 		username string,
