@@ -59,9 +59,7 @@
   }
 
   function handleGoogleSignIn() {
-    // Placeholder for Google Sign-In
-    // authService.initiateGoogleAuth();
-    alert("Google Sign-In (stub)");
+    authService.initiateGoogleAuth();
   }
 </script>
 
