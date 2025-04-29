@@ -1,12 +1,9 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { navigate } from "svelte-routing";
-  import authService from "../../../lib/api/services/auth-service";
-  import type { GoogleAuthResponse } from "../../../lib/api/dtos/auth/response/google-auth";
 
   let isLoading = true;
   let error: string | null = null;
-  const userInfo: GoogleAuthResponse["user_info"] | null = null;
   let debugInfo: string | null = null;
 
   function getQueryParams() {
@@ -26,7 +23,6 @@
     }
   }
 
-  // Save tokens to local storage
   function saveTokens(accessToken: string, refreshToken: string) {
     try {
       localStorage.setItem("access_token", accessToken);
@@ -39,7 +35,6 @@
     }
   }
 
-  // The main handler for processing tokens
   async function handleAuthCallback() {
     try {
       isLoading = true;
@@ -47,20 +42,15 @@
       debugInfo = null;
 
       console.log("Auth callback handler started");
-
-      // Get tokens from query parameters (direct redirect from backend)
       const { code, accessToken, refreshToken } = getQueryParams();
 
-      // Debug information for troubleshooting
       debugInfo = `URL contains: ${accessToken ? "access_token ✓" : "access_token ✗"}, 
                   ${refreshToken ? "refresh_token ✓" : "refresh_token ✗"}, 
                   ${code ? "code ✓" : "code ✗"}`;
 
-      // If backend already provided tokens (optimized flow)
       if (accessToken && refreshToken) {
         console.log("Received tokens directly from backend");
         if (saveTokens(accessToken, refreshToken)) {
-          // Use svelte-routing navigate for client-side navigation
           setTimeout(() => {
             console.log("Redirecting to home page...");
             navigate("/", { replace: true });
@@ -70,15 +60,23 @@
             "Failed to save authentication tokens. Please try logging in directly.";
         }
       } else {
-        // No tokens in URL
         error = "No authentication tokens found. Please try logging in again.";
         debugInfo = "URL parameters missing required authentication data.";
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Authentication error:", err);
-      error =
-        err.message || "An unexpected error occurred during authentication.";
-      debugInfo = JSON.stringify(err);
+      if (err instanceof Error) {
+        error =
+          err.message || "An unexpected error occurred during authentication.";
+        debugInfo = JSON.stringify({ message: err.message, stack: err.stack });
+      } else {
+        error = "An unexpected error occurred during authentication.";
+        try {
+          debugInfo = JSON.stringify(err);
+        } catch {
+          debugInfo = "Could not stringify the error object.";
+        }
+      }
     } finally {
       isLoading = false;
     }

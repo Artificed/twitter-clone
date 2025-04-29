@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"fmt"
+	"log"
 	"net/http"
 	"os"
 
@@ -47,7 +48,7 @@ func (a *AuthHandler) LoginUser(c *gin.Context) {
 	grpcRequest := &pb.LoginUserRequest{
 		Email:          loginData.Email,
 		Password:       loginData.Password,
-		RecaptchaToken: loginData.RecaptchaToken, 
+		RecaptchaToken: loginData.RecaptchaToken,
 	}
 
 	resp, err := a.authClient.LoginUser(c.Request.Context(), grpcRequest)
@@ -57,7 +58,7 @@ func (a *AuthHandler) LoginUser(c *gin.Context) {
 			switch st.Code() {
 			case codes.Unauthenticated:
 				c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid credentials"})
-			case codes.InvalidArgument: 
+			case codes.InvalidArgument:
 				c.JSON(http.StatusBadRequest, gin.H{"error": "reCAPTCHA verification failed"})
 			case codes.Unavailable:
 				c.JSON(http.StatusServiceUnavailable, gin.H{"error": "Auth service unavailable"})
@@ -72,10 +73,18 @@ func (a *AuthHandler) LoginUser(c *gin.Context) {
 		return
 	}
 
+	// --- BEGIN ADDED LOGGING ---
+	log.Printf("[DEBUG] Received gRPC response from auth-service: AccessToken=%s, RefreshToken=%s", resp.AccessToken, resp.RefreshToken)
+	// --- END ADDED LOGGING ---
+
 	loginResponse := authdto.LoginUserResponse{
 		AccessToken:  resp.AccessToken,
 		RefreshToken: resp.RefreshToken,
 	}
+
+	// --- BEGIN ADDED LOGGING ---
+	log.Printf("[DEBUG] Mapped HTTP response DTO: %+v", loginResponse)
+	// --- END ADDED LOGGING ---
 
 	c.JSON(http.StatusOK, loginResponse)
 }

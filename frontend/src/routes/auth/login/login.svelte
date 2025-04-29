@@ -2,9 +2,7 @@
   import { get, writable } from "svelte/store";
   import Recaptcha from "../../../lib/components/features/Recaptcha.svelte";
   import authService from "../../../lib/api/services/auth-service";
-    import type { LoginRequest } from "../../../lib/api/dtos/auth/request/login";
-    import App from "../../../App.svelte";
-  // import authService from "../../../lib/api/services/auth-service"; // Uncomment when implementing backend
+  import type { LoginRequest } from "../../../lib/api/dtos/auth/request/login";
 
   let email = "";
   let password = "";
@@ -36,23 +34,31 @@
     }
     isLoading = true;
     try {
-      // Placeholder for backend login logic - Make sure to include the recaptcha token
-
       const request: LoginRequest = {
         email,
         password,
-        recaptcha_token: get(recaptchaToken)
-      }
+        recaptcha_token: get(recaptchaToken),
+      };
       const resp = await authService.login(request);
-      console.log(resp)
+      console.log(resp);
+
       if (resp.error != null) {
         throw new Error("Did not receive access/refresh tokens!");
       }
 
-      // window.location.href = "/";
-      alert(`Login successful! (stub) Token: ${resp?.payload?.accessToken}`); 
-    } catch (error: any) {
-      formError = error.message || "Login failed. Please try again.";
+      localStorage.setItem("access_token", resp.payload.access_token);
+      localStorage.setItem("refresh_token", resp.payload.refresh_token);
+
+      window.location.href = "/home";
+      alert(`Login successful! (stub) Token: ${resp?.payload?.access_token}`);
+    } catch (err: unknown) {
+      console.error("Authentication error:", err);
+      if (err instanceof Error) {
+        formError =
+          err.message || "An unexpected error occurred during authentication.";
+      } else {
+        formError = "An unexpected error occurred during authentication.";
+      }
     } finally {
       isLoading = false;
     }
@@ -98,7 +104,7 @@
           />
           <path fill="none" d="M0 0h48v48H0z" />
         </svg>
-        <span style="margin-left: 8px;">Sign in with Google</span>
+        <span class="sign-in-google">Sign in with Google</span>
       </button>
       <p class="or-divider"><span>OR</span></p>
 
@@ -186,6 +192,10 @@
     margin-bottom: 1.5rem;
     color: var(--secondary-color);
     transition: color var(--transition-speed);
+  }
+
+  .sign-in-google {
+    margin-left: 8px;
   }
 
   .google-signin-btn {
@@ -364,4 +374,3 @@
     opacity: 0.8;
   }
 </style>
-
