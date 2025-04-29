@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { writable } from "svelte/store";
+  import { get, writable } from "svelte/store";
   import Recaptcha from "../../../lib/components/features/Recaptcha.svelte";
   // import authService from "../../../lib/api/services/auth-service"; // Uncomment when implementing backend
 
@@ -9,13 +9,6 @@
   let formError: string | null = null;
   let errors: Record<string, string> = {};
   const recaptchaToken = writable("");
-
-  function toggleTheme() {
-    const html = document.documentElement;
-    const newTheme =
-      html.getAttribute("data-theme") === "dark" ? "light" : "dark";
-    html.setAttribute("data-theme", newTheme);
-  }
 
   function validate() {
     const newErrors: Record<string, string> = {};
@@ -45,8 +38,8 @@
       // if (!resp.payload?.success) throw new Error(resp.payload?.message || "Login failed.");
       // window.location.href = "/";
       alert("Login successful! (stub)");
-    } catch (error: unknown) {
-      formError = String(error) || "Login failed. Please try again.";
+    } catch (error: any) {
+      formError = error.message || "Login failed. Please try again.";
     } finally {
       isLoading = false;
     }
@@ -70,29 +63,12 @@
         on:click={handleGoogleSignIn}
         disabled={isLoading}
       >
-        <svg
-          width="18"
-          height="18"
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 48 48"
-        >
-          <path
-            fill="#EA4335"
-            d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
-          />
-          <path
-            fill="#4285F4"
-            d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"
-          />
-          <path
-            fill="#FBBC05"
-            d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"
-          />
-          <path
-            fill="#34A853"
-            d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
-          />
-          <path fill="none" d="M0 0h48v48H0z" />
+        <svg width="18" height="18" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+          <path fill="none" d="M0 0h48v48H0z"/>
         </svg>
         <span style="margin-left: 8px;">Sign in with Google</span>
       </button>
@@ -134,7 +110,7 @@
 
       <div class="form-group recaptcha-placeholder">
         <Recaptcha
-          siteKey="6LdbNScrAAAAAMV4uuM5eGegvmuElzgCY4wSyZqB"
+          siteKey="6LdbNScrAAAAAMV4uuM58GegvmuElzgCY4wSyZqB"
           theme="light"
           size="normal"
           tabindex={0}
@@ -172,7 +148,7 @@
     max-width: 500px;
     padding: 2rem;
     border: 1px solid var(--input-border-color);
-    transition:
+    transition: 
       background-color var(--transition-speed),
       border-color var(--transition-speed);
   }
@@ -198,17 +174,15 @@
     cursor: pointer;
     font-size: 1rem;
     font-weight: 500;
-    transition:
-      background-color 0.2s,
-      box-shadow 0.2s;
+    transition: background-color 0.2s, box-shadow 0.2s;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
   }
-
+  
   .google-signin-btn:hover {
     background-color: #f8f9fa;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
   }
-
+  
   .google-signin-btn:active {
     background-color: #f1f3f4;
   }
@@ -220,7 +194,7 @@
     position: relative;
     overflow: hidden;
   }
-
+  
   .or-divider span {
     background-color: var(--bg-color);
     padding: 0 10px;
@@ -228,7 +202,7 @@
     z-index: 1;
     transition: background-color var(--transition-speed);
   }
-
+  
   .or-divider::before,
   .or-divider::after {
     content: "";
@@ -239,12 +213,12 @@
     background-color: var(--input-border-color);
     transition: background-color var(--transition-speed);
   }
-
+  
   .or-divider::before {
     left: 0;
     margin-left: -10px;
   }
-
+  
   .or-divider::after {
     right: 0;
     margin-right: -10px;
@@ -286,7 +260,7 @@
   input[aria-invalid="true"] {
     border-color: var(--error-color);
   }
-
+  
   input[aria-invalid="true"]:focus {
     box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.2);
   }
@@ -298,6 +272,7 @@
     justify-content: center;
     border-radius: var(--rounded-border-radius);
     color: var(--gray-color);
+    border: 1px solid var(--input-border-color);
     margin: 1.5rem 0;
   }
 
@@ -316,12 +291,12 @@
       background-color var(--transition-speed),
       color var(--transition-speed);
   }
-
+  
   .submit-btn:disabled {
     opacity: 0.6;
     cursor: not-allowed;
   }
-
+  
   .submit-btn:not(:disabled):hover {
     opacity: 0.9;
   }
@@ -331,7 +306,7 @@
     font-size: 0.875rem;
     margin-top: 0.25rem;
   }
-
+  
   .form-error {
     text-align: center;
     margin-bottom: 1rem;
@@ -349,13 +324,13 @@
     display: flex;
     justify-content: space-between;
   }
-
+  
   .links a {
     color: var(--secondary-color);
     text-decoration: underline;
     transition: opacity var(--fast-transition-speed);
   }
-
+  
   .links a:hover {
     opacity: 0.8;
   }

@@ -217,7 +217,7 @@
       startResendCooldown();
       currentStep = 2;
       errors = {};
-    } catch (error: unknown) {
+    } catch (error: any) {
       console.error("Get OTP Error:", error);
       formError =
         error.message || "An unexpected error occurred. Please try again.";
@@ -280,7 +280,7 @@
 
       console.log("Account registration successful for:", email);
       alert("Registration successful! Redirecting to login...");
-      window.location.href = "/auth/login";
+      window.location.href = "/login";
     } catch (error: any) {
       console.error("Registration Error:", error);
       if (error.response?.data?.message) {
