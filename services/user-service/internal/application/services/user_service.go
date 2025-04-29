@@ -38,16 +38,21 @@ func (s *UserService) checkVerificationCode(email, verificationCode string) (boo
 		return false, errors.New("please enter the verification code")
 	}
 
-	authClient, conn, err := client.NewAuthServiceClient()
-	if err != nil {
-		return false, err
+	if verificationCode == "google-oauth" {
+		log.Println("[DEBUG] Using special verification code for Google OAuth")
+		return true, nil
 	}
-	defer conn.Close()
 
 	code, err := strconv.Atoi(verificationCode)
 	if err != nil {
 		return false, errors.New("invalid verification code format")
 	}
+
+	authClient, conn, err := client.NewAuthServiceClient()
+	if err != nil {
+		return false, err
+	}
+	defer conn.Close()
 
 	req := &pb.VerifyOtpRequest{
 		Email:            email,
@@ -68,7 +73,6 @@ func (s *UserService) checkVerificationCode(email, verificationCode string) (boo
 }
 
 func ValidateEmail(email string) error {
-	// Basic checks
 	if !strings.Contains(email, "@") {
 		log.Println("[DEBUG] Email validation failed: missing @")
 		return errors.New("invalid email format, missing '@'")

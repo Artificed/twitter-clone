@@ -21,11 +21,39 @@ message RefreshTokenResponse {
   string refresh_token = 2;
 }
 
+message GoogleAuthRequest {
+  string code = 1;
+}
+
+message GoogleAuthResponse {
+  string access_token = 1;
+  string refresh_token = 2;
+  GoogleUserInfo user_info = 3;
+}
+
+message GoogleUserInfo {
+  string id = 1;
+  string email = 2;
+  string name = 3;
+  string picture = 4;
+  bool verified_email = 5;
+}
+
+message GetGoogleAuthURLRequest {
+  string redirect_url = 1;
+}
+
+message GetGoogleAuthURLResponse {
+  string url = 1;
+}
+
 service AuthService {
   rpc LoginUser(LoginUserRequest) returns (LoginUserResponse);
   rpc RefreshToken(RefreshTokenRequest) returns (RefreshTokenResponse);
   rpc GetOtp(GetOtpRequest) returns (GetOtpResponse);
   rpc VerifyOtp(VerifyOtpRequest) returns (VerifyOtpResponse);
+  rpc GoogleAuth(GoogleAuthRequest) returns (GoogleAuthResponse);
+  rpc GetGoogleAuthURL(GetGoogleAuthURLRequest) returns (GetGoogleAuthURLResponse);
 }
 
 message GetOtpRequest {
