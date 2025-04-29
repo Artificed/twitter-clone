@@ -1,4 +1,4 @@
-interface LoginUserResponse {
+export interface LoginUserResponse {
   accessToken: string;
   refreshToken: string;
 }

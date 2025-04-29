@@ -4,6 +4,8 @@ import type {
   GetOtpRequest,
   RegisterUserRequest,
 } from "../dtos/auth/request/register.d";
+import type { GoogleAuthResponse } from "../dtos/auth/response/google-auth.d";
+import type { LoginUserResponse } from "../dtos/auth/response/login.d";
 import type {
   GetOtpResponse,
   RegisterResponse,
@@ -13,7 +15,7 @@ import type Response from "../client/response";
 const login = async (
   data: LoginRequest,
 ): Promise<Response<LoginUserResponse>> => {
-  return apiClient.post<LoginUserResponse, LoginRequest>("/auth/login", data);
+  return apiClient.post<LoginUserResponse, LoginRequest>("/login", data);
 };
 
 const register = async (
@@ -62,10 +64,22 @@ const getOtp = async (
 ): Promise<Response<GetOtpResponse>> => {
   const data: GetOtpRequest = {
     email,
-    recaptcha_token:  recaptchaToken,
+    recaptcha_token: recaptchaToken,
   };
 
   return apiClient.post<GetOtpResponse, GetOtpRequest>("/get-otp", data);
+};
+
+// Add Google authentication methods
+const initiateGoogleAuth = () => {
+  // Get the API base URL from environment or use a default
+  const apiBaseUrl = import.meta.env.VITE_API_URL || 'http://localhost:8080';
+  // Redirect to the backend's Google auth endpoint with proper URL
+  window.location.href = `${apiBaseUrl}/auth/google/login`;
+};
+
+const googleAuthCallback = async (code: string): Promise<Response<GoogleAuthResponse>> => {
+  return apiClient.post<GoogleAuthResponse, { code: string }>("/auth/google/callback", { code });
 };
 
 const authService = {
@@ -74,6 +88,8 @@ const authService = {
   registerWithObject,
   refresh,
   getOtp,
+  initiateGoogleAuth,
+  googleAuthCallback,
 };
 
 export default authService;
