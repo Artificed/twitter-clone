@@ -1,96 +1,100 @@
 package db
 
 import (
+	"log"
+	"math/rand"
 	"time"
 
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/models"
+	"github.com/google/uuid"
 	"golang.org/x/crypto/bcrypt"
+	"gorm.io/gorm"
 )
 
-func Seed() {
-	seedUsers()
-}
+func SeedUsers(db *gorm.DB, numUsers int) error {
+	var count int64
+	db.Model(&models.User{}).Count(&count)
 
-func seedUsers() {
-	db := GetDB()
+	if count > 0 {
+		log.Println("User table is not empty. Skipping seeding.")
+		return nil 
+	}
 
-	defaultPassword := []byte("default")
-	encryptedPassword, err := bcrypt.GenerateFromPassword(defaultPassword, bcrypt.DefaultCost)
+	log.Printf("User table is empty. Starting user seeding for %d users...\n", numUsers)
+
+	hashedPassword, err := bcrypt.GenerateFromPassword([]byte("password123"), bcrypt.DefaultCost)
 	if err != nil {
-		panic("Error when seeding users: " + err.Error())
+		log.Printf("Error hashing default password: %v\n", err)
+		return err
 	}
+	passwordHashStr := string(hashedPassword)
 
-	users := []models.User{
-		{
-			Name:         "Alice Example",
-			Username:     "alice",
-			Email:        "alice@example.com",
-			PasswordHash: string(encryptedPassword),
-			Gender:       "female",
-			ProfileImage: "https://example.com/alice.jpg",
-			BannerImage:  "https://example.com/banner1.jpg",
-			DateOfBirth:  time.Date(1995, 5, 10, 0, 0, 0, 0, time.UTC),
-			Bio:          "Hello, I'm Alice!",
-			IsAdmin:      false,
-			IsVerified:   true,
-			IsActive:     true,
-			IsBanned:     false,
-			IsPrivate:    false,
-		},
-		{
-			Name:         "Bob Example",
-			Username:     "bob",
-			Email:        "bob@example.com",
-			PasswordHash: string(encryptedPassword),
-			Gender:       "male",
-			ProfileImage: "https://example.com/bob.jpg",
-			BannerImage:  "https://example.com/banner2.jpg",
-			DateOfBirth:  time.Date(1990, 8, 20, 0, 0, 0, 0, time.UTC),
-			Bio:          "Bob here.",
-			IsAdmin:      true,
-			IsVerified:   true,
-			IsActive:     true,
-			IsBanned:     false,
-			IsPrivate:    false,
-		},
-		{
-			Name:         "Charlie Example",
-			Username:     "charlie",
-			Email:        "charlie@example.com",
-			PasswordHash: string(encryptedPassword),
-			Gender:       "other",
-			ProfileImage: "https://example.com/charlie.jpg",
-			BannerImage:  "https://example.com/banner3.jpg",
-			DateOfBirth:  time.Date(2000, 1, 15, 0, 0, 0, 0, time.UTC),
-			Bio:          "Charlie's bio.",
-			IsAdmin:      false,
-			IsVerified:   false,
-			IsActive:     true,
-			IsBanned:     false,
-			IsPrivate:    true,
-		},
-		{
-			Name:         "Dana Example",
-			Username:     "dana",
-			Email:        "dana@example.com",
-			PasswordHash: string(encryptedPassword),
-			Gender:       "female",
-			ProfileImage: "https://example.com/dana.jpg",
-			BannerImage:  "https://example.com/banner4.jpg",
-			DateOfBirth:  time.Date(1988, 12, 5, 0, 0, 0, 0, time.UTC),
-			Bio:          "Dana's profile.",
-			IsAdmin:      false,
-			IsVerified:   true,
-			IsActive:     true,
-			IsBanned:     false,
-			IsPrivate:    false,
-		},
-	}
+	for i := 0; i < numUsers; i++ {
+		userID := uuid.New()
+		userName := randomString(8)
+		user := models.User{
+			ID:                     userID,
+			Name:                   userName,
+			Username:               userName,
+			Email:                  userName + "@example.com",
+			PasswordHash:           passwordHashStr,
+			Gender:                 randomGender(),
+			ProfileImage:           "https://nhtfogyygmdmovhpbnta.supabase.co/storage/v1/object/public/tpa-web-files/banners/default-profile.png",
+			BannerImage:            "https://nhtfogyygmdmovhpbnta.supabase.co/storage/v1/object/public/tpa-web-files/banners/default-banner.png",
+			DateOfBirth:            randomDateOfBirth(),
+			Bio:                    randomContent(100),
+			IsAdmin:                false,
+			IsVerified:             rand.Intn(10) == 0,
+			IsActive:               true,
+			IsBanned:               false,
+			IsPrivate:              rand.Intn(5) == 0,
+			CreatedAt:              randomTimePastYear(),
+			UpdatedAt:              time.Now(),
+			SubscribedToNewsletter: rand.Intn(2) == 0,
+		}
 
-	for _, user := range users {
-		result := db.Create(&user)
-		if result.Error != nil {
-			panic("Error when seeding users: " + result.Error.Error())
+		if result := db.Create(&user); result.Error != nil {
+			log.Printf("Error creating user %s (%s): %v\n", userName, user.Email, result.Error)
+		}
+
+		if i%100 == 0 && i > 0 {
+			log.Printf("Seeded %d users...\n", i)
 		}
 	}
+
+	log.Printf("Finished seeding %d users.\n", numUsers)
+	return nil
+}
+
+func randomString(length int) string {
+	letters := []rune("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ")
+	result := make([]rune, length)
+	for i := range result {
+		result[i] = letters[rand.Intn(len(letters))]
+	}
+	return string(result)
+}
+
+func randomContent(length int) string {
+	letters := []rune("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789,!?'")
+	result := make([]rune, length)
+	for i := range result {
+		result[i] = letters[rand.Intn(len(letters))]
+	}
+	return string(result)
+}
+
+func randomGender() string {
+	genders := []string{"Male", "Female"}
+	return genders[rand.Intn(len(genders))]
+}
+
+func randomDateOfBirth() time.Time {
+	yearsAgo := 18 + rand.Intn(63)
+	return time.Now().AddDate(-yearsAgo, 0, -rand.Intn(365))
+}
+
+func randomTimePastYear() time.Time {
+	daysAgo := rand.Intn(365)
+	return time.Now().Add(-time.Duration(daysAgo) * 24 * time.Hour)
 }

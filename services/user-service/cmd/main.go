@@ -52,6 +52,10 @@ func main() {
 	db.Migrate()
 	log.Println("Migration attempted.")
 
+	log.Println("Attempting database seeding...")
+	db.SeedUsers(dbConn, 100)
+	log.Println("Migration attempted.")
+
 	log.Println("Fetching redis instance...")
 	redis := cache.GetRedisClient()
 
