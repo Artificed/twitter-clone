@@ -10,10 +10,10 @@ services:
     restart: unless-stopped
     environment:
       DATABASE_HOST: user-db
-      DATABASE_PORT: 5432
-      DATABASE_NAME: ${POSTGRES_USER_DB}
-      DATABASE_USER: ${POSTGRES_USER}
-      DATABASE_PASSWORD: ${POSTGRES_PASSWORD}
+      DATABASE_PORT: ${USER_POSTGRES_PORT}
+      DATABASE_NAME: ${USER_POSTGRES_DB}
+      DATABASE_USER: ${USER_POSTGRES_USER}
+      DATABASE_PASSWORD: ${USER_POSTGRES_PASSWORD}
       GRPC_PORT: ${USER_SERVICE_GRPC_PORT}
       REDIS_HOST: ${REDIS_HOST}
       REDIS_PORT: ${REDIS_PORT}
@@ -24,6 +24,73 @@ services:
       RABBITMQ_PORT: ${RABBITMQ_PORT}
     ports:
       - "${USER_SERVICE_GRPC_PORT}:${USER_SERVICE_GRPC_PORT}"
+
+  user-db:
+    image: postgres:17
+    container_name: user-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${USER_POSTGRES_DB}
+      POSTGRES_USER: ${USER_POSTGRES_USER}
+      POSTGRES_PASSWORD: ${USER_POSTGRES_PASSWORD}
+      PGPORT: 5432
+    volumes:
+      - user-db-data:/var/lib/postgresql/data
+    ports:
+      - "${USER_POSTGRES_PORT}:5432"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${USER_POSTGRES_USER} -d ${USER_POSTGRES_DB}",
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  content-service:
+    build:
+      context: .
+      dockerfile: ./services/content-service/Dockerfile
+    container_name: content-service
+    depends_on:
+      user-db:
+        condition: service_healthy
+    restart: unless-stopped
+    environment:
+      DATABASE_HOST: content-db
+      DATABASE_PORT: 5432
+      DATABASE_NAME: ${CONTENT_POSTGRES_DB}
+      DATABASE_USER: ${CONTENT_POSTGRES_USER}
+      DATABASE_PASSWORD: ${CONTENT_POSTGRES_PASSWORD}
+      GRPC_PORT: $CONTENT_SERVICE_GRPC_PORT}
+      REDIS_HOST: ${REDIS_HOST}
+      REDIS_PORT: ${REDIS_PORT}
+    ports:
+      - "${CONTENT_SERVICE_GRPC_PORT}:${CONTENT_SERVICE_GRPC_PORT}"
+
+  content-db:
+    image: postgres:17
+    container_name: content-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${CONTENT_POSTGRES_DB}
+      POSTGRES_USER: ${CONTENT_POSTGRES_USER}
+      POSTGRES_PASSWORD: ${CONTENT_POSTGRES_PASSWORD}
+      PGPORT: 5432
+    volumes:
+      - content-db-data:/var/lib/postgresql/data
+    ports:
+      - "${CONTENT_POSTGRES_PORT}:5432"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${CONTENT_POSTGRES_USER} -d ${CONTENT_POSTGRES_DB}",
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 5
 
   auth-service:
     build:
@@ -75,25 +142,6 @@ services:
       RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
       RABBITMQ_HOST: ${RABBITMQ_HOST}
       RABBITMQ_PORT: ${RABBITMQ_PORT}
-
-  user-db:
-    image: postgres:17
-    container_name: user-db
-    restart: unless-stopped
-    environment:
-      POSTGRES_DB: ${POSTGRES_USER_DB}
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-    volumes:
-      - user-db-data:/var/lib/postgresql/data
-    ports:
-      - "5432:5432"
-    healthcheck:
-      test:
-        ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_USER_DB}"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
 
   api-gateway:
     build:
@@ -163,5 +211,6 @@ services:
 
 volumes:
   user-db-data:
+  content-db-data:
   rabbitmq_data:
   redis_data:
