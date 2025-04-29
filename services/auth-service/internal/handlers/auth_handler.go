@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"context"
+
 	pb "github.com/Acad600-TPA/WEB-PL-242/proto/auth"
 	"github.com/Acad600-TPA/WEB-PL-242/services/auth-service/internal/services"
 	"google.golang.org/grpc/codes"
@@ -17,9 +18,14 @@ func NewUserHandler() *loginHandler {
 }
 
 func (s *loginHandler) LoginUser(ctx context.Context, req *pb.LoginUserRequest) (*pb.LoginUserResponse, error) {
-	accessToken, refreshToken, err := services.Login(req.Email, req.Password)
+	accessToken, refreshToken, err := services.Login(req.Email, req.Password, req.RecaptchaToken)
 	if err != nil {
-		return nil, status.Errorf(codes.Unauthenticated, "login failed: %v", err)
+		if err.Error() == "invalid reCAPTCHA token" || err.Error() == "failed to verify reCAPTCHA" {
+			return nil, status.Errorf(codes.InvalidArgument, "login failed: %v", err)
+		} else if err.Error() == "user not found" || err.Error() == "incorrect password" {
+			return nil, status.Errorf(codes.Unauthenticated, "login failed: %v", err)
+		}
+		return nil, status.Errorf(codes.Internal, "login failed: %v", err)
 	}
 
 	return &pb.LoginUserResponse{AccessToken: *accessToken, RefreshToken: *refreshToken}, nil

@@ -3,17 +3,27 @@ package services
 import (
 	"context"
 	"errors"
-	"fmt" 
+	"fmt"
 
 	userpb "github.com/Acad600-TPA/WEB-PL-242/proto/user"
 	"github.com/Acad600-TPA/WEB-PL-242/services/auth-service/config"
 	"github.com/Acad600-TPA/WEB-PL-242/services/auth-service/internal/client"
 	"github.com/Acad600-TPA/WEB-PL-242/services/auth-service/pkg/utils"
-	"google.golang.org/grpc/codes"  
-	"google.golang.org/grpc/status" 
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 )
 
-func Login(email, password string) (*string, *string, error) { 
+func Login(email, password, recaptchaToken string) (*string, *string, error) { 
+	cfg := config.GetInstance()
+	recaptchaSecret := cfg.RecaptchaSecretKey
+	ok, err := utils.VerifyRecaptcha(recaptchaSecret, recaptchaToken)
+	if err != nil {
+		return nil, nil, errors.New("failed to verify reCAPTCHA")
+	}
+	if !ok {
+		return nil, nil, errors.New("invalid reCAPTCHA token")
+	}
+
 	userClient, conn, err := client.NewUserServiceClient()
 	if err != nil {
 		return nil, nil, fmt.Errorf("failed to connect to user service: %v", err)
@@ -36,7 +46,6 @@ func Login(email, password string) (*string, *string, error) {
 	}
 
 	authenticated := utils.VerifyPassword(user.PasswordHash, password)
-
 	if !authenticated {
 		return nil, nil, errors.New("incorrect password")
 	}

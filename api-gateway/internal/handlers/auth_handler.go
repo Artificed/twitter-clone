@@ -26,13 +26,13 @@ func NewAuthHandler(authClient auth.Client) *AuthHandler {
 
 // LoginUser godoc
 // @Summary Login user
-// @Description Authenticate a user and get a JWT token
+// @Description Authenticate a user and get a JWT token after verifying reCAPTCHA
 // @Tags auth
 // @Accept json
 // @Produce json
-// @Param user body authdto.LoginUserRequest true "Login Credentials (Email and Password)"
+// @Param user body authdto.LoginUserRequest true "Login Credentials (Email, Password, Recaptcha Token)" // Updated description
 // @Success 200 {object} authdto.LoginUserResponse
-// @Failure 400 {object} map[string]string "error": "Invalid request body"
+// @Failure 400 {object} map[string]string "error": "Invalid request body" or "error": "reCAPTCHA verification failed"
 // @Failure 401 {object} map[string]string "error": "Invalid credentials"
 // @Failure 500 {object} map[string]string "error": "Internal server error"
 // @Failure 503 {object} map[string]string "error": "Auth service unavailable"
@@ -45,17 +45,26 @@ func (a *AuthHandler) LoginUser(c *gin.Context) {
 	}
 
 	grpcRequest := &pb.LoginUserRequest{
-		Email:    loginData.Email,
-		Password: loginData.Password,
+		Email:          loginData.Email,
+		Password:       loginData.Password,
+		RecaptchaToken: loginData.RecaptchaToken, 
 	}
 
 	resp, err := a.authClient.LoginUser(c.Request.Context(), grpcRequest)
 	if err != nil {
 		st, ok := status.FromError(err)
-		if ok && st.Code() == codes.Unauthenticated {
-			c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid credentials"})
-		} else if ok && st.Code() == codes.Unavailable {
-			c.JSON(http.StatusServiceUnavailable, gin.H{"error": "Auth service unavailable"})
+		if ok {
+			switch st.Code() {
+			case codes.Unauthenticated:
+				c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid credentials"})
+			case codes.InvalidArgument: 
+				c.JSON(http.StatusBadRequest, gin.H{"error": "reCAPTCHA verification failed"})
+			case codes.Unavailable:
+				c.JSON(http.StatusServiceUnavailable, gin.H{"error": "Auth service unavailable"})
+			default:
+				fmt.Printf("Login failed with unexpected gRPC error: %v\n", err)
+				c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+			}
 		} else {
 			fmt.Printf("Login failed: %v\n", err)
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
