@@ -2,18 +2,23 @@
   import { Router, Route } from "svelte-routing";
   import Register from "./routes/auth/register/register.svelte";
   import GoogleCallback from "./routes/auth/callback/+page.svelte";
+  import Login from "./routes/auth/login/login.svelte";
+  import ThemeToggle from "./lib/components/ui/ThemeToggle.svelte";
 
   export let url = "";
 </script>
 
 <Router {url}>
+  <ThemeToggle />
   <Route path="/register">
     <Register />
+  </Route>
+  <Route path="/login">
+    <Login />
   </Route>
   <Route path="/auth/callback">
     <GoogleCallback />
   </Route>
-  <!-- <Route path="/login"></Route> -->
 </Router>
 
 <style>
