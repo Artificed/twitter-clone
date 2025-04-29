@@ -9,6 +9,7 @@ func main() {
 	mq.InitRabbitMQ()
 	defer mq.CloseRabbitMQConnection()
 
-	go consumer.Start()
+	go consumer.StartVerificationConsumer()
+	go consumer.StartRegistrationConsumer()
 	select {}
 }

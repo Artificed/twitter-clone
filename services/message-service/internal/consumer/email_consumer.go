@@ -16,7 +16,7 @@ const (
 	consumerTag  = "email-consumer"
 )
 
-func Start() {
+func StartVerificationConsumer() {
 	ch, err := mq.GetRabbitMQChannel()
 	if err != nil {
 		log.Fatalf("Failed to get RabbitMQ channel for consumer: %v", err)
