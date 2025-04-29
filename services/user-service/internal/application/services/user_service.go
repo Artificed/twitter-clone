@@ -198,6 +198,7 @@ func (s *UserService) RegisterUser(
 		ProfileImage:           profileImage,
 		BannerImage:            bannerImage,
 		SubscribedToNewsletter: subscribedToNewsletter,
+		IsActive:               true,
 	}
 	if dateOfBirth != nil {
 		user.DateOfBirth = *dateOfBirth
