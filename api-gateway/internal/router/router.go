@@ -31,6 +31,10 @@ func NewRouter(userHandler *handlers.UserHandler, authHandler *handlers.AuthHand
 	router.POST("/refresh", authHandler.RefreshToken)
 	router.POST("/get-otp", authHandler.GetOtp)
 
+	router.GET("/auth/google/login", authHandler.InitiateGoogleAuth)
+	router.POST("/auth/google/callback", authHandler.GoogleAuthCallback)
+	router.GET("/auth/google/callback", authHandler.GoogleAuthCallback)
+
 	docs.SwaggerInfo.Title = "API Gateway"
 	docs.SwaggerInfo.Description = "API Gateway for WEB-PL-242"
 	docs.SwaggerInfo.Version = "1.0"

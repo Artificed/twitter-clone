@@ -2,7 +2,9 @@ package auth
 
 import (
 	"context"
+	"fmt"
 
+	authdto "github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/dtos/auth"
 	pb "github.com/Acad600-TPA/WEB-PL-242/proto/auth"
 	"google.golang.org/grpc"
 )
@@ -25,7 +27,25 @@ func (c *grpcClient) RefreshToken(ctx context.Context, req *pb.RefreshTokenReque
 	return c.authServiceClient.RefreshToken(ctx, req)
 }
 
-
 func (c *grpcClient) GetOtp(ctx context.Context, req *pb.GetOtpRequest) (*pb.GetOtpResponse, error) {
 	return c.authServiceClient.GetOtp(ctx, req)
+}
+
+func (c *grpcClient) GoogleAuth(ctx context.Context, req *pb.GoogleAuthRequest) (*pb.GoogleAuthResponse, error) {
+	return c.authServiceClient.GoogleAuth(ctx, req)
+}
+
+func (c *grpcClient) GetGoogleAuthURL(ctx context.Context, req *authdto.GoogleAuthURLRequest) (*authdto.GoogleAuthURLResponse, error) {
+	grpcReq := &pb.GetGoogleAuthURLRequest{
+		RedirectUrl: req.RedirectURL,
+	}
+
+	resp, err := c.authServiceClient.GetGoogleAuthURL(ctx, grpcReq)
+	if err != nil {
+		return nil, fmt.Errorf("failed to get Google auth URL: %v", err)
+	}
+
+	return &authdto.GoogleAuthURLResponse{
+		URL: resp.Url,
+	}, nil
 }

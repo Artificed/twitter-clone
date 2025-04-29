@@ -56,3 +56,17 @@ func (c *grpcClient) FindUserById(ctx context.Context, req *pb.FindUserByIdReque
 
 	return res.User, nil
 }
+
+func (c *grpcClient) FindUserByEmail(ctx context.Context, req *pb.FindUserByEmailRequest) (*pb.User, error) {
+	res, err := c.userServiceClient.FindUserByEmail(ctx, req)
+	if err != nil {
+		fmt.Printf("gRPC Client: FindUserByEmail failed: %v\n", err)
+		return nil, err
+	}
+
+	if res == nil || res.User == nil {
+		return nil, status.Errorf(codes.NotFound, "gRPC returned nil user for email %s", req.Email)
+	}
+
+	return res.User, nil
+}

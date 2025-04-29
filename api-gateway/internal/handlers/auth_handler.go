@@ -1,8 +1,11 @@
 package handlers
 
 import (
+	"fmt"
 	"net/http"
+	"os"
 
+	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/config"
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/client/auth"
 	authdto "github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/dtos/auth"
 	pb "github.com/Acad600-TPA/WEB-PL-242/proto/auth"
@@ -126,4 +129,100 @@ func (h *AuthHandler) GetOtp(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, authdto.GetOtpResponse{Success: resp.Success})
+}
+
+// GoogleAuthCallback godoc
+// @Summary Process Google OAuth callback
+// @Description Processes the OAuth callback from Google, exchanging the code for tokens
+// @Tags auth
+// @Accept json
+// @Produce json
+// @Param code query string false "Authorization Code (in query param for redirects)"
+// @Param authRequest body authdto.GoogleAuthRequest false "Authorization Code (in JSON body for API calls)"
+// @Success 200 {object} authdto.GoogleAuthResponse
+// @Failure 400 {object} map[string]string "error": "Invalid request"
+// @Failure 500 {object} map[string]string "error": "Internal server error"
+// @Router /auth/google/callback [post]
+func (h *AuthHandler) GoogleAuthCallback(c *gin.Context) {
+	var code string
+
+	codeParam := c.Query("code")
+	if codeParam != "" {
+		code = codeParam
+	} else {
+		var req authdto.GoogleAuthRequest
+		if err := c.ShouldBindJSON(&req); err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "No authorization code provided"})
+			return
+		}
+		code = req.Code
+	}
+
+	if code == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Authorization code is required"})
+		return
+	}
+
+	grpcReq := &pb.GoogleAuthRequest{
+		Code: code,
+	}
+
+	resp, err := h.authClient.GoogleAuth(c.Request.Context(), grpcReq)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	authResponse := authdto.GoogleAuthResponse{
+		AccessToken:  resp.AccessToken,
+		RefreshToken: resp.RefreshToken,
+		UserInfo: authdto.GoogleUserInfo{
+			ID:            resp.UserInfo.Id,
+			Email:         resp.UserInfo.Email,
+			Name:          resp.UserInfo.Name,
+			Picture:       resp.UserInfo.Picture,
+			VerifiedEmail: resp.UserInfo.VerifiedEmail,
+		},
+	}
+
+	if codeParam != "" {
+		frontendURL := os.Getenv("FRONTEND_URL")
+
+		redirectURL := fmt.Sprintf("%s/auth/callback?access_token=%s&refresh_token=%s",
+			frontendURL,
+			authResponse.AccessToken,
+			authResponse.RefreshToken)
+
+		c.Redirect(http.StatusTemporaryRedirect, redirectURL)
+		return
+	}
+
+	c.JSON(http.StatusOK, authResponse)
+}
+
+// InitiateGoogleAuth godoc
+// @Summary Initiate Google OAuth flow
+// @Description Redirects the user to Google's OAuth consent screen
+// @Tags auth
+// @Produce json
+// @Success 302 {string} string "Redirects to Google"
+// @Failure 500 {object} map[string]string "error": "Internal server error"
+// @Router /auth/google/login [get]
+func (h *AuthHandler) InitiateGoogleAuth(c *gin.Context) {
+	conf := config.GetInstance()
+
+	apiBaseUrl := conf.ApiBaseUrl
+	redirectURL := fmt.Sprintf("%s/auth/google/callback", apiBaseUrl)
+
+	fmt.Printf("Google OAuth redirect URL: %s\n", redirectURL)
+
+	authURL, err := h.authClient.GetGoogleAuthURL(c.Request.Context(), &authdto.GoogleAuthURLRequest{
+		RedirectURL: redirectURL,
+	})
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.Redirect(http.StatusFound, authURL.URL)
 }

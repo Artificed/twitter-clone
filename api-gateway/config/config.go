@@ -9,6 +9,7 @@ type Config struct {
 	UserServiceAddress string
 	AuthServiceAddress string
 	FrontendUrl        string
+	ApiBaseUrl         string
 
 	SupabaseUrl    string
 	SupabaseKey    string
@@ -27,6 +28,14 @@ func getEnv(key string) string {
 	return env
 }
 
+func getEnvWithDefault(key string, defaultValue string) string {
+	env := os.Getenv(key)
+	if env == "" {
+		return defaultValue
+	}
+	return env
+}
+
 func GetInstance() *Config {
 	if config != nil {
 		return config
@@ -37,6 +46,7 @@ func GetInstance() *Config {
 		UserServiceAddress: getEnv("USER_SERVICE_GRPC_ADDRESS"),
 		AuthServiceAddress: getEnv("AUTH_SERVICE_GRPC_ADDRESS"),
 		GatewayHttpPort:    getEnv("GATEWAY_HTTP_PORT"),
+		ApiBaseUrl:         "http://localhost:" + getEnv("GATEWAY_HTTP_PORT"),
 		SupabaseUrl:        getEnv("SUPABASE_URL"),
 		SupabaseKey:        getEnv("SUPABASE_KEY"),
 		SupabaseBucket:     getEnv("SUPABASE_BUCKET"),
