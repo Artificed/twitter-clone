@@ -69,6 +69,9 @@ func (s *userHandler) FindUserByEmail(ctx context.Context, req *pb.FindUserByEma
 		ProfileImageUrl:        user.ProfileImage,
 		BannerImageUrl:         user.BannerImage,
 		SubscribedToNewsletter: user.SubscribedToNewsletter,
+		IsActive:               user.IsActive, 
+		IsAdmin:                user.IsAdmin,
+		IsBanned:               user.IsBanned, 
 	}
 	if !user.DateOfBirth.IsZero() {
 		pbUser.DateOfBirth = timestamppb.New(user.DateOfBirth)
