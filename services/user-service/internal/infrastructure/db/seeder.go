@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/models"
+	"github.com/go-faker/faker/v4"
 	"github.com/google/uuid"
 	"golang.org/x/crypto/bcrypt"
 	"gorm.io/gorm"
@@ -17,7 +18,7 @@ func SeedUsers(db *gorm.DB, numUsers int) error {
 
 	if count > 0 {
 		log.Println("User table is not empty. Skipping seeding.")
-		return nil 
+		return nil
 	}
 
 	log.Printf("User table is empty. Starting user seeding for %d users...\n", numUsers)
@@ -31,18 +32,28 @@ func SeedUsers(db *gorm.DB, numUsers int) error {
 
 	for i := 0; i < numUsers; i++ {
 		userID := uuid.New()
-		userName := randomString(8)
+		name := faker.Name()
+		username := faker.Username()
+		email := faker.Email()
+		bio := faker.Paragraph()
+		gender := faker.Gender()
+		dateOfBirthStr := faker.Date()
+		dateOfBirth, err := time.Parse("2006-01-02", dateOfBirthStr)
+		if err != nil {
+			log.Printf("Error parsing date of birth: %v\n", err)
+			dateOfBirth = randomTimePastYear() // fallback
+		}
 		user := models.User{
 			ID:                     userID,
-			Name:                   userName,
-			Username:               userName,
-			Email:                  userName + "@example.com",
+			Name:                   name,
+			Username:               username,
+			Email:                  email,
 			PasswordHash:           passwordHashStr,
-			Gender:                 randomGender(),
+			Gender:                 gender,
 			ProfileImage:           "https://nhtfogyygmdmovhpbnta.supabase.co/storage/v1/object/public/tpa-web-files/banners/default-profile.png",
 			BannerImage:            "https://nhtfogyygmdmovhpbnta.supabase.co/storage/v1/object/public/tpa-web-files/banners/default-banner.png",
-			DateOfBirth:            randomDateOfBirth(),
-			Bio:                    randomContent(100),
+			DateOfBirth:            dateOfBirth,
+			Bio:                    bio,
 			IsAdmin:                false,
 			IsVerified:             rand.Intn(10) == 0,
 			IsActive:               true,
@@ -54,7 +65,7 @@ func SeedUsers(db *gorm.DB, numUsers int) error {
 		}
 
 		if result := db.Create(&user); result.Error != nil {
-			log.Printf("Error creating user %s (%s): %v\n", userName, user.Email, result.Error)
+			log.Printf("Error creating user %s (%s): %v\n", username, email, result.Error)
 		}
 
 		if i%100 == 0 && i > 0 {
@@ -64,34 +75,6 @@ func SeedUsers(db *gorm.DB, numUsers int) error {
 
 	log.Printf("Finished seeding %d users.\n", numUsers)
 	return nil
-}
-
-func randomString(length int) string {
-	letters := []rune("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ")
-	result := make([]rune, length)
-	for i := range result {
-		result[i] = letters[rand.Intn(len(letters))]
-	}
-	return string(result)
-}
-
-func randomContent(length int) string {
-	letters := []rune("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789,!?'")
-	result := make([]rune, length)
-	for i := range result {
-		result[i] = letters[rand.Intn(len(letters))]
-	}
-	return string(result)
-}
-
-func randomGender() string {
-	genders := []string{"Male", "Female"}
-	return genders[rand.Intn(len(genders))]
-}
-
-func randomDateOfBirth() time.Time {
-	yearsAgo := 18 + rand.Intn(63)
-	return time.Now().AddDate(-yearsAgo, 0, -rand.Intn(365))
 }
 
 func randomTimePastYear() time.Time {

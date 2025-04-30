@@ -9,6 +9,7 @@ import (
 	pb "github.com/Acad600-TPA/WEB-PL-242/proto/user"
 	"github.com/Acad600-TPA/WEB-PL-242/services/content-service/internal/client"
 	"github.com/Acad600-TPA/WEB-PL-242/services/content-service/internal/models"
+	faker "github.com/go-faker/faker/v4"
 	"github.com/google/uuid"
 	"gorm.io/gorm"
 )
@@ -226,22 +227,8 @@ func seedPollsAndVotes(db *gorm.DB, threads []models.Thread, userIDs []uuid.UUID
 	}
 }
 
-func randomString(length int) string {
-	letters := []rune("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ")
-	result := make([]rune, length)
-	for i := range result {
-		result[i] = letters[rand.Intn(len(letters))]
-	}
-	return string(result)
-}
-
 func randomContent(length int) string {
-	letters := []rune("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")
-	result := make([]rune, length)
-	for i := range result {
-		result[i] = letters[rand.Intn(len(letters))]
-	}
-	return string(result)
+	return faker.Paragraph()
 }
 
 func randomReplyPermission() models.ReplyPermission {
