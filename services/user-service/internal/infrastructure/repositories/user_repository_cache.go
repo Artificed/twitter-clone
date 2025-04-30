@@ -102,3 +102,7 @@ func (c *userRepositoryCache) FindUserByEmail(email string) (*models.User, error
 	c.redis.Set(ctx, cacheKey, data, 24*time.Hour)
 	return user, nil
 }
+
+func (c *userRepositoryCache) GetAllUsers() ([] *models.User, error) {
+	return c.userRepository.GetAllUsers()
+}

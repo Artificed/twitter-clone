@@ -69,9 +69,9 @@ func (s *userHandler) FindUserByEmail(ctx context.Context, req *pb.FindUserByEma
 		ProfileImageUrl:        user.ProfileImage,
 		BannerImageUrl:         user.BannerImage,
 		SubscribedToNewsletter: user.SubscribedToNewsletter,
-		IsActive:               user.IsActive, 
+		IsActive:               user.IsActive,
 		IsAdmin:                user.IsAdmin,
-		IsBanned:               user.IsBanned, 
+		IsBanned:               user.IsBanned,
 	}
 	if !user.DateOfBirth.IsZero() {
 		pbUser.DateOfBirth = timestamppb.New(user.DateOfBirth)
@@ -134,4 +134,53 @@ func (s *userHandler) RegisterUser(ctx context.Context, req *pb.RegisterUserRequ
 		pbUser.DateOfBirth = timestamppb.New(createdUser.DateOfBirth)
 	}
 	return &pb.RegisterUserResponse{User: pbUser}, nil
+}
+
+func (s *userHandler) GetAllUsers(ctx context.Context, req *pb.GetAllUsersRequest) (*pb.GetAllUsersResponse, error) {
+	users, err := s.userService.GetAllUsers()
+	if err != nil {
+		return nil, err
+	}
+
+	var pbUsers []*pb.User
+	for _, user := range users {
+		pbUser := &pb.User{
+			Id:                     user.ID.String(),
+			Name:                   user.Name,
+			Username:               user.Username,
+			Email:                  user.Email,
+			PasswordHash:           user.PasswordHash,
+			Gender:                 user.Gender,
+			ProfileImageUrl:        user.ProfileImage,
+			BannerImageUrl:         user.BannerImage,
+			Bio:                    user.Bio,
+			IsAdmin:                user.IsAdmin,
+			IsVerified:             user.IsVerified,
+			IsActive:               user.IsActive,
+			IsBanned:               user.IsBanned,
+			IsPrivate:              user.IsPrivate,
+			SubscribedToNewsletter: user.SubscribedToNewsletter,
+		}
+		if user.PinnedThreadID != nil {
+			pbUser.PinnedThreadId = user.PinnedThreadID.String()
+		}
+		if user.PinnedReplyID != nil {
+			pbUser.PinnedReplyId = user.PinnedReplyID.String()
+		}
+		if !user.DateOfBirth.IsZero() {
+			pbUser.DateOfBirth = timestamppb.New(user.DateOfBirth)
+		}
+		if !user.CreatedAt.IsZero() {
+			pbUser.CreatedAt = timestamppb.New(user.CreatedAt)
+		}
+		if !user.UpdatedAt.IsZero() {
+			pbUser.UpdatedAt = timestamppb.New(user.UpdatedAt)
+		}
+		if user.LastLoginAt != nil && !user.LastLoginAt.IsZero() {
+			pbUser.LastLoginAt = timestamppb.New(*user.LastLoginAt)
+		}
+		pbUsers = append(pbUsers, pbUser)
+	}
+
+	return &pb.GetAllUsersResponse{Users: pbUsers}, nil
 }

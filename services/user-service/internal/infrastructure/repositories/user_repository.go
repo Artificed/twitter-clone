@@ -65,14 +65,14 @@ func (r *userRepository) FindUserByEmail(email string) (*models.User, error) {
 	return user, nil
 }
 
-// func (r *userRepository) GetUsers() ([]*models.User, error) {
-// 	var users []*models.User
-//
-// 	result := r.db.Find(&users)
-//
-// 	if result.Error != nil {
-// 		return nil, result.Error
-// 	}
-//
-// 	return users, nil
-// }
+func (r *userRepository) GetAllUsers() ([]*models.User, error) {
+	var users []*models.User
+
+	result := r.db.Find(&users)
+
+	if result.Error != nil {
+		return nil, result.Error
+	}
+
+	return users, nil
+}

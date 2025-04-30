@@ -22,4 +22,5 @@ type UserService interface {
 		subscribedToNewsletter bool,
 		verificationCode string,
 	) (*models.User, error)
+	GetAllUsers() ([]*models.User, error)
 }

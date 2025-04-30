@@ -314,3 +314,13 @@ func (s *UserService) FindUserByEmail(email string) (*models.User, error) {
 
 	return userModel, nil
 }
+
+func (s *UserService) GetAllUsers() ([]*models.User, error) {
+	users, err := s.userRepository.GetAllUsers()
+
+	if err != nil {
+		return nil, status.Errorf(codes.Internal, "An unexpected error occured: %s", err)
+	}
+
+	return users, nil
+}
