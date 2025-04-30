@@ -45,9 +45,10 @@ func (s *userHandler) FindUserById(ctx context.Context, req *pb.FindUserByIdRequ
 	}
 
 	pbUser := &pb.User{
-		Id:           user.ID.String(),
-		Username:     user.Username,
-		PasswordHash: user.PasswordHash,
+		Id:              user.ID.String(),
+		Name:            user.Name,
+		Username:        user.Username,
+		ProfileImageUrl: user.ProfileImage,
 	}
 
 	return &pb.FindUserByIdResponse{User: pbUser}, nil
