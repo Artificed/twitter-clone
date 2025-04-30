@@ -1,0 +1,28 @@
+package content
+
+import (
+	"context"
+	"fmt"
+
+	pb "github.com/Acad600-TPA/WEB-PL-242/proto/content"
+	"google.golang.org/grpc"
+)
+
+type grpcClient struct {
+	contentServiceClient pb.ContentServiceClient
+}
+
+func NewContentGRPCClient(conn *grpc.ClientConn) Client {
+	return &grpcClient{
+		contentServiceClient: pb.NewContentServiceClient(conn),
+	}
+}
+
+func (c *grpcClient) GetThreadDisplays(ctx context.Context, req *pb.GetThreadDisplaysRequest) (*pb.GetThreadDisplaysResponse, error) {
+	res, err := c.contentServiceClient.GetThreadDisplays(ctx, req)
+	if err != nil {
+		fmt.Printf("gRPC Client: GetThreadDisplays failed: %v\n", err)
+		return nil, err
+	}
+	return res, nil
+}

@@ -10,7 +10,7 @@ import (
 	ginSwagger "github.com/swaggo/gin-swagger"
 )
 
-func NewRouter(userHandler *handlers.UserHandler, authHandler *handlers.AuthHandler) *gin.Engine {
+func NewRouter(userHandler *handlers.UserHandler, authHandler *handlers.AuthHandler, contentHandler *handlers.ContentHandler) *gin.Engine {
 	router := gin.Default()
 
 	conf := config.GetInstance()
@@ -34,6 +34,8 @@ func NewRouter(userHandler *handlers.UserHandler, authHandler *handlers.AuthHand
 	router.GET("/auth/google/login", authHandler.InitiateGoogleAuth)
 	router.POST("/auth/google/callback", authHandler.GoogleAuthCallback)
 	router.GET("/auth/google/callback", authHandler.GoogleAuthCallback)
+
+	router.GET("/content/threads", contentHandler.GetThreadDisplays)
 
 	docs.SwaggerInfo.Title = "API Gateway"
 	docs.SwaggerInfo.Description = "API Gateway for WEB-PL-242"

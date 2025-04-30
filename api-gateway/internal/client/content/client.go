@@ -1,0 +1,11 @@
+package content
+
+import (
+	"context"
+
+	pb "github.com/Acad600-TPA/WEB-PL-242/proto/content"
+)
+
+type Client interface {
+	GetThreadDisplays(ctx context.Context, req *pb.GetThreadDisplaysRequest) (*pb.GetThreadDisplaysResponse, error)
+}
