@@ -277,7 +277,7 @@ func seedThreadData(db *gorm.DB, threads []models.Thread, userIDs []uuid.UUID) {
 		}
 	}
 
-	adCount := 50
+	adCount := 1500
 	for i := 0; i < adCount; i++ {
 		adThread := models.Thread{
 			UserID:          userIDs[rand.Intn(len(userIDs))],
