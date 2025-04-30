@@ -3,7 +3,7 @@
   import type { SecurityQuestionData } from "../../../lib/api/dtos/auth/request/register";
   import authService from "../../../lib/api/services/auth-service";
   import Recaptcha from "../../../lib/components/features/Recaptcha.svelte";
-  import { $state as toastState } from '../../../lib/state/toast.svelte';
+  import { toastStore } from '../../../lib/stores/toastStore';
 
   let currentStep = $state(1);
 
@@ -166,11 +166,11 @@
     event.preventDefault();
     formError = null;
     if (!validateStep1()) {
-      toastState.show('Validation Error', 'Please fix the errors in the form.', 'error');
+      toastStore.show('Validation Error', 'Please fix the errors in the form.', 'error');
       return;
     }
     if (!$recaptchaToken) {
-      toastState.show('reCAPTCHA Required', 'Please complete the reCAPTCHA.', 'error');
+      toastStore.show('reCAPTCHA Required', 'Please complete the reCAPTCHA.', 'error');
       return;
     }
     isLoading = true;
@@ -184,7 +184,7 @@
       errors = {};
     } catch (error: any) {
       console.error('Get OTP Error:', error);
-      toastState.show('Error', error.message || 'An unexpected error occurred. Please try again.', 'error');
+      toastStore.show('Error', error.message || 'An unexpected error occurred. Please try again.', 'error');
     } finally {
       isLoading = false;
     }
@@ -194,17 +194,17 @@
     event.preventDefault();
     formError = null;
     if (!validateStep2()) {
-      toastState.show('Validation Error', 'Please enter a valid 6-digit verification code.', 'error');
+      toastStore.show('Validation Error', 'Please enter a valid 6-digit verification code.', 'error');
       return;
     }
 
     if (!profilePicture) {
-      toastState.show('Profile Picture Required', 'Profile picture is required.', 'error');
+      toastStore.show('Profile Picture Required', 'Profile picture is required.', 'error');
       return;
     }
 
     if (!banner) {
-      toastState.show('Banner Image Required', 'Banner image is required.', 'error');
+      toastStore.show('Banner Image Required', 'Banner image is required.', 'error');
       return;
     }
 
@@ -230,14 +230,14 @@
         throw new Error('Registration failed. Please try again.');
       }
 
-      toastState.show('Registration Successful', 'Redirecting to login...', 'success');
+      toastStore.show('Registration Successful', 'Redirecting to login...', 'success');
       window.location.href = '/login';
     } catch (error: any) {
       console.error('Registration Error:', error);
       if (error.response?.data?.message) {
-        toastState.show('Registration Error', error.response.data.message, 'error');
+        toastStore.show('Registration Error', error.response.data.message, 'error');
       } else {
-        toastState.show('Registration Error', error.message || 'Registration failed. Please check your information and try again.', 'error');
+        toastStore.show('Registration Error', error.message || 'Registration failed. Please check your information and try again.', 'error');
       }
     } finally {
       isLoading = false;
@@ -257,12 +257,12 @@
 
       // Simulate API call success
       await new Promise((resolve) => setTimeout(resolve, 1000));
-      toastState.show('Verification Code Sent', 'A new verification code has been sent to your email.', 'success');
+      toastStore.show('Verification Code Sent', 'A new verification code has been sent to your email.', 'success');
       startResendCooldown();
       // --- End Placeholder ---
     } catch (error: any) {
       console.error('Resend Code Error:', error);
-      toastState.show('Resend Code Error', 'Failed to resend code. Please try again later.', 'error');
+      toastStore.show('Resend Code Error', 'Failed to resend code. Please try again later.', 'error');
     } finally {
       isLoading = false;
     }
@@ -278,7 +278,7 @@
       authService.initiateGoogleAuth();
     } catch (error) {
       console.error('Google Sign-In error:', error);
-      toastState.show('Google Sign-In Error', 'Failed to initiate Google Sign-In. See console for details.', 'error');
+      toastStore.show('Google Sign-In Error', 'Failed to initiate Google Sign-In. See console for details.', 'error');
       document.body.style.cursor = 'default';
     }
   }

@@ -41,8 +41,8 @@
       <span class="cta-label">Don't have an account?</span>
       <a href="/register" class="cta-btn create">Create account</a>
       <div class="terms">
-        By signing up, you agree to the <a href="#">Terms of Service</a> and
-        <a href="#">Privacy Policy</a>, including <a href="#">Cookie Use</a>.
+        By signing up, you agree to the <a href="/terms">Terms of Service</a> and
+        <a href="/privacy">Privacy Policy</a>, including <a href="/cookies">Cookie Use</a>.
       </div>
     </div>
     <div class="cta-group alt">

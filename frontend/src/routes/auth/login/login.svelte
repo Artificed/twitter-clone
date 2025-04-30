@@ -3,7 +3,7 @@
   import Recaptcha from "../../../lib/components/features/Recaptcha.svelte";
   import authService from "../../../lib/api/services/auth-service";
   import type { LoginRequest } from "../../../lib/api/dtos/auth/request/login";
-    import { $state as toastState } from "../../../lib/state/toast.svelte";
+  import { toastStore } from "../../../lib/stores/toastStore";
 
   let email = "";
   let password = "";
@@ -50,15 +50,15 @@
       localStorage.setItem("access_token", resp.payload.access_token);
       localStorage.setItem("refresh_token", resp.payload.refresh_token);
 
-      toastState.show("Login Successful!", "Successfully logged in!", "success")
+      toastStore.show("Login Successful!", "Successfully logged in!", "success")
 
       window.location.href = "/home";
     } catch (err: unknown) {
       console.error("Authentication error:", err);
       if (err instanceof Error) {
-        toastState.show("Login Error!", err.message, "error")
+        toastStore.show("Login Error!", err.message, "error")
       } else {
-        toastState.show("Login Error!", "An unexpected error occurred during authentication.", "error")
+        toastStore.show("Login Error!", "An unexpected error occurred during authentication.", "error")
       }
     } finally {
       isLoading = false;

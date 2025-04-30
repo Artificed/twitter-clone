@@ -31,10 +31,16 @@ func Seed() {
 
 	log.Println("Threads table is empty. Starting database seeding...")
 
+	userIDs := getAllUserIDs()
+	if len(userIDs) == 0 {
+		log.Println("No users found, cannot seed thread data effectively.")
+	}
+
 	categories := seedCategories(db)
 	hashtags := seedHashtags(db)
-	threads := seedThreadsAndRepliesWithHashtags(db, categories, hashtags)
-	seedPollsAndVotes(db, threads, getAllUserIDs())
+	threads := seedThreadsAndRepliesWithHashtags(db, categories, hashtags, userIDs)
+	seedPollsAndVotes(db, threads, userIDs)
+	seedThreadData(db, threads, userIDs)
 
 	log.Println("Database seeding completed.")
 }
@@ -104,9 +110,8 @@ func seedHashtags(db *gorm.DB) map[string]models.Hashtag {
 	return hashtagMap
 }
 
-func seedThreadsAndRepliesWithHashtags(db *gorm.DB, categories map[string]models.ThreadCategory, hashtags map[string]models.Hashtag) []models.Thread {
+func seedThreadsAndRepliesWithHashtags(db *gorm.DB, categories map[string]models.ThreadCategory, hashtags map[string]models.Hashtag, userIDs []uuid.UUID) []models.Thread { // Add userIDs parameter
 	log.Println("Seeding threads, replies, and hashtags...")
-	userIDs := getAllUserIDs()
 	numThreadsPerUser := 10
 	numRepliesPerThread := 5
 	var allThreads []models.Thread
@@ -121,7 +126,7 @@ func seedThreadsAndRepliesWithHashtags(db *gorm.DB, categories map[string]models
 		for j := 0; j < numThreadsPerUser; j++ {
 			thread := models.Thread{
 				UserID:          userID,
-				Content:         randomContent(50),
+				Content:         randomContent(20),
 				ReplyPermission: randomReplyPermission(),
 				CreatedAt:       randomTimePastYear(),
 				UpdatedAt:       time.Now(),
@@ -159,7 +164,7 @@ func seedThreadsAndRepliesWithHashtags(db *gorm.DB, categories map[string]models
 				reply := models.Thread{
 					UserID:          replyUserID,
 					ParentThreadID:  &thread.ID,
-					Content:         randomContent(30),
+					Content:         randomContent(20),
 					ReplyPermission: models.Everyone,
 					CreatedAt:       randomTimeBetween(thread.CreatedAt, time.Now()),
 					UpdatedAt:       time.Now(),
@@ -182,7 +187,7 @@ func seedThreadsAndRepliesWithHashtags(db *gorm.DB, categories map[string]models
 	return allThreads
 }
 
-func seedPollsAndVotes(db *gorm.DB, threads []models.Thread, userIDs []uuid.UUID) {
+func seedPollsAndVotes(db *gorm.DB, threads []models.Thread, userIDs []uuid.UUID) { // Add userIDs parameter
 	log.Println("Seeding polls and votes...")
 	for i, thread := range threads {
 		if i%5 == 0 {
@@ -227,8 +232,59 @@ func seedPollsAndVotes(db *gorm.DB, threads []models.Thread, userIDs []uuid.UUID
 	}
 }
 
+func seedThreadData(db *gorm.DB, threads []models.Thread, userIDs []uuid.UUID) {
+	log.Println("Seeding likes, reposts, and bookmarks...")
+	if len(userIDs) == 0 || len(threads) == 0 {
+		log.Println("Cannot seed interactions: No users or threads available.")
+		return
+	}
+
+	likeProbability := 2
+	repostProbability := 4
+	bookmarkProbability := 6
+
+	for _, thread := range threads {
+		for _, userID := range userIDs {
+			if rand.Intn(likeProbability) == 0 {
+				like := models.Like{
+					UserID:    userID,
+					ThreadID:  thread.ID,
+					CreatedAt: randomTimeBetween(thread.CreatedAt, time.Now()),
+					UpdatedAt: time.Now(),
+				}
+				_ = db.Create(&like)
+			}
+
+			if rand.Intn(repostProbability) == 0 && userID != thread.UserID {
+				repost := models.Repost{
+					UserID:    userID,
+					ThreadID:  thread.ID,
+					CreatedAt: randomTimeBetween(thread.CreatedAt, time.Now()),
+					UpdatedAt: time.Now(),
+				}
+				_ = db.Create(&repost)
+			}
+
+			if rand.Intn(bookmarkProbability) == 0 {
+				bookmark := models.Bookmark{
+					UserID:    userID,
+					ThreadID:  thread.ID,
+					CreatedAt: randomTimeBetween(thread.CreatedAt, time.Now()),
+					UpdatedAt: time.Now(),
+				}
+				_ = db.Create(&bookmark)
+			}
+		}
+	}
+	log.Println("Seeded likes, reposts, and bookmarks.")
+}
+
 func randomContent(length int) string {
-	return faker.Paragraph()
+	content := faker.Paragraph()
+	if len(content) > 255 {
+		content = content[:255]
+	}
+	return content
 }
 
 func randomReplyPermission() models.ReplyPermission {

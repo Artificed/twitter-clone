@@ -7,6 +7,20 @@ const axiosInstance = axios.create({
   withCredentials: true,
 });
 
+axiosInstance.interceptors.request.use((config) => {
+  const authToken = localStorage.getItem('authToken');
+  const refreshToken = localStorage.getItem('refreshToken');
+  if (authToken) {
+    config.headers = config.headers || {};
+    config.headers['Authorization'] = `Bearer ${authToken}`;
+  }
+  if (refreshToken) {
+    config.headers = config.headers || {};
+    config.headers['x-refresh-token'] = refreshToken;
+  }
+  return config;
+});
+
 async function get<T>(url: string): Promise<Response<T>> {
   try {
     const response = await axiosInstance.get<T>(url);

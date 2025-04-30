@@ -15,5 +15,8 @@ func Migrate() {
 		&models.PollVote{},
 		&models.ThreadCategoryMapping{},
 		&models.ThreadHashtag{},
+		&models.Repost{},
+		&models.Like{},
+		&models.Bookmark{},
 	)
 }
