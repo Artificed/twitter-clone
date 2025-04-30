@@ -170,7 +170,7 @@ func seedThreadsAndRepliesWithHashtags(db *gorm.DB, categories map[string]models
 				media := models.ThreadMedia{
 					ThreadID:  thread.ID,
 					MediaType: randomMediaType(),
-					MediaURL:  randomImageUrl(),
+					MediaURL:  "https://picsum.photos/400/300",
 					CreatedAt: randomTimeBetween(thread.CreatedAt, time.Now()),
 					UpdatedAt: time.Now(),
 				}
@@ -253,13 +253,4 @@ func randomTimeBetween(start, end time.Time) time.Time {
 func randomMediaType() models.MediaType {
 	types := []models.MediaType{models.Image, models.GIF, models.Video}
 	return types[rand.Intn(len(types))]
-}
-
-func randomImageUrl() string {
-	placeholders := []string{
-		"https://via.placeholder.com/150/FF0000/FFFFFF?text=Image1",
-		"https://via.placeholder.com/150/00FF00/FFFFFF?text=Image2",
-		"https://via.placeholder.com/150/0000FF/FFFFFF?text=Image3",
-	}
-	return placeholders[rand.Intn(len(placeholders))]
 }
