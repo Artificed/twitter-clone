@@ -4,15 +4,16 @@ import "github.com/Acad600-TPA/WEB-PL-242/services/content-service/internal/mode
 
 func Migrate() {
 	db := GetDB()
+	// Order matters sometimes, ensure base tables exist before join tables if AutoMigrate has issues.
 	db.AutoMigrate(
-		&models.Thread{},
-		&models.ThreadMedia{},
 		&models.ThreadCategory{},
 		&models.Hashtag{},
-		&models.ThreadHashtag{},
+		&models.Thread{},
+		&models.ThreadMedia{},
 		&models.Poll{},
 		&models.PollOption{},
 		&models.PollVote{},
 		&models.ThreadCategoryMapping{},
+		&models.ThreadHashtag{},
 	)
 }

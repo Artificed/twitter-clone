@@ -14,7 +14,7 @@ type ThreadCategory struct {
 	UpdatedAt    time.Time `json:"updated_at"`
 
 	// --- Relationship ---
-	Threads []*Thread `gorm:"many2many:thread_category_mappings;"`
+	Threads []*Thread `gorm:"many2many:thread_category_mappings;joinForeignKey:CategoryID;joinReferences:ThreadID"`
 }
 
 func (category *ThreadCategory) BeforeCreate(tx *gorm.DB) (err error) {

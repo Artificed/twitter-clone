@@ -16,9 +16,9 @@ func main() {
 	db.Migrate()
 	log.Println("Migration attempted.")
 
-	// log.Println("Attempting database seeding...")
-	// db.Seed()
-	// log.Println("Migration attempted.")
+	log.Println("Attempting database seeding...")
+	db.Seed()
+	log.Println("Migration attempted.")
 
 	select {}
 }
