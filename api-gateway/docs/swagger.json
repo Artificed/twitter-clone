@@ -99,6 +99,63 @@
                 }
             }
         },
+        "/content/threads": {
+            "get": {
+                "description": "Get a paginated list of thread displays",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "content"
+                ],
+                "summary": "Get thread displays",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Page number",
+                        "name": "page",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Page size",
+                        "name": "limit",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/contentdto.GetThreadDisplaysResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "error\": \"Invalid request",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "error\": \"Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/find-user-by-id/{id}": {
             "get": {
                 "description": "Find a user by their unique ID",
@@ -665,6 +722,100 @@
                     "type": "string"
                 },
                 "refresh_token": {
+                    "type": "string"
+                }
+            }
+        },
+        "contentdto.GetThreadDisplaysResponse": {
+            "type": "object",
+            "properties": {
+                "has_more_data": {
+                    "type": "boolean"
+                },
+                "threads": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/contentdto.ThreadDisplay"
+                    }
+                }
+            }
+        },
+        "contentdto.Hashtag": {
+            "type": "object",
+            "properties": {
+                "text": {
+                    "type": "string"
+                }
+            }
+        },
+        "contentdto.ThreadDisplay": {
+            "type": "object",
+            "properties": {
+                "comment_count": {
+                    "type": "integer"
+                },
+                "content": {
+                    "type": "string"
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "hashtags": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/contentdto.Hashtag"
+                    }
+                },
+                "id": {
+                    "type": "string"
+                },
+                "is_advertisement": {
+                    "type": "boolean"
+                },
+                "like_count": {
+                    "type": "integer"
+                },
+                "medias": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/contentdto.ThreadMedia"
+                    }
+                },
+                "repost_count": {
+                    "type": "integer"
+                },
+                "user": {
+                    "$ref": "#/definitions/contentdto.UserSummary"
+                },
+                "user_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "contentdto.ThreadMedia": {
+            "type": "object",
+            "properties": {
+                "media_type": {
+                    "type": "string"
+                },
+                "media_url": {
+                    "type": "string"
+                }
+            }
+        },
+        "contentdto.UserSummary": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "profile_image_url": {
+                    "type": "string"
+                },
+                "username": {
                     "type": "string"
                 }
             }
