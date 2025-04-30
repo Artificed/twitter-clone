@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { toastStore, type Toast } from './toastStore';
+  import { toastStore, type Toast } from '../../state/toast.svelte';
   import { fly, fade } from 'svelte/transition';
 
   let toasts: Toast[] = [];

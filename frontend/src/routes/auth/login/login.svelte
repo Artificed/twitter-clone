@@ -3,11 +3,12 @@
   import Recaptcha from "../../../lib/components/features/Recaptcha.svelte";
   import authService from "../../../lib/api/services/auth-service";
   import type { LoginRequest } from "../../../lib/api/dtos/auth/request/login";
-  import { toastStore } from "../../../lib/components/ui/toastStore";
+    import { $state as toastState } from "../../../lib/state/toast.svelte";
 
   let email = "";
   let password = "";
   let isLoading = false;
+  let formError: string | null = null;
   let errors: Record<string, string> = {};
   const recaptchaToken = writable("");
 
@@ -26,9 +27,10 @@
 
   async function handleSubmit(event: SubmitEvent) {
     event.preventDefault();
+    formError = null;
     if (!validate()) return;
     if (!get(recaptchaToken)) {
-      toastStore.show("Error!", "Please complete the reCAPTCHA", "error");
+      formError = "Please complete the reCAPTCHA.";
       return;
     }
     isLoading = true;
@@ -39,6 +41,7 @@
         recaptcha_token: get(recaptchaToken),
       };
       const resp = await authService.login(request);
+      console.log(resp);
 
       if (resp.error != null) {
         throw new Error("Did not receive access/refresh tokens!");
@@ -47,22 +50,15 @@
       localStorage.setItem("access_token", resp.payload.access_token);
       localStorage.setItem("refresh_token", resp.payload.refresh_token);
 
-      toastStore.show(
-        "Login Successful!",
-        "Successfully logged in!",
-        "success",
-      );
+      toastState.show("Login Successful!", "Successfully logged in!", "success")
 
       window.location.href = "/home";
     } catch (err: unknown) {
+      console.error("Authentication error:", err);
       if (err instanceof Error) {
-        toastStore.show("Login Error!", err.message, "error");
+        toastState.show("Login Error!", err.message, "error")
       } else {
-        toastStore.show(
-          "Login Error!",
-          "An unexpected error occurred during authentication.",
-          "error",
-        );
+        toastState.show("Login Error!", "An unexpected error occurred during authentication.", "error")
       }
     } finally {
       isLoading = false;
