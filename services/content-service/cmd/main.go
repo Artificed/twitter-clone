@@ -2,15 +2,22 @@ package main
 
 import (
 	"log"
+	"net"
 
+	pb "github.com/Acad600-TPA/WEB-PL-242/proto/content"
 	"github.com/Acad600-TPA/WEB-PL-242/services/content-service/config"
 	"github.com/Acad600-TPA/WEB-PL-242/services/content-service/internal/db"
+	"github.com/Acad600-TPA/WEB-PL-242/services/content-service/internal/handlers"
+	"github.com/Acad600-TPA/WEB-PL-242/services/content-service/internal/repositories"
+	"github.com/Acad600-TPA/WEB-PL-242/services/content-service/internal/services"
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/reflection"
 )
 
 func main() {
 	log.Printf("Content service is running")
 	conf := config.GetInstance()
-	log.Printf("Listening on port", conf.GRPCPort)
+	log.Printf("Listening on port %s", conf.GRPCPort)
 
 	log.Println("Attempting database migration...")
 	db.Migrate()
@@ -18,7 +25,37 @@ func main() {
 
 	log.Println("Attempting database seeding...")
 	db.Seed()
-	log.Println("Migration attempted.")
+	log.Println("Seeding attempted.")
 
-	select {}
+	dbInstance := db.GetDB()
+
+	threadRepo := repositories.NewThreadRepository(dbInstance)
+	likeRepo := repositories.NewLikeRepository(dbInstance)
+	repostRepo := repositories.NewRepostRepository(dbInstance)
+	mediaRepo := repositories.NewThreadMediaRepository(dbInstance)
+	hashtagRepo := repositories.NewHashtagRepository(dbInstance)
+	threadHashtagRepo := repositories.NewThreadHashtagRepository(dbInstance)
+
+	contentService := services.NewContentService(
+		*threadRepo,
+		*likeRepo,
+		*repostRepo,
+		*mediaRepo,
+		*hashtagRepo,
+		*threadHashtagRepo,
+	)
+	contentHandler := handlers.NewContentHandler(*contentService)
+
+	grpcServer := grpc.NewServer()
+	pb.RegisterContentServiceServer(grpcServer, contentHandler)
+	reflection.Register(grpcServer)
+
+	lis, err := net.Listen("tcp", ":"+conf.GRPCPort)
+	if err != nil {
+		log.Fatalf("failed to listen: %v", err)
+	}
+	log.Printf("gRPC server listening at %v", lis.Addr())
+	if err := grpcServer.Serve(lis); err != nil {
+		log.Fatalf("failed to serve: %v", err)
+	}
 }
