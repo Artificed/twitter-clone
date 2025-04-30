@@ -4,7 +4,7 @@
   import GoogleCallback from "./routes/auth/callback/GoogleCallback.svelte";
   import Login from "./routes/auth/login/login.svelte";
   import ThemeToggle from "./lib/components/ui/ThemeToggle.svelte";
-
+    import Toast from "./lib/components/ui/Toast.svelte";
   export let url = "";
 </script>
 
@@ -19,6 +19,7 @@
   <Route path="/auth/callback">
     <GoogleCallback />
   </Route>
+  <Toast />
 </Router>
 
 <style>
