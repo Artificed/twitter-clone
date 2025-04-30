@@ -282,7 +282,7 @@ func seedThreadData(db *gorm.DB, threads []models.Thread, userIDs []uuid.UUID) {
 func randomContent(length int) string {
 	content := faker.Paragraph()
 	if len(content) > 255 {
-		content = content[:255]
+		content = content[:253]
 	}
 	return content
 }
