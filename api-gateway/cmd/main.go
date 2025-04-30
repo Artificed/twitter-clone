@@ -15,6 +15,7 @@ import (
 
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/config"
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/client/auth"
+	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/client/content"
 	userclient "github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/client/user"
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/handlers"
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/router"
@@ -56,9 +57,24 @@ func main() {
 	authGrpcClient := auth.NewAuthGRPCClient(authConn)
 	authHttpHandler := handlers.NewAuthHandler(authGrpcClient)
 
+	log.Printf("Attempting to connect to Content Service at %s", cfg.ContentServiceAddress)
+	contentConn, err := grpc.NewClient(
+		cfg.ContentServiceAddress,
+		grpc.WithTransportCredentials(insecure.NewCredentials()),
+	)
+	if err != nil {
+		log.Fatalf("CRITICAL: Failed to connect to content service: %v", err)
+	}
+	defer contentConn.Close()
+	log.Println("Connected to Content Service.")
+
+	contentGrpcClient := content.NewContentGRPCClient(contentConn)
+	contentHttpHandler := handlers.NewContentHandler(contentGrpcClient)
+
 	httpRouter := router.NewRouter(
 		userHttpHandler,
 		authHttpHandler,
+		contentHttpHandler,
 	)
 
 	serverAddr := fmt.Sprintf(":%s", cfg.GatewayHttpPort)
