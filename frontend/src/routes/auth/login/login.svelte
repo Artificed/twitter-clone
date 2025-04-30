@@ -3,11 +3,11 @@
   import Recaptcha from "../../../lib/components/features/Recaptcha.svelte";
   import authService from "../../../lib/api/services/auth-service";
   import type { LoginRequest } from "../../../lib/api/dtos/auth/request/login";
+  import { toastStore } from "../../../lib/components/ui/toastStore";
 
   let email = "";
   let password = "";
   let isLoading = false;
-  let formError: string | null = null;
   let errors: Record<string, string> = {};
   const recaptchaToken = writable("");
 
@@ -26,10 +26,9 @@
 
   async function handleSubmit(event: SubmitEvent) {
     event.preventDefault();
-    formError = null;
     if (!validate()) return;
     if (!get(recaptchaToken)) {
-      formError = "Please complete the reCAPTCHA.";
+      toastStore.show("Error!", "Please complete the reCAPTCHA", "error");
       return;
     }
     isLoading = true;
@@ -40,7 +39,6 @@
         recaptcha_token: get(recaptchaToken),
       };
       const resp = await authService.login(request);
-      console.log(resp);
 
       if (resp.error != null) {
         throw new Error("Did not receive access/refresh tokens!");
@@ -49,15 +47,22 @@
       localStorage.setItem("access_token", resp.payload.access_token);
       localStorage.setItem("refresh_token", resp.payload.refresh_token);
 
+      toastStore.show(
+        "Login Successful!",
+        "Successfully logged in!",
+        "success",
+      );
+
       window.location.href = "/home";
-      alert(`Login successful! (stub) Token: ${resp?.payload?.access_token}`);
     } catch (err: unknown) {
-      console.error("Authentication error:", err);
       if (err instanceof Error) {
-        formError =
-          err.message || "An unexpected error occurred during authentication.";
+        toastStore.show("Login Error!", err.message, "error");
       } else {
-        formError = "An unexpected error occurred during authentication.";
+        toastStore.show(
+          "Login Error!",
+          "An unexpected error occurred during authentication.",
+          "error",
+        );
       }
     } finally {
       isLoading = false;
@@ -107,10 +112,6 @@
         <span class="sign-in-google">Sign in with Google</span>
       </button>
       <p class="or-divider"><span>OR</span></p>
-
-      {#if formError}
-        <p class="error-message form-error">{formError}</p>
-      {/if}
 
       <div class="form-group">
         <label for="email">Email</label>
@@ -344,16 +345,6 @@
     color: var(--error-color);
     font-size: 0.875rem;
     margin-top: 0.25rem;
-  }
-
-  .form-error {
-    text-align: center;
-    margin-bottom: 1rem;
-    padding: 0.75rem;
-    background-color: var(--toast-error-bg-color);
-    border: 1px solid var(--toast-error-border-color);
-    color: var(--toast-error-text-color);
-    border-radius: var(--rounded-border-radius);
   }
 
   .links {

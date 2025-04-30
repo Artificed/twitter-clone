@@ -56,21 +56,20 @@
 .toast {
   min-width: 220px;
   max-width: 350px;
-  padding: 1rem 1.5rem;
+  padding: 1rem 1.2rem;
   border-radius: var(--rounded-border-radius);
   border: 1.5px solid;
   box-shadow: 0 4px 16px rgba(0,0,0,0.08);
-  font-size: 0.7rem;
+  font-size: 1rem;
   transition: background-color var(--transition-speed), color var(--transition-speed), border-color var(--transition-speed);
   word-break: break-word;
 }
 .toast-title {
-  font-size: 1.05em;
   font-weight: 600;
   margin-bottom: 0.25em;
 }
 .toast-body {
-  font-size: 0.97em;
+  font-size: 0.85rem;
   font-weight: 400;
   opacity: 0.95;
 }
