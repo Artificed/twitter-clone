@@ -6,6 +6,7 @@
   import ThemeToggle from "./lib/components/ui/ThemeToggle.svelte";
   import Toast from "./lib/components/ui/Toast.svelte";
   import Landing from "./routes/landing/Landing.svelte";
+  import MainLayout from "./lib/components/MainLayout.svelte";
   export let url = "";
 </script>
 
@@ -22,6 +23,9 @@
   </Route>
   <Route path="/auth/callback">
     <GoogleCallback />
+  </Route>
+  <Route path="/home/*">
+    <MainLayout />
   </Route>
   <Toast />
 </Router>

@@ -1,0 +1,357 @@
+<script>
+  // Import any required user data or auth state here
+  let user = {
+    name: 'lilknee',
+    username: '@lilknee3',
+    avatar: '/path/to/avatar.jpg' // Update with actual avatar path
+  };
+</script>
+
+<aside class="left-sidebar">
+  <div class="sidebar-content">
+    <!-- Twitter logo at top -->
+    <div class="logo">
+      <div class="logo-container">
+        <svg viewBox="0 0 24 24" aria-hidden="true" class="twitter-logo">
+          <g>
+            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path>
+          </g>
+        </svg>
+      </div>
+    </div>
+    
+    <nav class="navigation">
+      <ul>
+        <li class="nav-item">
+          <a href="/home" class="nav-link">
+            <div class="nav-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <g>
+                  <path d="M12 1.696L.622 8.807l1.06 1.696L3 9.679V19.5C3 20.881 4.119 22 5.5 22h13c1.381 0 2.5-1.119 2.5-2.5V9.679l1.318.824 1.06-1.696L12 1.696zM12 16.5c-1.933 0-3.5-1.567-3.5-3.5s1.567-3.5 3.5-3.5 3.5 1.567 3.5 3.5-1.567 3.5-3.5 3.5z"></path>
+                </g>
+              </svg>
+            </div>
+            <span>Home</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="/explore" class="nav-link">
+            <div class="nav-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <g>
+                  <path d="M10.25 3.75c-3.59 0-6.5 2.91-6.5 6.5s2.91 6.5 6.5 6.5c1.795 0 3.419-.726 4.596-1.904 1.178-1.177 1.904-2.801 1.904-4.596 0-3.59-2.91-6.5-6.5-6.5zm-8.5 6.5c0-4.694 3.806-8.5 8.5-8.5s8.5 3.806 8.5 8.5c0 1.986-.682 3.815-1.824 5.262l4.781 4.781-1.414 1.414-4.781-4.781c-1.447 1.142-3.276 1.824-5.262 1.824-4.694 0-8.5-3.806-8.5-8.5z"></path>
+                </g>
+              </svg>
+            </div>
+            <span>Explore</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="/notifications" class="nav-link">
+            <div class="nav-icon notification-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <g>
+                  <path d="M19.993 9.042C19.48 5.017 16.054 2 11.996 2s-7.49 3.021-7.999 7.051L2.866 18H7.1c.463 2.282 2.481 4 4.9 4s4.437-1.718 4.9-4h4.236l-1.143-8.958zM12 20c-1.306 0-2.417-.835-2.829-2h5.658c-.412 1.165-1.523 2-2.829 2zm-6.866-4l.847-6.698C6.364 6.272 8.941 4 11.996 4s5.627 2.268 6.013 5.295L18.864 16H5.134z"></path>
+                </g>
+              </svg>
+              <span class="notification-badge">13</span>
+            </div>
+            <span>Notifications</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="/messages" class="nav-link">
+            <div class="nav-icon">
+              <svg viewBox="0 24 24" aria-hidden="true">
+                <g>
+                  <path d="M1.998 5.5c0-1.381 1.119-2.5 2.5-2.5h15c1.381 0 2.5 1.119 2.5 2.5v13c0 1.381-1.119 2.5-2.5 2.5h-15c-1.381 0-2.5-1.119-2.5-2.5v-13zm2.5-.5c-.276 0-.5.224-.5.5v2.764l8 3.638 8-3.636V5.5c0-.276-.224-.5-.5-.5h-15zm15.5 5.463l-8 3.636-8-3.638V18.5c0 .276.224.5.5.5h15c.276 0 .5-.224.5-.5v-8.037z"></path>
+                </g>
+              </svg>
+            </div>
+            <span>Messages</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="/grok" class="nav-link">
+            <div class="nav-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <g>
+                  <path d="M15 4.5A2.5 2.5 0 0 1 17.5 2h1A2.5 2.5 0 0 1 21 4.5v1a2.5 2.5 0 0 1-2.5 2.5h-1A2.5 2.5 0 0 1 15 5.5v-1zM3 4.5A2.5 2.5 0 0 1 5.5 2h5A2.5 2.5 0 0 1 13 4.5v1a2.5 2.5 0 0 1-2.5 2.5h-5A2.5 2.5 0 0 1 3 5.5v-1zM15 11.5a2.5 2.5 0 0 1 2.5-2.5h1a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-2.5 2.5h-1a2.5 2.5 0 0 1-2.5-2.5v-5zM3 11.5A2.5 2.5 0 0 1 5.5 9h5a2.5 2.5 0 0 1 2.5 2.5v5A2.5 2.5 0 0 1 10.5 19h-5A2.5 2.5 0 0 1 3 16.5v-5z"></path>
+                </g>
+              </svg>
+            </div>
+            <span>Grok</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="/bookmarks" class="nav-link">
+            <div class="nav-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <g>
+                  <path d="M4 4.5A2.5 2.5 0 0 1 6.5 2h11A2.5 2.5 0 0 1 20 4.5v18.44l-8-5.71-8 5.71V4.5z"></path>
+                </g>
+              </svg>
+            </div>
+            <span>Bookmarks</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="/communities" class="nav-link">
+            <div class="nav-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <g>
+                  <path d="M7.501 19.917L7.471 21H.472l.029-1.027c.184-6.618 3.736-8.977 7-8.977.963 0 1.95.212 2.87.672a9.115 9.115 0 0 1 2.129 1.73c.884.952 1.46 1.853 1.46 2.237 0 .529-.341.922-.907 1.122-.576.205-1.227.079-1.852-.358a6.756 6.756 0 0 0-1.198-.707c-.622-.293-1.262-.443-1.873-.443-1.237 0-3.045.461-3.629 5.668zM10.5 2a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM16.5 19.917L16.471 21h7l-.03-1.027c-.184-6.618-3.736-8.977-7-8.977-.963 0-1.95.212-2.87.672a9.115 9.115 0 0 0-2.129 1.73c-.884.952-1.46 1.853-1.46 2.237 0 .529.341.922.907 1.122.576.205 1.227.079 1.852-.358.466-.319.821-.526 1.198-.707.622-.293 1.262-.443 1.873-.443 1.237 0 3.045.461 3.629 5.668zM13.5 2a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7z"></path>
+                </g>
+              </svg>
+            </div>
+            <span>Communities</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="/premium" class="nav-link">
+            <div class="nav-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <g>
+                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path>
+                </g>
+              </svg>
+            </div>
+            <span>Premium</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="/profile" class="nav-link">
+            <div class="nav-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <g>
+                  <path d="M5.651 19h12.698c-.337-1.8-1.023-3.21-1.945-4.19C15.318 13.65 13.838 13 12 13s-3.317.65-4.404 1.81c-.922.98-1.608 2.39-1.945 4.19zm.486-5.56C7.627 11.85 9.648 11 12 11s4.373.85 5.863 2.44c1.477 1.58 2.366 3.8 2.632 6.46l.11 1.1H3.395l.11-1.1c.266-2.66 1.155-4.88 2.632-6.46zM12 4c-1.105 0-2 .9-2 2s.895 2 2 2 2-.9 2-2-.895-2-2-2zM8 6c0-2.21 1.791-4 4-4s4 1.79 4 4-1.791 4-4 4-4-1.79-4-4z"></path>
+                </g>
+              </svg>
+            </div>
+            <span>Profile</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="/" class="nav-link">
+            <div class="nav-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <g>
+                  <path d="M3.75 12c0-4.56 3.69-8.25 8.25-8.25s8.25 3.69 8.25 8.25-3.69 8.25-8.25 8.25S3.75 16.56 3.75 12zM12 1.75C6.34 1.75 1.75 6.34 1.75 12S6.34 22.25 12 22.25 22.25 17.66 22.25 12 17.66 1.75 12 1.75zm-4.75 11.5c.69 0 1.25-.56 1.25-1.25s-.56-1.25-1.25-1.25S6 11.31 6 12s.56 1.25 1.25 1.25zm9.5 0c.69 0 1.25-.56 1.25-1.25s-.56-1.25-1.25-1.25-1.25.56-1.25 1.25.56 1.25 1.25 1.25zM13.25 12c0 .69-.56 1.25-1.25 1.25s-1.25-.56-1.25-1.25.56-1.25 1.25-1.25 1.25.56 1.25 1.25z"></path>
+                </g>
+              </svg>
+            </div>
+            <span>More</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <button class="post-button">Post</button>
+
+    <div class="user-profile">
+      <div class="user-avatar">
+        <img src={user.avatar} alt="User avatar"/>
+      </div>
+      <div class="user-info">
+        <p class="user-name">{user.name}</p>
+        <p class="user-handle">{user.username}</p>
+      </div>
+      <div class="more-options">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <g>
+            <path d="M3 12c0-1.1.9-2 2-2s2 .9 2 2-.9 2-2 2-2-.9-2-2zm9 2c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm7 0c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z"></path>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<style>
+  .left-sidebar {
+    width: 275px;
+    min-width: 68px;
+    height: 100vh;
+    overflow-y: auto;
+    background-color: var(--bg-color, #000);
+    border-right: 1px solid rgb(47, 51, 54);
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .sidebar-content {
+    width: 88%;
+    padding-right: 16px;
+    display: flex;
+    flex-direction: column;
+    color: var(--text-color, #fff);
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    padding: 0.75rem 0.75rem 0.75rem 0;
+    margin: 2px 0;
+    border-radius: 50%;
+    width: 52px;
+    height: 52px;
+  }
+
+  .logo-container {
+    width: 52px;
+    height: 52px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: background-color 0.2s;
+  }
+
+  .logo-container:hover {
+    background-color: rgba(231, 233, 234, 0.1);
+  }
+
+  .twitter-logo {
+    width: 28px;
+    height: 28px;
+    fill: currentColor;
+  }
+
+  .navigation ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    width: 100%;
+  }
+
+  .nav-item {
+    margin: 4px 0;
+    width: 100%;
+  }
+
+  .nav-link {
+    display: flex;
+    align-items: center;
+    padding: 12px;
+    border-radius: 9999px;
+    color: inherit;
+    text-decoration: none;
+    font-size: 20px;
+    font-weight: 400;
+    transition: background-color 0.2s;
+  }
+
+  .nav-link:hover {
+    background-color: rgba(231, 233, 234, 0.1);
+  }
+
+  .nav-icon {
+    margin-right: 20px;
+    display: flex;
+    align-items: center;
+    width: 26.25px;
+    height: 26.25px;
+    position: relative;
+  }
+
+  .nav-icon svg {
+    width: 100%;
+    height: 100%;
+    fill: currentColor;
+  }
+
+  .notification-icon {
+    position: relative;
+  }
+
+  .notification-badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background-color: rgb(29, 155, 240);
+    color: white;
+    border-radius: 50%;
+    min-width: 18px;
+    height: 18px;
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+  }
+
+  .post-button {
+    margin: 8px 0;
+    padding: 15px 0;
+    width: 90%;
+    border: none;
+    border-radius: 9999px;
+    background-color: rgb(29, 155, 240);
+    color: #fff;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.2s;
+  }
+
+  .post-button:hover {
+    background-color: rgb(26, 140, 216);
+  }
+
+  .user-profile {
+    margin-top: auto;
+    display: flex;
+    padding: 12px;
+    border-radius: 9999px;
+    margin-bottom: 12px;
+    align-items: center;
+    cursor: pointer;
+    transition: background-color 0.2s;
+  }
+
+  .user-profile:hover {
+    background-color: rgba(231, 233, 234, 0.1);
+  }
+
+  .user-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    overflow: hidden;
+    margin-right: 12px;
+  }
+
+  .user-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .user-info {
+    flex-grow: 1;
+  }
+
+  .user-name {
+    font-weight: 700;
+    margin: 0;
+    font-size: 15px;
+  }
+
+  .user-handle {
+    color: rgb(113, 118, 123);
+    margin: 0;
+    font-size: 15px;
+  }
+
+  .more-options {
+    width: 20px;
+    height: 20px;
+  }
+
+  .more-options svg {
+    width: 100%;
+    height: 100%;
+    fill: currentColor;
+  }
+</style>
