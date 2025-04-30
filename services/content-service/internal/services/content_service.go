@@ -61,16 +61,17 @@ func getUserSummary(ctx context.Context, userId string) (*dto.UserSummary, error
 	return &summary, nil
 }
 
-func (s *ContentService) getReleventThreads(ctx context.Context, requestingUserID string, tab string, page int, limit int) ([]models.Thread, error) {
+func (s *ContentService) getReleventThreads(ctx context.Context, requestingUserID string, tab string, page int, limit int) ([]models.Thread, int64, error) {
 	const nonAdsPerPage = 4
 	const adsPerPage = 1
-	offset := (page - 1) * (nonAdsPerPage + adsPerPage)
+	offset := (page - 1) * nonAdsPerPage
 
 	nonAdThreadsResult, err := s.threadRepo.FindNonAdvertisementsSortedByNewest(offset, nonAdsPerPage)
 	if err != nil {
-		return nil, fmt.Errorf("failed to fetch non-advertisement threads: %w", err)
+		return nil, 0, fmt.Errorf("failed to fetch non-advertisement threads: %w", err)
 	}
 	nonAdThreads := nonAdThreadsResult.Data
+	totalNonAds := nonAdThreadsResult.Total
 
 	adsResult, err := s.threadRepo.FindAdvertisements(page, adsPerPage)
 	var adThread *models.Thread
@@ -78,7 +79,7 @@ func (s *ContentService) getReleventThreads(ctx context.Context, requestingUserI
 		if err == gorm.ErrRecordNotFound || len(adsResult.Data) == 0 {
 			adThread = nil
 		} else {
-			return nil, fmt.Errorf("failed to fetch advertisement threads: %w", err)
+			return nil, totalNonAds, fmt.Errorf("failed to fetch advertisement threads: %w", err)
 		}
 	} else if len(adsResult.Data) > 0 {
 		adThread = &adsResult.Data[0]
@@ -89,13 +90,16 @@ func (s *ContentService) getReleventThreads(ctx context.Context, requestingUserI
 	if adThread != nil {
 		finalThreadList = append(finalThreadList, *adThread)
 	}
-	return finalThreadList, nil
+
+	return finalThreadList, totalNonAds, nil
 }
 
-func (s *ContentService) GetThreadDisplays(ctx context.Context, requestingUserID string, tab string, page int, limit int) (*[]dto.ThreadDisplay, error) {
-	threads, err := s.getReleventThreads(ctx, requestingUserID, tab, page, limit)
+func (s *ContentService) GetThreadDisplays(ctx context.Context, requestingUserID string, tab string, page int, limit int) (*[]dto.ThreadDisplay, bool, error) {
+	const nonAdsPerPage = 4
+
+	threads, totalNonAds, err := s.getReleventThreads(ctx, requestingUserID, tab, page, limit)
 	if err != nil {
-		return nil, err
+		return nil, false, err
 	}
 
 	var threadDisplays []dto.ThreadDisplay
@@ -103,12 +107,12 @@ func (s *ContentService) GetThreadDisplays(ctx context.Context, requestingUserID
 	for _, thread := range threads {
 		userData, err := getUserSummary(ctx, thread.UserID.String())
 		if err != nil {
-			return nil, fmt.Errorf("failed to get user summary for thread %s: %w", thread.ID, err)
+			return nil, false, fmt.Errorf("failed to get user summary for thread %s: %w", thread.ID, err)
 		}
 
 		threadMedias, err := s.mediaRepo.FindByThreadID(thread.ID)
 		if err != nil {
-			return nil, err
+			return nil, false, err
 		}
 
 		var threadMediaDTOs []dto.ThreadMedia
@@ -121,7 +125,7 @@ func (s *ContentService) GetThreadDisplays(ctx context.Context, requestingUserID
 
 		hashtags, err := s.threadHashtagRepo.FindByThreadID(thread.ID)
 		if err != nil {
-			return nil, err
+			return nil, false, err
 		}
 
 		var hashtagDTOs []dto.Hashtag
@@ -133,17 +137,17 @@ func (s *ContentService) GetThreadDisplays(ctx context.Context, requestingUserID
 
 		likeCount, err := s.likeRepo.CountByThreadID(thread.ID)
 		if err != nil {
-			return nil, err
+			return nil, false, err
 		}
 
 		repostCount, err := s.repostRepo.CountByThreadID(thread.ID)
 		if err != nil {
-			return nil, err
+			return nil, false, err
 		}
 
 		commentCount, err := s.threadRepo.CountReplies(thread.ID)
 		if err != nil {
-			return nil, err
+			return nil, false, err
 		}
 
 		newThreadDisplay := &dto.ThreadDisplay{
@@ -162,5 +166,7 @@ func (s *ContentService) GetThreadDisplays(ctx context.Context, requestingUserID
 		threadDisplays = append(threadDisplays, *newThreadDisplay)
 	}
 
-	return &threadDisplays, nil
+	hasMoreData := page*nonAdsPerPage < int(totalNonAds)
+
+	return &threadDisplays, hasMoreData, nil
 }

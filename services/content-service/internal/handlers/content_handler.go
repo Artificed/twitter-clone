@@ -20,7 +20,7 @@ func NewContentHandler(contentService services.ContentService) *ContentHandler {
 }
 
 func (h *ContentHandler) GetThreadDisplays(ctx context.Context, req *pb.GetThreadDisplaysRequest) (*pb.GetThreadDisplaysResponse, error) {
-	threadDisplays, err := h.contentService.GetThreadDisplays(ctx, "", "", int(req.Page), int(req.Limit))
+	threadDisplays, hasMoreData, err := h.contentService.GetThreadDisplays(ctx, "", "", int(req.Page), int(req.Limit))
 	if err != nil {
 		return nil, err
 	}
@@ -50,23 +50,18 @@ func (h *ContentHandler) GetThreadDisplays(ctx context.Context, req *pb.GetThrea
 		}
 
 		pbThreads = append(pbThreads, &pb.ThreadDisplay{
-			Id:           td.ID,
-			UserId:       td.UserID,
-			User:         pbUser,
-			Content:      td.Content,
-			CreatedAt:    timestamppb.New(td.CreatedAt),
+			Id:              td.ID,
+			UserId:          td.UserID,
+			User:            pbUser,
+			Content:         td.Content,
+			CreatedAt:       timestamppb.New(td.CreatedAt),
 			IsAdvertisement: td.IsAdvertisement,
-			Medias:       pbMedias,
-			Hashtags:     pbHashtags,
-			LikeCount:    td.LikeCount,
-			RepostCount:  td.RepostCount,
-			CommentCount: td.CommentCount,
+			Medias:          pbMedias,
+			Hashtags:        pbHashtags,
+			LikeCount:       td.LikeCount,
+			RepostCount:     td.RepostCount,
+			CommentCount:    td.CommentCount,
 		})
-	}
-
-	hasMoreData := false
-	if len(pbThreads) == int(req.Limit) {
-		hasMoreData = true
 	}
 
 	return &pb.GetThreadDisplaysResponse{
