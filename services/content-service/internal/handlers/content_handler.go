@@ -55,6 +55,7 @@ func (h *ContentHandler) GetThreadDisplays(ctx context.Context, req *pb.GetThrea
 			User:         pbUser,
 			Content:      td.Content,
 			CreatedAt:    timestamppb.New(td.CreatedAt),
+			IsAdvertisement: td.IsAdvertisement,
 			Medias:       pbMedias,
 			Hashtags:     pbHashtags,
 			LikeCount:    td.LikeCount,

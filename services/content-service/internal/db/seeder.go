@@ -126,7 +126,7 @@ func seedThreadsAndRepliesWithHashtags(db *gorm.DB, categories map[string]models
 		for j := 0; j < numThreadsPerUser; j++ {
 			thread := models.Thread{
 				UserID:          userID,
-				Content:         randomContent(20),
+				Content:         randomContent(),
 				ReplyPermission: randomReplyPermission(),
 				CreatedAt:       randomTimePastYear(),
 				UpdatedAt:       time.Now(),
@@ -164,7 +164,7 @@ func seedThreadsAndRepliesWithHashtags(db *gorm.DB, categories map[string]models
 				reply := models.Thread{
 					UserID:          replyUserID,
 					ParentThreadID:  &thread.ID,
-					Content:         randomContent(20),
+					Content:         randomContent(),
 					ReplyPermission: models.Everyone,
 					CreatedAt:       randomTimeBetween(thread.CreatedAt, time.Now()),
 					UpdatedAt:       time.Now(),
@@ -276,10 +276,27 @@ func seedThreadData(db *gorm.DB, threads []models.Thread, userIDs []uuid.UUID) {
 			}
 		}
 	}
+
+	adCount := 50
+	for i := 0; i < adCount; i++ {
+		adThread := models.Thread{
+			UserID:          userIDs[rand.Intn(len(userIDs))],
+			Content:         "[AD] " + randomContent(),
+			ReplyPermission: models.Everyone,
+			IsAdvertisement: true,
+			CreatedAt:       randomTimePastYear(),
+			UpdatedAt:       time.Now(),
+		}
+		if result := db.Create(&adThread); result.Error != nil {
+			log.Printf("Error creating advertisement thread: %v\n", result.Error)
+		} else {
+			log.Printf("Seeded advertisement thread: %s\n", adThread.ID)
+		}
+	}
 	log.Println("Seeded likes, reposts, and bookmarks.")
 }
 
-func randomContent(length int) string {
+func randomContent() string {
 	content := faker.Paragraph()
 	if len(content) > 255 {
 		content = content[:253]
