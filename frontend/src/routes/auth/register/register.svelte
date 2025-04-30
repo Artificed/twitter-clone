@@ -3,6 +3,7 @@
   import type { SecurityQuestionData } from "../../../lib/api/dtos/auth/request/register";
   import authService from "../../../lib/api/services/auth-service";
   import Recaptcha from "../../../lib/components/features/Recaptcha.svelte";
+  import { toastStore } from '../../../lib/components/ui/toastStore';
 
   let currentStep = $state(1);
 
@@ -165,27 +166,25 @@
     event.preventDefault();
     formError = null;
     if (!validateStep1()) {
-      console.log("Validation failed!");
+      toastStore.show('Validation Error', 'Please fix the errors in the form.', 'error');
       return;
     }
     if (!$recaptchaToken) {
-      formError = "Please complete the reCAPTCHA.";
+      toastStore.show('reCAPTCHA Required', 'Please complete the reCAPTCHA.', 'error');
       return;
     }
     isLoading = true;
     try {
       const otpResp = await authService.getOtp(email, get(recaptchaToken));
-      console.log(otpResp);
       if (!otpResp.payload?.success) {
-        throw new Error("Failed to send verification code. Please try again.");
+        throw new Error('Failed to send verification code. Please try again.');
       }
       startResendCooldown();
       currentStep = 2;
       errors = {};
     } catch (error: any) {
-      console.error("Get OTP Error:", error);
-      formError =
-        error.message || "An unexpected error occurred. Please try again.";
+      console.error('Get OTP Error:', error);
+      toastStore.show('Error', error.message || 'An unexpected error occurred. Please try again.', 'error');
     } finally {
       isLoading = false;
     }
@@ -195,61 +194,50 @@
     event.preventDefault();
     formError = null;
     if (!validateStep2()) {
+      toastStore.show('Validation Error', 'Please enter a valid 6-digit verification code.', 'error');
       return;
     }
 
     if (!profilePicture) {
-      formError = "Profile picture is required.";
+      toastStore.show('Profile Picture Required', 'Profile picture is required.', 'error');
       return;
     }
 
     if (!banner) {
-      formError = "Banner image is required.";
+      toastStore.show('Banner Image Required', 'Banner image is required.', 'error');
       return;
     }
 
     isLoading = true;
     try {
       const formData = new FormData();
-      formData.append("name", name);
-      formData.append("username", username);
-      formData.append("email", email);
-      formData.append("password", password);
-      formData.append("confirm_password", confirmPassword);
-      formData.append("gender", gender);
-      formData.append("date_of_birth", dob);
-      formData.append(
-        "subscribed_to_newsletter",
-        subscribeNewsletter.toString(),
-      );
-      formData.append("verification_code", verificationCode);
-      formData.append(
-        "security_question_data",
-        JSON.stringify(securityQuestions),
-      );
-
-      formData.append("profile_image", profilePicture);
-      formData.append("banner_image", banner);
+      formData.append('name', name);
+      formData.append('username', username);
+      formData.append('email', email);
+      formData.append('password', password);
+      formData.append('confirm_password', confirmPassword);
+      formData.append('gender', gender);
+      formData.append('date_of_birth', dob);
+      formData.append('subscribed_to_newsletter', subscribeNewsletter.toString());
+      formData.append('verification_code', verificationCode);
+      formData.append('security_question_data', JSON.stringify(securityQuestions));
+      formData.append('profile_image', profilePicture);
+      formData.append('banner_image', banner);
 
       const response = await authService.register(formData);
 
-      console.log("Registration response:", response);
-
       if (!response.payload) {
-        throw new Error("Registration failed. Please try again.");
+        throw new Error('Registration failed. Please try again.');
       }
 
-      console.log("Account registration successful for:", email);
-      alert("Registration successful! Redirecting to login...");
-      window.location.href = "/login";
+      toastStore.show('Registration Successful', 'Redirecting to login...', 'success');
+      window.location.href = '/login';
     } catch (error: any) {
-      console.error("Registration Error:", error);
+      console.error('Registration Error:', error);
       if (error.response?.data?.message) {
-        formError = error.response.data.message;
+        toastStore.show('Registration Error', error.response.data.message, 'error');
       } else {
-        formError =
-          error.message ||
-          "Registration failed. Please check your information and try again.";
+        toastStore.show('Registration Error', error.message || 'Registration failed. Please check your information and try again.', 'error');
       }
     } finally {
       isLoading = false;
@@ -264,19 +252,17 @@
 
     try {
       // --- Placeholder for Resend Code API Call ---
-      console.log("Requesting resend code for:", email);
       // Replace with actual API call:
       // await api.auth.resendVerificationCode({ email });
 
       // Simulate API call success
       await new Promise((resolve) => setTimeout(resolve, 1000));
-      console.log("New verification code sent to:", email);
-      alert("A new verification code has been sent to your email."); // Replace with toast
+      toastStore.show('Verification Code Sent', 'A new verification code has been sent to your email.', 'success');
       startResendCooldown();
       // --- End Placeholder ---
     } catch (error: any) {
-      console.error("Resend Code Error:", error);
-      formError = "Failed to resend code. Please try again later.";
+      console.error('Resend Code Error:', error);
+      toastStore.show('Resend Code Error', 'Failed to resend code. Please try again later.', 'error');
     } finally {
       isLoading = false;
     }
@@ -284,20 +270,16 @@
 
   function handleGoogleSignIn() {
     try {
-      console.log("Initiating Google Sign-In...");
-      const apiBaseUrl =
-        import.meta.env.VITE_API_URL || "http://localhost:8080";
+      const apiBaseUrl = import.meta.env.VITE_API_URL || 'http://localhost:8080';
       const redirectUrl = `${apiBaseUrl}/auth/google/login`;
 
-      console.log("Redirecting to:", redirectUrl);
-
-      document.body.style.cursor = "wait";
+      document.body.style.cursor = 'wait';
 
       authService.initiateGoogleAuth();
     } catch (error) {
-      console.error("Google Sign-In error:", error);
-      alert("Failed to initiate Google Sign-In. See console for details.");
-      document.body.style.cursor = "default";
+      console.error('Google Sign-In error:', error);
+      toastStore.show('Google Sign-In Error', 'Failed to initiate Google Sign-In. See console for details.', 'error');
+      document.body.style.cursor = 'default';
     }
   }
 
@@ -844,7 +826,7 @@
   select:focus {
     outline: none;
     border-color: var(--focus-border-color);
-    box-shadow: 0 0 0 2px rgba(9, 9, 11, 0.1); /* Adjust focus ring color/opacity */
+    box-shadow: 0 0 0 2px rgba(9, 9, 11, 0.1);
   }
 
   fieldset {
@@ -853,34 +835,34 @@
     margin: 0;
   }
   legend {
-    padding: 0; /* Reset padding */
-    margin-bottom: 0.5rem; /* Match label margin */
-    font-weight: 500; /* Match label weight */
+    padding: 0; 
+    margin-bottom: 0.5rem; 
+    font-weight: 500; 
     color: var(--secondary-color);
     transition: color var(--transition-speed);
-    width: 100%; /* Ensure legend takes full width if needed */
+    width: 100%;
   }
 
   .radio-group label,
   .checkbox-group label {
-    display: inline-flex; /* Changed from block */
+    display: inline-flex; 
     align-items: center;
-    margin-right: 1rem; /* Spacing between radio buttons */
-    font-weight: normal; /* Labels for options are usually normal weight */
+    margin-right: 1rem;
+    font-weight: normal; 
     color: var(--text-color);
     cursor: pointer;
-    font-size: 0.9rem; /* Match input font size */
   }
+
   .radio-group input[type="radio"],
   .checkbox-group input[type="checkbox"] {
     margin-right: 0.5rem;
-    accent-color: var(--secondary-color); /* Style check/radio color */
-    width: 1em; /* Consistent size */
+    accent-color: var(--secondary-color); 
+    width: 1em; 
     height: 1em;
   }
 
   .file-input-group input[type="file"] {
-    padding: 0.5rem; /* Adjust padding for file input */
+    padding: 0.5rem; 
     border: 1px dashed var(--input-border-color);
     background-color: var(--light-gray-muted-color);
   }
@@ -905,11 +887,11 @@
     object-fit: cover;
     border-radius: var(
       --rounded-border-radius
-    ); /* Rectangular preview for banner */
+    ); 
     border: 1px solid var(--input-border-color);
   }
   .banner-preview {
-    max-width: 100%; /* Banner preview wider */
+    max-width: 100%;
     max-height: 100px;
     border-radius: var(
       --rounded-border-radius
@@ -966,12 +948,12 @@
   }
 
   .links {
-    margin-top: 1rem; /* Reduced margin */
+    margin-top: 1rem;
     text-align: center;
     font-size: 0.9rem;
     display: flex;
-    flex-direction: column; /* Stack links vertically */
-    gap: 0.5rem; /* Reduced gap */
+    flex-direction: column; 
+    gap: 0.5rem; 
   }
   .links a,
   .links .link-button {
@@ -997,17 +979,16 @@
     color: var(--text-color);
   }
 
-  /* Step 2 Specific Styles */
   #verificationCode {
     text-align: center;
-    font-size: 1.5rem; /* Larger font for code */
-    letter-spacing: 0.5em; /* Space out digits */
+    font-size: 1.5rem; 
+    letter-spacing: 0.5em; 
   }
 
   .form-row {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 1rem; /* Reduced gap slightly */
+    gap: 1rem; 
     margin-bottom: 0.85rem;
     align-items: start;
   }
