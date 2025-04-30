@@ -5,11 +5,15 @@
   import Login from "./routes/auth/login/login.svelte";
   import ThemeToggle from "./lib/components/ui/ThemeToggle.svelte";
     import Toast from "./lib/components/ui/Toast.svelte";
+    import Landing from "./routes/landing/Landing.svelte";
   export let url = "";
 </script>
 
 <Router {url}>
   <ThemeToggle />
+  <Route path="/">
+    <Landing />
+  </Route>
   <Route path="/register">
     <Register />
   </Route>
