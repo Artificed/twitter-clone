@@ -1,0 +1,51 @@
+syntax = "proto3";
+
+package content;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Acad600-TPA/WEB-PL-242/services/content-service";
+
+message UserSummary {
+  string id = 1;
+  string name = 2;
+  string username = 3;
+  string profile_image_url = 4;
+}
+
+message ThreadMedia {
+  string media_url = 1;
+  string media_type = 2;
+}
+
+message Hashtag {
+  string text = 1;
+}
+
+message ThreadDisplay {
+  string id = 1;
+  string user_id = 2;
+  UserSummary user = 3;
+  string content = 4;
+  google.protobuf.Timestamp created_at = 5;
+  bool is_advertisement = 6;
+  repeated ThreadMedia medias = 7;
+  repeated Hashtag hashtags = 8;
+  int32 like_count = 9;
+  int32 repost_count = 10;
+  int32 comment_count = 11;
+}
+
+message GetThreadDisplaysRequest {
+  int32 page = 1;
+  int32 limit = 2;
+}
+
+message GetThreadDisplaysResponse {
+  repeated ThreadDisplay threads = 1;
+  bool has_more_data = 2;
+}
+
+service ContentService {
+  rpc GetThreadDisplays(GetThreadDisplaysRequest) returns (GetThreadDisplaysResponse);
+}
