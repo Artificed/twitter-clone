@@ -2,6 +2,7 @@ package db
 
 import (
 	"context"
+	"fmt"
 	"log"
 	"math/rand"
 	"time"
@@ -171,11 +172,13 @@ func seedThreadsAndRepliesWithHashtags(db *gorm.DB, categories map[string]models
 				}
 				_ = db.Create(&reply)
 			}
-			if j%10 == 0 {
+
+			numMedia := rand.Intn(5)
+			for m := 0; m < numMedia; m++ {
 				media := models.ThreadMedia{
 					ThreadID:  thread.ID,
 					MediaType: randomMediaType(),
-					MediaURL:  "https://picsum.photos/400/300",
+					MediaURL:  fmt.Sprintf("https://picsum.photos/seed/%s%d/400/300", thread.ID.String(), m),
 					CreatedAt: randomTimeBetween(thread.CreatedAt, time.Now()),
 					UpdatedAt: time.Now(),
 				}
@@ -291,6 +294,18 @@ func seedThreadData(db *gorm.DB, threads []models.Thread, userIDs []uuid.UUID) {
 			log.Printf("Error creating advertisement thread: %v\n", result.Error)
 		} else {
 			log.Printf("Seeded advertisement thread: %s\n", adThread.ID)
+
+			numMedia := rand.Intn(5)
+			for m := 0; m < numMedia; m++ {
+				media := models.ThreadMedia{
+					ThreadID:  adThread.ID,
+					MediaType: randomMediaType(),
+					MediaURL:  fmt.Sprintf("https://picsum.photos/seed/%s%d/400/300", adThread.ID.String(), m),
+					CreatedAt: randomTimeBetween(adThread.CreatedAt, time.Now()),
+					UpdatedAt: time.Now(),
+				}
+				_ = db.Create(&media)
+			}
 		}
 	}
 	log.Println("Seeded likes, reposts, and bookmarks.")
