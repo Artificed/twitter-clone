@@ -1,33 +1,71 @@
 <script lang="ts">
-    import type { UserProfileResponse } from "$lib/api/dtos/user/response/profile.d";
-    import authService from "$lib/api/services/auth-service";
-    import { toastStore } from "$lib/stores/toastStore";
-    import { onMount } from "svelte";
-    import ThemeToggle from "./ui/ThemeToggle.svelte"; 
+import type { UserProfileResponse } from "$lib/api/dtos/user/response/profile.d";
+import authService from "$lib/api/services/auth-service";
+import { toastStore } from "$lib/stores/toastStore";
+import { onMount } from "svelte";
+import ThemeToggle from "./ui/ThemeToggle.svelte";
 
-    let user: UserProfileResponse | null = $state(null);
-    let isLoading = $state(true); 
+let user: UserProfileResponse | null = $state(null);
+let isLoading = $state(true);
+let showLogoutPopup = $state(false);
+let closeTimer: number | null = null; 
 
-    onMount(async () => {
-      isLoading = true;
-      try {
-        const response = await authService.getCurrentUserProfile();
-        console.log("User profile response:", response);
-        if (response.statusCode >= 200 && response.statusCode < 300 && response.payload) {
-          user = response.payload;
-        } else {
-          console.error("Failed to get user profile:", response.error);
-          toastStore.show("Error!", `Failed to get user data: ${response.error || 'Unknown error'}`, "error");
-          user = null; 
-        }
-      } catch (e: any) {
-        console.error("Exception fetching user profile:", e);
-        toastStore.show("Error!", `Failed to get user data: ${e.message || 'Exception occurred'}`, "error");
-        user = null; 
-      } finally {
-        isLoading = false;
-      }
-    });
+onMount(async () => {
+  isLoading = true;
+  try {
+    const response = await authService.getCurrentUserProfile();
+    console.log("User profile response:", response);
+    if (response.statusCode >= 200 && response.statusCode < 300 && response.payload) {
+      user = response.payload;
+    } else {
+      console.error("Failed to get user profile:", response.error);
+      toastStore.show("Error!", `Failed to get user data: ${response.error || 'Unknown error'}`, "error");
+      user = null;
+    }
+  } catch (e: any) {
+    console.error("Exception fetching user profile:", e);
+    toastStore.show("Error!", `Failed to get user data: ${e.message || 'Exception occurred'}`, "error");
+    user = null;
+  } finally {
+    isLoading = false;
+  }
+});
+
+const logout = () => {
+  authService.logout();
+};
+
+const clearCloseTimer = () => {
+  if (closeTimer) {
+    clearTimeout(closeTimer);
+    closeTimer = null;
+  }
+};
+
+const startCloseTimer = () => {
+  clearCloseTimer(); 
+  closeTimer = setTimeout(() => {
+    showLogoutPopup = false;
+  }, 300); 
+};
+
+const handleContainerMouseEnter = () => {
+  clearCloseTimer(); 
+  showLogoutPopup = true;
+};
+
+const handleContainerMouseLeave = () => {
+  startCloseTimer();
+};
+
+const handlePopupMouseEnter = () => {
+    clearCloseTimer(); 
+};
+
+const handlePopupMouseLeave = () => {
+    startCloseTimer();
+};
+
 </script>
 
 <aside class="left-sidebar">
@@ -182,28 +220,51 @@
     {#if isLoading}
       <div class="user-profile-loading">Loading profile...</div>
     {:else if user}
-      <div class="user-profile">
-        <div class="user-avatar">
-          <!-- Use optional chaining and provide a default -->
-          <img src={user.profile_image_url || 'https://via.placeholder.com/40'} alt="User avatar" />
-        </div>
-        <div class="user-info">
-          <!-- Use optional chaining and provide defaults -->
-          <p class="user-name">{user.name || 'User Name'}</p>
-          <p class="user-handle">@{user.username || 'username'}</p>
-        </div>
-        <div class="more-options">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <g>
-              <path
-                d="M3 12c0-1.1.9-2 2-2s2 .9 2 2-.9 2-2 2-2-.9-2-2zm9 2c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm7 0c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z"
-              ></path>
-            </g>
-          </svg>
-        </div>
+      <div
+        class="user-profile-container"
+        role="button"  
+        tabindex="0"   
+        aria-haspopup="true"
+        aria-expanded={showLogoutPopup} 
+        onmouseenter={handleContainerMouseEnter}
+        onmouseleave={handleContainerMouseLeave}
+        onfocusin={handleContainerMouseEnter} 
+        onfocusout={handleContainerMouseLeave} 
+      >
+        <button type="button" class="user-profile" tabindex="-1"> 
+          <div class="user-avatar">
+            <img src={user.profile_image_url || 'https://via.placeholder.com/40'} alt="User avatar" />
+          </div>
+          <div class="user-info">
+            <p class="user-name">{user.name || 'User Name'}</p>
+            <p class="user-handle">@{user.username || 'username'}</p>
+          </div>
+          <div class="more-options">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <g>
+                <path
+                  d="M3 12c0-1.1.9-2 2-2s2 .9 2 2-.9 2-2 2-2-.9-2-2zm9 2c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm7 0c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z"
+                ></path>
+              </g>
+            </svg>
+          </div>
+        </button>
+
+        {#if showLogoutPopup}
+          <div
+            class="logout-popup"
+            role="menu"
+            tabindex="-1" 
+            onmouseenter={handlePopupMouseEnter}
+            onmouseleave={handlePopupMouseLeave}
+          >
+            <button type="button" role="menuitem" class="logout-button" onclick={logout}>
+              Log out @{user.username || 'username'}
+            </button>
+          </div>
+        {/if}
       </div>
     {:else}
-       <!-- Optional: Show a placeholder or login prompt if fetch failed -->
        <div class="user-profile-error">Could not load profile.</div>
     {/if}
 
@@ -233,7 +294,7 @@
   .logo {
     display: flex;
     justify-content: space-between;
-    align-items: center; 
+    align-items: center;
     margin: 2px 0;
     padding-right: 1rem;
   }
@@ -336,22 +397,73 @@
     transition: background-color 0.2s;
   }
 
-  .user-profile {
-    margin-top: auto;
-    display: flex;
-    padding: 12px;
-    border-radius: 9999px;
-    margin-bottom: 12px;
-    align-items: center;
-    cursor: pointer;
-    transition: background-color 0.2s;
-  }
+  .user-profile-container {
+  position: relative;
+  margin-top: auto;
+  margin-bottom: 12px;
+  border-radius: 9999px;
+  outline: none;
+}
 
-  .user-profile:hover {
-    background-color: rgba(231, 233, 234, 0.1);
-  }
+.user-profile-container:focus-visible {
+  box-shadow: 0 0 0 2px var(--primary-color); 
+}
 
-  .user-avatar {
+
+.logout-popup {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 0;
+  width: calc(100% - 24px); 
+  margin-left: 12px;
+  margin-right: 12px;
+  background-color: var(--bg-color, #000);
+  border: 1px solid rgb(56, 68, 77);
+  border-radius: 12px; 
+  box-shadow: rgba(136, 153, 166, 0.2) 0px 0px 15px, rgba(136, 153, 166, 0.15) 0px 0px 3px 1px;
+  z-index: 10;
+  overflow: hidden;
+}
+
+.logout-button {
+  background: none;
+  border: none;
+  color: inherit;
+  padding: 16px; 
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  font-size: 15px; 
+  font-weight: bold;
+  transition: background-color 0.2s;
+  display: block;
+}
+
+.logout-button:hover {
+  background-color: rgba(231, 233, 234, 0.1); 
+}
+
+.user-profile {
+  background: none;
+  border: none;
+  padding: 12px;
+  margin: 0; 
+  width: 100%;
+  text-align: left;
+  color: inherit;
+  font: inherit;
+  display: flex;
+  align-items: center;
+  border-radius: 9999px;
+  cursor: pointer; 
+  transition: background-color 0.2s;
+}
+
+.user-profile-container:hover .user-profile {
+   background-color: rgba(231, 233, 234, 0.1);
+}
+
+.user-avatar {
     width: 40px;
     height: 40px;
     border-radius: 50%;
@@ -400,6 +512,6 @@
       font-size: 15px;
       display: flex;
       align-items: center;
-      height: 64px; /* Match height of user-profile */
+      height: 64px;
   }
 </style>

@@ -89,6 +89,12 @@ const getCurrentUserProfile = async (): Promise<Response<UserProfileResponse>> =
   return apiClient.get<UserProfileResponse>("/users/me");
 };
 
+const logout = () => {
+  localStorage.removeItem("access_token");
+  localStorage.removeItem("refresh_token");
+  window.location.href = '/login';
+}
+
 const authService = {
   login,
   register,
@@ -98,6 +104,7 @@ const authService = {
   initiateGoogleAuth,
   googleAuthCallback,
   getCurrentUserProfile, 
+  logout
 };
 
 export default authService;
