@@ -4,11 +4,13 @@ import authService from "$lib/api/services/auth-service";
 import { toastStore } from "$lib/stores/toastStore";
 import { onMount } from "svelte";
 import ThemeToggle from "./ui/ThemeToggle.svelte";
+import Modal from '$lib/components/ui/Modal.svelte';
 
 let user: UserProfileResponse | null = $state(null);
 let isLoading = $state(true);
 let showLogoutPopup = $state(false);
 let closeTimer: number | null = null; 
+let showPostModal = $state(false);
 
 onMount(async () => {
   isLoading = true;
@@ -215,7 +217,15 @@ const handlePopupMouseLeave = () => {
       </ul>
     </nav>
 
-    <button class="post-button" type="button">Post</button>
+    <button class="post-button" type="button" onclick={() => showPostModal = true}>
+      Post
+    </button>
+
+    <Modal show={showPostModal} on:close={() => (showPostModal = false)}>
+      <h2>Create a Post</h2>
+      <p>This is where your post form goes.</p>
+      <button onclick={() => (showPostModal = false)}>Close</button>
+    </Modal>
 
     {#if isLoading}
       <div class="user-profile-loading">Loading profile...</div>
