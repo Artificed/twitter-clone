@@ -11,6 +11,7 @@ import type {
   RegisterResponse,
 } from "../dtos/auth/response/register.d";
 import type Response from "../client/response";
+import { UserProfileResponse } from "../dtos/auth/response/current-user";
 
 const login = async (
   data: LoginRequest,
@@ -84,6 +85,10 @@ const googleAuthCallback = async (
   );
 };
 
+const getCurrentUserProfile = async (): Promise<Response<UserProfileResponse>> => {
+  return apiClient.get<UserProfileResponse>("/users/me");
+};
+
 const authService = {
   login,
   register,
@@ -92,6 +97,7 @@ const authService = {
   getOtp,
   initiateGoogleAuth,
   googleAuthCallback,
+  getCurrentUserProfile, 
 };
 
 export default authService;

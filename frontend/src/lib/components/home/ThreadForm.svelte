@@ -27,8 +27,7 @@
       ></textarea>
       <div class="thread-form-actions">
         <div class="thread-form-tools">
-          <!-- TODO: Implement tool buttons functionality -->
-          <button type="button" class="tool-button">
+          <button type="button" class="tool-button" aria-label="Like">
             <svg
               xmlns="http://www.w3.org/2000/svg"
               width="20"
@@ -41,7 +40,7 @@
               />
             </svg>
           </button>
-          <button type="button" class="tool-button">
+          <button type="button" class="tool-button" aria-label="Upload">
             <svg
               xmlns="http://www.w3.org/2000/svg"
               width="20"

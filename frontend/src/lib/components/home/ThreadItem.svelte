@@ -35,6 +35,7 @@
             {:else if media.media_type.startsWith("Iideo")}
               <video controls class="thread-media-item">
                 <source src={media.media_url} type={media.media_type} />
+                <track kind="captions" src="captions.vtt" srclang="en" label="English" />
                 Your browser does not support the video tag.
               </video>
             {/if}

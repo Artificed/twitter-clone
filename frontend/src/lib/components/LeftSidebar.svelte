@@ -1,11 +1,33 @@
-<script>
-    import ThemeToggle from "./ui/ThemeToggle.svelte";
+<script lang="ts">
+    import type { UserProfileResponse } from "$lib/api/dtos/user/response/profile.d";
+    import authService from "$lib/api/services/auth-service";
+    import { toastStore } from "$lib/stores/toastStore";
+    import { onMount } from "svelte";
+    import ThemeToggle from "./ui/ThemeToggle.svelte"; 
 
-  const user = {
-    name: "lilknee",
-    username: "@lilknee3",
-    avatar: "https://picsum.photos/400",
-  };
+    let user: UserProfileResponse | null = $state(null);
+    let isLoading = $state(true); 
+
+    onMount(async () => {
+      isLoading = true;
+      try {
+        const response = await authService.getCurrentUserProfile();
+        console.log("User profile response:", response);
+        if (response.statusCode >= 200 && response.statusCode < 300 && response.payload) {
+          user = response.payload;
+        } else {
+          console.error("Failed to get user profile:", response.error);
+          toastStore.show("Error!", `Failed to get user data: ${response.error || 'Unknown error'}`, "error");
+          user = null; 
+        }
+      } catch (e: any) {
+        console.error("Exception fetching user profile:", e);
+        toastStore.show("Error!", `Failed to get user data: ${e.message || 'Exception occurred'}`, "error");
+        user = null; 
+      } finally {
+        isLoading = false;
+      }
+    });
 </script>
 
 <aside class="left-sidebar">
@@ -156,24 +178,35 @@
     </nav>
 
     <button class="post-button" type="button">Post</button>
-    <div class="user-profile">
-      <div class="user-avatar">
-        <img src={user.avatar} alt="User avatar" />
+
+    {#if isLoading}
+      <div class="user-profile-loading">Loading profile...</div>
+    {:else if user}
+      <div class="user-profile">
+        <div class="user-avatar">
+          <!-- Use optional chaining and provide a default -->
+          <img src={user.profile_image_url || 'https://via.placeholder.com/40'} alt="User avatar" />
+        </div>
+        <div class="user-info">
+          <!-- Use optional chaining and provide defaults -->
+          <p class="user-name">{user.name || 'User Name'}</p>
+          <p class="user-handle">@{user.username || 'username'}</p>
+        </div>
+        <div class="more-options">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <g>
+              <path
+                d="M3 12c0-1.1.9-2 2-2s2 .9 2 2-.9 2-2 2-2-.9-2-2zm9 2c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm7 0c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z"
+              ></path>
+            </g>
+          </svg>
+        </div>
       </div>
-      <div class="user-info">
-        <p class="user-name">{user.name}</p>
-        <p class="user-handle">{user.username}</p>
-      </div>
-      <div class="more-options">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <g>
-            <path
-              d="M3 12c0-1.1.9-2 2-2s2 .9 2 2-.9 2-2 2-2-.9-2-2zm9 2c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm7 0c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z"
-            ></path>
-          </g>
-        </svg>
-      </div>
-    </div>
+    {:else}
+       <!-- Optional: Show a placeholder or login prompt if fetch failed -->
+       <div class="user-profile-error">Could not load profile.</div>
+    {/if}
+
   </div>
 </aside>
 
@@ -357,5 +390,16 @@
     width: 100%;
     height: 100%;
     fill: currentColor;
+  }
+
+  .user-profile-loading, .user-profile-error {
+      margin-top: auto;
+      padding: 12px;
+      margin-bottom: 12px;
+      color: rgb(113, 118, 123);
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      height: 64px; /* Match height of user-profile */
   }
 </style>
