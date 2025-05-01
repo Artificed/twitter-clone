@@ -31,7 +31,7 @@ func AuthRequiredMiddleware(authClient auth.Client) gin.HandlerFunc {
 
 		grpcReq := &pb.VerifyTokenRequest{
 			AuthToken:    authToken,
-			RefreshToken: refreshToken, 
+			RefreshToken: refreshToken,
 		}
 
 		resp, err := authClient.VerifyToken(context.Background(), grpcReq)
@@ -58,6 +58,43 @@ func AuthRequiredMiddleware(authClient auth.Client) gin.HandlerFunc {
 			c.Header("X-New-Auth-Token", resp.NewAuthToken)
 			c.Header("X-New-Refresh-Token", resp.NewRefreshToken)
 			fmt.Printf("[AuthMiddleware] Tokens refreshed for user %s. New tokens sent in headers.\n", resp.UserId)
+		}
+
+		c.Next()
+	}
+}
+
+func AuthNotRequiredMiddleware(authClient auth.Client) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		authTokenHeader := c.GetHeader("Authorization")
+
+		if authTokenHeader == "" || !strings.HasPrefix(authTokenHeader, "Bearer ") {
+			c.Next() 
+			return
+		}
+
+		authToken := strings.TrimPrefix(authTokenHeader, "Bearer ")
+
+		grpcReq := &pb.VerifyTokenRequest{
+			AuthToken: authToken,
+		}
+
+		resp, err := authClient.VerifyToken(context.Background(), grpcReq)
+
+		if err != nil {
+			st, ok := status.FromError(err)
+			if ok && st.Code() == codes.Unauthenticated {
+				c.Next() 
+				return
+			}
+			fmt.Printf("[AuthNotRequiredMiddleware] VerifyToken gRPC error: %v. Allowing request.\n", err)
+			c.Next()
+			return
+		}
+
+		if resp.Valid {
+			c.AbortWithStatusJSON(http.StatusForbidden, gin.H{"error": "Already authenticated"})
+			return
 		}
 
 		c.Next()

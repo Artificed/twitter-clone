@@ -26,16 +26,21 @@ func NewRouter(userHandler *handlers.UserHandler, authHandler *handlers.AuthHand
 
 	router.Use(corsConfig)
 
+	guestRoutes := router.Group("/")
+	guestRoutes.Use(middleware.AuthNotRequiredMiddleware(authClient))
+	{
+		guestRoutes.POST("/register", userHandler.RegisterUser)
+		guestRoutes.POST("/auth/login", authHandler.LoginUser)
+		guestRoutes.POST("/auth/get-otp", authHandler.GetOtp)
+		guestRoutes.GET("/auth/google/login", authHandler.InitiateGoogleAuth)
+	}
+
 	router.GET("/find-user-by-username/:username", userHandler.FindUserByUsername)
 	router.GET("/find-user-by-id/:id", userHandler.FindUserById)
-	router.POST("/register", userHandler.RegisterUser)
 
 	authRoutes := router.Group("/auth")
 	{
-		authRoutes.POST("/login", authHandler.LoginUser)
 		authRoutes.POST("/refresh", authHandler.RefreshToken)
-		authRoutes.POST("/get-otp", authHandler.GetOtp)
-		authRoutes.GET("/google/login", authHandler.InitiateGoogleAuth)
 		authRoutes.GET("/google/callback", authHandler.GoogleAuthCallback)
 	}
 
