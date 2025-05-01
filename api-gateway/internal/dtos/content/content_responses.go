@@ -45,3 +45,9 @@ type CategoryDTO struct {
 type GetCategoriesResponse struct {
 	Categories []CategoryDTO `json:"categories"`
 }
+
+// --- Create Thread DTOs ---
+
+type CreateThreadResponse struct {
+	ThreadID string `json:"thread_id"`
+}
