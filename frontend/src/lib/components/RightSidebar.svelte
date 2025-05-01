@@ -139,6 +139,7 @@
     height: 100vh;
     overflow-y: auto;
     background-color: var(--bg-color, #000);
+    border-left: 1px solid rgb(47, 51, 54);
     display: flex;
     justify-content: flex-start;
   }

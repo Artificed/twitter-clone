@@ -1,26 +1,21 @@
 <script>
+    import Home from '../../routes/home/Home.svelte';
   import LeftSidebar from './LeftSidebar.svelte';
   import RightSidebar from './RightSidebar.svelte';
-  import { Router, Route } from 'svelte-routing';
-  import Home from '../../routes/home/Home.svelte';
-  // Import other routes as needed
 </script>
 
 <div class="layout-container">
   <LeftSidebar />
   <main class="main-content">
-    <Router>
-      <Route path="/home">
-        <Home />
-      </Route>
-      <!-- Add more routes here -->
-    </Router>
+    <Home />
   </main>
   <RightSidebar />
 </div>
 
 <style>
 .layout-container {
+  background-color: var(--bg-color);
+  padding-inline: 4rem;
   display: flex;
   flex-direction: row;
   height: 100vh;
@@ -32,7 +27,6 @@
   min-width: 0;
   height: 100vh;
   overflow-y: auto;
-  padding: 2rem 1rem;
   box-sizing: border-box;
 }
 </style>
