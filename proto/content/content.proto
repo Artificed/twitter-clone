@@ -60,7 +60,38 @@ message GetCategoriesResponse {
   repeated Category categories = 1;
 }
 
+// --- Create Thread Messages ---
+message ThreadMediaInput {
+  string media_url = 1;
+  string media_type = 2;
+}
+
+message PollOptionInput {
+  string option_text = 1;
+}
+
+message PollInput {
+  int32 duration_minutes = 1;
+  repeated PollOptionInput options = 2;
+}
+
+message CreateThreadRequest {
+  string user_id = 1;
+  string content = 2;
+  string reply_permission = 3;
+  optional google.protobuf.Timestamp scheduled_post_time = 4;
+  optional string community_id = 5;
+  repeated ThreadMediaInput medias = 6;
+  repeated string category_ids = 7;
+  optional PollInput poll = 8;
+}
+
+message CreateThreadResponse {
+  string thread_id = 1;
+}
+
 service ContentService {
   rpc GetThreadDisplays(GetThreadDisplaysRequest) returns (GetThreadDisplaysResponse);
   rpc GetCategories(GetCategoriesRequest) returns (GetCategoriesResponse); 
+  rpc CreateThread(CreateThreadRequest) returns (CreateThreadResponse);
 }
