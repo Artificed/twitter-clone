@@ -96,6 +96,11 @@ const getCurrentUserProfile = async (): Promise<
 const logout = () => {
   localStorage.removeItem("access_token");
   localStorage.removeItem("refresh_token");
+  window.location.href = "/login";
+};
+
+const redirectAuthenticated = () => {
+  window.location.href = "/home";
 };
 
 const checkAuthStatus = async (): Promise<{
@@ -137,6 +142,7 @@ const authService = {
   getCurrentUserProfile,
   logout,
   checkAuthStatus,
+  redirectAuthenticated,
 };
 
 export default authService;

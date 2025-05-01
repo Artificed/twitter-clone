@@ -4,6 +4,14 @@
   import authService from "../../../lib/api/services/auth-service";
   import Recaptcha from "../../../lib/components/features/Recaptcha.svelte";
   import { toastStore } from "../../../lib/stores/toastStore";
+  import { onMount } from "svelte";
+
+  onMount(async () => {
+    const status = await authService.checkAuthStatus();
+    if (status.isAuthenticated) {
+      authService.redirectAuthenticated();
+    }
+  });
 
   let currentStep = $state(1);
 

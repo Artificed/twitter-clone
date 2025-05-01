@@ -4,12 +4,20 @@
   import authService from "../../../lib/api/services/auth-service";
   import type { LoginRequest } from "../../../lib/api/dtos/auth/request/login";
   import { toastStore } from "../../../lib/stores/toastStore";
+  import { onMount } from "svelte";
 
   let email = "";
   let password = "";
   let isLoading = false;
   let errors: Record<string, string> = {};
   const recaptchaToken = writable("");
+
+  onMount(async () => {
+    const status = await authService.checkAuthStatus();
+    if (status.isAuthenticated) {
+      authService.redirectAuthenticated();
+    }
+  });
 
   function validate() {
     const newErrors: Record<string, string> = {};

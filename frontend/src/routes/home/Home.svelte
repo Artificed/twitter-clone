@@ -5,7 +5,7 @@
   import { toastStore } from "../../lib/stores/toastStore";
   import ThreadForm from "../../lib/components/home/ThreadForm.svelte";
   import ThreadList from "../../lib/components/home/ThreadList.svelte";
-    import { JwtUtil } from "$lib/utils/jwt";
+  import authService from "$lib/api/services/auth-service";
 
   let activeTab = $state<"for-you" | "following">("for-you");
 
@@ -24,10 +24,11 @@
 
   const LIMIT = 5;
 
-  onMount(() => {
-    const test = JwtUtil.isTokenExpired(localStorage.getItem("access_token"));
-
-    console.log(test)
+  onMount(async () => {
+    const status = await authService.checkAuthStatus();
+    if (status.isAuthenticated == false) {
+      authService.logout();
+    }
 
     loadForYouThreads();
   });
@@ -140,14 +141,14 @@
   <div class="tabs">
     <button
       type="button"
-      class="tab-button {activeTab === "for-you" ? "active" : ""}"
+      class="tab-button {activeTab === 'for-you' ? 'active' : ''}"
       onclick={() => switchTab("for-you")}
     >
       For you
     </button>
     <button
       type="button"
-      class="tab-button {activeTab === "following" ? "active" : ""}"
+      class="tab-button {activeTab === 'following' ? 'active' : ''}"
       onclick={() => switchTab("following")}
     >
       Following

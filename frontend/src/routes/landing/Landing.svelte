@@ -1,11 +1,19 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, onDestroy } from "svelte";
   import logoDark from "../../assets/logo-dark.jpeg";
   import logoLight from "../../assets/logo-light.jpeg";
   import { writable } from "svelte/store";
+  import authService from "$lib/api/services/auth-service";
 
   const theme = writable<"light" | "dark">("light");
-  onMount(() => {
+  let observer: MutationObserver | null = null;
+
+  onMount(async () => {
+    const status = await authService.checkAuthStatus();
+    if (status.isAuthenticated) {
+      authService.redirectAuthenticated();
+    }
+
     const stored = localStorage.getItem("theme");
     if (
       stored === "dark" ||
@@ -16,12 +24,17 @@
       theme.set("light");
     }
 
-    const observer = new MutationObserver(() => {
+    observer = new MutationObserver(() => {
       const t = document.documentElement.getAttribute("data-theme");
       if (t === "dark" || t === "light") theme.set(t);
     });
     observer.observe(document.documentElement, { attributes: true });
-    return () => observer.disconnect();
+  });
+
+  onDestroy(() => {
+    if (observer) {
+      observer.disconnect();
+    }
   });
 </script>
 
@@ -41,8 +54,10 @@
       <span class="cta-label">Don't have an account?</span>
       <a href="/register" class="cta-btn create">Create account</a>
       <div class="terms">
-        By signing up, you agree to the <a href="/terms">Terms of Service</a> and
-        <a href="/privacy">Privacy Policy</a>, including <a href="/cookies">Cookie Use</a>.
+        By signing up, you agree to the <a href="/terms">Terms of Service</a>
+        and
+        <a href="/privacy">Privacy Policy</a>, including
+        <a href="/cookies">Cookie Use</a>.
       </div>
     </div>
     <div class="cta-group alt">
