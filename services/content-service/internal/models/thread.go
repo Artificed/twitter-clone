@@ -18,6 +18,7 @@ const (
 type Thread struct {
 	ID                uuid.UUID       `json:"id" gorm:"primary_key;type:uuid;"`
 	UserID            uuid.UUID       `json:"user_id" gorm:"type:uuid"`
+	CommunityID       *uuid.UUID      `json:"community_id" gorm:"type:uuid;index"`
 	ParentThreadID    *uuid.UUID      `json:"parent_thread_id" gorm:"type:uuid"`
 	ParentReplyID     *uuid.UUID      `json:"parent_reply_id" gorm:"type:uuid"`
 	Content           string          `json:"content" gorm:"type:text"`
@@ -28,6 +29,8 @@ type Thread struct {
 	UpdatedAt         time.Time       `json:"updated_at"`
 
 	// --- Relationships ---
+	// Assuming a Community model exists
+	// Community    *Community        `gorm:"foreignKey:CommunityID;references:ID"`
 	ParentThread *Thread           `gorm:"foreignKey:ParentThreadID;references:ID"`
 	Replies      []Thread          `gorm:"foreignKey:ParentThreadID"`
 	Medias       []ThreadMedia     `gorm:"foreignKey:ThreadID"`

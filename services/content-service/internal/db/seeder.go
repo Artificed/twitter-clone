@@ -123,10 +123,21 @@ func seedThreadsAndRepliesWithHashtags(db *gorm.DB, categories map[string]models
 	if cat, ok := categories["Sports"]; ok {
 		sportsCategory = cat
 	}
+
+	// placeholder for now
+	placeholderCommunityIDs := []uuid.UUID{uuid.New(), uuid.New(), uuid.New()}
+
 	for _, userID := range userIDs {
 		for j := 0; j < numThreadsPerUser; j++ {
+			var communityID *uuid.UUID
+			if rand.Intn(5) == 0 && len(placeholderCommunityIDs) > 0 {
+				randomCommunityID := placeholderCommunityIDs[rand.Intn(len(placeholderCommunityIDs))]
+				communityID = &randomCommunityID
+			}
+
 			thread := models.Thread{
 				UserID:          userID,
+				CommunityID:     communityID,
 				Content:         randomContent(),
 				ReplyPermission: randomReplyPermission(),
 				CreatedAt:       randomTimePastYear(),
@@ -165,6 +176,7 @@ func seedThreadsAndRepliesWithHashtags(db *gorm.DB, categories map[string]models
 				reply := models.Thread{
 					UserID:          replyUserID,
 					ParentThreadID:  &thread.ID,
+					CommunityID:     thread.CommunityID,
 					Content:         randomContent(),
 					ReplyPermission: models.Everyone,
 					CreatedAt:       randomTimeBetween(thread.CreatedAt, time.Now()),
@@ -190,7 +202,7 @@ func seedThreadsAndRepliesWithHashtags(db *gorm.DB, categories map[string]models
 	return allThreads
 }
 
-func seedPollsAndVotes(db *gorm.DB, threads []models.Thread, userIDs []uuid.UUID) { // Add userIDs parameter
+func seedPollsAndVotes(db *gorm.DB, threads []models.Thread, userIDs []uuid.UUID) {
 	log.Println("Seeding polls and votes...")
 	for i, thread := range threads {
 		if i%5 == 0 {
@@ -280,10 +292,20 @@ func seedThreadData(db *gorm.DB, threads []models.Thread, userIDs []uuid.UUID) {
 		}
 	}
 
+	// TODO: Change later
+	placeholderCommunityIDs := []uuid.UUID{uuid.New(), uuid.New(), uuid.New()}
+
 	adCount := 1500
 	for i := 0; i < adCount; i++ {
+		var communityID *uuid.UUID
+		if rand.Intn(10) == 0 && len(placeholderCommunityIDs) > 0 {
+			randomCommunityID := placeholderCommunityIDs[rand.Intn(len(placeholderCommunityIDs))]
+			communityID = &randomCommunityID
+		}
+
 		adThread := models.Thread{
 			UserID:          userIDs[rand.Intn(len(userIDs))],
+			CommunityID:     communityID,
 			Content:         "[AD] " + randomContent(),
 			ReplyPermission: models.Everyone,
 			IsAdvertisement: true,
@@ -293,7 +315,7 @@ func seedThreadData(db *gorm.DB, threads []models.Thread, userIDs []uuid.UUID) {
 		if result := db.Create(&adThread); result.Error != nil {
 			log.Printf("Error creating advertisement thread: %v\n", result.Error)
 		} else {
-			log.Printf("Seeded advertisement thread: %s\n", adThread.ID)
+			log.Printf("Seeded advertisement thread: %s (Community: %v)\n", adThread.ID, adThread.CommunityID)
 
 			numMedia := rand.Intn(5)
 			for m := 0; m < numMedia; m++ {
