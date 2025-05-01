@@ -19,12 +19,12 @@
   .skeleton {
     background: linear-gradient(
       90deg,
-      var(--skeleton-base-color) 25%,
-      var(--skeleton-highlight-color) 50%,
-      var(--skeleton-base-color) 75%
+      var(--gray-color) 25%,
+      var(--light-gray-color) 50%,
+      var(--gray-color) 75%
     );
     background-size: 200% 100%;
-    animation: loading 1.5s infinite;
+    animation: loading 3s infinite;
     border-radius: 4px;
   }
 

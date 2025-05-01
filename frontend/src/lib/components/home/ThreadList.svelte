@@ -138,7 +138,6 @@
 <div class="thread-list">
 
   {#if showInitialLoad}
-    <!-- Initial Loading Skeletons -->
     {#each Array(5) as _}
       <LoadingSkeleton />
     {/each}
@@ -147,23 +146,18 @@
       <h2>{emptyMessage.title}</h2>
       <p>{emptyMessage.description}</p>
     </div>
-  {:else} <!-- Corresponds to showThreads being true -->
+  {:else}
     {#each threads as thread (thread.id)}
-      <script> // Keep this log for debugging individual item rendering
-        console.log("[ThreadList] Rendering ThreadItem for thread ID:", thread.id);
-      </script>
       <ThreadItem {thread} />
     {/each}
 
-    <!-- Loading indicator for subsequent loads -->
-    {#if showLoadingMore}
+    {#if loading}
       {#each Array(3) as _}
         <LoadingSkeleton />
       {/each}
     {/if}
 
-    <!-- Invisible trigger element for infinite scroll -->
-    {#if showLoadTrigger}
+    {#if hasMore}
       <div id="loading-trigger" class="loading-trigger"></div>
     {/if}
   {/if}
@@ -176,9 +170,8 @@
   }
 
   .loading-trigger {
-    height: 50px; /* Give it some height to ensure intersection */
+    height: 50px;
     margin: 16px 0;
-    /* visibility: hidden; */ /* Can be hidden, but needs layout space */
   }
 
   .empty-state {

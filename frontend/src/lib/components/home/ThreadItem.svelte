@@ -5,13 +5,6 @@
   let { thread }: { thread: ThreadDisplay } = $props();
 
   const mediaCount = $derived(thread.medias?.length ?? 0);
-  const mediaCountClass = $derived(() => {
-    if (mediaCount === 1) return 'media-count-1';
-    if (mediaCount === 2) return 'media-count-2';
-    if (mediaCount === 3) return 'media-count-3';
-    if (mediaCount >= 4) return 'media-count-4plus';
-    return '';
-  });
 </script>
 
 <div class="thread {thread.is_advertisement ? 'ad-thread' : ''}">
@@ -32,7 +25,7 @@
     </div>
 
     {#if thread.medias && thread.medias.length > 0}
-      <div class="thread-media {mediaCountClass}">
+      <div class="thread-media">
         {#each thread.medias as media, i}
           {#if i < 4}
             {#if media.media_type.startsWith("Image") || media.media_type.startsWith("GIF")}
@@ -179,62 +172,12 @@
     gap: 2px;
   }
 
-  .media-count-1 {
-    grid-template-columns: 1fr;
-    aspect-ratio: 16 / 9;
-  }
-
-  .media-count-2 { 
-    grid-template-columns: 1fr 1fr;
-    aspect-ratio: 16 / 9; 
-  }
-
-  .media-count-3 { 
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: auto auto; 
-    aspect-ratio: 16 / 9; 
-  }
-
-  .media-count-3 .thread-media-item:first-child {
-    grid-column: span 2;
-    grid-row: 1;
-    aspect-ratio: 16 / 9; 
-  }
-   .media-count-3 .thread-media-item:nth-child(2) {
-    grid-column: 1;
-    grid-row: 2;
-    aspect-ratio: 1 / 1; 
-  }
-   .media-count-3 .thread-media-item:nth-child(3) {
-    grid-column: 2;
-    grid-row: 2;
-    aspect-ratio: 1 / 1; 
-  }
-
-  .media-count-4plus { 
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: auto auto; 
-    aspect-ratio: 1 / 1; 
-  }
-
-   .media-count-4plus .thread-media-item {
-     aspect-ratio: 1 / 1;
-   }
-
-
   .thread-media-item {
     display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    background-color: var(--skeleton-base-color);
     min-height: 0;
-  }
-
-  .thread-media-item video {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
   }
 
   .thread-actions {

@@ -6,10 +6,8 @@
   import ThreadForm from "../../lib/components/home/ThreadForm.svelte";
   import ThreadList from "../../lib/components/home/ThreadList.svelte";
 
-  // Tab selection
   let activeTab = $state<"for-you" | "following">("for-you");
 
-  // Thread data stores
   let forYouThreads = $state<ThreadDisplay[]>([]);
   let followingThreads = $state<ThreadDisplay[]>([]);
 
@@ -29,37 +27,28 @@
     loadForYouThreads();
   });
 
-  // Function to load "For You" threads
   async function loadForYouThreads() {
     if (!forYouHasMore || forYouLoading) return;
-
-    console.log("Attempting to load 'For You' threads, page:", forYouPage);
     forYouLoading = true;
 
     try {
       const response = await contentService.getThreadDisplays({
         page: forYouPage,
         limit: LIMIT,
-        // No filter needed for 'for-you' assumed
       });
 
-      console.log("API Response for 'For You':", response);
+      await new Promise(r => setTimeout(r, 1000));
 
       if (response.statusCode >= 200 && response.statusCode < 300) {
         const data = response.payload;
-        console.log("API Payload for 'For You':", data);
-
         if (data && data.threads && data.threads.length > 0) {
-          console.log(`Adding ${data.threads.length} new 'For You' threads.`);
-          forYouThreads = [...forYouThreads, ...data.threads]; // Use data.threads directly
+          forYouThreads = [...forYouThreads, ...data.threads];
           forYouHasMore = data.has_more_data;
           forYouPage++;
         } else {
-          console.log("'For You' API returned no threads or empty array.");
           forYouHasMore = false;
         }
       } else {
-        console.error("'For You' API call failed with status:", response.statusCode, "Error:", response.error);
         forYouHasMore = false;
         toastStore.show(
           "Error",
@@ -68,32 +57,27 @@
         );
       }
     } catch (error) {
-      console.error("Error fetching For You threads:", error);
+      forYouHasMore = false;
       toastStore.show(
         "Error",
         "Failed to load 'For You' threads. Please try again.",
         "error",
       );
-      forYouHasMore = false; // Stop trying if there's an error
     } finally {
       forYouLoading = false;
       initialLoadForYou = false;
-      console.log("'For You' loading finished. Loading:", forYouLoading, "InitialLoad:", initialLoadForYou, "HasMore:", forYouHasMore);
     }
   }
 
-  // Function to load "Following" threads
   async function loadFollowingThreads() {
     if (!followingHasMore || followingLoading) return;
 
     followingLoading = true;
 
     try {
-      // TODO: Update API call if 'following' requires different endpoint/params
       const response = await contentService.getThreadDisplays({
         page: followingPage,
         limit: LIMIT,
-        // filter: 'following' // Remove placeholder filter
       });
 
       if (response.statusCode >= 200 && response.statusCode < 300) {
@@ -121,20 +105,18 @@
         "Failed to load 'Following' threads. Please try again.",
         "error",
       );
-      followingHasMore = false; // Stop trying if there's an error
+      followingHasMore = false; 
     } finally {
       followingLoading = false;
       initialLoadFollowing = false;
     }
   }
 
-  // Function to switch between "For You" and "Following" tabs
   function switchTab(tab: "for-you" | "following") {
     if (tab === activeTab) return;
 
     activeTab = tab;
 
-    // Load threads for the selected tab if it's the first time viewing it and no data exists
     if (tab === "following" && followingThreads.length === 0 && initialLoadFollowing) {
       loadFollowingThreads();
     }
@@ -169,10 +151,8 @@
     </button>
   </div>
 
-  <!-- Create New Thread Form -->
   <ThreadForm />
 
-  <!-- Thread Feed -->
   <div class="threads">
     {#if activeTab === "for-you"}
       <ThreadList
@@ -197,19 +177,17 @@
 </div>
 
 <style>
-  /* Home container styles */
   .home-container {
-    max-width: 600px; /* Standard width for main content column */
+    max-width: 600px; 
     width: 100%;
     margin: 0 auto;
-    background-color: var(--bg-color); /* Set background color */
+    background-color: var(--bg-color); 
     color: var(--text-color);
     border-left: 1px solid var(--border-color);
     border-right: 1px solid var(--border-color);
-    min-height: 100vh; /* Ensure it takes full height */
+    min-height: 100vh; 
   }
 
-  /* Tab styles */
   .tabs {
     display: flex;
     border-bottom: 1px solid var(--gray-color);
@@ -225,7 +203,7 @@
     padding: 16px 0;
     background: transparent;
     border: none;
-    color: var(--secondary-text-color); /* Dimmer color for inactive tabs */
+    color: var(--secondary-text-color);
     font-size: 15px;
     font-weight: 600;
     position: relative;
@@ -234,11 +212,11 @@
   }
 
   .tab-button:hover {
-    background-color: var(--hover-overlay-color); /* Subtle hover effect */
+    background-color: var(--hover-overlay-color);
   }
 
   .tab-button.active {
-    color: var(--text-color); /* Brighter color for active tab */
+    color: var(--text-color); 
     font-weight: 700;
   }
 
@@ -250,7 +228,7 @@
     transform: translateX(-50%);
     width: 56px;
     height: 4px;
-    background-color: var(--primary-accent-color); /* Use accent color */
+    background-color: var(--primary-accent-color); 
     border-radius: 9999px;
   }
 
