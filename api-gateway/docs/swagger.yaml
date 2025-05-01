@@ -90,31 +90,6 @@ definitions:
       name:
         type: string
     type: object
-  contentdto.CreateThreadRequest:
-    properties:
-      category_ids:
-        items:
-          type: string
-        type: array
-      community_id:
-        type: string
-      content:
-        maxLength: 1000
-        type: string
-      medias:
-        items:
-          $ref: '#/definitions/contentdto.MediaInputDTO'
-        type: array
-      poll:
-        $ref: '#/definitions/contentdto.PollInputDTO'
-      reply_permission:
-        type: string
-      scheduled_post_time:
-        type: string
-    required:
-    - content
-    - reply_permission
-    type: object
   contentdto.CreateThreadResponse:
     properties:
       thread_id:
@@ -140,42 +115,6 @@ definitions:
     properties:
       text:
         type: string
-    type: object
-  contentdto.MediaInputDTO:
-    properties:
-      media_type:
-        enum:
-        - Image
-        - GIF
-        - Video
-        type: string
-      media_url:
-        type: string
-    required:
-    - media_type
-    - media_url
-    type: object
-  contentdto.PollInputDTO:
-    properties:
-      duration_minutes:
-        type: integer
-      options:
-        items:
-          $ref: '#/definitions/contentdto.PollOptionInputDTO'
-        maxItems: 4
-        minItems: 2
-        type: array
-    required:
-    - duration_minutes
-    - options
-    type: object
-  contentdto.PollOptionInputDTO:
-    properties:
-      option_text:
-        maxLength: 255
-        type: string
-    required:
-    - option_text
     type: object
   contentdto.ThreadDisplay:
     properties:
@@ -373,16 +312,40 @@ paths:
   /content/create-thread:
     post:
       consumes:
-      - application/json
+      - multipart/form-data
       description: Creates a new thread with optional media, categories, and poll.
-        User ID is extracted from the auth token.
+        User ID is extracted from the auth token. Handles media uploads via multipart/form-data.
       parameters:
-      - description: Thread Creation Data
-        in: body
-        name: thread
+      - description: Thread content
+        in: formData
+        name: content
         required: true
-        schema:
-          $ref: '#/definitions/contentdto.CreateThreadRequest'
+        type: string
+      - description: Reply permission (Everyone, Following, Verified)
+        in: formData
+        name: reply_permission
+        required: true
+        type: string
+      - description: Media files (up to 4)
+        in: formData
+        name: medias
+        type: file
+      - description: 'Scheduled post time (ISO 8601 format: YYYY-MM-DDTHH:MM:SSZ)'
+        in: formData
+        name: scheduled_post_time
+        type: string
+      - description: Community ID (UUID)
+        in: formData
+        name: community_id
+        type: string
+      - description: JSON array of category IDs (e.g., [\
+        in: formData
+        name: category_ids
+        type: string
+      - description: JSON object for the poll (see PollInputDTO structure)
+        in: formData
+        name: poll
+        type: string
       produces:
       - application/json
       responses:

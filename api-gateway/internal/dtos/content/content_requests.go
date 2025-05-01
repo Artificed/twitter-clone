@@ -1,15 +1,26 @@
 package contentdto
 
-import "time"
+import (
+	"encoding/json"
+	"log"
+	"mime/multipart"
+	"net/http"
+	"time"
+
+	"github.com/gin-gonic/gin"
+)
 
 type GetThreadDisplaysRequest struct {
 	Page  int32 `form:"page" binding:"required"`
 	Limit int32 `form:"limit" binding:"required"`
 }
 
+// MediaInputDTO is now primarily for the JSON string part if needed,
+// but files will be handled separately.
 type MediaInputDTO struct {
-	MediaURL  string `json:"media_url" binding:"required,url"`
-	MediaType string `json:"media_type" binding:"required,oneof=Image GIF Video"`
+	// We might not need this if we just rely on the file headers,
+	// but keeping it for potential future use or if metadata is sent separately.
+	// MediaType string `json:"media_type"` // Example: Could be inferred or sent separately
 }
 
 type PollOptionInputDTO struct {
@@ -22,11 +33,52 @@ type PollInputDTO struct {
 }
 
 type CreateThreadRequest struct {
-	Content           string          `json:"content" binding:"required,max=1000"`
-	ReplyPermission   string          `json:"reply_permission" binding:"required"`
-	ScheduledPostTime *time.Time      `json:"scheduled_post_time,omitempty"`
-	CommunityID       *string         `json:"community_id,omitempty"`
-	Medias            []MediaInputDTO `json:"medias,omitempty"`
-	CategoryIDs       []string        `json:"category_ids,omitempty"`
-	Poll              *PollInputDTO   `json:"poll,omitempty"`
+	Content           string                  `form:"content" binding:"required,max=1000"`
+	ReplyPermission   string                  `form:"reply_permission" binding:"required"`
+	ScheduledPostTime *time.Time           
+	CommunityID       *string                 `form:"community_id"`
+	MediaFiles        []*multipart.FileHeader `form:"medias"`
+	CategoryIDs       []string              
+	Poll              *PollInputDTO           
+
+	ScheduledPostTimeString string `form:"scheduled_post_time"`
+	CategoryIDsString       string `form:"category_ids"`
+	PollString              string `form:"poll"`
+}
+
+func ParseCreateThreadRequest(c *gin.Context) (*CreateThreadRequest, error) {
+	var req CreateThreadRequest
+	if err := c.ShouldBind(&req); err != nil {
+		log.Printf("Initial bind error: %v", err)
+	}
+
+	form, err := c.MultipartForm()
+	if err == nil { 
+		req.MediaFiles = form.File["medias"] 
+	} else if err != http.ErrNotMultipart {
+		return nil, err
+	}
+
+	if req.ScheduledPostTimeString != "" {
+		parsedTime, err := time.Parse(time.RFC3339, req.ScheduledPostTimeString)
+		if err == nil {
+			req.ScheduledPostTime = &parsedTime
+		}
+	}
+
+	if req.CategoryIDsString != "" {
+		var catIDs []string
+		if err := json.Unmarshal([]byte(req.CategoryIDsString), &catIDs); err == nil {
+			req.CategoryIDs = catIDs
+		}
+	}
+
+	if req.PollString != "" {
+		var poll PollInputDTO
+		if err := json.Unmarshal([]byte(req.PollString), &poll); err == nil {
+			req.Poll = &poll
+		}
+	}
+
+	return &req, nil
 }

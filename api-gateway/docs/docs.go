@@ -135,9 +135,9 @@ const docTemplate = `{
         },
         "/content/create-thread": {
             "post": {
-                "description": "Creates a new thread with optional media, categories, and poll. User ID is extracted from the auth token.",
+                "description": "Creates a new thread with optional media, categories, and poll. User ID is extracted from the auth token. Handles media uploads via multipart/form-data.",
                 "consumes": [
-                    "application/json"
+                    "multipart/form-data"
                 ],
                 "produces": [
                     "application/json"
@@ -148,13 +148,48 @@ const docTemplate = `{
                 "summary": "Create a new thread",
                 "parameters": [
                     {
-                        "description": "Thread Creation Data",
-                        "name": "thread",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/contentdto.CreateThreadRequest"
-                        }
+                        "type": "string",
+                        "description": "Thread content",
+                        "name": "content",
+                        "in": "formData",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Reply permission (Everyone, Following, Verified)",
+                        "name": "reply_permission",
+                        "in": "formData",
+                        "required": true
+                    },
+                    {
+                        "type": "file",
+                        "description": "Media files (up to 4)",
+                        "name": "medias",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Scheduled post time (ISO 8601 format: YYYY-MM-DDTHH:MM:SSZ)",
+                        "name": "scheduled_post_time",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Community ID (UUID)",
+                        "name": "community_id",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "string",
+                        "description": "JSON array of category IDs (e.g., [\\",
+                        "name": "category_ids",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "string",
+                        "description": "JSON object for the poll (see PollInputDTO structure)",
+                        "name": "poll",
+                        "in": "formData"
                     }
                 ],
                 "responses": {
@@ -898,43 +933,6 @@ const docTemplate = `{
                 }
             }
         },
-        "contentdto.CreateThreadRequest": {
-            "type": "object",
-            "required": [
-                "content",
-                "reply_permission"
-            ],
-            "properties": {
-                "category_ids": {
-                    "type": "array",
-                    "items": {
-                        "type": "string"
-                    }
-                },
-                "community_id": {
-                    "type": "string"
-                },
-                "content": {
-                    "type": "string",
-                    "maxLength": 1000
-                },
-                "medias": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/definitions/contentdto.MediaInputDTO"
-                    }
-                },
-                "poll": {
-                    "$ref": "#/definitions/contentdto.PollInputDTO"
-                },
-                "reply_permission": {
-                    "type": "string"
-                },
-                "scheduled_post_time": {
-                    "type": "string"
-                }
-            }
-        },
         "contentdto.CreateThreadResponse": {
             "type": "object",
             "properties": {
@@ -973,58 +971,6 @@ const docTemplate = `{
             "properties": {
                 "text": {
                     "type": "string"
-                }
-            }
-        },
-        "contentdto.MediaInputDTO": {
-            "type": "object",
-            "required": [
-                "media_type",
-                "media_url"
-            ],
-            "properties": {
-                "media_type": {
-                    "type": "string",
-                    "enum": [
-                        "Image",
-                        "GIF",
-                        "Video"
-                    ]
-                },
-                "media_url": {
-                    "type": "string"
-                }
-            }
-        },
-        "contentdto.PollInputDTO": {
-            "type": "object",
-            "required": [
-                "duration_minutes",
-                "options"
-            ],
-            "properties": {
-                "duration_minutes": {
-                    "type": "integer"
-                },
-                "options": {
-                    "type": "array",
-                    "maxItems": 4,
-                    "minItems": 2,
-                    "items": {
-                        "$ref": "#/definitions/contentdto.PollOptionInputDTO"
-                    }
-                }
-            }
-        },
-        "contentdto.PollOptionInputDTO": {
-            "type": "object",
-            "required": [
-                "option_text"
-            ],
-            "properties": {
-                "option_text": {
-                    "type": "string",
-                    "maxLength": 255
                 }
             }
         },

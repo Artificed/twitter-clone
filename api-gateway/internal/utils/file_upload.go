@@ -8,6 +8,8 @@ import (
 	"log"
 	"mime/multipart"
 	"net/http"
+	"path/filepath"
+	"strings"
 
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/config"
 )
@@ -83,4 +85,19 @@ func UploadImageToSupabase(fileHeader *multipart.FileHeader, objectName string) 
 
 	log.Printf("Upload successful: %s", publicUrl)
 	return publicUrl, nil
+}
+
+func InferMediaType(filename string) string {
+	ext := strings.ToLower(filepath.Ext(filename))
+
+	switch ext {
+	case ".jpg", ".jpeg", ".png", ".webp", ".avif", ".bmp", ".tiff":
+		return "Image"
+	case ".gif":
+		return "GIF"
+	case ".mp4", ".webm", ".mov", ".avi", ".mkv", ".flv", ".wmv":
+		return "Video"
+	default:
+		return ""
+	}
 }

@@ -1,12 +1,15 @@
 package handlers
 
 import (
+	"fmt"
+	"log"
 	"net/http"
 	"strconv"
 	"time"
 
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/client/content"
 	contentdto "github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/dtos/content"
+	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/utils"
 	pb "github.com/Acad600-TPA/WEB-PL-242/proto/content"
 	"github.com/gin-gonic/gin"
 	"google.golang.org/protobuf/types/known/timestamppb"
@@ -138,20 +141,27 @@ func (h *ContentHandler) GetCategories(c *gin.Context) {
 
 // CreateThread godoc
 // @Summary Create a new thread
-// @Description Creates a new thread with optional media, categories, and poll. User ID is extracted from the auth token.
+// @Description Creates a new thread with optional media, categories, and poll. User ID is extracted from the auth token. Handles media uploads via multipart/form-data.
 // @Tags content
-// @Accept json
+// @Accept mpfd
 // @Produce json
-// @Param thread body contentdto.CreateThreadRequest true "Thread Creation Data"
+// @Param content formData string true "Thread content"
+// @Param reply_permission formData string true "Reply permission (Everyone, Following, Verified)"
+// @Param medias formData file false "Media files (up to 4)"
+// @Param scheduled_post_time formData string false "Scheduled post time (ISO 8601 format: YYYY-MM-DDTHH:MM:SSZ)"
+// @Param community_id formData string false "Community ID (UUID)"
+// @Param category_ids formData string false "JSON array of category IDs (e.g., [\"uuid1\", \"uuid2\"])"
+// @Param poll formData string false "JSON object for the poll (see PollInputDTO structure)"
 // @Success 201 {object} contentdto.CreateThreadResponse
 // @Failure 400 {object} map[string]string "error": "Invalid request body or parameters"
 // @Failure 401 {object} map[string]string "error": "Unauthorized"
 // @Failure 500 {object} map[string]string "error": "Internal server error"
 // @Router /content/create-thread [post]
 func (h *ContentHandler) CreateThread(c *gin.Context) {
-	var req contentdto.CreateThreadRequest
-	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request body: " + err.Error()})
+	// Use the custom parser for multipart form data
+	req, err := contentdto.ParseCreateThreadRequest(c)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request format: " + err.Error()})
 		return
 	}
 
@@ -166,26 +176,36 @@ func (h *ContentHandler) CreateThread(c *gin.Context) {
 		return
 	}
 
+	var uploadedMedia []*pb.ThreadMediaInput
+	if len(req.MediaFiles) > 0 {
+		uploadedMedia = make([]*pb.ThreadMediaInput, 0, len(req.MediaFiles))
+		for _, fileHeader := range req.MediaFiles {
+			mediaType := utils.InferMediaType(fileHeader.Filename)
+			destinationPath := fmt.Sprintf("threads/%s", fileHeader.Filename) 
+			fileURL, err := utils.UploadImageToSupabase(fileHeader, destinationPath)
+			if err != nil {
+				log.Printf("Error uploading file %s: %v", fileHeader.Filename, err)
+				continue
+			}
+
+			uploadedMedia = append(uploadedMedia, &pb.ThreadMediaInput{
+				MediaUrl:  fileURL,
+				MediaType: mediaType,
+			})
+		}
+	}
+
 	grpcReq := &pb.CreateThreadRequest{
 		UserId:          userIDStr,
 		Content:         req.Content,
 		ReplyPermission: req.ReplyPermission,
 		CategoryIds:     req.CategoryIDs,
 		CommunityId:     req.CommunityID,
+		Medias:          uploadedMedia,
 	}
 
-	if req.ScheduledPostTime != nil {
+	if req.ScheduledPostTime != nil { 
 		grpcReq.ScheduledPostTime = timestamppb.New(*req.ScheduledPostTime)
-	}
-
-	if len(req.Medias) > 0 {
-		grpcReq.Medias = make([]*pb.ThreadMediaInput, 0, len(req.Medias))
-		for _, m := range req.Medias {
-			grpcReq.Medias = append(grpcReq.Medias, &pb.ThreadMediaInput{
-				MediaUrl:  m.MediaURL,
-				MediaType: m.MediaType,
-			})
-		}
 	}
 
 	if req.Poll != nil {
@@ -205,6 +225,7 @@ func (h *ContentHandler) CreateThread(c *gin.Context) {
 
 	resp, err := h.contentClient.CreateThread(c.Request.Context(), grpcReq)
 	if err != nil {
+		log.Printf("gRPC CreateThread failed: %v", err)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to create thread: " + err.Error()})
 		return
 	}
