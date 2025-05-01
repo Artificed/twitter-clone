@@ -53,3 +53,7 @@ func (c *grpcClient) GetGoogleAuthURL(ctx context.Context, req *authdto.GoogleAu
 		URL: resp.Url,
 	}, nil
 }
+
+func (c *grpcClient) GetCurrentUser(ctx context.Context, req *pb.GetCurrentUserRequest) (*pb.GetCurrentUserResponse, error) {
+    return c.authServiceClient.GetCurrentUser(ctx, req)
+}

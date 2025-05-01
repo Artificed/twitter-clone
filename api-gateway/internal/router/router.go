@@ -44,10 +44,18 @@ func NewRouter(userHandler *handlers.UserHandler, authHandler *handlers.AuthHand
 		authRoutes.GET("/google/callback", authHandler.GoogleAuthCallback)
 	}
 
-	contentRoutes := router.Group("/content")
-	contentRoutes.Use(middleware.AuthRequiredMiddleware(authClient))
+	protected := router.Group("/") 
+	protected.Use(middleware.AuthRequiredMiddleware(authClient))
 	{
-		contentRoutes.GET("/threads", contentHandler.GetThreadDisplays)
+		contentRoutes := protected.Group("/content")
+		{
+			contentRoutes.GET("/threads", contentHandler.GetThreadDisplays)
+		}
+
+		userRoutes := protected.Group("/users")
+		{
+			userRoutes.GET("/me", userHandler.GetCurrentUserProfile) 
+		}
 	}
 
 	docs.SwaggerInfo.Title = "API Gateway"

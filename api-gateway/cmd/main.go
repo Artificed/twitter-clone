@@ -41,7 +41,6 @@ func main() {
 	log.Println("Connected to User Service.")
 
 	userGrpcClient := userclient.NewUserGRPCClient(userConn)
-	userHttpHandler := handlers.NewUserHandler(userGrpcClient)
 
 	log.Printf("Attempting to connect to Auth Service at %s", cfg.AuthServiceAddress)
 	authConn, err := grpc.NewClient(
@@ -56,6 +55,8 @@ func main() {
 
 	authGrpcClient := auth.NewAuthGRPCClient(authConn)
 	authHttpHandler := handlers.NewAuthHandler(authGrpcClient)
+
+	userHttpHandler := handlers.NewUserHandler(userGrpcClient, authGrpcClient)
 
 	log.Printf("Attempting to connect to Content Service at %s", cfg.ContentServiceAddress)
 	contentConn, err := grpc.NewClient(
@@ -75,7 +76,7 @@ func main() {
 		userHttpHandler,
 		authHttpHandler,
 		contentHttpHandler,
-		authGrpcClient, 
+		authGrpcClient,
 	)
 
 	serverAddr := fmt.Sprintf(":%s", cfg.GatewayHttpPort)

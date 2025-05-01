@@ -83,20 +83,6 @@
           </a>
         </li>
         <li class="nav-item">
-          <a href="/grok" class="nav-link">
-            <div class="nav-icon">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <g>
-                  <path
-                    d="M15 4.5A2.5 2.5 0 0 1 17.5 2h1A2.5 2.5 0 0 1 21 4.5v1a2.5 2.5 0 0 1-2.5 2.5h-1A2.5 2.5 0 0 1 15 5.5v-1zM3 4.5A2.5 2.5 0 0 1 5.5 2h5A2.5 2.5 0 0 1 13 4.5v1a2.5 2.5 0 0 1-2.5 2.5h-5A2.5 2.5 0 0 1 3 5.5v-1zM15 11.5a2.5 2.5 0 0 1 2.5-2.5h1a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-2.5 2.5h-1a2.5 2.5 0 0 1-2.5-2.5v-5zM3 11.5A2.5 2.5 0 0 1 5.5 9h5a2.5 2.5 0 0 1 2.5 2.5v5A2.5 2.5 0 0 1 10.5 19h-5A2.5 2.5 0 0 1 3 16.5v-5z"
-                  ></path>
-                </g>
-              </svg>
-            </div>
-            <span>Grok</span>
-          </a>
-        </li>
-        <li class="nav-item">
           <a href="/bookmarks" class="nav-link">
             <div class="nav-icon">
               <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -163,7 +149,7 @@
                 </g>
               </svg>
             </div>
-            <span>More</span>
+            <span>Settings</span>
           </a>
         </li>
       </ul>

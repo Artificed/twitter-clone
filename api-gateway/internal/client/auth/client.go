@@ -14,4 +14,5 @@ type Client interface {
 	GoogleAuth(ctx context.Context, req *pb.GoogleAuthRequest) (*pb.GoogleAuthResponse, error)
 	GetGoogleAuthURL(ctx context.Context, req *authdto.GoogleAuthURLRequest) (*authdto.GoogleAuthURLResponse, error)
 	VerifyToken(ctx context.Context, req *pb.VerifyTokenRequest) (*pb.VerifyTokenResponse, error) 
+	GetCurrentUser(ctx context.Context, req *pb.GetCurrentUserRequest) (*pb.GetCurrentUserResponse, error)
 }

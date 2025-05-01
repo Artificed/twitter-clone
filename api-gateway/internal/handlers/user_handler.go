@@ -2,13 +2,16 @@ package handlers
 
 import (
 	"errors"
+	"fmt"
 	"net/http"
 
-	_ "github.com/Acad600-TPA/WEB-PL-242/api-gateway/docs"
+	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/client/auth" // Import auth client
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/client/user"
+	authdto "github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/dtos/auth"
 	userdto "github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/dtos/user"
-	utils "github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/utils"
-	pb "github.com/Acad600-TPA/WEB-PL-242/proto/user"
+	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/utils"
+	authpb "github.com/Acad600-TPA/WEB-PL-242/proto/auth" // Import auth proto
+	userpb "github.com/Acad600-TPA/WEB-PL-242/proto/user"
 	"github.com/gin-gonic/gin"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -17,11 +20,13 @@ import (
 
 type UserHandler struct {
 	userClient user.Client
+	authClient auth.Client // Add auth client
 }
 
-func NewUserHandler(userClient user.Client) *UserHandler {
+func NewUserHandler(userClient user.Client, authClient auth.Client) *UserHandler {
 	return &UserHandler{
 		userClient: userClient,
+		authClient: authClient, // Store auth client
 	}
 }
 
@@ -46,7 +51,7 @@ func (h *UserHandler) FindUserByUsername(c *gin.Context) {
 		return
 	}
 
-	grpcRequest := &pb.FindUserByUsernameRequest{
+	grpcRequest := &userpb.FindUserByUsernameRequest{
 		Username: username,
 	}
 
@@ -100,7 +105,7 @@ func (h *UserHandler) FindUserById(c *gin.Context) {
 		return
 	}
 
-	grpcRequest := &pb.FindUserByIdRequest{
+	grpcRequest := &userpb.FindUserByIdRequest{
 		Id: id,
 	}
 
@@ -153,7 +158,7 @@ func (h *UserHandler) FindUserById(c *gin.Context) {
 // @Success 201 {object} userdto.RegisterUserResponse
 // @Failure 400 {object} map[string]string "Validation error or gRPC InvalidArgument message"
 // @Failure 500 {object} map[string]string "Internal server error"
-// @Failure 503 {object} map[string]string "User service unavailable"
+// @Failure 503 {object} map[string]string "error": "User service unavailable"
 // @Router /register [post]
 func (h *UserHandler) RegisterUser(c *gin.Context) {
 	req, err := userdto.ParseRegisterUserRequest(c)
@@ -181,15 +186,15 @@ func (h *UserHandler) RegisterUser(c *gin.Context) {
 		return
 	}
 
-	var securityQuestions []*pb.SecurityQuestionData
+	var securityQuestions []*userpb.SecurityQuestionData
 	for _, q := range req.SecurityQuestionData {
-		securityQuestions = append(securityQuestions, &pb.SecurityQuestionData{
+		securityQuestions = append(securityQuestions, &userpb.SecurityQuestionData{
 			Question: q.Question,
 			Answer:   q.Answer,
 		})
 	}
 
-	grpcReq := &pb.RegisterUserRequest{
+	grpcReq := &userpb.RegisterUserRequest{
 		Name:                   req.Name,
 		Username:               req.Username,
 		Email:                  req.Email,
@@ -251,4 +256,68 @@ func (h *UserHandler) RegisterUser(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusCreated, userModel)
+}
+
+// GetCurrentUserProfile godoc
+// @Summary Get Current User Profile
+// @Description Retrieves the profile information for the currently authenticated user.
+// @Tags users
+// @Produce json
+// @Security BearerAuth
+// @Success 200 {object} userdto.UserProfileResponse
+// @Failure 401 {object} map[string]string "error": "Unauthorized"
+// @Failure 500 {object} map[string]string "error": "Internal server error"
+// @Failure 503 {object} map[string]string "error": "Auth service unavailable"
+// @Router /users/me [get]
+func (h *UserHandler) GetCurrentUserProfile(c *gin.Context) {
+	// Tokens are expected to be in headers, handled by middleware
+	authToken := c.GetHeader("Authorization")
+	refreshToken := c.GetHeader("X-Refresh-Token")
+
+	// Remove "Bearer " prefix if present
+	if len(authToken) > 7 && authToken[:7] == "Bearer " {
+		authToken = authToken[7:]
+	} else {
+		// Middleware should have caught missing/invalid header, but double-check
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid Authorization header"})
+		return
+	}
+
+	grpcReq := &authpb.GetCurrentUserRequest{
+		AuthToken:    authToken,
+		RefreshToken: refreshToken,
+	}
+
+	resp, err := h.authClient.GetCurrentUser(c.Request.Context(), grpcReq)
+	if err != nil {
+		st, ok := status.FromError(err)
+		if ok {
+			switch st.Code() {
+			case codes.Unauthenticated:
+				c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized: " + st.Message()})
+			case codes.Unavailable:
+				c.JSON(http.StatusServiceUnavailable, gin.H{"error": "Auth service unavailable"})
+			default:
+				fmt.Printf("GetCurrentUserProfile failed with unexpected gRPC error: %v\n", err)
+				c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+			}
+		} else {
+			fmt.Printf("GetCurrentUserProfile failed: %v\n", err)
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+		}
+		return
+	}
+
+	// Map response to DTO
+	userProfile := authdto.UserProfileResponse{
+		Name:            resp.Name,
+		Username:        resp.Username,
+		ProfileImageUrl: resp.ProfileImageUrl,
+	}
+
+	// Note: New tokens, if generated during the GetCurrentUser call (via VerifyToken),
+	// should have been set as headers by the AuthRequiredMiddleware already.
+	// This handler just returns the profile data.
+
+	c.JSON(http.StatusOK, userProfile)
 }

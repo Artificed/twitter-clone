@@ -104,32 +104,66 @@ func RefreshToken(refreshToken string) (*string, *string, error) {
 }
 
 func VerifyToken(authToken string, refreshToken string) (valid bool, userId string, isAdmin bool, newAuthToken string, newRefreshToken string, err error) {
-    uid, admin, parseErr := utils.ParseJwtToken(authToken)
+	uid, admin, parseErr := utils.ParseJwtToken(authToken)
 
-    if parseErr == nil {
-        return true, uid, admin, "", "", nil
-    }
+	if parseErr == nil {
+		return true, uid, admin, "", "", nil
+	}
 
-    log.Printf("Auth token invalid/expired: %v. Attempting refresh.", parseErr)
-    if refreshToken == "" {
-        log.Println("No refresh token provided.")
-        return false, "", false, "", "", fmt.Errorf("auth token invalid and no refresh token provided: %w", parseErr)
-    }
+	log.Printf("Auth token invalid/expired: %v. Attempting refresh.", parseErr)
+	if refreshToken == "" {
+		log.Println("No refresh token provided.")
+		return false, "", false, "", "", fmt.Errorf("auth token invalid and no refresh token provided: %w", parseErr)
+	}
 
-    newAT, newRT, refreshErr := RefreshToken(refreshToken)
-    if refreshErr != nil {
-        log.Printf("Refresh token failed: %v", refreshErr)
-        return false, "", false, "", "", fmt.Errorf("auth token invalid (%v) and refresh failed: %w", parseErr, refreshErr)
-    }
+	newAT, newRT, refreshErr := RefreshToken(refreshToken)
+	if refreshErr != nil {
+		log.Printf("Refresh token failed: %v", refreshErr)
+		return false, "", false, "", "", fmt.Errorf("auth token invalid (%v) and refresh failed: %w", parseErr, refreshErr)
+	}
 
-    newUid, newAdmin, finalParseErr := utils.ParseJwtToken(*newAT)
-    if finalParseErr != nil {
-        log.Printf("[ERROR] Failed to parse newly created access token: %v", finalParseErr)
-        return false, "", false, "", "", fmt.Errorf("failed to parse newly generated token: %w", finalParseErr)
-    }
+	newUid, newAdmin, finalParseErr := utils.ParseJwtToken(*newAT)
+	if finalParseErr != nil {
+		log.Printf("[ERROR] Failed to parse newly created access token: %v", finalParseErr)
+		return false, "", false, "", "", fmt.Errorf("failed to parse newly generated token: %w", finalParseErr)
+	}
 
-    log.Printf("Token refreshed successfully for user %s", newUid)
-    return true, newUid, newAdmin, *newAT, *newRT, nil
+	log.Printf("Token refreshed successfully for user %s", newUid)
+	return true, newUid, newAdmin, *newAT, *newRT, nil
+}
+
+
+func GetCurrentUser(authToken string, refreshToken string) (*string, *string, *string, error) {
+	valid, userId, _, _, _, err := VerifyToken(authToken, refreshToken)
+	if err != nil {
+		return nil, nil, nil, fmt.Errorf("authentication failed: %w", err)
+	}
+	if !valid {
+		return nil, nil, nil, errors.New("authentication failed: token invalid")
+	}
+
+	userClient, conn, err := client.NewUserServiceClient()
+	if err != nil {
+		return nil, nil, nil, fmt.Errorf("failed to connect to user service: %w", err)
+	}
+	defer conn.Close()
+
+	req := &userpb.FindUserByIdRequest{Id: userId}
+	res, err := userClient.FindUserById(context.Background(), req)
+	if err != nil {
+		st, ok := status.FromError(err)
+		if ok && st.Code() == codes.NotFound {
+			return nil, nil, nil, fmt.Errorf("user not found for id %s: %w", userId, err)
+		}
+		return nil, nil, nil, fmt.Errorf("error finding user by id: %w", err)
+	}
+
+	user := res.GetUser()
+	if user == nil {
+		return nil, nil, nil, fmt.Errorf("user data not found for id %s", userId)
+	}
+
+	return &user.Name, &user.Username, &user.ProfileImageUrl, nil
 }
 
 func GetOtp(email, recaptchaToken string) (bool, error) {

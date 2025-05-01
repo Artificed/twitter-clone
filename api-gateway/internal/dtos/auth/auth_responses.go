@@ -13,3 +13,9 @@ type RefreshTokenResponse struct {
 type GetOtpResponse struct {
 	Success bool `json:"success"`
 }
+
+type UserProfileResponse struct {
+    Name            string `json:"name"`
+    Username        string `json:"username"`
+    ProfileImageUrl string `json:"profile_image_url"`
+}

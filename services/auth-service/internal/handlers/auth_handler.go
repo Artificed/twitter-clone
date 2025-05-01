@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"context"
+	"fmt"
 
 	pb "github.com/Acad600-TPA/WEB-PL-242/proto/auth"
 	"github.com/Acad600-TPA/WEB-PL-242/services/auth-service/internal/services"
@@ -101,4 +102,21 @@ func (h *loginHandler) VerifyToken(ctx context.Context, req *pb.VerifyTokenReque
 		NewAuthToken:    newAuthToken,
 		NewRefreshToken: newRefreshToken,
 	}, nil
+}
+
+func (h *loginHandler) GetCurrentUser(ctx context.Context, req *pb.GetCurrentUserRequest) (*pb.GetCurrentUserResponse, error) {
+	name, username, profileImageURL, err := services.GetCurrentUser(req.AuthToken, req.RefreshToken)
+
+	if err != nil {
+		fmt.Printf("[ERROR] GetCurrentUser failed: %v\n", err)
+		return nil, status.Errorf(codes.Unauthenticated, "Failed to get current user: %v", err)
+	}
+
+	response := &pb.GetCurrentUserResponse{
+		Name:            *name,
+		Username:        *username,
+		ProfileImageUrl: *profileImageURL,
+	}
+
+	return response, nil
 }

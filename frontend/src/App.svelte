@@ -11,7 +11,6 @@
 </script>
 
 <Router {url}>
-  <ThemeToggle />
   <Route path="/">
     <Landing />
   </Route>

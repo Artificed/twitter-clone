@@ -61,6 +61,17 @@ message VerifyTokenResponse {
   string new_refresh_token = 5;
 }
 
+message GetCurrentUserRequest {
+  string auth_token = 1;
+  string refresh_token = 2;
+}
+
+message GetCurrentUserResponse {
+  string name = 1;
+  string username = 2;
+  string profile_image_url = 3;
+}
+
 service AuthService {
   rpc LoginUser(LoginUserRequest) returns (LoginUserResponse);
   rpc RefreshToken(RefreshTokenRequest) returns (RefreshTokenResponse);
@@ -69,6 +80,7 @@ service AuthService {
   rpc GoogleAuth(GoogleAuthRequest) returns (GoogleAuthResponse);
   rpc GetGoogleAuthURL(GetGoogleAuthURLRequest) returns (GetGoogleAuthURLResponse);
   rpc VerifyToken(VerifyTokenRequest) returns (VerifyTokenResponse);
+  rpc GetCurrentUser(GetCurrentUserRequest) returns (GetCurrentUserResponse);
 }
 
 message GetOtpRequest {
