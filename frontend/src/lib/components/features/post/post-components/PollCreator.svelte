@@ -58,7 +58,7 @@
   </div>
 
   <div class="poll-options">
-    {#each options as option, index (option)}
+    {#each options as option, index (index)}
       <div class="poll-option">
         <input
           type="text"
@@ -212,4 +212,3 @@
     border-radius: var(--rounded-border-radius);
   }
 </style>
-
