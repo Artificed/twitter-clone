@@ -48,6 +48,19 @@ message GetGoogleAuthURLResponse {
   string url = 1;
 }
 
+message VerifyTokenRequest {
+  string auth_token = 1;
+  string refresh_token = 2;
+}
+
+message VerifyTokenResponse {
+  bool valid = 1;
+  string user_id = 2;
+  bool is_admin = 3;
+  string new_auth_token = 4;
+  string new_refresh_token = 5;
+}
+
 service AuthService {
   rpc LoginUser(LoginUserRequest) returns (LoginUserResponse);
   rpc RefreshToken(RefreshTokenRequest) returns (RefreshTokenResponse);
@@ -55,6 +68,7 @@ service AuthService {
   rpc VerifyOtp(VerifyOtpRequest) returns (VerifyOtpResponse);
   rpc GoogleAuth(GoogleAuthRequest) returns (GoogleAuthResponse);
   rpc GetGoogleAuthURL(GetGoogleAuthURLRequest) returns (GetGoogleAuthURLResponse);
+  rpc VerifyToken(VerifyTokenRequest) returns (VerifyTokenResponse);
 }
 
 message GetOtpRequest {

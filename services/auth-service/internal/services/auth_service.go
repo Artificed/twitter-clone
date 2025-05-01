@@ -103,6 +103,35 @@ func RefreshToken(refreshToken string) (*string, *string, error) {
 	return newAccessToken, newRefreshToken, nil
 }
 
+func VerifyToken(authToken string, refreshToken string) (valid bool, userId string, isAdmin bool, newAuthToken string, newRefreshToken string, err error) {
+    uid, admin, parseErr := utils.ParseJwtToken(authToken)
+
+    if parseErr == nil {
+        return true, uid, admin, "", "", nil
+    }
+
+    log.Printf("Auth token invalid/expired: %v. Attempting refresh.", parseErr)
+    if refreshToken == "" {
+        log.Println("No refresh token provided.")
+        return false, "", false, "", "", fmt.Errorf("auth token invalid and no refresh token provided: %w", parseErr)
+    }
+
+    newAT, newRT, refreshErr := RefreshToken(refreshToken)
+    if refreshErr != nil {
+        log.Printf("Refresh token failed: %v", refreshErr)
+        return false, "", false, "", "", fmt.Errorf("auth token invalid (%v) and refresh failed: %w", parseErr, refreshErr)
+    }
+
+    newUid, newAdmin, finalParseErr := utils.ParseJwtToken(*newAT)
+    if finalParseErr != nil {
+        log.Printf("[ERROR] Failed to parse newly created access token: %v", finalParseErr)
+        return false, "", false, "", "", fmt.Errorf("failed to parse newly generated token: %w", finalParseErr)
+    }
+
+    log.Printf("Token refreshed successfully for user %s", newUid)
+    return true, newUid, newAdmin, *newAT, *newRT, nil
+}
+
 func GetOtp(email, recaptchaToken string) (bool, error) {
 	cfg := config.GetInstance()
 	recaptchaSecret := cfg.RecaptchaSecretKey

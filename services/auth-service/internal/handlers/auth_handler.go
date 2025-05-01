@@ -87,3 +87,18 @@ func (h *loginHandler) GetGoogleAuthURL(ctx context.Context, req *pb.GetGoogleAu
 		Url: authURL,
 	}, nil
 }
+
+func (h *loginHandler) VerifyToken(ctx context.Context, req *pb.VerifyTokenRequest) (*pb.VerifyTokenResponse, error) {
+	valid, userId, isAdmin, newAuthToken, newRefreshToken, err := services.VerifyToken(req.AuthToken, req.RefreshToken)
+	if err != nil {
+		return nil, status.Errorf(codes.Unauthenticated, "token verification failed: %v", err)
+	}
+
+	return &pb.VerifyTokenResponse{
+		Valid:           valid,
+		UserId:          userId,
+		IsAdmin:         isAdmin,
+		NewAuthToken:    newAuthToken,
+		NewRefreshToken: newRefreshToken,
+	}, nil
+}
