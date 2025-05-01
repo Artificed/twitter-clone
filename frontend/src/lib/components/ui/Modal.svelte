@@ -52,7 +52,6 @@
     min-width: 300px;
     max-width: 80%;
     max-height: 80%;
-    overflow-y: auto;
   }
 </style>
 

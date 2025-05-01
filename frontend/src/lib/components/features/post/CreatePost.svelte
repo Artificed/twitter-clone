@@ -8,6 +8,7 @@
   import CategorySelector from "$lib/components/features/post/post-components/CategorySelector.svelte";
   import ReplyOptions from "$lib/components/features/post/post-components/ReplyOptions.svelte";
   import PostActions from "$lib/components/features/post/post-components/PostActions.svelte";
+  import type { CategoryDTO } from '$lib/api/dtos/content/response/thread-display.d'; 
 
   const { show = false, onClose = () => {} } = $props();
 
@@ -17,7 +18,7 @@
   let selectedFiles = $state<File[]>([]);
   let filePreviewUrls = $state<string[]>([]);
   let replyOption = $state("everyone"); // 'everyone', 'following', 'verified'
-  let selectedCategories = $state<string[]>([]);
+  let selectedCategories = $state<CategoryDTO[]>([]);
   let scheduledDateTime = $state<string | null>(null);
   let isScheduled = $state(false);
   let postTarget = $state("personal"); // 'personal' or 'community'
@@ -34,6 +35,8 @@
   const MAX_CHARS = 280;
   let remainingChars = $derived(MAX_CHARS - postContent.length);
   let circlePercent = $derived((postContent.length / MAX_CHARS) * 100);
+
+  let availableCategories = $state<CategoryDTO[]>([]);
 
   $effect(() => {
     if (show) {
@@ -64,12 +67,18 @@
     }
   }
 
-  function toggleCategory(category: string) {
-    if (selectedCategories.includes(category)) {
-      selectedCategories = selectedCategories.filter((c) => c !== category);
+  function handleCategoryToggle(categoryId: string) {
+    const categoryIndex = selectedCategories.findIndex(c => c.id === categoryId);
+
+    if (categoryIndex > -1) {
+      selectedCategories = selectedCategories.filter(c => c.id !== categoryId);
     } else {
       if (selectedCategories.length < 3) {
-        selectedCategories = [...selectedCategories, category];
+        const categoryToAdd = availableCategories.find(c => c.id === categoryId);
+        if (categoryToAdd) {
+          selectedCategories = [...selectedCategories, categoryToAdd];
+        } else {
+        }
       } else {
         toastStore.show(
           "Limit reached",
@@ -112,7 +121,7 @@
       content: postContent,
       files: selectedFiles,
       replyOption,
-      categories: selectedCategories,
+      categories: selectedCategories.map(c => c.id),
       scheduledDateTime: isScheduled ? scheduledDateTime : null,
       postTarget,
       communityId: postTarget === "community" ? selectedCommunity : null,
@@ -141,7 +150,7 @@
     filePreviewUrls.forEach((url) => URL.revokeObjectURL(url));
     filePreviewUrls = [];
     replyOption = "everyone";
-    selectedCategories = [];
+    selectedCategories = []; 
     scheduledDateTime = null;
     isScheduled = false;
     postTarget = "personal";
@@ -181,6 +190,10 @@
       now.setMinutes(now.getMinutes() + 30);
       scheduledDateTime = now.toISOString().slice(0, 16);
     }
+  }
+
+  function handleAvailableCategoriesUpdate(event: CustomEvent<{ categories: CategoryDTO[] }>) {
+     availableCategories = event.detail.categories;
   }
 </script>
 
@@ -262,12 +275,11 @@
 
         {#if selectedCategories.length > 0}
           <div class="selected-categories">
-            {#each selectedCategories as category, index (category)}
-              <span id={index.toString()} class="category-tag">
-                {category}
-                <button type="button" onclick={() => toggleCategory(category)}
-                  >×</button
-                >
+            {#each selectedCategories as category (category.id)} 
+              <span id={category.id} class="category-tag"> 
+                {category.name}
+                <button type="button" onclick={() => handleCategoryToggle(category.id)}
+                  >×</button>
               </span>
             {/each}
           </div>
@@ -323,8 +335,9 @@
         </button>
 
         <CategorySelector
-          {selectedCategories}
-          on:categoryToggle={(e) => toggleCategory(e.detail.category)}
+          selectedCategories={selectedCategories.map(c => c.id)}
+          on:categoryToggle={(event) => handleCategoryToggle(event.detail.categoryId)}
+          on:availableCategoriesUpdate={handleAvailableCategoriesUpdate}
         />
 
         <button

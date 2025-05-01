@@ -9,22 +9,27 @@
   let isLoading = $state(true);
   let error = $state<string | null>(null);
 
+  const dispatch = createEventDispatcher<{
+    categoryToggle: { categoryId: string };
+    availableCategoriesUpdate: { categories: CategoryDTO[] };
+  }>();
+
   onMount(async () => {
     isLoading = true;
     error = null;
     const response = await contentService.getCategories();
     if (response.statusCode === 200 && response.payload) {
       availableCategories = response.payload.categories;
+      dispatch('availableCategoriesUpdate', { categories: availableCategories });
     } else {
       console.error("Failed to fetch categories:", response.error);
       error = "Failed to load categories.";
+      dispatch('availableCategoriesUpdate', { categories: [] }); 
     }
     isLoading = false;
   });
 
   let showDropdown = $state(false);
-
-  const dispatch = createEventDispatcher();
 
   function toggleCategory(categoryId: string) {
     dispatch('categoryToggle', { categoryId }); 
@@ -118,17 +123,17 @@
 
   .dropdown-content {
     position: absolute;
-    bottom: 100%;
+    top: 100%; 
     left: 50%;
     transform: translateX(-50%);
-    margin-bottom: 10px;
+    margin-top: 5px; 
+    min-width: 160px; 
     background-color: var(--bg-color);
-    min-width: 200px;
-    box-shadow: 0px 8px 16px 0px rgba(0, 0, 0, 0.2);
+    box-shadow: 0px 4px 12px 0px rgba(0, 0, 0, 0.15); 
     border-radius: var(--rounded-border-radius);
-    z-index: 10;
+    z-index: 1000;
     border: 1px solid var(--light-gray-color);
-    max-height: 300px;
+    max-height: 250px;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
@@ -138,14 +143,14 @@
     background: none;
     border: none;
     font-family: inherit;
-    font-size: inherit;
+    font-size: 14px; 
     color: inherit;
     text-align: left;
     width: 100%;
-    padding: 12px 16px;
+    padding: 8px 12px; 
     cursor: pointer;
     position: relative;
-    padding-left: 40px;
+    padding-left: 35px; 
   }
 
   .category-option:hover {
@@ -164,11 +169,11 @@
 
   .category-check {
     position: absolute;
-    left: 12px;
+    left: 10px; 
     top: 50%;
     transform: translateY(-50%);
-    width: 18px;
-    height: 18px;
+    width: 16px; 
+    height: 16px;
     fill: var(--text-color);
   }
 
