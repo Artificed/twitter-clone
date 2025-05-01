@@ -192,7 +192,7 @@
   }
 
   .premium-container, .whats-happening, .who-to-follow {
-    background-color: var(--light-gray-color);
+    border: 1px solid var(--input-border-color);
     border-radius: 16px;
     padding: 1rem;
     margin-bottom: 1rem;

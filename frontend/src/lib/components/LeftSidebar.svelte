@@ -1,15 +1,13 @@
 <script>
-  // Import any required user data or auth state here
   let user = {
     name: 'lilknee',
     username: '@lilknee3',
-    avatar: '/path/to/avatar.jpg' // Update with actual avatar path
+    avatar: 'https://picsum.photos/400'
   };
 </script>
 
 <aside class="left-sidebar">
   <div class="sidebar-content">
-    <!-- Twitter logo at top -->
     <div class="logo">
       <div class="logo-container">
         <svg viewBox="0 0 24 24" aria-hidden="true" class="twitter-logo">
