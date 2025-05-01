@@ -23,7 +23,7 @@
     </div>
 
     {#if thread.medias && thread.medias.length > 0}
-      <div class="thread-media">
+      <div class="thread-media" class:grid={thread.medias.length > 1}>
         {#each thread.medias as media, index (media)}
           {#if index < 4}
             {#if media.media_type.startsWith("Image") || media.media_type.startsWith("GIF")}
@@ -172,7 +172,11 @@
     border-radius: 16px;
     overflow: hidden;
     border: 1px solid var(--border-color);
+  }
+
+  .thread-media.grid {
     display: grid;
+    grid-template-columns: repeat(2, 1fr);
     gap: 2px;
   }
 
@@ -182,6 +186,11 @@
     height: 100%;
     object-fit: cover;
     min-height: 0;
+    aspect-ratio: 16 / 9;
+  }
+
+  .thread-media:not(.grid) .thread-media-item {
+    aspect-ratio: auto;
   }
 
   .thread-actions {
