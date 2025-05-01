@@ -103,3 +103,34 @@ func (h *ContentHandler) GetThreadDisplays(c *gin.Context) {
 		HasMoreData: resp.HasMoreData,
 	})
 }
+
+// GetCategories godoc
+// @Summary Get all thread categories
+// @Description Get a list of all available thread categories
+// @Tags content
+// @Accept json
+// @Produce json
+// @Success 200 {object} contentdto.GetCategoriesResponse
+// @Failure 500 {object} map[string]string "error": "Internal server error"
+// @Router /content/categories [get]
+func (h *ContentHandler) GetCategories(c *gin.Context) {
+	grpcReq := &pb.GetCategoriesRequest{} 
+
+	resp, err := h.contentClient.GetCategories(c.Request.Context(), grpcReq)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch categories: " + err.Error()})
+		return
+	}
+
+	var categories []contentdto.CategoryDTO
+	for _, cat := range resp.Categories {
+		categories = append(categories, contentdto.CategoryDTO{
+			ID:   cat.Id,
+			Name: cat.Name,
+		})
+	}
+
+	c.JSON(http.StatusOK, contentdto.GetCategoriesResponse{
+		Categories: categories,
+	})
+}

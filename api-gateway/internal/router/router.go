@@ -50,6 +50,7 @@ func NewRouter(userHandler *handlers.UserHandler, authHandler *handlers.AuthHand
 		contentRoutes := protected.Group("/content")
 		{
 			contentRoutes.GET("/threads", contentHandler.GetThreadDisplays)
+			contentRoutes.GET("/categories", contentHandler.GetCategories)
 		}
 
 		userRoutes := protected.Group("/users")

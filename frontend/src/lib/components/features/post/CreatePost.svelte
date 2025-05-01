@@ -124,6 +124,8 @@
         : null,
     };
 
+    console.log(post);
+
     toastStore.show(
       "Success!",
       "Your post has been created." + post.content,
@@ -628,4 +630,3 @@
     color: var(--secondary-color);
   }
 </style>
-

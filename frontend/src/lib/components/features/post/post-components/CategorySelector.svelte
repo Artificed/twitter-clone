@@ -1,23 +1,37 @@
 <script lang="ts">
-  import { createEventDispatcher } from 'svelte';
+  import contentService from '$lib/api/services/content-service';
+  import { createEventDispatcher, onMount } from 'svelte';
+  import type { CategoryDTO } from '$lib/api/dtos/content/response/thread-display.d'; 
 
-  const { selectedCategories = [] } = $props();
+  const { selectedCategories = [] }: { selectedCategories: string[] } = $props();
 
-  const availableCategories = [
-    'Technology', 'Sports', 'Entertainment', 'Politics', 'Science',
-    'Health', 'Education', 'Business', 'Art', 'Food'
-  ];
+  let availableCategories = $state<CategoryDTO[]>([]); 
+  let isLoading = $state(true);
+  let error = $state<string | null>(null);
+
+  onMount(async () => {
+    isLoading = true;
+    error = null;
+    const response = await contentService.getCategories();
+    if (response.statusCode === 200 && response.payload) {
+      availableCategories = response.payload.categories;
+    } else {
+      console.error("Failed to fetch categories:", response.error);
+      error = "Failed to load categories.";
+    }
+    isLoading = false;
+  });
 
   let showDropdown = $state(false);
 
   const dispatch = createEventDispatcher();
 
-  function toggleDropdown() {
-    showDropdown = !showDropdown;
+  function toggleCategory(categoryId: string) {
+    dispatch('categoryToggle', { categoryId }); 
   }
 
-  function toggleCategory(category: string) {
-    dispatch('categoryToggle', { category });
+  function toggleDropdown() {
+    showDropdown = !showDropdown;
   }
 
   function handleClickOutside(event: MouseEvent) {
@@ -41,25 +55,33 @@
 
   {#if showDropdown}
     <div class="dropdown-content">
-      {#each availableCategories as category}
-        <button
-          type="button"
-          class="category-option"
-          class:selected={selectedCategories.includes(category)}
-          onclick={() => toggleCategory(category)}
-          role="option" 
-          aria-selected={selectedCategories.includes(category)}
-        >
-          {#if selectedCategories.includes(category)}
-            <svg viewBox="0 0 24 24" aria-hidden="true" class="category-check">
-              <g>
-                <path d="M9 20c-.264 0-.52-.104-.707-.293l-4.785-4.785c-.39-.39-.39-1.023 0-1.414s1.023-.39 1.414 0l3.946 3.945L18.075 4.41c.32-.45.94-.558 1.395-.24.45.318.56.942.24 1.394L9.817 19.577c-.17.24-.438.395-.732.42-.028.002-.057.003-.085.003z"></path>
-              </g>
-            </svg>
-          {/if}
-          {category}
-        </button>
-      {/each}
+      {#if isLoading}
+        <span class="loading-message">Loading categories...</span>
+      {:else if error}
+        <span class="error-message">{error}</span>
+      {:else if availableCategories.length === 0}
+        <span class="empty-message">No categories available.</span>
+      {:else}
+        {#each availableCategories as category (category.id)} 
+          <button
+            type="button"
+            class="category-option"
+            class:selected={selectedCategories.includes(category.id)}
+            onclick={() => toggleCategory(category.id)} 
+            role="option"
+            aria-selected={selectedCategories.includes(category.id)}
+          >
+            {#if selectedCategories.includes(category.id)}
+              <svg viewBox="0 0 24 24" aria-hidden="true" class="category-check">
+                <g>
+                  <path d="M9 20c-.264 0-.52-.104-.707-.293l-4.785-4.785c-.39-.39-.39-1.023 0-1.414s1.023-.39 1.414 0l3.946 3.945L18.075 4.41c.32-.45.94-.558 1.395-.24.45.318.56.942.24 1.394L9.817 19.577c-.17.24-.438.395-.732.42-.028.002-.057.003-.085.003z"></path>
+                </g>
+              </svg>
+            {/if}
+            {category.name}
+          </button>
+        {/each}
+      {/if}
     </div>
   {/if}
 </div>
@@ -148,5 +170,13 @@
     width: 18px;
     height: 18px;
     fill: var(--text-color);
+  }
+
+  .loading-message,
+  .error-message,
+  .empty-message {
+    padding: 12px 16px;
+    color: var(--text-muted-color);
+    font-style: italic;
   }
 </style>

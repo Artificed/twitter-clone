@@ -26,3 +26,12 @@ func (c *grpcClient) GetThreadDisplays(ctx context.Context, req *pb.GetThreadDis
 	}
 	return res, nil
 }
+
+func (c *grpcClient) GetCategories(ctx context.Context, req *pb.GetCategoriesRequest) (*pb.GetCategoriesResponse, error) {
+	res, err := c.contentServiceClient.GetCategories(ctx, req)
+	if err != nil {
+		fmt.Printf("gRPC Client: GetCategories failed: %v\n", err)
+		return nil, err
+	}
+	return res, nil
+}

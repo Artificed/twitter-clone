@@ -36,3 +36,12 @@ type GetThreadDisplaysResponse struct {
 	Threads     []ThreadDisplay `json:"threads"`
 	HasMoreData bool            `json:"has_more_data"`
 }
+
+type CategoryDTO struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+}
+
+type GetCategoriesResponse struct {
+	Categories []CategoryDTO `json:"categories"`
+}
