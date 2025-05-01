@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { createEventDispatcher } from 'svelte';
+  import { createEventDispatcher } from "svelte";
 
   const dispatch = createEventDispatcher<{
     close: void;
@@ -8,11 +8,11 @@
   export let show: boolean = false;
 
   function close() {
-    dispatch('close'); 
+    dispatch("close");
   }
 
   function handleKeydown(event: KeyboardEvent) {
-    if (event.key === 'Escape' && show) {
+    if (event.key === "Escape" && show) {
       close();
     }
   }
@@ -21,12 +21,7 @@
 <svelte:window on:keydown={handleKeydown} />
 
 {#if show}
-  <div
-    class="modal-backdrop"
-    role="dialog"
-    aria-modal="true"
-    tabindex="0"
-  >
+  <div class="modal-backdrop" role="dialog" aria-modal="true" tabindex="0">
     <section class="modal-content">
       <slot />
     </section>
@@ -60,3 +55,4 @@
     overflow-y: auto;
   }
 </style>
+

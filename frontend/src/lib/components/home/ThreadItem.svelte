@@ -5,7 +5,7 @@
   let { thread }: { thread: ThreadDisplay } = $props();
 </script>
 
-<div class="thread {thread.is_advertisement ? 'ad-thread' : ''}">
+<div class="thread {thread.is_advertisement ? "ad-thread" : ""}">
   <div class="thread-avatar">
     <img src={thread.user.profile_image_url} alt={thread.user.name} />
   </div>
@@ -24,18 +24,23 @@
 
     {#if thread.medias && thread.medias.length > 0}
       <div class="thread-media">
-        {#each thread.medias as media, i}
-          {#if i < 4}
+        {#each thread.medias as media, index (media)}
+          {#if index < 4}
             {#if media.media_type.startsWith("Image") || media.media_type.startsWith("GIF")}
               <img
                 src={media.media_url}
                 alt="Thread media"
                 class="thread-media-item"
               />
-            {:else if media.media_type.startsWith("Iideo")}
+            {:else if media.media_type.startsWith("Video")}
               <video controls class="thread-media-item">
                 <source src={media.media_url} type={media.media_type} />
-                <track kind="captions" src="captions.vtt" srclang="en" label="English" />
+                <track
+                  kind="captions"
+                  src="captions.vtt"
+                  srclang="en"
+                  label="English"
+                />
                 Your browser does not support the video tag.
               </video>
             {/if}

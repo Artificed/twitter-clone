@@ -4,34 +4,15 @@
 
   let toasts: Toast[] = [];
   toastStore.subscribe((v) => (toasts = v));
-
-  function getBg(type: string) {
-    if (type === "success") return "var(--toast-success-bg-color)";
-    if (type === "error") return "var(--toast-error-bg-color)";
-    if (type === "info") return "var(--toast-info-bg-color)";
-    return "var(--bg-color)";
-  }
-  function getBorder(type: string) {
-    if (type === "success") return "var(--toast-success-border-color)";
-    if (type === "error") return "var(--toast-error-border-color)";
-    if (type === "info") return "var(--toast-info-border-color)";
-    return "var(--input-border-color)";
-  }
-  function getColor(type: string) {
-    if (type === "success") return "var(--toast-success-text-color)";
-    if (type === "error") return "var(--toast-error-text-color)";
-    if (type === "info") return "var(--toast-info-text-color)";
-    return "var(--text-color)";
-  }
 </script>
 
 <div class="toast-container">
   {#each toasts as toast (toast.id)}
     <div
       class="toast"
-      style="background:{getBg(toast.type)};border-color:{getBorder(
-        toast.type,
-      )};color:{getColor(toast.type)};"
+      class:success={toast.type === "success"}
+      class:error={toast.type === "error"}
+      class:info={toast.type === "info"}
       in:fly={{ y: 24, duration: 200 }}
       out:fade={{ duration: 200 }}
       role="status"
@@ -55,12 +36,15 @@
     flex-direction: column;
     gap: 1rem;
   }
+
   .toast {
     min-width: 220px;
     max-width: 350px;
     padding: 1rem 1.2rem;
     border-radius: var(--rounded-border-radius);
-    border: 1.5px solid;
+    border: 1.5px solid var(--input-border-color); /* Default border */
+    background-color: var(--bg-color); /* Default background */
+    color: var(--text-color); /* Default text color */
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
     font-size: 1rem;
     transition:
@@ -69,14 +53,33 @@
       border-color var(--transition-speed);
     word-break: break-word;
   }
+
+  .toast.success {
+    background-color: var(--toast-success-bg-color);
+    border-color: var(--toast-success-border-color);
+    color: var(--toast-success-text-color);
+  }
+
+  .toast.error {
+    background-color: var(--toast-error-bg-color);
+    border-color: var(--toast-error-border-color);
+    color: var(--toast-error-text-color);
+  }
+
+  .toast.info {
+    background-color: var(--toast-info-bg-color);
+    border-color: var(--toast-info-border-color);
+    color: var(--toast-info-text-color);
+  }
+
   .toast-title {
     font-weight: 600;
     margin-bottom: 0.25em;
   }
+
   .toast-body {
     font-size: 0.85rem;
     font-weight: 400;
     opacity: 0.95;
   }
 </style>
-

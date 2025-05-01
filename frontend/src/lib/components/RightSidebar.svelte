@@ -84,8 +84,8 @@
           </div>
         </div>
 
-        {#each trendingTopics as topic}
-          <div class="trending-item">
+        {#each trendingTopics as topic, index (topic)}
+          <div id={index} class="trending-item">
             <div>
               <span class="trending-category">{topic.category}</span>
               <h3 class="trending-title">{topic.title}</h3>
@@ -115,8 +115,8 @@
 
     <div class="who-to-follow">
       <h2>Who to follow</h2>
-      {#each usersToFollow as user}
-        <div class="user-item">
+      {#each usersToFollow as user, index (user)}
+        <div id={index} class="user-item">
           <div class="user-avatar">
             <img src={user.avatar} alt={user.name} />
           </div>
@@ -143,7 +143,7 @@
               <span class="user-tag">{user.tag}</span>
             {/if}
           </div>
-          <button class="follow-button">Follow</button>
+          <button type="button" class="follow-button">Follow</button>
         </div>
       {/each}
       <a href="/connect" class="show-more">Show more</a>

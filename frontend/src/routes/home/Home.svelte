@@ -37,8 +37,6 @@
         limit: LIMIT,
       });
 
-      console.log(response)
-
       await new Promise((r) => setTimeout(r, 1000));
 
       if (response.statusCode >= 200 && response.statusCode < 300) {
@@ -97,12 +95,9 @@
         );
       }
     } catch (error) {
-      console.error("Error fetching Following threads:", error);
-      toastStore.show(
-        "Error",
-        "Failed to load 'Following' threads. Please try again.",
-        "error",
-      );
+      if (error instanceof Error) {
+        toastStore.show("Error", error.message, "error");
+      }
       followingHasMore = false;
     } finally {
       followingLoading = false;
@@ -141,14 +136,14 @@
   <div class="tabs">
     <button
       type="button"
-      class="tab-button {activeTab === 'for-you' ? 'active' : ''}"
+      class="tab-button {activeTab === "for-you" ? "active" : ""}"
       onclick={() => switchTab("for-you")}
     >
       For you
     </button>
     <button
       type="button"
-      class="tab-button {activeTab === 'following' ? 'active' : ''}"
+      class="tab-button {activeTab === "following" ? "active" : ""}"
       onclick={() => switchTab("following")}
     >
       Following
@@ -236,7 +231,6 @@
     border-radius: 9999px;
   }
 
-  /* Thread feed styles */
   .threads {
     display: flex;
     flex-direction: column;

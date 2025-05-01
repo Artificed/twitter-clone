@@ -190,13 +190,14 @@
       startResendCooldown();
       currentStep = 2;
       errors = {};
-    } catch (error: any) {
-      console.error("Get OTP Error:", error);
-      toastStore.show(
-        "Error",
-        error.message || "An unexpected error occurred. Please try again.",
-        "error",
-      );
+    } catch (error: unknown) {
+      if (error instanceof Error) {
+        toastStore.show(
+          "Error",
+          error.message || "An unexpected error occurred. Please try again.",
+          "error",
+        );
+      }
     } finally {
       isLoading = false;
     }
@@ -266,21 +267,18 @@
         "success",
       );
       window.location.href = "/login";
-    } catch (error: any) {
-      console.error("Registration Error:", error);
-      if (error.response?.data?.message) {
-        toastStore.show(
-          "Registration Error",
-          error.response.data.message,
-          "error",
-        );
-      } else {
-        toastStore.show(
-          "Registration Error",
-          error.message ||
-            "Registration failed. Please check your information and try again.",
-          "error",
-        );
+    } catch (error: unknown) {
+      if (error instanceof Error) {
+        if (error.message) {
+          toastStore.show("Registration Error", error.message, "error");
+        } else {
+          toastStore.show(
+            "Registration Error",
+            error.message ||
+              "Registration failed. Please check your information and try again.",
+            "error",
+          );
+        }
       }
     } finally {
       isLoading = false;
@@ -291,14 +289,9 @@
     if (resendCooldown > 0) return;
     isLoading = true;
     formError = null;
-    errors = {}; // Clear code error
+    errors = {};
 
     try {
-      // --- Placeholder for Resend Code API Call ---
-      // Replace with actual API call:
-      // await api.auth.resendVerificationCode({ email });
-
-      // Simulate API call success
       await new Promise((resolve) => setTimeout(resolve, 1000));
       toastStore.show(
         "Verification Code Sent",
@@ -306,14 +299,10 @@
         "success",
       );
       startResendCooldown();
-      // --- End Placeholder ---
-    } catch (error: any) {
-      console.error("Resend Code Error:", error);
-      toastStore.show(
-        "Resend Code Error",
-        "Failed to resend code. Please try again later.",
-        "error",
-      );
+    } catch (err: unknown) {
+      if (err instanceof Error) {
+        toastStore.show("Resend Code Error", err.message, "error");
+      }
     } finally {
       isLoading = false;
     }
@@ -321,20 +310,11 @@
 
   function handleGoogleSignIn() {
     try {
-      const apiBaseUrl =
-        import.meta.env.VITE_API_URL || "http://localhost:8080";
-      const redirectUrl = `${apiBaseUrl}/auth/google/login`;
-
-      document.body.style.cursor = "wait";
-
       authService.initiateGoogleAuth();
-    } catch (error) {
-      console.error("Google Sign-In error:", error);
-      toastStore.show(
-        "Google Sign-In Error",
-        "Failed to initiate Google Sign-In. See console for details.",
-        "error",
-      );
+    } catch (error: unknown) {
+      if (error instanceof Error) {
+        toastStore.show("Google Sign-In Error", error.message, "error");
+      }
       document.body.style.cursor = "default";
     }
   }
@@ -399,7 +379,6 @@
 <div class="page register-page">
   <div class="register-container">
     {#if currentStep === 1}
-      <!-- Step 1: Registration Form -->
       <form onsubmit={handleStep1Submit} novalidate>
         <h2>Create Account (Step 1 of 2)</h2>
 
@@ -432,7 +411,7 @@
             />
             <path fill="none" d="M0 0h48v48H0z" />
           </svg>
-          <span style="margin-left: 8px;">Sign up with Google</span>
+          <span class="sign-up-google">Sign up with Google</span>
         </button>
         <p class="or-divider"><span>OR</span></p>
 
@@ -591,7 +570,7 @@
             <p class="error-message">{errors.securityQuestions}</p>
           {/if}
 
-          {#each securityQuestions as sq, index}
+          {#each securityQuestions as sq, index (sq)}
             <div class="security-question-row">
               <div class="form-row">
                 <div class="form-group">
@@ -604,8 +583,10 @@
                     required
                   >
                     <option value="" disabled>Select a question...</option>
-                    {#each getAvailableQuestionsForIndex(index) as question}
-                      <option value={question}>{question}</option>
+                    {#each getAvailableQuestionsForIndex(index) as question, index (question)}
+                      <option id={index.toString()} value={question}
+                        >{question}</option
+                      >
                     {/each}
                   </select>
                   {#if securityQuestionsErrors[index]?.question}
@@ -782,6 +763,10 @@
     margin-bottom: 1rem;
     color: var(--secondary-color);
     transition: color var(--transition-speed);
+  }
+
+  .sign-up-google {
+    margin-left: 8px;
   }
 
   .google-signin-btn {

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { toastStore } from "$lib/stores/toastStore";
   import { onMount } from "svelte";
   import { navigate } from "svelte-routing";
 
@@ -15,10 +16,11 @@
         refreshToken: params.get("refresh_token"),
       };
 
-      console.log("URL Parameters:", result);
       return result;
-    } catch (err) {
-      console.error("Error parsing URL parameters:", err);
+    } catch (err: unknown) {
+      if (err instanceof Error) {
+        toastStore.show("Error parsing URL parameters", err.message, "error");
+      }
       return { code: null, accessToken: null, refreshToken: null };
     }
   }
@@ -27,10 +29,11 @@
     try {
       localStorage.setItem("access_token", accessToken);
       localStorage.setItem("refresh_token", refreshToken);
-      console.log("Tokens saved to localStorage");
       return true;
-    } catch (err) {
-      console.error("Failed to save tokens:", err);
+    } catch (err: unknown) {
+      if (err instanceof Error) {
+        toastStore.show("Failed to save tokens", err.message, "error");
+      }
       return false;
     }
   }
@@ -41,7 +44,6 @@
       error = null;
       debugInfo = null;
 
-      console.log("Auth callback handler started");
       const { code, accessToken, refreshToken } = getQueryParams();
 
       debugInfo = `URL contains: ${accessToken ? "access_token ✓" : "access_token ✗"}, 
@@ -49,10 +51,8 @@
                   ${code ? "code ✓" : "code ✗"}`;
 
       if (accessToken && refreshToken) {
-        console.log("Received tokens directly from backend");
         if (saveTokens(accessToken, refreshToken)) {
           setTimeout(() => {
-            console.log("Redirecting to home page...");
             navigate("/", { replace: true });
           }, 500);
         } else {
@@ -64,7 +64,6 @@
         debugInfo = "URL parameters missing required authentication data.";
       }
     } catch (err: unknown) {
-      console.error("Authentication error:", err);
       if (err instanceof Error) {
         error =
           err.message || "An unexpected error occurred during authentication.";
@@ -83,7 +82,6 @@
   }
 
   onMount(() => {
-    console.log("Auth callback component mounted");
     handleAuthCallback();
   });
 </script>
