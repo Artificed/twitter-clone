@@ -1,0 +1,152 @@
+<script lang="ts">
+  import { createEventDispatcher } from 'svelte';
+
+  const { selectedCategories = [] } = $props();
+
+  const availableCategories = [
+    'Technology', 'Sports', 'Entertainment', 'Politics', 'Science',
+    'Health', 'Education', 'Business', 'Art', 'Food'
+  ];
+
+  let showDropdown = $state(false);
+
+  const dispatch = createEventDispatcher();
+
+  function toggleDropdown() {
+    showDropdown = !showDropdown;
+  }
+
+  function toggleCategory(category: string) {
+    dispatch('categoryToggle', { category });
+  }
+
+  function handleClickOutside(event: MouseEvent) {
+    const target = event.target as HTMLElement;
+    if (!target.closest('.category-selector')) {
+      showDropdown = false;
+    }
+  }
+</script>
+
+<svelte:window on:click={handleClickOutside} />
+
+<div class="category-selector">
+  <button class="media-button" title="Add category" aria-label="Add category" onclick={toggleDropdown} aria-haspopup="true" aria-expanded={showDropdown}>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <g>
+        <path d="M3 6.25c0-.966.784-1.75 1.75-1.75h14.5c.966 0 1.75.784 1.75 1.75v12.5c0 .966-.784 1.75-1.75 1.75H4.75C3.784 20.5 3 19.716 3 18.75V6.25zm1.75-.25c-.136 0-.25.114-.25.25v12.5c0 .136.114.25.25.25h14.5c.136 0 .25-.114.25-.25V6.25c0-.136-.114-.25-.25-.25H4.75zM9 9h6v2H9V9zm3 4h3v2h-3v-2zm-3 0h2v2H9v-2z"></path>
+      </g>
+    </svg>
+  </button>
+
+  {#if showDropdown}
+    <div class="dropdown-content">
+      {#each availableCategories as category}
+        <button
+          type="button"
+          class="category-option"
+          class:selected={selectedCategories.includes(category)}
+          onclick={() => toggleCategory(category)}
+          role="option" 
+          aria-selected={selectedCategories.includes(category)}
+        >
+          {#if selectedCategories.includes(category)}
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="category-check">
+              <g>
+                <path d="M9 20c-.264 0-.52-.104-.707-.293l-4.785-4.785c-.39-.39-.39-1.023 0-1.414s1.023-.39 1.414 0l3.946 3.945L18.075 4.41c.32-.45.94-.558 1.395-.24.45.318.56.942.24 1.394L9.817 19.577c-.17.24-.438.395-.732.42-.028.002-.057.003-.085.003z"></path>
+              </g>
+            </svg>
+          {/if}
+          {category}
+        </button>
+      {/each}
+    </div>
+  {/if}
+</div>
+
+<style>
+  .category-selector {
+    position: relative;
+  }
+
+  .media-button {
+    background: none;
+    border: none;
+    color: var(--text-color);
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color var(--fast-transition-speed);
+    padding: 0;
+  }
+
+  .media-button:hover {
+    background-color: var(--light-gray-muted-color);
+  }
+
+  .media-button svg {
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
+  }
+
+  .dropdown-content {
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    margin-bottom: 10px;
+    background-color: var(--bg-color);
+    min-width: 200px;
+    box-shadow: 0px 8px 16px 0px rgba(0, 0, 0, 0.2);
+    border-radius: var(--rounded-border-radius);
+    z-index: 10;
+    border: 1px solid var(--light-gray-color);
+    max-height: 300px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .category-option {
+    background: none;
+    border: none;
+    font-family: inherit;
+    font-size: inherit;
+    color: inherit;
+    text-align: left;
+    width: 100%;
+    padding: 12px 16px;
+    cursor: pointer;
+    position: relative;
+    padding-left: 40px;
+  }
+
+  .category-option:hover {
+    background-color: var(--light-gray-muted-color);
+  }
+
+  .category-option.selected {
+    font-weight: bold;
+  }
+
+  .category-option:focus {
+      outline: 2px solid ; 
+      outline-offset: -2px;
+      background-color: var(--light-gray-muted-color);
+  }
+
+  .category-check {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 18px;
+    height: 18px;
+    fill: var(--text-color);
+  }
+</style>
