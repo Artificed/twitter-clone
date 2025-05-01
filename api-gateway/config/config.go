@@ -31,14 +31,6 @@ func getEnv(key string) string {
 	return env
 }
 
-func getEnvWithDefault(key string, defaultValue string) string {
-	env := os.Getenv(key)
-	if env == "" {
-		return defaultValue
-	}
-	return env
-}
-
 func GetInstance() *Config {
 	if config != nil {
 		return config

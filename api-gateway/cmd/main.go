@@ -75,6 +75,7 @@ func main() {
 		userHttpHandler,
 		authHttpHandler,
 		contentHttpHandler,
+		authGrpcClient, 
 	)
 
 	serverAddr := fmt.Sprintf(":%s", cfg.GatewayHttpPort)

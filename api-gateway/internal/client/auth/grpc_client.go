@@ -35,6 +35,10 @@ func (c *grpcClient) GoogleAuth(ctx context.Context, req *pb.GoogleAuthRequest) 
 	return c.authServiceClient.GoogleAuth(ctx, req)
 }
 
+func (c *grpcClient) VerifyToken(ctx context.Context, req *pb.VerifyTokenRequest) (*pb.VerifyTokenResponse, error) {
+	return c.authServiceClient.VerifyToken(ctx, req)
+}
+
 func (c *grpcClient) GetGoogleAuthURL(ctx context.Context, req *authdto.GoogleAuthURLRequest) (*authdto.GoogleAuthURLResponse, error) {
 	grpcReq := &pb.GetGoogleAuthURLRequest{
 		RedirectUrl: req.RedirectURL,

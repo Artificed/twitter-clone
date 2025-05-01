@@ -3,7 +3,7 @@ package auth
 import (
 	"context"
 
-	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/dtos/auth"
+	authdto "github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/dtos/auth"
 	pb "github.com/Acad600-TPA/WEB-PL-242/proto/auth"
 )
 
@@ -13,4 +13,5 @@ type Client interface {
 	GetOtp(ctx context.Context, req *pb.GetOtpRequest) (*pb.GetOtpResponse, error)
 	GoogleAuth(ctx context.Context, req *pb.GoogleAuthRequest) (*pb.GoogleAuthResponse, error)
 	GetGoogleAuthURL(ctx context.Context, req *authdto.GoogleAuthURLRequest) (*authdto.GoogleAuthURLResponse, error)
+	VerifyToken(ctx context.Context, req *pb.VerifyTokenRequest) (*pb.VerifyTokenResponse, error) 
 }
