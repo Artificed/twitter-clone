@@ -59,7 +59,7 @@
       if (loadingTrigger) {
         setupInfiniteScroll();
       } else {
-        console.log("");
+        //
       }
     }, 100);
 

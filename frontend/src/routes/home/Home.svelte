@@ -5,6 +5,7 @@
   import { toastStore } from "../../lib/stores/toastStore";
   import ThreadForm from "../../lib/components/home/ThreadForm.svelte";
   import ThreadList from "../../lib/components/home/ThreadList.svelte";
+    import { JwtUtil } from "$lib/utils/jwt";
 
   let activeTab = $state<"for-you" | "following">("for-you");
 
@@ -24,6 +25,10 @@
   const LIMIT = 5;
 
   onMount(() => {
+    const test = JwtUtil.isTokenExpired(localStorage.getItem("access_token"));
+
+    console.log(test)
+
     loadForYouThreads();
   });
 
@@ -132,7 +137,6 @@
 </script>
 
 <div class="home-container">
-  <!-- Tab Navigation -->
   <div class="tabs">
     <button
       type="button"
