@@ -67,7 +67,7 @@
             <span class="trending-title">From the Desk of Anthony Pompliano</span>
           </div>
           <div class="trending-image">
-            <img src="https://via.placeholder.com/60" alt="Anthony Pompliano" />
+            <img src="https://picsum.photos/400" alt="Anthony Pompliano" />
           </div>
         </div>
         
