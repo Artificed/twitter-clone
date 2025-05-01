@@ -2,12 +2,13 @@ package handlers
 
 import (
 	"context"
-	"log" 
+	"log"
 
 	pb "github.com/Acad600-TPA/WEB-PL-242/proto/content"
+	"github.com/Acad600-TPA/WEB-PL-242/services/content-service/internal/dto/requests"
 	"github.com/Acad600-TPA/WEB-PL-242/services/content-service/internal/services"
-	"google.golang.org/grpc/codes" 
-	"google.golang.org/grpc/status" 
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
@@ -15,15 +16,18 @@ type ContentGRPCHandler struct {
 	pb.UnimplementedContentServiceServer
 	contentService  services.ContentService 
 	categoryService services.ThreadCategoryService
+	threadService services.ThreadService
 }
 
 func NewContentGRPCHandler(
 	contentService services.ContentService,
 	categoryService services.ThreadCategoryService,
+	threadService services.ThreadService,
 ) *ContentGRPCHandler {
 	return &ContentGRPCHandler{
 		contentService:  contentService,
 		categoryService: categoryService, 
+		threadService: threadService,
 	}
 }
 
@@ -76,6 +80,65 @@ func (h *ContentGRPCHandler) GetThreadDisplays(ctx context.Context, req *pb.GetT
 		Threads:     pbThreads,
 		HasMoreData: hasMoreData,
 	}, nil
+}
+
+func (h *ContentGRPCHandler) CreateThread(ctx context.Context, req *pb.CreateThreadRequest) (*pb.CreateThreadResponse, error) {
+	log.Printf("Received CreateThread request for user: %s", req.UserId)
+
+	internalReq := &requests.CreateThreadRequest{
+		UserID:          req.UserId,
+		Content:         req.Content,
+		ReplyPermission: req.ReplyPermission,
+		CategoryIDs:     req.CategoryIds,
+		CommunityID:     req.CommunityId,
+	}
+
+	if req.ScheduledPostTime != nil && req.ScheduledPostTime.IsValid() {
+		scheduledTime := req.ScheduledPostTime.AsTime()
+		internalReq.ScheduledPostTime = &scheduledTime
+	}
+
+	if len(req.Medias) > 0 {
+		internalReq.Medias = make([]requests.ThreadMediaInputDTO, 0, len(req.Medias))
+		for _, m := range req.Medias {
+			if m != nil {
+				internalReq.Medias = append(internalReq.Medias, requests.ThreadMediaInputDTO{
+					MediaURL:  m.MediaUrl,
+					MediaType: m.MediaType,
+				})
+			}
+		}
+	}
+
+	if req.Poll != nil {
+		pollInput := &requests.PollInputDTO{
+			DurationMinutes: req.Poll.DurationMinutes,
+		}
+		if len(req.Poll.Options) > 0 {
+			pollInput.Options = make([]requests.PollOptionInputDTO, 0, len(req.Poll.Options))
+			for _, o := range req.Poll.Options {
+				if o != nil {
+					pollInput.Options = append(pollInput.Options, requests.PollOptionInputDTO{
+						OptionText: o.OptionText,
+					})
+				}
+			}
+		}
+		internalReq.Poll = pollInput
+	}
+
+	serviceResp, err := h.threadService.CreateThread(ctx, internalReq)
+	if err != nil {
+		log.Printf("Error calling CreateThread service: %v", err)
+		return nil, status.Errorf(codes.Internal, "failed to create thread: %v", err)
+	}
+
+	grpcResp := &pb.CreateThreadResponse{
+		ThreadId: serviceResp.ThreadID,
+	}
+
+	log.Printf("Successfully created thread with ID: %s", grpcResp.ThreadId)
+	return grpcResp, nil
 }
 
 func (h *ContentGRPCHandler) GetCategories(ctx context.Context, req *pb.GetCategoriesRequest) (*pb.GetCategoriesResponse, error) {
