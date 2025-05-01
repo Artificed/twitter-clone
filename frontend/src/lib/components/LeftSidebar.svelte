@@ -1,4 +1,6 @@
 <script>
+    import ThemeToggle from "./ui/ThemeToggle.svelte";
+
   const user = {
     name: "lilknee",
     username: "@lilknee3",
@@ -18,6 +20,7 @@
           </g>
         </svg>
       </div>
+      <ThemeToggle />
     </div>
 
     <nav class="navigation">
@@ -167,7 +170,6 @@
     </nav>
 
     <button class="post-button" type="button">Post</button>
-
     <div class="user-profile">
       <div class="user-avatar">
         <img src={user.avatar} alt="User avatar" />
@@ -211,12 +213,10 @@
 
   .logo {
     display: flex;
-    align-items: center;
-    padding: 0.75rem 0.75rem 0.75rem 0;
+    justify-content: space-between;
+    align-items: center; 
     margin: 2px 0;
-    border-radius: 50%;
-    width: 52px;
-    height: 52px;
+    padding-right: 1rem;
   }
 
   .logo-container {

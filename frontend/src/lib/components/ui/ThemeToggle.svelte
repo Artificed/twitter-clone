@@ -91,20 +91,10 @@
     height: 2.5rem;
     transition: all var(--fast-transition-speed);
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-    position: fixed;
     top: 1rem;
     right: 1rem;
     z-index: 100;
-  }
-
-  .theme-toggle:hover {
-    transform: scale(1.1);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-  }
-
-  .theme-toggle:focus {
     outline: 2px solid var(--focus-border-color);
-    outline-offset: 2px;
   }
 
   svg {
