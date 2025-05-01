@@ -1,41 +1,41 @@
 <script>
   const trendingTopics = [
     {
-      category: 'Politics · Trending',
-      title: 'Trump',
-      posts: '1.96M posts'
+      category: "Politics · Trending",
+      title: "Trump",
+      posts: "1.96M posts",
     },
     {
-      category: 'NCT Dream · Trending',
-      title: '#NCT천정',
-      posts: ''
+      category: "NCT Dream · Trending",
+      title: "#NCT천정",
+      posts: "",
     },
     {
-      category: 'Trending in Indonesia',
-      title: 'Pagji',
-      posts: '9,874 posts'
+      category: "Trending in Indonesia",
+      title: "Pagji",
+      posts: "9,874 posts",
     },
     {
-      category: 'Trending in Indonesia',
-      title: '#teddysosokinspirasi',
-      posts: ''
-    }
+      category: "Trending in Indonesia",
+      title: "#teddysosokinspirasi",
+      posts: "",
+    },
   ];
 
   const usersToFollow = [
     {
-      name: 'Brawlhalla',
-      username: '@Brawlhalla',
-      avatar: 'https://via.placeholder.com/48',
-      verified: true
+      name: "Brawlhalla",
+      username: "@Brawlhalla",
+      avatar: "https://via.placeholder.com/48",
+      verified: true,
     },
     {
-      name: 'Peach 🍑🎮',
-      username: '@peachmello',
-      avatar: 'https://via.placeholder.com/48',
+      name: "Peach 🍑🎮",
+      username: "@peachmello",
+      avatar: "https://via.placeholder.com/48",
       verified: false,
-      tag: 'VTuber'
-    }
+      tag: "VTuber",
+    },
   ];
 </script>
 
@@ -44,8 +44,16 @@
     <div class="search-container">
       <div class="search-bar">
         <div class="search-icon">
-          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24">
-            <path fill="currentColor" d="M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z" />
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+          >
+            <path
+              fill="currentColor"
+              d="M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z"
+            />
           </svg>
         </div>
         <input type="text" placeholder="Search" />
@@ -54,8 +62,11 @@
 
     <div class="premium-container">
       <h2>Subscribe to Premium</h2>
-      <p>Subscribe to unlock new features and if eligible, receive a share of revenue.</p>
-      <button class="subscribe-button">Subscribe</button>
+      <p>
+        Subscribe to unlock new features and if eligible, receive a share of
+        revenue.
+      </p>
+      <button class="subscribe-button" type="button">Subscribe</button>
     </div>
 
     <div class="whats-happening">
@@ -64,13 +75,15 @@
         <div class="trending-item live">
           <div class="trending-content">
             <span class="trending-category">LIVE</span>
-            <span class="trending-title">From the Desk of Anthony Pompliano</span>
+            <span class="trending-title"
+              >From the Desk of Anthony Pompliano</span
+            >
           </div>
           <div class="trending-image">
             <img src="https://picsum.photos/400" alt="Anthony Pompliano" />
           </div>
         </div>
-        
+
         {#each trendingTopics as topic}
           <div class="trending-item">
             <div>
@@ -81,13 +94,21 @@
               {/if}
             </div>
             <div class="more-options">
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24">
-                <path fill="currentColor" d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z" />
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  fill="currentColor"
+                  d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"
+                />
               </svg>
             </div>
           </div>
         {/each}
-        
+
         <a href="/explore" class="show-more">Show more</a>
       </div>
     </div>
@@ -103,8 +124,17 @@
             <div class="user-name-container">
               <span class="user-name">{user.name}</span>
               {#if user.verified}
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" class="verified-icon">
-                  <path fill="#1DA1F2" d="M23,12L20.56,9.22L20.9,5.54L17.29,4.72L15.4,1.54L12,3L8.6,1.54L6.71,4.72L3.1,5.53L3.44,9.21L1,12L3.44,14.78L3.1,18.47L6.71,19.29L8.6,22.47L12,21L15.4,22.46L17.29,19.28L20.9,18.46L20.56,14.78L23,12M10,17L6,13L7.41,11.59L10,14.17L16.59,7.58L18,9L10,17Z" />
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  class="verified-icon"
+                >
+                  <path
+                    fill="#1DA1F2"
+                    d="M23,12L20.56,9.22L20.9,5.54L17.29,4.72L15.4,1.54L12,3L8.6,1.54L6.71,4.72L3.1,5.53L3.44,9.21L1,12L3.44,14.78L3.1,18.47L6.71,19.29L8.6,22.47L12,21L15.4,22.46L17.29,19.28L20.9,18.46L20.56,14.78L23,12M10,17L6,13L7.41,11.59L10,14.17L16.59,7.58L18,9L10,17Z"
+                  />
                 </svg>
               {/if}
             </div>
@@ -163,7 +193,7 @@
   .search-bar {
     display: flex;
     align-items: center;
-    background-color: var(--light-gray-color);
+    border: 1px solid var(--gray-color);
     border-radius: 9999px;
     padding: 0.75rem 1rem;
   }
@@ -191,8 +221,10 @@
     margin-bottom: 0.75rem;
   }
 
-  .premium-container, .whats-happening, .who-to-follow {
-    border: 1px solid var(--input-border-color);
+  .premium-container,
+  .whats-happening,
+  .who-to-follow {
+    border: 1px solid var(--gray-color);
     border-radius: 16px;
     padding: 1rem;
     margin-bottom: 1rem;
@@ -310,7 +342,8 @@
     margin-left: 2px;
   }
 
-  .user-handle, .user-tag {
+  .user-handle,
+  .user-tag {
     font-size: 0.9rem;
     color: #6e767d;
     margin-top: 0.1rem;

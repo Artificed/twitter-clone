@@ -31,7 +31,9 @@
 
   // Calculate rendering conditions using $derived
   const showInitialLoad = $derived(initialLoad);
-  const showEmptyState = $derived(!initialLoad && threads.length === 0 && !loading);
+  const showEmptyState = $derived(
+    !initialLoad && threads.length === 0 && !loading,
+  );
   const showThreads = $derived(!initialLoad && threads.length > 0);
   const showLoadingMore = $derived(loading && !initialLoad);
   const showLoadTrigger = $derived(hasMore && !initialLoad);
@@ -47,14 +49,13 @@
     });
   });
 
-
   let loadingTrigger: HTMLElement | null = null;
   let observer: IntersectionObserver | null = null;
 
   function setupInfiniteScroll() {
     if (observer) {
-        console.log("[ThreadList] Disconnecting previous observer");
-        observer.disconnect();
+      console.log("[ThreadList] Disconnecting previous observer");
+      observer.disconnect();
     }
 
     observer = new IntersectionObserver(
@@ -62,19 +63,21 @@
         const target = entries[0];
         // Log intersection details
         console.log("[ThreadList] IntersectionObserver triggered:", {
-            isIntersecting: target.isIntersecting,
-            intersectionRatio: target.intersectionRatio,
-            loading: loading, // Current loading state
-            hasMore: hasMore, // Current hasMore state
+          isIntersecting: target.isIntersecting,
+          intersectionRatio: target.intersectionRatio,
+          loading: loading, // Current loading state
+          hasMore: hasMore, // Current hasMore state
         });
 
         if (target.isIntersecting && !loading && hasMore) {
           console.log("[ThreadList] Conditions met, calling loadMore()");
           loadMore();
         } else if (target.isIntersecting && loading) {
-            console.log("[ThreadList] Intersecting but already loading.");
+          console.log("[ThreadList] Intersecting but already loading.");
         } else if (target.isIntersecting && !hasMore) {
-            console.log("[ThreadList] Intersecting but no more data (hasMore is false).");
+          console.log(
+            "[ThreadList] Intersecting but no more data (hasMore is false).",
+          );
         }
       },
       {
@@ -85,10 +88,15 @@
     );
 
     if (loadingTrigger) {
-      console.log("[ThreadList] Observing loading trigger element:", loadingTrigger);
+      console.log(
+        "[ThreadList] Observing loading trigger element:",
+        loadingTrigger,
+      );
       observer.observe(loadingTrigger);
     } else {
-        console.log("[ThreadList] loadingTrigger element not found yet for observer.");
+      console.log(
+        "[ThreadList] loadingTrigger element not found yet for observer.",
+      );
     }
   }
 
@@ -100,7 +108,9 @@
       if (loadingTrigger) {
         setupInfiniteScroll();
       } else {
-        console.log("[ThreadList] onMount: loading-trigger not found after delay.");
+        console.log(
+          "[ThreadList] onMount: loading-trigger not found after delay.",
+        );
       }
     }, 100); // Keep delay short
 
@@ -117,26 +127,33 @@
 
   // Re-setup observer when threads change OR hasMore changes OR loadingTrigger appears
   $effect(() => {
-    console.log("[ThreadList] $effect triggered. Threads count:", threads?.length ?? 0, "HasMore:", hasMore);
+    console.log(
+      "[ThreadList] $effect triggered. Threads count:",
+      threads?.length ?? 0,
+      "HasMore:",
+      hasMore,
+    );
     // Ensure the trigger element exists before setting up
     if (!loadingTrigger) {
-        loadingTrigger = document.getElementById("loading-trigger");
+      loadingTrigger = document.getElementById("loading-trigger");
     }
     // Only setup if the trigger exists (which depends on hasMore)
     if (loadingTrigger) {
-        console.log("[ThreadList] $effect: Re-setting up observer as trigger exists.");
-        setupInfiniteScroll();
+      console.log(
+        "[ThreadList] $effect: Re-setting up observer as trigger exists.",
+      );
+      setupInfiniteScroll();
     } else if (!hasMore && observer) {
-        // If there's no more data, disconnect the observer
-        console.log("[ThreadList] $effect: No more data, disconnecting observer.");
-        observer.disconnect();
+      // If there's no more data, disconnect the observer
+      console.log(
+        "[ThreadList] $effect: No more data, disconnecting observer.",
+      );
+      observer.disconnect();
     }
   });
-
 </script>
 
 <div class="thread-list">
-
   {#if showInitialLoad}
     {#each Array(5) as _}
       <LoadingSkeleton />

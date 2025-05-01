@@ -19,9 +19,9 @@
   let forYouLoading = $state(false);
   let followingLoading = $state(false);
   let initialLoadForYou = $state(true);
-  let initialLoadFollowing = $state(true); 
+  let initialLoadFollowing = $state(true);
 
-  const LIMIT = 5; 
+  const LIMIT = 5;
 
   onMount(() => {
     loadForYouThreads();
@@ -37,7 +37,7 @@
         limit: LIMIT,
       });
 
-      await new Promise(r => setTimeout(r, 1000));
+      await new Promise((r) => setTimeout(r, 1000));
 
       if (response.statusCode >= 200 && response.statusCode < 300) {
         const data = response.payload;
@@ -56,13 +56,9 @@
           "error",
         );
       }
-    } catch (error) {
+    } catch (e) {
       forYouHasMore = false;
-      toastStore.show(
-        "Error",
-        "Failed to load 'For You' threads. Please try again.",
-        "error",
-      );
+      toastStore.show("Error", e, "error");
     } finally {
       forYouLoading = false;
       initialLoadForYou = false;
@@ -84,7 +80,7 @@
         const data = response.payload;
 
         if (data && data.threads && data.threads.length > 0) {
-          followingThreads = [...followingThreads, ...data.threads]; 
+          followingThreads = [...followingThreads, ...data.threads];
           followingHasMore = data.has_more_data;
           followingPage++;
         } else {
@@ -105,7 +101,7 @@
         "Failed to load 'Following' threads. Please try again.",
         "error",
       );
-      followingHasMore = false; 
+      followingHasMore = false;
     } finally {
       followingLoading = false;
       initialLoadFollowing = false;
@@ -117,35 +113,41 @@
 
     activeTab = tab;
 
-    if (tab === "following" && followingThreads.length === 0 && initialLoadFollowing) {
+    if (
+      tab === "following" &&
+      followingThreads.length === 0 &&
+      initialLoadFollowing
+    ) {
       loadFollowingThreads();
     }
   }
 
   const forYouEmptyMessage = {
     title: "Welcome to your feed!",
-    description: "Threads from people you follow and recommendations will show up here.",
+    description:
+      "Threads from people you follow and recommendations will show up here.",
   };
 
   const followingEmptyMessage = {
     title: "Find people to follow",
     description: "Once you follow accounts, their threads will appear here.",
   };
-
 </script>
 
 <div class="home-container">
   <!-- Tab Navigation -->
   <div class="tabs">
     <button
+      type="button"
       class="tab-button {activeTab === 'for-you' ? 'active' : ''}"
       onclick={() => switchTab("for-you")}
     >
       For you
     </button>
     <button
+      type="button"
       class="tab-button {activeTab === 'following' ? 'active' : ''}"
-      onclick={() => switchTab("following")} 
+      onclick={() => switchTab("following")}
     >
       Following
     </button>
@@ -178,14 +180,14 @@
 
 <style>
   .home-container {
-    max-width: 600px; 
+    max-width: 600px;
     width: 100%;
     margin: 0 auto;
-    background-color: var(--bg-color); 
+    background-color: var(--bg-color);
     color: var(--text-color);
     border-left: 1px solid var(--border-color);
     border-right: 1px solid var(--border-color);
-    min-height: 100vh; 
+    min-height: 100vh;
   }
 
   .tabs {
@@ -193,9 +195,9 @@
     border-bottom: 1px solid var(--gray-color);
     position: sticky;
     top: 0;
-    background-color: var(--bg-color-transparent); 
-    backdrop-filter: blur(12px); 
-    z-index: 10; 
+    background-color: var(--bg-color-transparent);
+    backdrop-filter: blur(12px);
+    z-index: 10;
   }
 
   .tab-button {
@@ -216,7 +218,7 @@
   }
 
   .tab-button.active {
-    color: var(--text-color); 
+    color: var(--text-color);
     font-weight: 700;
   }
 
@@ -228,7 +230,7 @@
     transform: translateX(-50%);
     width: 56px;
     height: 4px;
-    background-color: var(--primary-accent-color); 
+    background-color: var(--primary-accent-color);
     border-radius: 9999px;
   }
 
@@ -237,5 +239,4 @@
     display: flex;
     flex-direction: column;
   }
-
 </style>

@@ -9,7 +9,6 @@
       return;
     }
 
-    console.log("Creating thread:", newThreadContent);
     toastStore.show("Success", "Thread created successfully!", "success");
     newThreadContent = "";
   }
@@ -18,7 +17,7 @@
 <div class="create-thread">
   <div class="thread-form">
     <div class="user-avatar">
-      <img src="https://picsum.photos/400" alt="profile"/>
+      <img src="https://picsum.photos/400" alt="profile" />
     </div>
     <div class="thread-input-container">
       <textarea
@@ -29,7 +28,7 @@
       <div class="thread-form-actions">
         <div class="thread-form-tools">
           <!-- TODO: Implement tool buttons functionality -->
-          <button class="tool-button">
+          <button type="button" class="tool-button">
             <svg
               xmlns="http://www.w3.org/2000/svg"
               width="20"
@@ -42,7 +41,7 @@
               />
             </svg>
           </button>
-          <button class="tool-button">
+          <button type="button" class="tool-button">
             <svg
               xmlns="http://www.w3.org/2000/svg"
               width="20"
@@ -56,7 +55,9 @@
             </svg>
           </button>
         </div>
-        <button class="post-button" onclick={createNewThread}>Post</button>
+        <button class="post-button" type="button" onclick={createNewThread}
+          >Post</button
+        >
       </div>
     </div>
   </div>

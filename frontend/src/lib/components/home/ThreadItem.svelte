@@ -3,8 +3,6 @@
   import { formatDate } from "../../utils/dateUtils";
 
   let { thread }: { thread: ThreadDisplay } = $props();
-
-  const mediaCount = $derived(thread.medias?.length ?? 0);
 </script>
 
 <div class="thread {thread.is_advertisement ? 'ad-thread' : ''}">
@@ -46,7 +44,7 @@
     {/if}
 
     <div class="thread-actions">
-      <button class="thread-action comment">
+      <button type="button" class="thread-action comment">
         <svg
           xmlns="http://www.w3.org/2000/svg"
           width="18"
@@ -60,7 +58,7 @@
         </svg>
         <span>{thread.comment_count}</span>
       </button>
-      <button class="thread-action repost">
+      <button type="button" class="thread-action repost">
         <svg
           xmlns="http://www.w3.org/2000/svg"
           width="18"
@@ -74,7 +72,7 @@
         </svg>
         <span>{thread.repost_count}</span>
       </button>
-      <button class="thread-action like">
+      <button type="button" class="thread-action like">
         <svg
           xmlns="http://www.w3.org/2000/svg"
           width="18"
