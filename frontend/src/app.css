@@ -8,7 +8,9 @@
   --screen-height: 100vh;
 
   --primary-color: #fafafa;
+  --primary-color-rgb: 250, 250, 250;
   --secondary-color: #09090b;
+  --secondary-color-rgb: 9, 9, 11;
   --bg-color: #ffffff;
   --error-color: #ef4444;
   --text-color: #000000;
@@ -39,7 +41,9 @@
 
 [data-theme="dark"] {
   --primary-color: #09090b;
+  --primary-color-rgb: 9, 9, 11;
   --secondary-color: #fafafa;
+  --secondary-color-rgb: 250, 250, 250;
   --bg-color: #09090b;
   --error-color: #b32929;
   --text-color: #ffffff;
