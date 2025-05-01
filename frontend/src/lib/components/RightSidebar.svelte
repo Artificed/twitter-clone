@@ -1,5 +1,4 @@
 <script>
-  // Example data for trending topics and users to follow
   const trendingTopics = [
     {
       category: 'Politics · Trending',
@@ -164,7 +163,7 @@
   .search-bar {
     display: flex;
     align-items: center;
-    background-color: #202327;
+    background-color: var(--light-gray-color);
     border-radius: 9999px;
     padding: 0.75rem 1rem;
   }
@@ -193,7 +192,7 @@
   }
 
   .premium-container, .whats-happening, .who-to-follow {
-    background-color: #16181c;
+    background-color: var(--light-gray-color);
     border-radius: 16px;
     padding: 1rem;
     margin-bottom: 1rem;
@@ -201,7 +200,7 @@
 
   .premium-container p {
     font-size: 0.9rem;
-    color: #e7e9ea;
+    color: var(--dark-gray-color);
     margin-bottom: 1rem;
   }
 
