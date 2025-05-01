@@ -8,7 +8,7 @@
   import CategorySelector from "$lib/components/features/post/post-components/CategorySelector.svelte";
   import ReplyOptions from "$lib/components/features/post/post-components/ReplyOptions.svelte";
   import PostActions from "$lib/components/features/post/post-components/PostActions.svelte";
-  import type { CategoryDTO } from '$lib/api/dtos/content/response/thread-display.d'; 
+  import type { CategoryDTO } from "$lib/api/dtos/content/response/thread-display.d";
 
   const { show = false, onClose = () => {} } = $props();
 
@@ -68,23 +68,20 @@
   }
 
   function handleCategoryToggle(categoryId: string) {
-    const categoryIndex = selectedCategories.findIndex(c => c.id === categoryId);
+    const categoryIndex = selectedCategories.findIndex(
+      (c) => c.id === categoryId,
+    );
 
     if (categoryIndex > -1) {
-      selectedCategories = selectedCategories.filter(c => c.id !== categoryId);
+      selectedCategories = selectedCategories.filter(
+        (c) => c.id !== categoryId,
+      );
     } else {
-      if (selectedCategories.length < 3) {
-        const categoryToAdd = availableCategories.find(c => c.id === categoryId);
-        if (categoryToAdd) {
-          selectedCategories = [...selectedCategories, categoryToAdd];
-        } else {
-        }
-      } else {
-        toastStore.show(
-          "Limit reached",
-          "You can select up to 3 categories.",
-          "info",
-        );
+      const categoryToAdd = availableCategories.find(
+        (c) => c.id === categoryId,
+      );
+      if (categoryToAdd) {
+        selectedCategories = [...selectedCategories, categoryToAdd];
       }
     }
   }
@@ -121,7 +118,7 @@
       content: postContent,
       files: selectedFiles,
       replyOption,
-      categories: selectedCategories.map(c => c.id),
+      categories: selectedCategories.map((c) => c.id),
       scheduledDateTime: isScheduled ? scheduledDateTime : null,
       postTarget,
       communityId: postTarget === "community" ? selectedCommunity : null,
@@ -150,7 +147,7 @@
     filePreviewUrls.forEach((url) => URL.revokeObjectURL(url));
     filePreviewUrls = [];
     replyOption = "everyone";
-    selectedCategories = []; 
+    selectedCategories = [];
     scheduledDateTime = null;
     isScheduled = false;
     postTarget = "personal";
@@ -192,8 +189,10 @@
     }
   }
 
-  function handleAvailableCategoriesUpdate(event: CustomEvent<{ categories: CategoryDTO[] }>) {
-     availableCategories = event.detail.categories;
+  function handleAvailableCategoriesUpdate(
+    event: CustomEvent<{ categories: CategoryDTO[] }>,
+  ) {
+    availableCategories = event.detail.categories;
   }
 </script>
 
@@ -275,11 +274,13 @@
 
         {#if selectedCategories.length > 0}
           <div class="selected-categories">
-            {#each selectedCategories as category (category.id)} 
-              <span id={category.id} class="category-tag"> 
+            {#each selectedCategories as category (category.id)}
+              <span id={category.id} class="category-tag">
                 {category.name}
-                <button type="button" onclick={() => handleCategoryToggle(category.id)}
-                  >×</button>
+                <button
+                  type="button"
+                  onclick={() => handleCategoryToggle(category.id)}>×</button
+                >
               </span>
             {/each}
           </div>
@@ -312,6 +313,8 @@
     <div class="modal-footer">
       <div class="media-options">
         <MediaUploader
+          files={selectedFiles}
+          previews={filePreviewUrls}
           on:fileUpload={handleFileUpload}
           maxFiles={4}
           currentFiles={selectedFiles.length}
@@ -335,8 +338,9 @@
         </button>
 
         <CategorySelector
-          selectedCategories={selectedCategories.map(c => c.id)}
-          on:categoryToggle={(event) => handleCategoryToggle(event.detail.categoryId)}
+          selectedCategories={selectedCategories.map((c) => c.id)}
+          on:categoryToggle={(event) =>
+            handleCategoryToggle(event.detail.categoryId)}
           on:availableCategoriesUpdate={handleAvailableCategoriesUpdate}
         />
 
@@ -494,6 +498,7 @@
 
   .post-content {
     flex-grow: 1;
+    overflow-y: hidden;
   }
 
   textarea {
@@ -605,9 +610,7 @@
   }
 
   .media-button:hover:not(:disabled) {
-    background-color: var(
-      --light-gray-muted-color
-    ); /* Use a theme-aware hover */
+    background-color: var(--light-gray-muted-color);
   }
 
   .media-button:disabled {

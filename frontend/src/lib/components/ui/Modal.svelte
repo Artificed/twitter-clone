@@ -51,7 +51,8 @@
     position: relative;
     min-width: 300px;
     max-width: 80%;
-    max-height: 80%;
+    max-height: 100%;
+    overflow-y: auto;
   }
 </style>
 

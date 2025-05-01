@@ -50,8 +50,6 @@
   }
 
   function removeFile(index: number) {
-    if (readOnly) return;
-
     URL.revokeObjectURL(previews[index]);
     const updatedPreviews = previews.filter((_, i) => i !== index);
     const updatedFiles = files.filter((_, i) => i !== index);
