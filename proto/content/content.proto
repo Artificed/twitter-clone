@@ -46,6 +46,21 @@ message GetThreadDisplaysResponse {
   bool has_more_data = 2;
 }
 
+// --- Category Messages ---
+
+message Category {
+  string id = 1;
+  string name = 2;
+}
+
+message GetCategoriesRequest {
+}
+
+message GetCategoriesResponse {
+  repeated Category categories = 1;
+}
+
 service ContentService {
   rpc GetThreadDisplays(GetThreadDisplaysRequest) returns (GetThreadDisplaysResponse);
+  rpc GetCategories(GetCategoriesRequest) returns (GetCategoriesResponse); 
 }

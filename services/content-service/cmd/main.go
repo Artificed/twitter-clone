@@ -35,6 +35,7 @@ func main() {
 	mediaRepo := repositories.NewThreadMediaRepository(dbInstance)
 	hashtagRepo := repositories.NewHashtagRepository(dbInstance)
 	threadHashtagRepo := repositories.NewThreadHashtagRepository(dbInstance)
+	categoryRepo := repositories.NewThreadCategoryRepository(dbInstance)
 
 	contentService := services.NewContentService(
 		*threadRepo,
@@ -44,10 +45,17 @@ func main() {
 		*hashtagRepo,
 		*threadHashtagRepo,
 	)
-	contentHandler := handlers.NewContentHandler(*contentService)
+	threadCategoryService := services.NewThreadCategoryService(
+		categoryRepo,
+	)
+
+	contentGRPCHandler := handlers.NewContentGRPCHandler(
+		*contentService, 
+		*threadCategoryService, 
+	)
 
 	grpcServer := grpc.NewServer()
-	pb.RegisterContentServiceServer(grpcServer, contentHandler)
+	pb.RegisterContentServiceServer(grpcServer, contentGRPCHandler)
 	reflection.Register(grpcServer)
 
 	lis, err := net.Listen("tcp", ":"+conf.GRPCPort)

@@ -20,6 +20,7 @@ const _ = grpc.SupportPackageIsVersion9
 
 const (
 	ContentService_GetThreadDisplays_FullMethodName = "/content.ContentService/GetThreadDisplays"
+	ContentService_GetCategories_FullMethodName     = "/content.ContentService/GetCategories"
 )
 
 // ContentServiceClient is the client API for ContentService service.
@@ -27,6 +28,7 @@ const (
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type ContentServiceClient interface {
 	GetThreadDisplays(ctx context.Context, in *GetThreadDisplaysRequest, opts ...grpc.CallOption) (*GetThreadDisplaysResponse, error)
+	GetCategories(ctx context.Context, in *GetCategoriesRequest, opts ...grpc.CallOption) (*GetCategoriesResponse, error)
 }
 
 type contentServiceClient struct {
@@ -47,11 +49,22 @@ func (c *contentServiceClient) GetThreadDisplays(ctx context.Context, in *GetThr
 	return out, nil
 }
 
+func (c *contentServiceClient) GetCategories(ctx context.Context, in *GetCategoriesRequest, opts ...grpc.CallOption) (*GetCategoriesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetCategoriesResponse)
+	err := c.cc.Invoke(ctx, ContentService_GetCategories_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // ContentServiceServer is the server API for ContentService service.
 // All implementations must embed UnimplementedContentServiceServer
 // for forward compatibility.
 type ContentServiceServer interface {
 	GetThreadDisplays(context.Context, *GetThreadDisplaysRequest) (*GetThreadDisplaysResponse, error)
+	GetCategories(context.Context, *GetCategoriesRequest) (*GetCategoriesResponse, error)
 	mustEmbedUnimplementedContentServiceServer()
 }
 
@@ -64,6 +77,9 @@ type UnimplementedContentServiceServer struct{}
 
 func (UnimplementedContentServiceServer) GetThreadDisplays(context.Context, *GetThreadDisplaysRequest) (*GetThreadDisplaysResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetThreadDisplays not implemented")
+}
+func (UnimplementedContentServiceServer) GetCategories(context.Context, *GetCategoriesRequest) (*GetCategoriesResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetCategories not implemented")
 }
 func (UnimplementedContentServiceServer) mustEmbedUnimplementedContentServiceServer() {}
 func (UnimplementedContentServiceServer) testEmbeddedByValue()                        {}
@@ -104,6 +120,24 @@ func _ContentService_GetThreadDisplays_Handler(srv interface{}, ctx context.Cont
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ContentService_GetCategories_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetCategoriesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ContentServiceServer).GetCategories(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ContentService_GetCategories_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ContentServiceServer).GetCategories(ctx, req.(*GetCategoriesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // ContentService_ServiceDesc is the grpc.ServiceDesc for ContentService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -114,6 +148,10 @@ var ContentService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetThreadDisplays",
 			Handler:    _ContentService_GetThreadDisplays_Handler,
+		},
+		{
+			MethodName: "GetCategories",
+			Handler:    _ContentService_GetCategories_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
