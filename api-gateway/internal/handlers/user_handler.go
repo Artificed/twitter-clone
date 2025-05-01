@@ -264,7 +264,7 @@ func (h *UserHandler) RegisterUser(c *gin.Context) {
 // @Tags users
 // @Produce json
 // @Security BearerAuth
-// @Success 200 {object} userdto.UserProfileResponse
+// @Success 200 {object} authdto.UserProfileResponse
 // @Failure 401 {object} map[string]string "error": "Unauthorized"
 // @Failure 500 {object} map[string]string "error": "Internal server error"
 // @Failure 503 {object} map[string]string "error": "Auth service unavailable"

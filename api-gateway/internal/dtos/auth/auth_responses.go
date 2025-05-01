@@ -15,7 +15,7 @@ type GetOtpResponse struct {
 }
 
 type UserProfileResponse struct {
-    Name            string `json:"name"`
-    Username        string `json:"username"`
-    ProfileImageUrl string `json:"profile_image_url"`
+	Name            string `json:"name"`
+	Username        string `json:"username"`
+	ProfileImageUrl string `json:"profile_image_url"`
 }

@@ -12,6 +12,8 @@ import type {
 } from "../dtos/auth/response/register.d";
 import type Response from "../client/response";
 import { UserProfileResponse } from "../dtos/auth/response/current-user";
+import { JwtUtil } from "$lib/utils/jwt";
+import { toastStore } from "$lib/stores/toastStore";
 
 const login = async (
   data: LoginRequest,
@@ -85,15 +87,44 @@ const googleAuthCallback = async (
   );
 };
 
-const getCurrentUserProfile = async (): Promise<Response<UserProfileResponse>> => {
+const getCurrentUserProfile = async (): Promise<
+  Response<UserProfileResponse>
+> => {
   return apiClient.get<UserProfileResponse>("/users/me");
 };
 
 const logout = () => {
   localStorage.removeItem("access_token");
   localStorage.removeItem("refresh_token");
-  window.location.href = '/login';
-}
+};
+
+const checkAuthStatus = async (): Promise<{
+  isAuthenticated: boolean;
+  userProfile?: UserProfileResponse;
+}> => {
+  const accessToken = localStorage.getItem("access_token");
+
+  if (!accessToken) {
+    return { isAuthenticated: false };
+  }
+
+  if (!JwtUtil.isTokenExpired(accessToken)) {
+    return { isAuthenticated: true };
+  }
+
+  const response = await getCurrentUserProfile();
+
+  if (response.statusCode === 200 && response.payload) {
+    return { isAuthenticated: true, userProfile: response.payload };
+  } else if (response.statusCode === 401) {
+    toastStore.show("Authentication Error!", response.error, "error");
+    logout();
+    return { isAuthenticated: false };
+  } else {
+    toastStore.show("Authentication Error!", response.error, "error");
+    return { isAuthenticated: false };
+  }
+};
 
 const authService = {
   login,
@@ -103,8 +134,9 @@ const authService = {
   getOtp,
   initiateGoogleAuth,
   googleAuthCallback,
-  getCurrentUserProfile, 
-  logout
+  getCurrentUserProfile,
+  logout,
+  checkAuthStatus,
 };
 
 export default authService;
