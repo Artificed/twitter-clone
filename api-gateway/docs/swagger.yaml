@@ -74,6 +74,15 @@ definitions:
       refresh_token:
         type: string
     type: object
+  authdto.UserProfileResponse:
+    properties:
+      name:
+        type: string
+      profile_image_url:
+        type: string
+      username:
+        type: string
+    type: object
   contentdto.GetThreadDisplaysResponse:
     properties:
       has_more_data:
@@ -595,12 +604,46 @@ paths:
               type: string
             type: object
         "503":
-          description: User service unavailable
+          description: 'error": "User service unavailable'
           schema:
             additionalProperties:
               type: string
             type: object
       summary: Register a new user
+      tags:
+      - users
+  /users/me:
+    get:
+      description: Retrieves the profile information for the currently authenticated
+        user.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/authdto.UserProfileResponse'
+        "401":
+          description: 'error": "Unauthorized'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 'error": "Internal server error'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "503":
+          description: 'error": "Auth service unavailable'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get Current User Profile
       tags:
       - users
 schemes:
