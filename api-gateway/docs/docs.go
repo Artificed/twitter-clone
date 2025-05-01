@@ -101,6 +101,99 @@ const docTemplate = `{
                 }
             }
         },
+        "/content/categories": {
+            "get": {
+                "description": "Get a list of all available thread categories",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "content"
+                ],
+                "summary": "Get all thread categories",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/contentdto.GetCategoriesResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "error\": \"Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/content/create-thread": {
+            "post": {
+                "description": "Creates a new thread with optional media, categories, and poll. User ID is extracted from the auth token.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "content"
+                ],
+                "summary": "Create a new thread",
+                "parameters": [
+                    {
+                        "description": "Thread Creation Data",
+                        "name": "thread",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/contentdto.CreateThreadRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/contentdto.CreateThreadResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "error\": \"Invalid request body or parameters",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "error\": \"Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "error\": \"Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/content/threads": {
             "get": {
                 "description": "Get a paginated list of thread displays",
@@ -794,6 +887,73 @@ const docTemplate = `{
                 }
             }
         },
+        "contentdto.CategoryDTO": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
+        "contentdto.CreateThreadRequest": {
+            "type": "object",
+            "required": [
+                "content",
+                "reply_permission"
+            ],
+            "properties": {
+                "category_ids": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "community_id": {
+                    "type": "string"
+                },
+                "content": {
+                    "type": "string",
+                    "maxLength": 1000
+                },
+                "medias": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/contentdto.MediaInputDTO"
+                    }
+                },
+                "poll": {
+                    "$ref": "#/definitions/contentdto.PollInputDTO"
+                },
+                "reply_permission": {
+                    "type": "string"
+                },
+                "scheduled_post_time": {
+                    "type": "string"
+                }
+            }
+        },
+        "contentdto.CreateThreadResponse": {
+            "type": "object",
+            "properties": {
+                "thread_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "contentdto.GetCategoriesResponse": {
+            "type": "object",
+            "properties": {
+                "categories": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/contentdto.CategoryDTO"
+                    }
+                }
+            }
+        },
         "contentdto.GetThreadDisplaysResponse": {
             "type": "object",
             "properties": {
@@ -813,6 +973,58 @@ const docTemplate = `{
             "properties": {
                 "text": {
                     "type": "string"
+                }
+            }
+        },
+        "contentdto.MediaInputDTO": {
+            "type": "object",
+            "required": [
+                "media_type",
+                "media_url"
+            ],
+            "properties": {
+                "media_type": {
+                    "type": "string",
+                    "enum": [
+                        "Image",
+                        "GIF",
+                        "Video"
+                    ]
+                },
+                "media_url": {
+                    "type": "string"
+                }
+            }
+        },
+        "contentdto.PollInputDTO": {
+            "type": "object",
+            "required": [
+                "duration_minutes",
+                "options"
+            ],
+            "properties": {
+                "duration_minutes": {
+                    "type": "integer"
+                },
+                "options": {
+                    "type": "array",
+                    "maxItems": 4,
+                    "minItems": 2,
+                    "items": {
+                        "$ref": "#/definitions/contentdto.PollOptionInputDTO"
+                    }
+                }
+            }
+        },
+        "contentdto.PollOptionInputDTO": {
+            "type": "object",
+            "required": [
+                "option_text"
+            ],
+            "properties": {
+                "option_text": {
+                    "type": "string",
+                    "maxLength": 255
                 }
             }
         },

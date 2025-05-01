@@ -83,6 +83,50 @@ definitions:
       username:
         type: string
     type: object
+  contentdto.CategoryDTO:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+    type: object
+  contentdto.CreateThreadRequest:
+    properties:
+      category_ids:
+        items:
+          type: string
+        type: array
+      community_id:
+        type: string
+      content:
+        maxLength: 1000
+        type: string
+      medias:
+        items:
+          $ref: '#/definitions/contentdto.MediaInputDTO'
+        type: array
+      poll:
+        $ref: '#/definitions/contentdto.PollInputDTO'
+      reply_permission:
+        type: string
+      scheduled_post_time:
+        type: string
+    required:
+    - content
+    - reply_permission
+    type: object
+  contentdto.CreateThreadResponse:
+    properties:
+      thread_id:
+        type: string
+    type: object
+  contentdto.GetCategoriesResponse:
+    properties:
+      categories:
+        items:
+          $ref: '#/definitions/contentdto.CategoryDTO'
+        type: array
+    type: object
   contentdto.GetThreadDisplaysResponse:
     properties:
       has_more_data:
@@ -96,6 +140,42 @@ definitions:
     properties:
       text:
         type: string
+    type: object
+  contentdto.MediaInputDTO:
+    properties:
+      media_type:
+        enum:
+        - Image
+        - GIF
+        - Video
+        type: string
+      media_url:
+        type: string
+    required:
+    - media_type
+    - media_url
+    type: object
+  contentdto.PollInputDTO:
+    properties:
+      duration_minutes:
+        type: integer
+      options:
+        items:
+          $ref: '#/definitions/contentdto.PollOptionInputDTO'
+        maxItems: 4
+        minItems: 2
+        type: array
+    required:
+    - duration_minutes
+    - options
+    type: object
+  contentdto.PollOptionInputDTO:
+    properties:
+      option_text:
+        maxLength: 255
+        type: string
+    required:
+    - option_text
     type: object
   contentdto.ThreadDisplay:
     properties:
@@ -269,6 +349,68 @@ paths:
       summary: Initiate Google OAuth flow
       tags:
       - auth
+  /content/categories:
+    get:
+      consumes:
+      - application/json
+      description: Get a list of all available thread categories
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/contentdto.GetCategoriesResponse'
+        "500":
+          description: 'error": "Internal server error'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get all thread categories
+      tags:
+      - content
+  /content/create-thread:
+    post:
+      consumes:
+      - application/json
+      description: Creates a new thread with optional media, categories, and poll.
+        User ID is extracted from the auth token.
+      parameters:
+      - description: Thread Creation Data
+        in: body
+        name: thread
+        required: true
+        schema:
+          $ref: '#/definitions/contentdto.CreateThreadRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/contentdto.CreateThreadResponse'
+        "400":
+          description: 'error": "Invalid request body or parameters'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: 'error": "Unauthorized'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 'error": "Internal server error'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Create a new thread
+      tags:
+      - content
   /content/threads:
     get:
       consumes:
