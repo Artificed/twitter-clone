@@ -208,14 +208,20 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
-      args:
-        VITE_BACKEND_URL: http://localhost:${GATEWAY_HTTP_PORT}
+      # args:
+      #   VITE_BACKEND_URL: http://localhost:${GATEWAY_HTTP_PORT}
     container_name: frontend
     restart: unless-stopped
+    command: npm run dev -- --host 0.0.0.0 --port 4173
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
     environment:
-      - PORT=4173
+      - VITE_BACKEND_URL=http://api-gateway:${GATEWAY_HTTP_PORT}
+      - CHOKIDAR_USEPOLLING=true
+      - FRONTEND_PORT=${FRONTEND_PORT}
     ports:
-      - "${FRONTEND_PORT}:${FRONTEND_PORT}"
+      - "${FRONTEND_PORT:-4173}:4173"
     depends_on:
       - api-gateway
 
