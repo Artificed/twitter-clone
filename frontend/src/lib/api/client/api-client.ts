@@ -8,18 +8,35 @@ const axiosInstance = axios.create({
 });
 
 axiosInstance.interceptors.request.use((config) => {
-  const authToken = localStorage.getItem('authToken');
-  const refreshToken = localStorage.getItem('refreshToken');
+  const authToken = localStorage.getItem("access_token");
+  const refreshToken = localStorage.getItem("refresh_token");
   if (authToken) {
-    config.headers = config.headers || {};
-    config.headers['Authorization'] = `Bearer ${authToken}`;
+    config.headers["Authorization"] = `Bearer ${authToken}`;
   }
   if (refreshToken) {
-    config.headers = config.headers || {};
-    config.headers['x-refresh-token'] = refreshToken;
+    config.headers["x-refresh-token"] = refreshToken;
   }
   return config;
 });
+
+axiosInstance.interceptors.response.use(
+  (response) => {
+    const newAuthToken = response.headers['x-new-auth-token'];
+    const newRefreshToken = response.headers['x-new-refresh-token'];
+
+    if (newAuthToken) {
+      localStorage.setItem("access_token", newAuthToken);
+    }
+    if (newRefreshToken) {
+      localStorage.setItem("refresh_token", newRefreshToken);
+    }
+
+    return response;
+  },
+  (error) => {
+    return Promise.reject(error);
+  },
+);
 
 async function get<T>(url: string): Promise<Response<T>> {
   try {

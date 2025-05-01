@@ -15,7 +15,7 @@ import type Response from "../client/response";
 const login = async (
   data: LoginRequest,
 ): Promise<Response<LoginUserResponse>> => {
-  return apiClient.post<LoginUserResponse, LoginRequest>("/login", data);
+  return apiClient.post<LoginUserResponse, LoginRequest>("/auth/login", data);
 };
 
 const register = async (
@@ -53,7 +53,7 @@ const refresh = async (
   refreshToken: string,
 ): Promise<Response<LoginUserResponse>> => {
   return apiClient.post<LoginUserResponse, { refresh_token: string }>(
-    "/refresh",
+    "/auth/refresh",
     { refresh_token: refreshToken },
   );
 };
@@ -67,7 +67,7 @@ const getOtp = async (
     recaptcha_token: recaptchaToken,
   };
 
-  return apiClient.post<GetOtpResponse, GetOtpRequest>("/get-otp", data);
+  return apiClient.post<GetOtpResponse, GetOtpRequest>("/auth/get-otp", data);
 };
 
 const initiateGoogleAuth = () => {
