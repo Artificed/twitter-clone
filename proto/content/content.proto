@@ -55,6 +55,7 @@ message ThreadDisplay {
   bool is_liked_by_user = 14; 
   bool is_reposted_by_user = 15;
   bool is_bookmarked_by_user = 16;
+  repeated string categories = 17; 
 }
 
 message GetThreadDisplaysRequest {

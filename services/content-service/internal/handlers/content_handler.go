@@ -109,6 +109,7 @@ func (h *ContentGRPCHandler) GetThreadDisplays(ctx context.Context, req *pb.GetT
 			IsLikedByUser:      td.IsLikedByUser,
 			IsRepostedByUser:   td.IsRepostedByUser,
 			IsBookmarkedByUser: td.IsBookmarkedByUser,
+			Categories: td.Categories,
 		})
 	}
 

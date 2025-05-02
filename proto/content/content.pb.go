@@ -356,6 +356,7 @@ type ThreadDisplay struct {
 	IsLikedByUser      bool                   `protobuf:"varint,14,opt,name=is_liked_by_user,json=isLikedByUser,proto3" json:"is_liked_by_user,omitempty"`
 	IsRepostedByUser   bool                   `protobuf:"varint,15,opt,name=is_reposted_by_user,json=isRepostedByUser,proto3" json:"is_reposted_by_user,omitempty"`
 	IsBookmarkedByUser bool                   `protobuf:"varint,16,opt,name=is_bookmarked_by_user,json=isBookmarkedByUser,proto3" json:"is_bookmarked_by_user,omitempty"`
+	Categories         []string               `protobuf:"bytes,17,rep,name=categories,proto3" json:"categories,omitempty"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
@@ -500,6 +501,13 @@ func (x *ThreadDisplay) GetIsBookmarkedByUser() bool {
 		return x.IsBookmarkedByUser
 	}
 	return false
+}
+
+func (x *ThreadDisplay) GetCategories() []string {
+	if x != nil {
+		return x.Categories
+	}
+	return nil
 }
 
 type GetThreadDisplaysRequest struct {
@@ -1918,7 +1926,7 @@ const file_proto_content_content_proto_rawDesc = "" +
 	"\vtotal_votes\x18\x04 \x01(\x05R\n" +
 	"totalVotes\x12$\n" +
 	"\x0euser_has_voted\x18\x05 \x01(\bR\fuserHasVoted\x12/\n" +
-	"\x14user_voted_option_id\x18\x06 \x01(\tR\x11userVotedOptionId\"\xa7\x05\n" +
+	"\x14user_voted_option_id\x18\x06 \x01(\tR\x11userVotedOptionId\"\xc7\x05\n" +
 	"\rThreadDisplay\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
 	"\auser_id\x18\x02 \x01(\tR\x06userId\x12(\n" +
@@ -1938,7 +1946,10 @@ const file_proto_content_content_proto_rawDesc = "" +
 	"\x14is_commented_by_user\x18\r \x01(\bR\x11isCommentedByUser\x12'\n" +
 	"\x10is_liked_by_user\x18\x0e \x01(\bR\risLikedByUser\x12-\n" +
 	"\x13is_reposted_by_user\x18\x0f \x01(\bR\x10isRepostedByUser\x121\n" +
-	"\x15is_bookmarked_by_user\x18\x10 \x01(\bR\x12isBookmarkedByUserB\f\n" +
+	"\x15is_bookmarked_by_user\x18\x10 \x01(\bR\x12isBookmarkedByUser\x12\x1e\n" +
+	"\n" +
+	"categories\x18\x11 \x03(\tR\n" +
+	"categoriesB\f\n" +
 	"\n" +
 	"_poll_data\"r\n" +
 	"\x18GetThreadDisplaysRequest\x12\x12\n" +

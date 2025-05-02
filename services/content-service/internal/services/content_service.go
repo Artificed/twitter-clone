@@ -14,21 +14,23 @@ import (
 	"github.com/Acad600-TPA/WEB-PL-242/services/content-service/internal/repositories"
 	"github.com/Acad600-TPA/WEB-PL-242/services/content-service/pkg/logging"
 	"github.com/google/uuid"
-	"go.uber.org/zap" // Import zap
+	"go.uber.org/zap"
 	"gorm.io/gorm"
 )
 
 type ContentService struct {
-	threadRepo        repositories.ThreadRepository
-	likeRepo          repositories.LikeRepository
-	repostRepo        repositories.RepostRepository
-	mediaRepo         repositories.ThreadMediaRepository
-	hashtagRepo       repositories.HashtagRepository
-	threadHashtagRepo repositories.ThreadHashtagRepository
-	pollRepo          repositories.PollRepository
-	pollOptionRepo    repositories.PollOptionRepository
-	pollVoteRepo      repositories.IPollVoteRepository
-	bookmarkRepo      repositories.BookmarkRepository
+	threadRepo          repositories.ThreadRepository
+	likeRepo            repositories.LikeRepository
+	repostRepo          repositories.RepostRepository
+	mediaRepo           repositories.ThreadMediaRepository
+	hashtagRepo         repositories.HashtagRepository
+	threadHashtagRepo   repositories.ThreadHashtagRepository
+	pollRepo            repositories.PollRepository
+	pollOptionRepo      repositories.PollOptionRepository
+	pollVoteRepo        repositories.IPollVoteRepository
+	bookmarkRepo        repositories.BookmarkRepository
+	categoryRepo        repositories.ThreadCategoryRepository 
+	categoryMappingRepo repositories.ThreadCategoryMappingRepository
 }
 
 func NewContentService(
@@ -42,18 +44,22 @@ func NewContentService(
 	pollOptionRepo repositories.PollOptionRepository,
 	pollVoteRepo repositories.IPollVoteRepository,
 	bookmarkRepo repositories.BookmarkRepository,
+	categoryRepo repositories.ThreadCategoryRepository,
+	categoryMappingRepo repositories.ThreadCategoryMappingRepository,
 ) *ContentService {
 	return &ContentService{
-		threadRepo:        threadRepo,
-		likeRepo:          likeRepo,
-		repostRepo:        repostRepo,
-		mediaRepo:         mediaRepo,
-		hashtagRepo:       hashtagRepo,
-		threadHashtagRepo: threadHashtagRepo,
-		pollRepo:          pollRepo,
-		pollOptionRepo:    pollOptionRepo,
-		pollVoteRepo:      pollVoteRepo,
-		bookmarkRepo:      bookmarkRepo,
+		threadRepo:          threadRepo,
+		likeRepo:            likeRepo,
+		repostRepo:          repostRepo,
+		mediaRepo:           mediaRepo,
+		hashtagRepo:         hashtagRepo,
+		threadHashtagRepo:   threadHashtagRepo,
+		pollRepo:            pollRepo,
+		pollOptionRepo:      pollOptionRepo,
+		pollVoteRepo:        pollVoteRepo,
+		bookmarkRepo:        bookmarkRepo,
+		categoryRepo:        categoryRepo,        // Added category repo
+		categoryMappingRepo: categoryMappingRepo, // Added category mapping repo
 	}
 }
 
@@ -77,7 +83,7 @@ func getUserSummary(ctx context.Context, userId string) (*dto.UserSummary, error
 	logger.Debug("Received user data from user-service",
 		zap.String("userId", userId),
 		zap.Bool("isVerified", response.User.IsVerified),
-		zap.Any("rawUserResponse", response.User), 
+		zap.Any("rawUserResponse", response.User),
 	)
 
 	summary := dto.UserSummary{
@@ -88,7 +94,7 @@ func getUserSummary(ctx context.Context, userId string) (*dto.UserSummary, error
 		IsVerified:      response.User.IsVerified,
 	}
 
-	logger.Debug("Mapped user summary DTO", zap.Any("summary", summary)) 
+	logger.Debug("Mapped user summary DTO", zap.Any("summary", summary))
 
 	return &summary, nil
 }
@@ -127,7 +133,7 @@ func (s *ContentService) getReleventThreads(ctx context.Context, requestingUserI
 }
 
 func (s *ContentService) GetThreadDisplays(ctx context.Context, requestingUserID string, tab string, page int, limit int) (*[]dto.ThreadDisplay, bool, error) {
-	logger := logging.GetLogger() 
+	logger := logging.GetLogger()
 	logger.Info("GetThreadDisplays called",
 		zap.String("requestingUserID", requestingUserID),
 		zap.String("tab", tab),
@@ -155,12 +161,12 @@ func (s *ContentService) GetThreadDisplays(ctx context.Context, requestingUserID
 		}
 	}
 
-	for i, thread := range threads { 
+	for i, thread := range threads {
 		logger.Debug("Processing thread", zap.Int("index", i), zap.String("threadId", thread.ID.String()))
 		userData, err := getUserSummary(ctx, thread.UserID.String())
 		if err != nil {
 			logger.Warn("Using fallback user data due to error", zap.String("threadId", thread.ID.String()), zap.Error(err))
-			userData = &dto.UserSummary{ID: thread.UserID.String(), Name: "Unknown User", Username: "unknown", IsVerified: false} 
+			userData = &dto.UserSummary{ID: thread.UserID.String(), Name: "Unknown User", Username: "unknown", IsVerified: false}
 		} else {
 			logger.Debug("User data retrieved for thread",
 				zap.String("threadId", thread.ID.String()),
@@ -283,6 +289,21 @@ func (s *ContentService) GetThreadDisplays(ctx context.Context, requestingUserID
 			}
 		}
 
+		categoryMappings, err := s.categoryMappingRepo.FindByThreadID(thread.ID)
+		var categoryNames []string
+		if err != nil {
+			logger.Error("Error fetching category mappings for thread", zap.String("threadId", thread.ID.String()), zap.Error(err))
+		} else {
+			for _, mapping := range categoryMappings {
+				category, err := s.categoryRepo.FindByID(mapping.CategoryID)
+				if err != nil {
+					logger.Error("Error fetching category details", zap.String("categoryId", mapping.CategoryID.String()), zap.Error(err))
+				} else {
+					categoryNames = append(categoryNames, category.CategoryName)
+				}
+			}
+		}
+
 		newThreadDisplay := dto.ThreadDisplay{
 			ID:                 thread.ID.String(),
 			UserID:             thread.UserID.String(),
@@ -300,6 +321,7 @@ func (s *ContentService) GetThreadDisplays(ctx context.Context, requestingUserID
 			IsBookmarkedByUser: isBookmarkedByUser,
 			IsRepostedByUser:   isRepostedByUser,
 			IsCommentedByUser:  isCommentedByUser,
+			Categories:         categoryNames, 
 		}
 
 		dtoBytes, _ := json.Marshal(newThreadDisplay)
