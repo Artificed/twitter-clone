@@ -2,6 +2,7 @@ package services
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"log"
@@ -11,7 +12,9 @@ import (
 	"github.com/Acad600-TPA/WEB-PL-242/services/content-service/internal/dto"
 	"github.com/Acad600-TPA/WEB-PL-242/services/content-service/internal/models"
 	"github.com/Acad600-TPA/WEB-PL-242/services/content-service/internal/repositories"
+	"github.com/Acad600-TPA/WEB-PL-242/services/content-service/pkg/logging"
 	"github.com/google/uuid"
+	"go.uber.org/zap" // Import zap
 	"gorm.io/gorm"
 )
 
@@ -55,16 +58,27 @@ func NewContentService(
 }
 
 func getUserSummary(ctx context.Context, userId string) (*dto.UserSummary, error) {
+	logger := logging.GetLogger()
+	logger.Debug("Fetching user summary", zap.String("userId", userId))
+
 	userClient, _, err := client.NewUserServiceClient()
 	if err != nil {
+		logger.Error("Failed to create user service client", zap.Error(err))
 		return nil, err
 	}
 
 	req := pbUser.FindUserByIdRequest{Id: userId}
 	response, err := userClient.FindUserById(ctx, &req)
 	if err != nil {
+		logger.Error("Failed to find user by ID via gRPC", zap.String("userId", userId), zap.Error(err))
 		return nil, err
 	}
+
+	logger.Debug("Received user data from user-service",
+		zap.String("userId", userId),
+		zap.Bool("isVerified", response.User.IsVerified),
+		zap.Any("rawUserResponse", response.User), 
+	)
 
 	summary := dto.UserSummary{
 		ID:              response.User.Id,
@@ -73,6 +87,8 @@ func getUserSummary(ctx context.Context, userId string) (*dto.UserSummary, error
 		ProfileImageURL: response.User.ProfileImageUrl,
 		IsVerified:      response.User.IsVerified,
 	}
+
+	logger.Debug("Mapped user summary DTO", zap.Any("summary", summary)) 
 
 	return &summary, nil
 }
@@ -111,10 +127,19 @@ func (s *ContentService) getReleventThreads(ctx context.Context, requestingUserI
 }
 
 func (s *ContentService) GetThreadDisplays(ctx context.Context, requestingUserID string, tab string, page int, limit int) (*[]dto.ThreadDisplay, bool, error) {
+	logger := logging.GetLogger() 
+	logger.Info("GetThreadDisplays called",
+		zap.String("requestingUserID", requestingUserID),
+		zap.String("tab", tab),
+		zap.Int("page", page),
+		zap.Int("limit", limit),
+	)
+
 	const nonAdsPerPage = 4
 
 	threads, totalNonAds, err := s.getReleventThreads(ctx, requestingUserID, tab, page, limit)
 	if err != nil {
+		logger.Error("Failed to get relevant threads", zap.Error(err))
 		return nil, false, err
 	}
 
@@ -124,17 +149,24 @@ func (s *ContentService) GetThreadDisplays(ctx context.Context, requestingUserID
 	if requestingUserID != "" {
 		parsedUUID, err := uuid.Parse(requestingUserID)
 		if err != nil {
-			fmt.Printf("Warning: Invalid requesting user ID format: %s\n", requestingUserID)
+			logger.Warn("Invalid requesting user ID format", zap.String("requestingUserID", requestingUserID), zap.Error(err))
 		} else {
 			requestingUserUUID = parsedUUID
 		}
 	}
 
-	for _, thread := range threads {
+	for i, thread := range threads { 
+		logger.Debug("Processing thread", zap.Int("index", i), zap.String("threadId", thread.ID.String()))
 		userData, err := getUserSummary(ctx, thread.UserID.String())
 		if err != nil {
-			log.Printf("Error getting user summary for thread %s: %v. Skipping user data.", thread.ID, err)
-			userData = &dto.UserSummary{ID: thread.UserID.String(), Name: "Unknown User", Username: "unknown"}
+			logger.Warn("Using fallback user data due to error", zap.String("threadId", thread.ID.String()), zap.Error(err))
+			userData = &dto.UserSummary{ID: thread.UserID.String(), Name: "Unknown User", Username: "unknown", IsVerified: false} 
+		} else {
+			logger.Debug("User data retrieved for thread",
+				zap.String("threadId", thread.ID.String()),
+				zap.Bool("isVerified", userData.IsVerified),
+				zap.Any("userData", userData),
+			)
 		}
 
 		threadMedias, err := s.mediaRepo.FindByThreadID(thread.ID)
@@ -269,10 +301,15 @@ func (s *ContentService) GetThreadDisplays(ctx context.Context, requestingUserID
 			IsRepostedByUser:   isRepostedByUser,
 			IsCommentedByUser:  isCommentedByUser,
 		}
+
+		dtoBytes, _ := json.Marshal(newThreadDisplay)
+		logger.Debug("Constructed ThreadDisplay DTO", zap.String("threadId", thread.ID.String()), zap.String("dtoJson", string(dtoBytes)))
+
 		threadDisplays = append(threadDisplays, newThreadDisplay)
 	}
 
 	hasMoreData := page*nonAdsPerPage < int(totalNonAds)
+	logger.Info("GetThreadDisplays finished", zap.Int("threadCount", len(threadDisplays)), zap.Bool("hasMoreData", hasMoreData))
 
 	return &threadDisplays, hasMoreData, nil
 }
