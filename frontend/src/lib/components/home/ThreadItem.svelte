@@ -1,8 +1,93 @@
 <script lang="ts">
   import type { ThreadDisplay } from "../../api/dtos/content/response/thread-display";
   import { formatDate } from "../../utils/dateUtils";
+  // import { likeThread, unlikeThread, repostThread, unrepostThread, bookmarkThread, unbookmarkThread } from "../../api/content";
 
   let { thread }: { thread: ThreadDisplay } = $props();
+
+  let hasLiked = $state(thread.is_liked_by_user || false);
+  let hasReposted = $state(thread.is_reposted_by_user || false);
+  let hasBookmarked = $state(thread.is_bookmarked_by_user || false);
+
+  let likeCount = $state(thread.like_count);
+  let repostCount = $state(thread.repost_count);
+  let commentCount = $state(thread.comment_count);
+
+  // --- Optimistic Toggle Functions ---
+
+  async function toggleLike() {
+    const originalLikedState = hasLiked;
+    const originalLikeCount = likeCount;
+    const threadId = thread.id; 
+
+    hasLiked = !originalLikedState;
+    likeCount = originalLikedState ? likeCount - 1 : likeCount + 1;
+
+    try {
+      // 2. Call API
+      if (hasLiked) {
+        // await likeThread(threadId); // API call to like
+      } else {
+        // await unlikeThread(threadId); // API call to unlike
+      }
+      // 3. API Success: No UI change needed
+    } catch (error) {
+      console.error("Failed to toggle like:", error);
+      // 4. API Failure: Revert UI changes
+      hasLiked = originalLikedState;
+      likeCount = originalLikeCount;
+      // Optionally: Show error message to user
+    }
+  }
+
+  async function toggleRepost() {
+    const originalRepostedState = hasReposted;
+    const originalRepostCount = repostCount;
+    const threadId = thread.id;
+
+    // 1. Optimistic UI Update
+    hasReposted = !originalRepostedState;
+    repostCount = originalRepostedState ? repostCount - 1 : repostCount + 1;
+
+    try {
+      // 2. Call API
+      if (hasReposted) {
+        // await repostThread(threadId); // API call to repost
+      } else {
+        // await unrepostThread(threadId); // API call to unrepost
+      }
+      // 3. API Success
+    } catch (error) {
+      console.error("Failed to toggle repost:", error);
+      // 4. API Failure: Revert UI changes
+      hasReposted = originalRepostedState;
+      repostCount = originalRepostCount;
+      // Optionally: Show error message
+    }
+  }
+
+   async function toggleBookmark() {
+    const originalBookmarkedState = hasBookmarked;
+    const threadId = thread.id;
+
+    // 1. Optimistic UI Update
+    hasBookmarked = !originalBookmarkedState;
+
+    try {
+      // 2. Call API
+      if (hasBookmarked) {
+        // await bookmarkThread(threadId); // API call to bookmark
+      } else {
+        // await unbookmarkThread(threadId); // API call to unbookmark
+      }
+      // 3. API Success
+    } catch (error) {
+      console.error("Failed to toggle bookmark:", error);
+      // 4. API Failure: Revert UI changes
+      hasBookmarked = originalBookmarkedState;
+      // Optionally: Show error message
+    }
+  }
 </script>
 
 <div class="thread {thread.is_advertisement ? "ad-thread" : ""}">
@@ -12,6 +97,20 @@
   <div class="thread-content">
     <div class="thread-header">
       <span class="thread-name">{thread.user.name}</span>
+      {#if thread.user.is_verified}
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          class="verified-icon"
+        >
+          <path
+            fill="#1DA1F2"
+            d="M23,12L20.56,9.22L20.9,5.54L17.29,4.72L15.4,1.54L12,3L8.6,1.54L6.71,4.72L3.1,5.53L3.44,9.21L1,12L3.44,14.78L3.1,18.47L6.71,19.29L8.6,22.47L12,21L15.4,22.46L17.29,19.28L20.9,18.46L20.56,14.78L23,12M10,17L6,13L7.41,11.59L10,14.17L16.59,7.58L18,9L10,17Z"
+          />
+        </svg>
+      {/if}
       <span class="thread-username">@{thread.user.username}</span>
       <span class="thread-date">· {formatDate(thread.created_at)}</span>
       {#if thread.is_advertisement}
@@ -52,7 +151,10 @@
     {/if}
 
     <div class="thread-actions">
-      <button type="button" class="thread-action comment">
+      <button
+        type="button"
+        class="thread-action comment"
+      >
         <svg
           xmlns="http://www.w3.org/2000/svg"
           width="18"
@@ -64,9 +166,14 @@
             d="M1.751 10c0-4.42 3.584-8 8.005-8h4.366c4.49 0 8.129 3.64 8.129 8.13 0 2.96-1.607 5.68-4.196 7.11l-8.054 4.46v-3.69h-.067c-4.49.1-8.183-3.51-8.183-8.01zm8.005-6c-3.317 0-6.005 2.69-6.005 6 0 3.37 2.77 6.08 6.138 6.01l.351-.01h1.761v2.3l5.087-2.81c1.951-1.08 3.163-3.13 3.163-5.36 0-3.39-2.744-6.13-6.129-6.13H9.756z"
           />
         </svg>
-        <span>{thread.comment_count}</span>
+        <span>{commentCount}</span>
       </button>
-      <button type="button" class="thread-action repost">
+      <button
+        type="button"
+        class="thread-action repost"
+        class:active={hasReposted}
+        onclick={toggleRepost}
+      >
         <svg
           xmlns="http://www.w3.org/2000/svg"
           width="18"
@@ -78,21 +185,49 @@
             d="M4.5 3.88l4.432 4.14-1.364 1.46L5.5 7.55V16c0 1.1.896 2 2 2H13v2H7.5c-2.209 0-4-1.79-4-4V7.55L1.432 9.48.068 8.02 4.5 3.88zM16.5 6H11V4h5.5c2.209 0 4 1.79 4 4v8.45l2.068-1.93 1.364 1.46-4.432 4.14-4.432-4.14 1.364-1.46 2.068 1.93V8c0-1.1-.896-2-2-2z"
           />
         </svg>
-        <span>{thread.repost_count}</span>
+        <span>{repostCount}</span>
       </button>
-      <button type="button" class="thread-action like">
+      <button
+        type="button"
+        class="thread-action like"
+        class:active={hasLiked}
+        onclick={toggleLike}
+      >
         <svg
           xmlns="http://www.w3.org/2000/svg"
           width="18"
           height="18"
           viewBox="0 0 24 24"
         >
-          <path
+         {#if hasLiked}
+            <path fill="#E0245E" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+         {:else}
+           <path
             fill="currentColor"
             d="M16.697 5.5c-1.222-.06-2.679.51-3.89 2.16l-.805 1.09-.806-1.09C9.984 6.01 8.526 5.44 7.304 5.5c-1.243.07-2.349.78-2.91 1.91-.552 1.12-.633 2.78.479 4.82 1.074 1.97 3.257 4.27 7.129 6.61 3.87-2.34 6.052-4.64 7.126-6.61 1.111-2.04 1.03-3.7.477-4.82-.561-1.13-1.666-1.84-2.908-1.91zm4.187 7.69c-1.351 2.48-4.001 5.12-8.379 7.67l-.503.3-.504-.3c-4.379-2.55-7.029-5.19-8.382-7.67-1.36-2.5-1.41-4.86-.514-6.67.887-1.79 2.647-2.91 4.601-3.01 1.651-.09 3.368.56 4.798 2.01 1.429-1.45 3.146-2.1 4.796-2.01 1.954.1 3.714 1.22 4.601 3.01.896 1.81.846 4.17-.514 6.67z"
           />
+         {/if}
         </svg>
-        <span>{thread.like_count}</span>
+        <span>{likeCount}</span>
+      </button>
+       <button
+        type="button"
+        class="thread-action bookmark"
+        class:active={hasBookmarked}
+        onclick={toggleBookmark}
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+        >
+         {#if hasBookmarked}
+           <path fill="#1DA1F2" d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2z"/>
+         {:else}
+           <path fill="currentColor" d="M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2zm0 15l-5-2.18L7 18V5h10v13z"/>
+         {/if}
+        </svg>
       </button>
     </div>
   </div>
@@ -148,9 +283,15 @@
     color: var(--text-color);
   }
 
+  .verified-icon {
+    vertical-align: middle; 
+    margin-left: 2px;
+    flex-shrink: 0;
+  }
+
   .thread-username,
   .thread-date {
-    color: var(--secondary-text-color);
+    color: var(--gray-color);
   }
 
   .ad-tag {
@@ -224,17 +365,43 @@
   }
 
   .thread-action.comment:hover {
-    color: var(--primary-accent-color);
-    background-color: var(--primary-accent-hover-color);
+    color: #1DA1F2; 
+  }
+  .thread-action.comment:hover {
+     background-color: rgba(29, 161, 242, 0.1); 
   }
 
-  .thread-action.repost:hover {
-    color: var(--repost-color);
-    background-color: var(--repost-hover-color);
+  .thread-action.repost:hover,
+  .thread-action.repost.active {
+    color: #17BF63;
+  }
+   .thread-action.repost:hover {
+     background-color: rgba(23, 191, 99, 0.1); 
+   }
+  .thread-action.repost.active svg {
+    fill: #17BF63; 
   }
 
-  .thread-action.like:hover {
-    color: var(--like-color);
-    background-color: var(--like-hover-color);
+  .thread-action.like:hover,
+  .thread-action.like.active {
+    color: #E0245E;
   }
+   .thread-action.like:hover {
+     background-color: "red"; 
+   }
+  .thread-action.like.active {
+    color: #E0245E; 
+  }
+
+  .thread-action.bookmark:hover,
+  .thread-action.bookmark.active {
+    color: #1DA1F2;
+  }
+   .thread-action.bookmark:hover {
+     background-color: rgba(29, 161, 242, 0.1); 
+   }
+   .thread-action.bookmark.active {
+     color: #1DA1F2;
+   }
+  
 </style>
