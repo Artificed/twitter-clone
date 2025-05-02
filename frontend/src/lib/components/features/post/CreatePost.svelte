@@ -8,20 +8,23 @@
   import CategorySelector from "$lib/components/features/post/post-components/CategorySelector.svelte";
   import ReplyOptions from "$lib/components/features/post/post-components/ReplyOptions.svelte";
   import PostActions from "$lib/components/features/post/post-components/PostActions.svelte";
-  import type { CategoryDTO } from "$lib/api/dtos/content/response/thread-display.d";
+  import type { CategoryDTO } from "$lib/api/dtos/content/response/get-categories.d";
+  import contentService from "$lib/api/services/content-service";
+  import type { CreateThreadFormData } from "$lib/api/dtos/content/request/create-thread"; 
 
   const { show = false, onClose = () => {} } = $props();
 
   let user = $state<UserProfileResponse | null>(null);
   let isLoading = $state(true);
+  let isSubmitting = $state(false); 
   let postContent = $state("");
   let selectedFiles = $state<File[]>([]);
   let filePreviewUrls = $state<string[]>([]);
-  let replyOption = $state("everyone"); // 'everyone', 'following', 'verified'
+  let replyOption = $state("everyone"); 
   let selectedCategories = $state<CategoryDTO[]>([]);
   let scheduledDateTime = $state<string | null>(null);
   let isScheduled = $state(false);
-  let postTarget = $state("personal"); // 'personal' or 'community'
+  let postTarget = $state("personal"); 
   let selectedCommunity = $state("");
   const communities = $state([
     { id: "1", name: "Tech Enthusiasts" },
@@ -86,59 +89,94 @@
     }
   }
 
-  function submitPost() {
-    if (postContent.trim() === "" && selectedFiles.length === 0 && !showPoll) {
-      toastStore.show(
-        "Empty post",
-        "Please add some content, files, or a poll.",
-        "error",
-      );
-      return;
+  function parseDurationToMinutes(duration: string): number {
+    const value = parseInt(duration.slice(0, -1));
+    const unit = duration.slice(-1);
+    switch (unit) {
+      case "d":
+        return value * 24 * 60;
+      case "h":
+        return value * 60;
+      case "m":
+        return value;
+      default:
+        return 24 * 60;
     }
+  }
 
-    if (showPoll && pollOptions.some((option) => option.trim() === "")) {
-      toastStore.show(
-        "Incomplete poll",
-        "Please fill in all poll options.",
-        "error",
-      );
-      return;
-    }
+  async function submitPost() {
+    if (isSubmitting) return; 
 
-    if (postTarget === "community" && !selectedCommunity) {
-      toastStore.show(
-        "Community required",
-        "Please select a community to post to.",
-        "error",
-      );
-      return;
-    }
+    isSubmitting = true;
 
-    const post = {
+    const formData: CreateThreadFormData = {
       content: postContent,
-      files: selectedFiles,
-      replyOption,
-      categories: selectedCategories.map((c) => c.id),
-      scheduledDateTime: isScheduled ? scheduledDateTime : null,
-      postTarget,
-      communityId: postTarget === "community" ? selectedCommunity : null,
-      poll: showPoll
-        ? {
-            options: pollOptions,
-            duration: pollDuration,
-          }
-        : null,
+      reply_permission: replyOption as 'Everyone' | 'Following' | 'Verified', 
+      medias: selectedFiles,
     };
 
-    console.log(post);
+    if (isScheduled && scheduledDateTime) {
+      try {
+        formData.scheduled_post_time = new Date(scheduledDateTime).toISOString();
+      } catch (e) {
+        console.error("Error parsing scheduled date:", e);
+        toastStore.show("Invalid Date", "Scheduled date format is invalid.", "error");
+        isSubmitting = false;
+        return;
+      }
+    }
 
-    toastStore.show(
-      "Success!",
-      "Your post has been created." + post.content,
-      "success",
-    );
-    resetForm();
-    onClose();
+    if (postTarget === "community" && selectedCommunity) {
+      formData.community_id = selectedCommunity;
+    }
+
+    if (selectedCategories.length > 0) {
+      formData.category_ids = JSON.stringify(selectedCategories.map((c) => c.id));
+    }
+
+    if (showPoll) {
+      const pollData = {
+        duration_minutes: parseDurationToMinutes(pollDuration),
+        options: pollOptions
+          .filter((opt) => opt.trim() !== "") 
+          .map((opt) => ({ option_text: opt })),
+      };
+      if (pollData.options.length < 2) {
+         toastStore.show("Invalid Poll", "A poll must have at least two options.", "error");
+         isSubmitting = false;
+         return;
+      }
+      formData.poll = JSON.stringify(pollData);
+    }
+
+    try {
+      const response = await contentService.createThread(formData);
+
+      if (response.statusCode >= 200 && response.statusCode < 300 && response.payload) {
+        toastStore.show(
+          "Success!",
+          `Thread created successfully (ID: ${response.payload.thread_id})`,
+          "success",
+        );
+        resetForm();
+        onClose();
+      } else {
+        toastStore.show(
+          "Failed to create thread",
+          response.error || "An unknown error occurred",
+          "error",
+        );
+      }
+    } catch (e: unknown) {
+      console.error("Error submitting post:", e);
+      if (e instanceof Error) {
+        toastStore.show("Submission Error", e.message, "error");
+      } else {
+        toastStore.show("Submission Error", "An unexpected error occurred.", "error");
+      }
+    } finally {
+      isSubmitting = false;
+    }
   }
 
   function resetForm() {
@@ -313,8 +351,6 @@
     <div class="modal-footer">
       <div class="media-options">
         <MediaUploader
-          files={selectedFiles}
-          previews={filePreviewUrls}
           on:fileUpload={handleFileUpload}
           maxFiles={4}
           currentFiles={selectedFiles.length}
@@ -388,7 +424,7 @@
       <PostActions
         {remainingChars}
         {circlePercent}
-        disabled={remainingChars < 0 ||
+        disabled={isSubmitting || remainingChars < 0 || // Disable button while submitting
           (postContent.trim() === "" &&
             selectedFiles.length === 0 &&
             !showPoll)}
@@ -498,7 +534,7 @@
 
   .post-content {
     flex-grow: 1;
-    overflow-y: hidden;
+    overflow-y: hidden; 
   }
 
   textarea {
@@ -597,7 +633,7 @@
   .media-button {
     background: none;
     border: none;
-    color: var(--text-color); /* Changed from primary-color to text-color */
+    color: var(--text-color); 
     width: 34px;
     height: 34px;
     border-radius: 50%;
@@ -610,7 +646,9 @@
   }
 
   .media-button:hover:not(:disabled) {
-    background-color: var(--light-gray-muted-color);
+    background-color: var(
+      --light-gray-muted-color
+    );
   }
 
   .media-button:disabled {

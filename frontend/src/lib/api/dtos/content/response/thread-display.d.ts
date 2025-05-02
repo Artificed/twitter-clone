@@ -33,12 +33,4 @@ export interface GetThreadDisplaysResponse {
   has_more_data: boolean;
 }
 
-// get categories
-export interface CategoryDTO {
-  id: string;
-  name: string;
-}
-
-export interface GetCategoriesResponse {
-  categories: CategoryDTO[]; 
-}
+export {};

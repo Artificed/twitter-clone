@@ -1,7 +1,7 @@
 <script lang="ts">
   import contentService from "$lib/api/services/content-service";
   import { createEventDispatcher, onMount } from "svelte";
-  import type { CategoryDTO } from "$lib/api/dtos/content/response/thread-display.d";
+  import type { CategoryDTO } from "$lib/api/dtos/content/response/get-categories.d";
 
   const { selectedCategories = [] }: { selectedCategories: string[] } =
     $props();
@@ -25,7 +25,6 @@
         categories: availableCategories,
       });
     } else {
-      console.error("Failed to fetch categories:", response.error);
       error = "Failed to load categories.";
       dispatch("availableCategoriesUpdate", { categories: [] });
     }
@@ -142,7 +141,7 @@
 
   .dropdown-content {
     position: absolute;
-    bottom: 100%; 
+    bottom: 100%;
     left: 50%;
     transform: translateX(-50%);
     margin-bottom: 5px;
@@ -204,3 +203,4 @@
     font-style: italic;
   }
 </style>
+
