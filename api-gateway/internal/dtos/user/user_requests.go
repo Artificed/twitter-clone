@@ -50,3 +50,7 @@ func ParseRegisterUserRequest(c *gin.Context) (*RegisterUserRequest, error) {
 	}
 	return &req, nil
 }
+
+type GetSuggestedUsersRequest struct {
+	Limit int32 `json:"limit"`
+}

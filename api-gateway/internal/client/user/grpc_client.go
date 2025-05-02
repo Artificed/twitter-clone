@@ -70,3 +70,12 @@ func (c *grpcClient) FindUserByEmail(ctx context.Context, req *pb.FindUserByEmai
 
 	return res.User, nil
 }
+
+func (c *grpcClient) GetSuggestedUsers(ctx context.Context, req *pb.GetSuggestedUsersRequest) (*pb.GetSuggestedUsersResponse, error) {
+	res, err := c.userServiceClient.GetSuggestedUsers(ctx, req)
+	if err != nil {
+		fmt.Printf("gRPC Client: GetSuggestedUsers failed: %v\n", err)
+		return nil, err
+	}
+	return res, nil
+}

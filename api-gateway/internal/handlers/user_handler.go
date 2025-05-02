@@ -321,3 +321,63 @@ func (h *UserHandler) GetCurrentUserProfile(c *gin.Context) {
 
 	c.JSON(http.StatusOK, userProfile)
 }
+
+// GetSuggestedUsers godoc
+// @Summary Get Suggested Users
+// @Description Retrieves a list of suggested users, typically based on follower count or other criteria.
+// @Tags users
+// @Produce json
+// @Param limit query int false "Number of suggestions to return (default: 5, max: 50)" minimum(1) maximum(50)
+// @Success 200 {object} userdto.GetSuggestedUsersResponseDTO
+// @Failure 400 {object} map[string]string "error": "Invalid limit parameter" or gRPC InvalidArgument message
+// @Failure 500 {object} map[string]string "error": "Internal server error"
+// @Failure 503 {object} map[string]string "error": "User service unavailable"
+// @Router /users/suggested [get]
+func (h *UserHandler) GetSuggestedUsers(c *gin.Context) {
+	var req userdto.GetSuggestedUsersRequest
+	// Bind query parameters
+	if err := c.ShouldBindQuery(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid limit parameter: " + err.Error()})
+		return
+	}
+
+	grpcReq := &userpb.GetSuggestedUsersRequest{
+		Limit: 3,
+	}
+
+	res, err := h.userClient.GetSuggestedUsers(c.Request.Context(), grpcReq)
+	if err != nil {
+		st, ok := status.FromError(err)
+		if ok {
+			switch st.Code() {
+			case codes.InvalidArgument:
+				c.JSON(http.StatusBadRequest, gin.H{"error": st.Message()})
+			case codes.Unavailable:
+				c.JSON(http.StatusServiceUnavailable, gin.H{"error": "User service is temporarily unavailable"})
+			default:
+				fmt.Printf("GetSuggestedUsers failed with unexpected gRPC error: %v\n", err)
+				c.JSON(http.StatusInternalServerError, gin.H{"error": "An unexpected error occurred communicating with the user service"})
+			}
+		} else {
+			fmt.Printf("GetSuggestedUsers failed: %v\n", err)
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "An internal server error occurred"})
+		}
+		return
+	}
+
+	suggestedUsersDTO := make([]*userdto.SuggestedUserDTO, 0, len(res.SuggestedUsers))
+	for _, suggestedUserProto := range res.SuggestedUsers {
+		suggestedUsersDTO = append(suggestedUsersDTO, &userdto.SuggestedUserDTO{
+			UserID:          suggestedUserProto.UserId,
+			Username:        suggestedUserProto.Username,
+			ProfileImageURL: suggestedUserProto.ProfileImageUrl,
+			FollowerCount:   suggestedUserProto.FollowerCount,
+		})
+	}
+
+	responseDTO := userdto.GetSuggestedUsersResponseDTO{
+		SuggestedUsers: suggestedUsersDTO,
+	}
+
+	c.JSON(http.StatusOK, responseDTO)
+}

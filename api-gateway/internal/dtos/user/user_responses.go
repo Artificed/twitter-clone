@@ -36,3 +36,14 @@ type RegisterUserResponse struct {
 	LastLoginAt            time.Time `json:"last_login_at"`
 	SubscribedToNewsletter bool      `json:"subscribed_to_newsletter"`
 }
+
+type SuggestedUserDTO struct {
+	UserID          string `json:"user_id"`
+	Username        string `json:"username"`
+	ProfileImageURL string `json:"profile_image_url"`
+	FollowerCount   int32  `json:"follower_count"`
+}
+
+type GetSuggestedUsersResponseDTO struct {
+	SuggestedUsers []*SuggestedUserDTO `json:"suggested_users"`
+}

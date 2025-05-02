@@ -2,25 +2,14 @@
   import { onMount } from "svelte";
   import contentService from "$lib/api/services/content-service"; 
   import type { TrendingHashtagDTO } from "$lib/api/dtos/content/response/trending-hashtags";
+    import type { SuggestedUser } from "$lib/api/dtos/user/response/suggested";
+    import userService from "$lib/api/services/user-service";
 
   let trendingHashtags: TrendingHashtagDTO[];
   let isLoadingTrending = true;
-
-  const usersToFollow = [
-    {
-      name: "Brawlhalla",
-      username: "@Brawlhalla",
-      avatar: "https://via.placeholder.com/48",
-      verified: true,
-    },
-    {
-      name: "Peach 🍑🎮",
-      username: "@peachmello",
-      avatar: "https://via.placeholder.com/48",
-      verified: false,
-      tag: "VTuber",
-    },
-  ];
+  
+  let usersToFollow: SuggestedUser[];
+  let isLoadingUserSuggestions = true;
 
   let searchQuery = "";
   let recentSearches = [];
@@ -44,7 +33,6 @@
       const response = await contentService.getTrendingHashtags({ limit: 5 }); 
       if (response.statusCode == 200) {
         trendingHashtags = response.payload.trending_hashtags;
-        console.log("a" + trendingHashtags);
       } else {
         console.error("Failed to fetch trending hashtags:", response.error);
       }
@@ -53,6 +41,21 @@
     } finally {
       isLoadingTrending = false;
     }
+
+    try {
+      isLoadingUserSuggestions = true;
+      const response = await userService.getSuggestedUsers(); 
+      if (response.statusCode == 200) {
+        usersToFollow = response.payload.suggested_users;
+      } else {
+        console.error("Failed to fetch user suggestions:", response.error);
+      }
+    } catch (error) {
+      console.error("Error calling getSuggestedUsers:", error);
+    } finally {
+      isLoadingTrending = false;
+    }
+
   });
 
   function saveSearch(query) {
@@ -130,8 +133,14 @@
           <div class="recent-searches-dropdown">
             <ul>
               {#each recentSearches as search (search)}
-                <li onmousedown={() => handleRecentSearchClick(search)}>
-                  {search}
+                <li>
+                  <button 
+                    type="button" 
+                    class="recent-search-button" 
+                    onmousedown={() => handleRecentSearchClick(search)}
+                  >
+                    {search}
+                  </button>
                 </li>
               {/each}
             </ul>
@@ -199,12 +208,12 @@
       {#each usersToFollow as user, index (user)}
         <div id={index.toString()} class="user-item">
           <div class="user-avatar">
-            <img src={user.avatar} alt={user.name} />
+            <img src={user.profile_image_url} alt={user.username} />
           </div>
           <div class="user-info">
             <div class="user-name-container">
-              <span class="user-name">{user.name}</span>
-              {#if user.verified}
+              <span class="user-name">{user.username}</span>
+              <!-- {#if true}
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   width="16"
@@ -217,12 +226,9 @@
                     d="M23,12L20.56,9.22L20.9,5.54L17.29,4.72L15.4,1.54L12,3L8.6,1.54L6.71,4.72L3.1,5.53L3.44,9.21L1,12L3.44,14.78L3.1,18.47L6.71,19.29L8.6,22.47L12,21L15.4,22.46L17.29,19.28L20.9,18.46L20.56,14.78L23,12M10,17L6,13L7.41,11.59L10,14.17L16.59,7.58L18,9L10,17Z"
                   />
                 </svg>
-              {/if}
+              {/if} -->
             </div>
             <span class="user-handle">{user.username}</span>
-            {#if user.tag}
-              <span class="user-tag">{user.tag}</span>
-            {/if}
           </div>
           <button type="button" class="follow-button">Follow</button>
         </div>
@@ -351,6 +357,20 @@
     background-color: rgba(29, 155, 240, 0.1);
   }
 
+  /* Add styles for the recent search button */
+  .recent-search-button {
+    background: none;
+    border: none;
+    padding: 0;
+    margin: 0;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    width: 100%;
+    cursor: pointer;
+    display: block; /* Ensure it behaves like a block element within the li */
+  }
+
   h2 {
     font-size: 1.25rem;
     font-weight: 800;
@@ -474,12 +494,12 @@
     margin-right: 0.25rem;
   }
 
-  .verified-icon {
+  /* .verified-icon {
     margin-left: 2px;
-  }
+  } */
 
-  .user-handle,
-  .user-tag {
+  /* .user-tag, */
+  .user-handle {
     font-size: 0.9rem;
     color: #6e767d;
     margin-top: 0.1rem;
