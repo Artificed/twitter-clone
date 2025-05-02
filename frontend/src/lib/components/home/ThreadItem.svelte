@@ -34,7 +34,9 @@
               />
             {:else if media.media_type.startsWith("Video")}
               <video controls class="thread-media-item">
-                <source src={media.media_url} type={media.media_type} />
+                {#key media.media_url} 
+                  <source src={media.media_url} />
+                {/key}
                 <track
                   kind="captions"
                   src="captions.vtt"

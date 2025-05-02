@@ -351,6 +351,8 @@
     <div class="modal-footer">
       <div class="media-options">
         <MediaUploader
+          files={selectedFiles}
+          previews={filePreviewUrls}
           on:fileUpload={handleFileUpload}
           maxFiles={4}
           currentFiles={selectedFiles.length}
