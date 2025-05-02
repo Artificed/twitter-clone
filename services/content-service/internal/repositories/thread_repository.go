@@ -1,6 +1,8 @@
 package repositories
 
 import (
+	"time"
+
 	"github.com/Acad600-TPA/WEB-PL-242/services/content-service/internal/models"
 	"github.com/google/uuid"
 	"gorm.io/gorm"
@@ -22,7 +24,9 @@ func (r *ThreadRepository) Create(thread *models.Thread) (*models.Thread, error)
 
 func (r *ThreadRepository) FindByID(id uuid.UUID) (*models.Thread, error) {
 	var thread models.Thread
-	err := r.db.First(&thread, "id = ?", id).Error
+	err := r.db.Where("id = ?", id).
+		Where("scheduled_post_time IS NULL OR scheduled_post_time <= ?", time.Now()).
+		First(&thread).Error
 	if err != nil {
 		return nil, err
 	}
@@ -31,7 +35,10 @@ func (r *ThreadRepository) FindByID(id uuid.UUID) (*models.Thread, error) {
 
 func (r *ThreadRepository) FindWithAssociations(id uuid.UUID) (*models.Thread, error) {
 	var thread models.Thread
-	err := r.db.Preload(clause.Associations).First(&thread, "id = ?", id).Error
+	err := r.db.Preload(clause.Associations).
+		Where("id = ?", id).
+		Where("scheduled_post_time IS NULL OR scheduled_post_time <= ?", time.Now()).
+		First(&thread).Error
 	if err != nil {
 		return nil, err
 	}
@@ -44,22 +51,28 @@ func (r *ThreadRepository) FindByUserID(userID uuid.UUID, page, limit int) (*Pag
 
 	offset := (page - 1) * limit
 
-	err := r.db.Model(&models.Thread{}).Where("user_id = ? AND parent_thread_id IS NULL", userID).Count(&total).Error
+	query := r.db.Model(&models.Thread{}).
+		Where("user_id = ? AND parent_thread_id IS NULL", userID).
+		Where("scheduled_post_time IS NULL OR scheduled_post_time <= ?", time.Now())
+
+	err := query.Count(&total).Error 
 	if err != nil {
 		return nil, err
 	}
 
-	err = r.db.Where("user_id = ? AND parent_thread_id IS NULL", userID).
-		Order("created_at DESC").
-		Offset(offset).
-		Limit(limit).
-		Find(&threads).Error
+	err = query.Order("created_at DESC"). 
+						Offset(offset).
+						Limit(limit).
+						Find(&threads).Error
+	if err != nil { 
+		return nil, err
+	}
 
 	result := &PaginatedResult[models.Thread]{
 		Data:  threads,
 		Total: total,
 	}
-	return result, err
+	return result, nil 
 }
 
 func (r *ThreadRepository) FindReplies(parentThreadID uuid.UUID, page, limit int) (*PaginatedResult[models.Thread], error) {
@@ -68,35 +81,39 @@ func (r *ThreadRepository) FindReplies(parentThreadID uuid.UUID, page, limit int
 
 	offset := (page - 1) * limit
 
-	err := r.db.Model(&models.Thread{}).Where("parent_thread_id = ?", parentThreadID).Count(&total).Error
+	query := r.db.Model(&models.Thread{}).
+		Where("parent_thread_id = ?", parentThreadID).
+		Where("scheduled_post_time IS NULL OR scheduled_post_time <= ?", time.Now())
+
+	err := query.Count(&total).Error 
 	if err != nil {
 		return nil, err
 	}
 
-	err = r.db.Where("parent_thread_id = ?", parentThreadID).
-		Order("created_at ASC"). // Replies usually ordered oldest to newest
-		Offset(offset).
-		Limit(limit).
-		Find(&replies).Error
+	err = query.Order("created_at ASC").
+						Offset(offset).
+						Limit(limit).
+						Find(&replies).Error
+	if err != nil { 
+		return nil, err
+	}
 
 	result := &PaginatedResult[models.Thread]{
 		Data:  replies,
 		Total: total,
 	}
-	return result, err
+	return result, nil
 }
 
-// FindAll retrieves all top-level threads with pagination.
-// DEPRECATED: Use FindNonAdvertisementsSortedByNewest or FindAdvertisements for clearer intent.
 func (r *ThreadRepository) FindAll(page, limit int) (*PaginatedResult[models.Thread], error) {
 	var threads []models.Thread
 	var total int64
 
 	offset := (page - 1) * limit
 
-	// This original FindAll implicitly fetched non-ads if is_advertisement defaults to false,
-	// but it's better to be explicit.
-	query := r.db.Model(&models.Thread{}).Where("parent_thread_id IS NULL AND is_advertisement = ?", false)
+	query := r.db.Model(&models.Thread{}).
+		Where("parent_thread_id IS NULL AND is_advertisement = ?", false).
+		Where("scheduled_post_time IS NULL OR scheduled_post_time <= ?", time.Now())
 
 	err := query.Count(&total).Error
 	if err != nil {
@@ -119,7 +136,9 @@ func (r *ThreadRepository) FindNonAdvertisementsSortedByNewest(offset, limit int
 	var threads []models.Thread
 	var total int64
 
-	query := r.db.Model(&models.Thread{}).Where("parent_thread_id IS NULL AND is_advertisement = ?", false)
+	query := r.db.Model(&models.Thread{}).
+		Where("parent_thread_id IS NULL AND is_advertisement = ?", false).
+		Where("scheduled_post_time IS NULL OR scheduled_post_time <= ?", time.Now())
 
 	err := query.Count(&total).Error
 	if err != nil {
@@ -143,7 +162,9 @@ func (r *ThreadRepository) FindAdvertisements(page, limit int) (*PaginatedResult
 	var total int64
 	offset := (page - 1) * limit
 
-	query := r.db.Model(&models.Thread{}).Where("is_advertisement = ?", true)
+	query := r.db.Model(&models.Thread{}).
+		Where("is_advertisement = ?", true).
+		Where("scheduled_post_time IS NULL OR scheduled_post_time <= ?", time.Now())
 
 	err := query.Count(&total).Error
 	if err != nil {
@@ -173,18 +194,27 @@ func (r *ThreadRepository) Delete(id uuid.UUID) error {
 
 func (r *ThreadRepository) Count() (int64, error) {
 	var count int64
-	err := r.db.Model(&models.Thread{}).Where("parent_thread_id IS NULL").Count(&count).Error
+	err := r.db.Model(&models.Thread{}).
+		Where("parent_thread_id IS NULL").
+		Where("scheduled_post_time IS NULL OR scheduled_post_time <= ?", time.Now()).
+		Count(&count).Error
 	return count, err
 }
 
 func (r *ThreadRepository) CountByUserID(userID uuid.UUID) (int64, error) {
 	var count int64
-	err := r.db.Model(&models.Thread{}).Where("user_id = ? AND parent_thread_id IS NULL", userID).Count(&count).Error
+	err := r.db.Model(&models.Thread{}).
+		Where("user_id = ? AND parent_thread_id IS NULL", userID).
+		Where("scheduled_post_time IS NULL OR scheduled_post_time <= ?", time.Now()).
+		Count(&count).Error
 	return count, err
 }
 
 func (r *ThreadRepository) CountReplies(parentThreadID uuid.UUID) (int64, error) {
 	var count int64
-	err := r.db.Model(&models.Thread{}).Where("parent_thread_id = ?", parentThreadID).Count(&count).Error
+	err := r.db.Model(&models.Thread{}).
+		Where("parent_thread_id = ?", parentThreadID).
+		Where("scheduled_post_time IS NULL OR scheduled_post_time <= ?", time.Now()).
+		Count(&count).Error
 	return count, err
 }

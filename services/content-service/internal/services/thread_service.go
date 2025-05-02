@@ -29,8 +29,8 @@ type ThreadService struct {
 	hashtagRepo       repositories.HashtagRepository
 	threadHashtagRepo repositories.ThreadHashtagRepository
 	categoryRepo      repositories.ThreadCategoryRepository
-	pollRepo          repositories.PollRepository 
-	pollOptionRepo    repositories.PollOptionRepository 
+	pollRepo          repositories.PollRepository
+	pollOptionRepo    repositories.PollOptionRepository
 }
 
 func NewThreadService(
@@ -46,7 +46,7 @@ func NewThreadService(
 	pollOptionRepo repositories.PollOptionRepository,
 ) *ThreadService {
 	return &ThreadService{
-		db: db,
+		db:                db,
 		threadRepo:        threadRepo,
 		likeRepo:          likeRepo,
 		repostRepo:        repostRepo,
@@ -54,8 +54,8 @@ func NewThreadService(
 		hashtagRepo:       hashtagRepo,
 		threadHashtagRepo: threadHashtagRepo,
 		categoryRepo:      categoryRepo,
-		pollRepo:          pollRepo,  
-		pollOptionRepo:    pollOptionRepo, 
+		pollRepo:          pollRepo,
+		pollOptionRepo:    pollOptionRepo,
 	}
 }
 
@@ -199,13 +199,13 @@ func (s *ThreadService) processHashtags(thread *models.Thread) error {
 
 func (s *ThreadService) createPoll(thread *models.Thread, pollInput *requests.PollInputDTO, replyPermission models.ReplyPermission) error {
 	if pollInput == nil {
-		return nil 
+		return nil
 	}
 
 	if pollInput.DurationMinutes <= 0 {
 		return fmt.Errorf("invalid poll duration: %d minutes", pollInput.DurationMinutes)
 	}
-	if len(pollInput.Options) < 2 || len(pollInput.Options) > 4 { 
+	if len(pollInput.Options) < 2 || len(pollInput.Options) > 4 {
 		return fmt.Errorf("invalid number of poll options: %d (must be between 2 and 4)", len(pollInput.Options))
 	}
 
@@ -214,7 +214,7 @@ func (s *ThreadService) createPoll(thread *models.Thread, pollInput *requests.Po
 	pollToCreate := &models.Poll{
 		ThreadID:        thread.ID,
 		EndsAt:          endsAt,
-		ReplyPermission: replyPermission, 
+		ReplyPermission: replyPermission,
 	}
 
 	createdPoll, err := s.pollRepo.Create(pollToCreate)
@@ -226,7 +226,7 @@ func (s *ThreadService) createPoll(thread *models.Thread, pollInput *requests.Po
 	for _, optionDTO := range pollInput.Options {
 		if strings.TrimSpace(optionDTO.OptionText) == "" {
 			fmt.Printf("Skipping empty poll option for poll %s\n", createdPoll.ID)
-			continue 
+			continue
 		}
 
 		optionToCreate := &models.PollOption{
@@ -306,6 +306,15 @@ func (s *ThreadService) CreateThread(ctx context.Context, request *requests.Crea
 		ReplyPermission:   replyPermission,
 		IsAdvertisement:   user.IsAdmin,
 		ScheduledPostTime: request.ScheduledPostTime,
+	}
+
+	now := time.Now()
+	if request.ScheduledPostTime != nil && request.ScheduledPostTime.After(now) {
+		threadToCreate.CreatedAt = *request.ScheduledPostTime
+		threadToCreate.UpdatedAt = *request.ScheduledPostTime
+	} else {
+		threadToCreate.CreatedAt = now
+		threadToCreate.UpdatedAt = now
 	}
 
 	createdThread, err := s.threadRepo.Create(threadToCreate)
