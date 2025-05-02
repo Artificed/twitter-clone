@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log"
 
 	pbUser "github.com/Acad600-TPA/WEB-PL-242/proto/user"
 	"github.com/Acad600-TPA/WEB-PL-242/services/content-service/internal/client"
@@ -121,7 +122,7 @@ func (s *ContentService) GetThreadDisplays(ctx context.Context, requestingUserID
 		if err != nil {
 			fmt.Printf("Warning: Invalid requesting user ID format: %s\n", requestingUserID)
 		} else {
-			requestingUserUUID = parsedUUID 
+			requestingUserUUID = parsedUUID
 		}
 	}
 
@@ -236,4 +237,29 @@ func (s *ContentService) GetThreadDisplays(ctx context.Context, requestingUserID
 	hasMoreData := page*nonAdsPerPage < int(totalNonAds)
 
 	return &threadDisplays, hasMoreData, nil
+}
+
+func (s *ContentService) GetTrendingHashtags(ctx context.Context, limit *int32) ([]dto.TrendingHashtag, error) {
+	const defaultLimit = 5
+	actualLimit := defaultLimit
+
+	if limit != nil && *limit > 0 {
+		actualLimit = int(*limit)
+	}
+
+	trendingResults, err := s.hashtagRepo.FindTrending(actualLimit)
+	if err != nil {
+		log.Printf("Error fetching trending hashtags from repository: %v", err)
+		return nil, fmt.Errorf("failed to get trending hashtags")
+	}
+
+	var trendingDTOs []dto.TrendingHashtag
+	for _, result := range trendingResults {
+		trendingDTOs = append(trendingDTOs, dto.TrendingHashtag{
+			Text:        result.Text,
+			ThreadCount: result.ThreadCount,
+		})
+	}
+
+	return trendingDTOs, nil
 }

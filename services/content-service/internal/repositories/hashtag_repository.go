@@ -1,6 +1,7 @@
 package repositories
 
 import (
+	"github.com/Acad600-TPA/WEB-PL-242/services/content-service/internal/dto"
 	"github.com/Acad600-TPA/WEB-PL-242/services/content-service/internal/models"
 	"github.com/google/uuid"
 	"gorm.io/gorm"
@@ -48,14 +49,16 @@ func (r *HashtagRepository) FindOrCreate(hashtag *models.Hashtag) (*models.Hasht
 	return hashtag, err
 }
 
-func (r *HashtagRepository) FindTrending(limit int) ([]models.Hashtag, error) {
-	var hashtags []models.Hashtag
-	err := r.db.Table("hashtags").
-		Select("hashtags.*, count(thread_hashtags.hashtag_id) as usage_count").
-		Joins("join thread_hashtags on thread_hashtags.hashtag_id = hashtags.id").
-		Group("hashtags.id").
-		Order("usage_count DESC").
-		Limit(limit).
-		Find(&hashtags).Error
-	return hashtags, err
+func (r *HashtagRepository) FindTrending(limit int) ([]dto.TrendingHashtag, error) {
+    var results []dto.TrendingHashtag
+
+    err := r.db.Table("hashtags"). 
+                    Select("hashtags.text, count(thread_hashtags.hashtag_id) as usage_count").
+                    Joins("join thread_hashtags on thread_hashtags.hashtag_id = hashtags.id").
+                    Group("hashtags.id, hashtags.text").           
+                    Scan(&results).Error      
+    if err != nil {
+        return nil, err
+    }
+    return results, nil
 }

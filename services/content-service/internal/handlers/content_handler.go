@@ -186,3 +186,27 @@ func (h *ContentGRPCHandler) GetCategories(ctx context.Context, req *pb.GetCateg
 	log.Printf("Successfully fetched %d categories", len(respCategories))
 	return &pb.GetCategoriesResponse{Categories: respCategories}, nil
 }
+
+func (h *ContentGRPCHandler) GetTrendingHashtags(ctx context.Context, req *pb.GetTrendingHashtagsRequest) (*pb.GetTrendingHashtagsResponse, error) {
+    log.Printf("Received GetTrendingHashtags request with limit: %v", req.Limit) 
+
+    trendingDTOs, err := h.contentService.GetTrendingHashtags(ctx, req.Limit)
+    if err != nil {
+        log.Printf("Error calling GetTrendingHashtags service: %v", err)
+        return nil, status.Errorf(codes.Internal, "failed to get trending hashtags: %v", err)
+    }
+
+    respHashtags := make([]*pb.TrendingHashtag, 0, len(trendingDTOs))
+    for _, dto := range trendingDTOs {
+        respHashtags = append(respHashtags, &pb.TrendingHashtag{
+            Text:        dto.Text,
+            ThreadCount: dto.ThreadCount,
+        })
+    }
+
+    log.Printf("Successfully fetched %d trending hashtags", len(respHashtags))
+
+    return &pb.GetTrendingHashtagsResponse{
+        TrendingHashtags: respHashtags,
+    }, nil
+}
