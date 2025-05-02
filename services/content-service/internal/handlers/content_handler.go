@@ -2,8 +2,10 @@ package handlers
 
 import (
 	"context"
+	"errors" // Added for helper function
 
 	pb "github.com/Acad600-TPA/WEB-PL-242/proto/content"
+	"github.com/Acad600-TPA/WEB-PL-242/services/content-service/internal/dto" // Added for helper function
 	"github.com/Acad600-TPA/WEB-PL-242/services/content-service/internal/dto/requests"
 	"github.com/Acad600-TPA/WEB-PL-242/services/content-service/internal/services"
 	"github.com/Acad600-TPA/WEB-PL-242/services/content-service/pkg/logging"
@@ -109,7 +111,7 @@ func (h *ContentGRPCHandler) GetThreadDisplays(ctx context.Context, req *pb.GetT
 			IsLikedByUser:      td.IsLikedByUser,
 			IsRepostedByUser:   td.IsRepostedByUser,
 			IsBookmarkedByUser: td.IsBookmarkedByUser,
-			Categories: td.Categories,
+			Categories:         td.Categories,
 		})
 	}
 
@@ -226,7 +228,50 @@ func (h *ContentGRPCHandler) GetTrendingHashtags(ctx context.Context, req *pb.Ge
 	}, nil
 }
 
-// --- Interaction Handlers ---
+
+func (h *ContentGRPCHandler) GetThreadDetails(ctx context.Context, req *pb.GetThreadDetailsRequest) (*pb.GetThreadDetailsResponse, error) {
+	h.logger.Info("Received GetThreadDetails request", zap.String("threadID", req.ThreadId), zap.String("requestingUserID", req.RequestingUserId))
+
+	if req.ThreadId == "" {
+		h.logger.Warn("GetThreadDetails request missing thread ID")
+		return nil, status.Error(codes.InvalidArgument, "thread_id is required")
+	}
+
+	serviceResp, err := h.contentService.GetThreadDetails(ctx, req.ThreadId, req.RequestingUserId)
+	if err != nil {
+		h.logger.Error("Error calling GetThreadDetails service", zap.Error(err), zap.String("threadID", req.ThreadId))
+		if err.Error() == "thread not found" {
+			return nil, status.Errorf(codes.NotFound, "thread with ID %s not found", req.ThreadId)
+		}
+		return nil, status.Errorf(codes.Internal, "failed to get thread details: %v", err)
+	}
+
+	pbMainThread, err := convertThreadDTOToProto(&serviceResp.Thread) 
+	if err != nil {
+		h.logger.Error("Failed to convert main thread DTO to proto", zap.Error(err), zap.String("threadID", req.ThreadId))
+		return nil, status.Errorf(codes.Internal, "failed to process thread details: %v", err)
+	}
+
+	pbReplies := make([]*pb.ThreadDisplay, 0, len(serviceResp.Replies))
+	for i := range serviceResp.Replies { 
+		reply := &serviceResp.Replies[i]
+		pbReply, err := convertThreadDTOToProto(reply)
+		if err != nil {
+			h.logger.Error("Failed to convert reply DTO to proto", zap.Error(err), zap.String("replyID", reply.ID))
+			continue
+		}
+		pbReplies = append(pbReplies, pbReply)
+	}
+
+	grpcResp := &pb.GetThreadDetailsResponse{
+		Thread:  pbMainThread,
+		Replies: pbReplies,
+	}
+
+	h.logger.Info("Successfully processed GetThreadDetails request", zap.String("threadID", req.ThreadId))
+	return grpcResp, nil
+}
+
 
 func (h *ContentGRPCHandler) LikeThread(ctx context.Context, req *pb.LikeThreadRequest) (*pb.LikeThreadResponse, error) {
 	h.logger.Info("Received LikeThread request", zap.String("userID", req.UserId), zap.String("threadID", req.ThreadId))
@@ -292,4 +337,76 @@ func (h *ContentGRPCHandler) UnbookmarkThread(ctx context.Context, req *pb.Unboo
 	}
 	h.logger.Info("Successfully processed UnbookmarkThread request", zap.String("userID", req.UserId), zap.String("threadID", req.ThreadId))
 	return &pb.UnbookmarkThreadResponse{}, nil
+}
+
+func convertThreadDTOToProto(dtoThread *dto.ThreadDisplay) (*pb.ThreadDisplay, error) {
+	if dtoThread == nil {
+		return nil, errors.New("cannot convert nil dto.ThreadDisplay")
+	}
+
+	pbUser := &pb.UserSummary{
+		Id:              dtoThread.User.ID,
+		Name:            dtoThread.User.Name,
+		Username:        dtoThread.User.Username,
+		IsVerified:      dtoThread.User.IsVerified,
+		ProfileImageUrl: dtoThread.User.ProfileImageURL,
+	}
+
+	var pbMedias []*pb.ThreadMedia
+	for _, m := range dtoThread.Medias {
+		pbMedias = append(pbMedias, &pb.ThreadMedia{
+			MediaUrl:  m.MediaURL,
+			MediaType: m.MediaType,
+		})
+	}
+
+	var pbHashtags []*pb.Hashtag
+	for _, h := range dtoThread.Hashtags {
+		pbHashtags = append(pbHashtags, &pb.Hashtag{
+			Text: h.Text,
+		})
+	}
+
+	var pbPollData *pb.PollDisplay
+	if dtoThread.PollData != nil {
+		pbPollData = &pb.PollDisplay{
+			Id:           dtoThread.PollData.ID,
+			EndsAt:       timestamppb.New(dtoThread.PollData.EndsAt),
+			Options:      []*pb.PollOptionDisplay{},
+			TotalVotes:   dtoThread.PollData.TotalVotes,
+			UserHasVoted: dtoThread.PollData.UserHasVoted,
+		}
+		if dtoThread.PollData.UserVotedOptionID != nil {
+			pbPollData.UserVotedOptionId = *dtoThread.PollData.UserVotedOptionID
+		}
+		for _, opt := range dtoThread.PollData.Options {
+			pbPollData.Options = append(pbPollData.Options, &pb.PollOptionDisplay{
+				Id:         opt.ID,
+				OptionText: opt.OptionText,
+				VoteCount:  opt.VoteCount,
+			})
+		}
+	}
+
+	pbThread := &pb.ThreadDisplay{
+		Id:                 dtoThread.ID,
+		UserId:             dtoThread.UserID,
+		User:               pbUser,
+		Content:            dtoThread.Content,
+		CreatedAt:          timestamppb.New(dtoThread.CreatedAt),
+		IsAdvertisement:    dtoThread.IsAdvertisement,
+		Medias:             pbMedias,
+		Hashtags:           pbHashtags,
+		LikeCount:          dtoThread.LikeCount,
+		RepostCount:        dtoThread.RepostCount,
+		CommentCount:       dtoThread.CommentCount,
+		PollData:           pbPollData,
+		IsCommentedByUser:  dtoThread.IsCommentedByUser,
+		IsLikedByUser:      dtoThread.IsLikedByUser,
+		IsRepostedByUser:   dtoThread.IsRepostedByUser,
+		IsBookmarkedByUser: dtoThread.IsBookmarkedByUser,
+		Categories:         dtoThread.Categories,
+	}
+
+	return pbThread, nil
 }

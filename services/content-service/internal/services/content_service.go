@@ -7,14 +7,20 @@ import (
 	"fmt"
 	"log"
 
+	// "time" // Removed unused import
+
+	// pbContent "github.com/Acad600-TPA/WEB-PL-242/proto/content" // No longer needed here for GetThreadDetails response
 	pbUser "github.com/Acad600-TPA/WEB-PL-242/proto/user"
 	"github.com/Acad600-TPA/WEB-PL-242/services/content-service/internal/client"
 	"github.com/Acad600-TPA/WEB-PL-242/services/content-service/internal/dto"
+	"github.com/Acad600-TPA/WEB-PL-242/services/content-service/internal/dto/responses" // Import responses DTO package
 	"github.com/Acad600-TPA/WEB-PL-242/services/content-service/internal/models"
 	"github.com/Acad600-TPA/WEB-PL-242/services/content-service/internal/repositories"
 	"github.com/Acad600-TPA/WEB-PL-242/services/content-service/pkg/logging"
 	"github.com/google/uuid"
 	"go.uber.org/zap"
+
+	// "google.golang.org/protobuf/types/known/timestamppb" // No longer needed here
 	"gorm.io/gorm"
 )
 
@@ -29,7 +35,7 @@ type ContentService struct {
 	pollOptionRepo      repositories.PollOptionRepository
 	pollVoteRepo        repositories.IPollVoteRepository
 	bookmarkRepo        repositories.BookmarkRepository
-	categoryRepo        repositories.ThreadCategoryRepository 
+	categoryRepo        repositories.ThreadCategoryRepository
 	categoryMappingRepo repositories.ThreadCategoryMappingRepository
 }
 
@@ -58,8 +64,8 @@ func NewContentService(
 		pollOptionRepo:      pollOptionRepo,
 		pollVoteRepo:        pollVoteRepo,
 		bookmarkRepo:        bookmarkRepo,
-		categoryRepo:        categoryRepo,        // Added category repo
-		categoryMappingRepo: categoryMappingRepo, // Added category mapping repo
+		categoryRepo:        categoryRepo,
+		categoryMappingRepo: categoryMappingRepo,
 	}
 }
 
@@ -132,6 +138,180 @@ func (s *ContentService) getReleventThreads(ctx context.Context, requestingUserI
 	return finalThreadList, totalNonAds, nil
 }
 
+func (s *ContentService) mapThreadToDisplayDTO(ctx context.Context, thread models.Thread, requestingUserUUID uuid.UUID) (*dto.ThreadDisplay, error) {
+	logger := logging.GetLogger()
+	logger.Debug("Mapping thread to DTO", zap.String("threadId", thread.ID.String()), zap.String("requestingUserId", requestingUserUUID.String()))
+
+	userData, err := getUserSummary(ctx, thread.UserID.String())
+	if err != nil {
+		logger.Warn("Using fallback user data due to error", zap.String("threadId", thread.ID.String()), zap.Error(err))
+		// Use fallback data but don't return error, allow partial data
+		userData = &dto.UserSummary{ID: thread.UserID.String(), Name: "Unknown User", Username: "unknown", IsVerified: false}
+	} else {
+		logger.Debug("User data retrieved for thread", zap.String("threadId", thread.ID.String()), zap.Any("userData", userData))
+	}
+
+	threadMedias, err := s.mediaRepo.FindByThreadID(thread.ID)
+	if err != nil {
+		logger.Error("Error fetching media for thread", zap.String("threadId", thread.ID.String()), zap.Error(err))
+		// Continue, media might be empty
+	}
+	var threadMediaDTOs []dto.ThreadMedia
+	for _, media := range threadMedias {
+		threadMediaDTOs = append(threadMediaDTOs, dto.ThreadMedia{
+			MediaType: string(media.MediaType),
+			MediaURL:  media.MediaURL,
+		})
+	}
+
+	hashtags, err := s.threadHashtagRepo.FindByThreadID(thread.ID)
+	if err != nil {
+		logger.Error("Error fetching hashtags for thread", zap.String("threadId", thread.ID.String()), zap.Error(err))
+		// Continue, hashtags might be empty
+	}
+	var hashtagDTOs []dto.Hashtag
+	for _, hashtag := range hashtags {
+		hashtagDTOs = append(hashtagDTOs, dto.Hashtag{
+			Text: hashtag.Hashtag.Text,
+		})
+	}
+
+	likeCount, err := s.likeRepo.CountByThreadID(thread.ID)
+	if err != nil {
+		logger.Error("Error counting likes for thread", zap.String("threadId", thread.ID.String()), zap.Error(err))
+		likeCount = 0
+	}
+
+	repostCount, err := s.repostRepo.CountByThreadID(thread.ID)
+	if err != nil {
+		logger.Error("Error counting reposts for thread", zap.String("threadId", thread.ID.String()), zap.Error(err))
+		repostCount = 0
+	}
+	commentCount, err := s.threadRepo.CountReplies(thread.ID)
+	if err != nil {
+		logger.Error("Error counting comments for thread", zap.String("threadId", thread.ID.String()), zap.Error(err))
+		commentCount = 0
+	}
+
+	isLikedByUser := false
+	isBookmarkedByUser := false
+	isRepostedByUser := false
+	isCommentedByUser := false
+
+	if requestingUserUUID != uuid.Nil {
+		isLikedByUser, err = s.likeRepo.HasUserLikedThread(requestingUserUUID, thread.ID)
+		if err != nil {
+			logger.Error("Error checking if user liked thread", zap.String("userId", requestingUserUUID.String()), zap.String("threadId", thread.ID.String()), zap.Error(err))
+		}
+
+		isBookmarkedByUser, err = s.bookmarkRepo.HasUserBookmarkedThread(requestingUserUUID, thread.ID)
+		if err != nil {
+			logger.Error("Error checking if user bookmarked thread", zap.String("userId", requestingUserUUID.String()), zap.String("threadId", thread.ID.String()), zap.Error(err))
+		}
+
+		isRepostedByUser, err = s.repostRepo.HasUserRepostedThread(requestingUserUUID, thread.ID)
+		if err != nil {
+			logger.Error("Error checking if user reposted thread", zap.String("userId", requestingUserUUID.String()), zap.String("threadId", thread.ID.String()), zap.Error(err))
+		}
+
+		// Check if the user has replied *directly* to this thread (if it's a top-level thread)
+		// Or if the user is the author of this thread (if it's a reply itself)
+		if thread.ParentThreadID == nil { // It's a top-level thread
+			isCommentedByUser, err = s.threadRepo.HasUserRepliedToThread(requestingUserUUID, thread.ID)
+			if err != nil {
+				logger.Error("Error checking if user replied to thread", zap.String("userId", requestingUserUUID.String()), zap.String("threadId", thread.ID.String()), zap.Error(err))
+			}
+		} else { // It's a reply
+			isCommentedByUser = thread.UserID == requestingUserUUID
+		}
+	}
+
+	var pollDisplayDTO *dto.PollDisplay
+	poll, err := s.pollRepo.FindByThreadID(thread.ID)
+	if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
+		logger.Error("Error fetching poll for thread", zap.String("threadId", thread.ID.String()), zap.Error(err))
+	} else if poll != nil {
+		pollOptions, err := s.pollOptionRepo.FindByPollID(poll.ID)
+		if err != nil {
+			logger.Error("Error fetching poll options for poll", zap.String("pollId", poll.ID.String()), zap.Error(err))
+		} else {
+			pollDisplayDTO = &dto.PollDisplay{
+				ID:           poll.ID.String(),
+				EndsAt:       poll.EndsAt,
+				Options:      []dto.PollOptionDisplay{},
+				TotalVotes:   0,
+				UserHasVoted: false,
+			}
+
+			var totalVotes int64 = 0
+			for _, option := range pollOptions {
+				optionVoteCount, err := s.pollVoteRepo.CountByOptionID(option.ID)
+				if err != nil {
+					logger.Error("Error counting votes for option", zap.String("optionId", option.ID.String()), zap.Error(err))
+				}
+				totalVotes += optionVoteCount
+				pollDisplayDTO.Options = append(pollDisplayDTO.Options, dto.PollOptionDisplay{
+					ID:         option.ID.String(),
+					OptionText: option.OptionText,
+					VoteCount:  int32(optionVoteCount),
+				})
+			}
+			pollDisplayDTO.TotalVotes = int32(totalVotes)
+
+			if requestingUserUUID != uuid.Nil {
+				userVote, err := s.pollVoteRepo.FindByUserAndPoll(requestingUserUUID, poll.ID)
+				if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
+					logger.Error("Error checking user vote for poll", zap.String("pollId", poll.ID.String()), zap.String("userId", requestingUserUUID.String()), zap.Error(err))
+				} else if userVote != nil {
+					pollDisplayDTO.UserHasVoted = true
+					userVotedOptionIDStr := userVote.OptionID.String()
+					pollDisplayDTO.UserVotedOptionID = &userVotedOptionIDStr
+				}
+			}
+		}
+	}
+
+	categoryMappings, err := s.categoryMappingRepo.FindByThreadID(thread.ID)
+	var categoryNames []string
+	if err != nil {
+		logger.Error("Error fetching category mappings for thread", zap.String("threadId", thread.ID.String()), zap.Error(err))
+	} else {
+		for _, mapping := range categoryMappings {
+			category, err := s.categoryRepo.FindByID(mapping.CategoryID)
+			if err != nil {
+				logger.Error("Error fetching category details", zap.String("categoryId", mapping.CategoryID.String()), zap.Error(err))
+			} else if category != nil { // Check if category is found
+				categoryNames = append(categoryNames, category.CategoryName)
+			}
+		}
+	}
+
+	newThreadDisplay := &dto.ThreadDisplay{
+		ID:                 thread.ID.String(),
+		UserID:             thread.UserID.String(),
+		User:               *userData,
+		Content:            thread.Content,
+		CreatedAt:          thread.CreatedAt,
+		IsAdvertisement:    thread.IsAdvertisement,
+		Medias:             threadMediaDTOs,
+		Hashtags:           hashtagDTOs,
+		LikeCount:          int32(likeCount),
+		RepostCount:        int32(repostCount),
+		CommentCount:       int32(commentCount),
+		PollData:           pollDisplayDTO,
+		IsLikedByUser:      isLikedByUser,
+		IsBookmarkedByUser: isBookmarkedByUser,
+		IsRepostedByUser:   isRepostedByUser,
+		IsCommentedByUser:  isCommentedByUser,
+		Categories:         categoryNames,
+	}
+
+	dtoBytes, _ := json.Marshal(newThreadDisplay)
+	logger.Debug("Constructed ThreadDisplay DTO", zap.String("threadId", thread.ID.String()), zap.String("dtoJson", string(dtoBytes)))
+
+	return newThreadDisplay, nil
+}
+
 func (s *ContentService) GetThreadDisplays(ctx context.Context, requestingUserID string, tab string, page int, limit int) (*[]dto.ThreadDisplay, bool, error) {
 	logger := logging.GetLogger()
 	logger.Info("GetThreadDisplays called",
@@ -156,178 +336,23 @@ func (s *ContentService) GetThreadDisplays(ctx context.Context, requestingUserID
 		parsedUUID, err := uuid.Parse(requestingUserID)
 		if err != nil {
 			logger.Warn("Invalid requesting user ID format", zap.String("requestingUserID", requestingUserID), zap.Error(err))
+			// Continue with uuid.Nil, interactions will be false
 		} else {
 			requestingUserUUID = parsedUUID
 		}
 	}
 
 	for i, thread := range threads {
-		logger.Debug("Processing thread", zap.Int("index", i), zap.String("threadId", thread.ID.String()))
-		userData, err := getUserSummary(ctx, thread.UserID.String())
+		logger.Debug("Processing thread for GetThreadDisplays", zap.Int("index", i), zap.String("threadId", thread.ID.String()))
+		displayDTO, err := s.mapThreadToDisplayDTO(ctx, thread, requestingUserUUID)
 		if err != nil {
-			logger.Warn("Using fallback user data due to error", zap.String("threadId", thread.ID.String()), zap.Error(err))
-			userData = &dto.UserSummary{ID: thread.UserID.String(), Name: "Unknown User", Username: "unknown", IsVerified: false}
-		} else {
-			logger.Debug("User data retrieved for thread",
-				zap.String("threadId", thread.ID.String()),
-				zap.Bool("isVerified", userData.IsVerified),
-				zap.Any("userData", userData),
-			)
+			// Log the error but continue processing other threads
+			logger.Error("Failed to map thread to display DTO", zap.String("threadId", thread.ID.String()), zap.Error(err))
+			continue // Skip this thread if mapping fails critically (though mapThreadToDisplayDTO currently tries not to fail)
 		}
-
-		threadMedias, err := s.mediaRepo.FindByThreadID(thread.ID)
-		if err != nil {
-			log.Printf("Error fetching media for thread %s: %v", thread.ID, err)
+		if displayDTO != nil {
+			threadDisplays = append(threadDisplays, *displayDTO)
 		}
-
-		var threadMediaDTOs []dto.ThreadMedia
-		for _, media := range threadMedias {
-			threadMediaDTOs = append(threadMediaDTOs, dto.ThreadMedia{
-				MediaType: string(media.MediaType),
-				MediaURL:  media.MediaURL,
-			})
-		}
-
-		hashtags, err := s.threadHashtagRepo.FindByThreadID(thread.ID)
-		if err != nil {
-			log.Printf("Error fetching hashtags for thread %s: %v", thread.ID, err)
-		}
-
-		var hashtagDTOs []dto.Hashtag
-		for _, hashtag := range hashtags {
-			hashtagDTOs = append(hashtagDTOs, dto.Hashtag{
-				Text: hashtag.Hashtag.Text,
-			})
-		}
-
-		likeCount, err := s.likeRepo.CountByThreadID(thread.ID)
-		if err != nil {
-			log.Printf("Error counting likes for thread %s: %v", thread.ID, err)
-			likeCount = 0
-		}
-
-		repostCount, err := s.repostRepo.CountByThreadID(thread.ID)
-		if err != nil {
-			log.Printf("Error counting reposts for thread %s: %v\n", thread.ID, err)
-			repostCount = 0
-		}
-		commentCount, err := s.threadRepo.CountReplies(thread.ID)
-		if err != nil {
-			log.Printf("Error counting comments for thread %s: %v\n", thread.ID, err)
-			commentCount = 0
-		}
-
-		isLikedByUser := false
-		isBookmarkedByUser := false
-		isRepostedByUser := false
-		isCommentedByUser := false
-
-		if requestingUserUUID != uuid.Nil {
-			isLikedByUser, err = s.likeRepo.HasUserLikedThread(requestingUserUUID, thread.ID)
-			if err != nil {
-				log.Printf("Error checking if user %s liked thread %s: %v", requestingUserID, thread.ID, err)
-			}
-
-			isBookmarkedByUser, err = s.bookmarkRepo.HasUserBookmarkedThread(requestingUserUUID, thread.ID)
-			if err != nil {
-				log.Printf("Error checking if user %s bookmarked thread %s: %v", requestingUserID, thread.ID, err)
-			}
-
-			isRepostedByUser, err = s.repostRepo.HasUserRepostedThread(requestingUserUUID, thread.ID)
-			if err != nil {
-				log.Printf("Error checking if user %s reposted thread %s: %v", requestingUserID, thread.ID, err)
-			}
-
-			isCommentedByUser, err = s.threadRepo.HasUserRepliedToThread(requestingUserUUID, thread.ID)
-			if err != nil {
-				log.Printf("Error checking if user %s replied to thread %s: %v", requestingUserID, thread.ID, err)
-			}
-		}
-
-		var pollDisplayDTO *dto.PollDisplay
-		poll, err := s.pollRepo.FindByThreadID(thread.ID)
-		if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
-			fmt.Printf("Error fetching poll for thread %s: %v\n", thread.ID, err)
-		} else if poll != nil {
-			pollOptions, err := s.pollOptionRepo.FindByPollID(poll.ID)
-			if err != nil {
-				fmt.Printf("Error fetching poll options for poll %s: %v\n", poll.ID, err)
-			} else {
-				pollDisplayDTO = &dto.PollDisplay{
-					ID:           poll.ID.String(),
-					EndsAt:       poll.EndsAt,
-					Options:      []dto.PollOptionDisplay{},
-					TotalVotes:   0,
-					UserHasVoted: false,
-				}
-
-				var totalVotes int64 = 0
-				for _, option := range pollOptions {
-					optionVoteCount, err := s.pollVoteRepo.CountByOptionID(option.ID)
-					if err != nil {
-						fmt.Printf("Error counting votes for option %s: %v\n", option.ID, err)
-					}
-					totalVotes += optionVoteCount
-					pollDisplayDTO.Options = append(pollDisplayDTO.Options, dto.PollOptionDisplay{
-						ID:         option.ID.String(),
-						OptionText: option.OptionText,
-						VoteCount:  int32(optionVoteCount),
-					})
-				}
-				pollDisplayDTO.TotalVotes = int32(totalVotes)
-
-				if requestingUserUUID != uuid.Nil {
-					userVote, err := s.pollVoteRepo.FindByUserAndPoll(requestingUserUUID, poll.ID)
-					if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
-						fmt.Printf("Error checking user vote for poll %s, user %s: %v\n", poll.ID, requestingUserID, err)
-					} else if userVote != nil {
-						pollDisplayDTO.UserHasVoted = true
-						userVotedOptionIDStr := userVote.OptionID.String()
-						pollDisplayDTO.UserVotedOptionID = &userVotedOptionIDStr
-					}
-				}
-			}
-		}
-
-		categoryMappings, err := s.categoryMappingRepo.FindByThreadID(thread.ID)
-		var categoryNames []string
-		if err != nil {
-			logger.Error("Error fetching category mappings for thread", zap.String("threadId", thread.ID.String()), zap.Error(err))
-		} else {
-			for _, mapping := range categoryMappings {
-				category, err := s.categoryRepo.FindByID(mapping.CategoryID)
-				if err != nil {
-					logger.Error("Error fetching category details", zap.String("categoryId", mapping.CategoryID.String()), zap.Error(err))
-				} else {
-					categoryNames = append(categoryNames, category.CategoryName)
-				}
-			}
-		}
-
-		newThreadDisplay := dto.ThreadDisplay{
-			ID:                 thread.ID.String(),
-			UserID:             thread.UserID.String(),
-			User:               *userData,
-			Content:            thread.Content,
-			CreatedAt:          thread.CreatedAt,
-			IsAdvertisement:    thread.IsAdvertisement,
-			Medias:             threadMediaDTOs,
-			Hashtags:           hashtagDTOs,
-			LikeCount:          int32(likeCount),
-			RepostCount:        int32(repostCount),
-			CommentCount:       int32(commentCount),
-			PollData:           pollDisplayDTO,
-			IsLikedByUser:      isLikedByUser,
-			IsBookmarkedByUser: isBookmarkedByUser,
-			IsRepostedByUser:   isRepostedByUser,
-			IsCommentedByUser:  isCommentedByUser,
-			Categories:         categoryNames, 
-		}
-
-		dtoBytes, _ := json.Marshal(newThreadDisplay)
-		logger.Debug("Constructed ThreadDisplay DTO", zap.String("threadId", thread.ID.String()), zap.String("dtoJson", string(dtoBytes)))
-
-		threadDisplays = append(threadDisplays, newThreadDisplay)
 	}
 
 	hasMoreData := page*nonAdsPerPage < int(totalNonAds)
@@ -363,4 +388,80 @@ func (s *ContentService) GetTrendingHashtags(ctx context.Context, limit *int32) 
 	}
 
 	return trendingDTOs, nil
+}
+
+// GetThreadDetails fetches the main thread and its replies, returning internal DTOs.
+func (s *ContentService) GetThreadDetails(ctx context.Context, threadIDStr string, requestingUserIDStr string) (*responses.GetThreadDetailsResponseDTO, error) {
+	logger := logging.GetLogger()
+	logger.Info("GetThreadDetails service called", zap.String("threadId", threadIDStr), zap.String("requestingUserId", requestingUserIDStr))
+
+	threadUUID, err := uuid.Parse(threadIDStr)
+	if err != nil {
+		logger.Error("Invalid thread ID format", zap.String("threadId", threadIDStr), zap.Error(err))
+		return nil, fmt.Errorf("invalid thread ID format: %w", err)
+	}
+
+	requestingUserUUID := uuid.Nil
+	if requestingUserIDStr != "" {
+		parsedUUID, err := uuid.Parse(requestingUserIDStr)
+		if err != nil {
+			logger.Warn("Invalid requesting user ID format, proceeding without user context", zap.String("requestingUserId", requestingUserIDStr), zap.Error(err))
+			// Continue with uuid.Nil, interactions will be false
+		} else {
+			requestingUserUUID = parsedUUID
+		}
+	}
+
+	mainThread, err := s.threadRepo.FindWithAssociations(threadUUID)
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			logger.Warn("Thread not found", zap.String("threadId", threadIDStr))
+			return nil, fmt.Errorf("thread not found") // Consider specific error type
+		}
+		logger.Error("Failed to fetch main thread", zap.String("threadId", threadIDStr), zap.Error(err))
+		return nil, fmt.Errorf("failed to fetch thread details: %w", err)
+	}
+
+	mainThreadDTO, err := s.mapThreadToDisplayDTO(ctx, *mainThread, requestingUserUUID)
+	if err != nil {
+		logger.Error("Failed to map main thread to DTO", zap.String("threadId", threadIDStr), zap.Error(err))
+		// Depending on requirements, you might return partial data or an error.
+		// Returning error for now as the main thread mapping failed.
+		return nil, fmt.Errorf("failed to process thread details: %w", err)
+	}
+	if mainThreadDTO == nil { // Should not happen if err is nil, but check defensively
+		logger.Error("Main thread DTO is nil after mapping without error", zap.String("threadId", threadIDStr))
+		return nil, fmt.Errorf("failed to process thread details: unexpected nil DTO")
+	}
+
+	page := 1
+	limit := 10 // TODO: Make pagination configurable if needed
+	repliesResult, err := s.threadRepo.FindReplies(threadUUID, page, limit)
+	if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
+		logger.Error("Failed to fetch replies", zap.String("parentThreadId", threadIDStr), zap.Error(err))
+		// Log error but continue, response will have empty replies
+	}
+
+	var replyDTOs []dto.ThreadDisplay // Use internal DTO type
+	if repliesResult != nil {
+		for _, reply := range repliesResult.Data {
+			replyDTO, err := s.mapThreadToDisplayDTO(ctx, reply, requestingUserUUID)
+			if err != nil {
+				logger.Error("Failed to map reply to DTO", zap.String("replyId", reply.ID.String()), zap.Error(err))
+				continue // Skip this reply
+			}
+			if replyDTO != nil {
+				replyDTOs = append(replyDTOs, *replyDTO) // Append the internal DTO
+			}
+		}
+	}
+
+	// Construct the response using internal DTOs
+	response := &responses.GetThreadDetailsResponseDTO{
+		Thread:  *mainThreadDTO, // Use the mapped internal DTO
+		Replies: replyDTOs,      // Use the slice of internal DTOs
+	}
+
+	logger.Info("GetThreadDetails service finished successfully", zap.String("threadId", threadIDStr))
+	return response, nil
 }
