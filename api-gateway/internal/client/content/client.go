@@ -11,6 +11,7 @@ type Client interface {
 	GetCategories(ctx context.Context, req *pb.GetCategoriesRequest) (*pb.GetCategoriesResponse, error)
 	CreateThread(ctx context.Context, req *pb.CreateThreadRequest) (*pb.CreateThreadResponse, error)
 	GetTrendingHashtags(ctx context.Context, req *pb.GetTrendingHashtagsRequest) (*pb.GetTrendingHashtagsResponse, error)
+	GetThreadDetails(ctx context.Context, req *pb.GetThreadDetailsRequest) (*pb.GetThreadDetailsResponse, error)
 
 	LikeThread(ctx context.Context, req *pb.LikeThreadRequest) (*pb.LikeThreadResponse, error)
 	UnlikeThread(ctx context.Context, req *pb.UnlikeThreadRequest) (*pb.UnlikeThreadResponse, error)

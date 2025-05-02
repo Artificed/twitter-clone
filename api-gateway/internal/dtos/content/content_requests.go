@@ -88,6 +88,11 @@ type GetTrendingHashtagsRequest struct {
 	Limit *int32 `form:"limit"`
 }
 
+type GetThreadDetailsRequest struct {
+	ThreadID         string `uri:"thread_id" binding:"required,uuid"`
+	RequestingUserID string 
+}
+
 type LikeThreadRequest struct {
 	ThreadID string `json:"thread_id" binding:"required,uuid"`
 }

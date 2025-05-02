@@ -606,3 +606,146 @@ func (h *ContentHandler) UnbookmarkThread(c *gin.Context) {
 
 	c.JSON(http.StatusOK, contentdto.InteractionResponse{Message: "Thread unbookmarked successfully"})
 }
+
+// GetThreadDetails godoc
+// @Summary Get thread details
+// @Description Get the details of a specific thread, including its replies.
+// @Tags content
+// @Accept json
+// @Produce json
+// @Param thread_id path string true "Thread ID (UUID)"
+// @Success 200 {object} contentdto.GetThreadDetailsResponse
+// @Failure 400 {object} map[string]string "error": "Invalid thread ID format"
+// @Failure 401 {object} map[string]string "error": "Unauthorized" // If requesting_user_id is needed and not found
+// @Failure 404 {object} map[string]string "error": "Thread not found"
+// @Failure 500 {object} map[string]string "error": "Internal server error"
+// @Router /content/threads/{thread_id} [get]
+func (h *ContentHandler) GetThreadDetails(c *gin.Context) {
+	var req contentdto.GetThreadDetailsRequest
+	if err := c.ShouldBindUri(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid thread ID format: " + err.Error()})
+		return
+	}
+
+	requestingUserID := ""
+	if userID, exists := c.Get("user_id"); exists {
+		if userIDStr, ok := userID.(string); ok {
+			requestingUserID = userIDStr
+		}
+	}
+
+	grpcReq := &pb.GetThreadDetailsRequest{
+		ThreadId:         req.ThreadID,
+		RequestingUserId: requestingUserID,
+	}
+
+	resp, err := h.contentClient.GetThreadDetails(c.Request.Context(), grpcReq)
+	if err != nil {
+		log.Printf("gRPC GetThreadDetails failed: %v", err)
+		if err.Error() == "rpc error: code = NotFound desc = thread not found" { 
+			c.JSON(http.StatusNotFound, gin.H{"error": "Thread not found"})
+		} else {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch thread details: " + err.Error()})
+		}
+		return
+	}
+
+	mainThreadDTO, err := convertProtoToThreadDisplayDTO(resp.Thread)
+	if err != nil {
+		log.Printf("Error converting main thread proto to DTO: %v", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to process thread data"})
+		return
+	}
+
+	var replyDTOs []contentdto.ThreadDisplay
+	for _, replyProto := range resp.Replies {
+		replyDTO, err := convertProtoToThreadDisplayDTO(replyProto)
+		if err != nil {
+			log.Printf("Error converting reply proto to DTO: %v", err)
+			continue // Skip problematic reply
+		}
+		replyDTOs = append(replyDTOs, *replyDTO)
+	}
+
+	httpResp := contentdto.GetThreadDetailsResponse{
+		Thread:  *mainThreadDTO,
+		Replies: replyDTOs,
+	}
+
+	c.JSON(http.StatusOK, httpResp)
+}
+
+func convertProtoToThreadDisplayDTO(t *pb.ThreadDisplay) (*contentdto.ThreadDisplay, error) {
+	if t == nil {
+		return nil, fmt.Errorf("input thread display proto is nil")
+	}
+
+	var medias []contentdto.ThreadMedia
+	for _, m := range t.Medias {
+		medias = append(medias, contentdto.ThreadMedia{
+			MediaURL:  m.MediaUrl,
+			MediaType: m.MediaType,
+		})
+	}
+	var hashtags []contentdto.Hashtag
+	for _, h := range t.Hashtags {
+		hashtags = append(hashtags, contentdto.Hashtag{
+			Text: h.Text,
+		})
+	}
+	user := contentdto.UserSummary{
+		ID:              t.User.Id,
+		Name:            t.User.Name,
+		Username:        t.User.Username,
+		ProfileImageURL: t.User.ProfileImageUrl,
+		IsVerified:      t.User.IsVerified,
+	}
+	var createdAt time.Time
+	if t.CreatedAt != nil {
+		createdAt = t.CreatedAt.AsTime()
+	}
+
+	var pollDataDTO *contentdto.PollDisplay
+	if t.PollData != nil {
+		pollDataDTO = &contentdto.PollDisplay{
+			ID:           t.PollData.Id,
+			EndsAt:       t.PollData.EndsAt.AsTime(),
+			Options:      []contentdto.PollOptionDisplay{},
+			TotalVotes:   t.PollData.TotalVotes,
+			UserHasVoted: t.PollData.UserHasVoted,
+		}
+		if t.PollData.UserVotedOptionId != "" {
+			userVotedOptionID := t.PollData.UserVotedOptionId
+			pollDataDTO.UserVotedOptionID = &userVotedOptionID
+		}
+
+		for _, optionPB := range t.PollData.Options {
+			pollDataDTO.Options = append(pollDataDTO.Options, contentdto.PollOptionDisplay{
+				ID:         optionPB.Id,
+				OptionText: optionPB.OptionText,
+				VoteCount:  optionPB.VoteCount,
+			})
+		}
+	}
+
+	threadDTO := &contentdto.ThreadDisplay{
+		ID:                 t.Id,
+		UserID:             t.UserId,
+		User:               user,
+		Content:            t.Content,
+		CreatedAt:          createdAt,
+		IsAdvertisement:    t.IsAdvertisement,
+		Medias:             medias,
+		Hashtags:           hashtags,
+		LikeCount:          t.LikeCount,
+		RepostCount:        t.RepostCount,
+		CommentCount:       t.CommentCount,
+		PollData:           pollDataDTO,
+		IsLikedByUser:      t.IsLikedByUser,
+		IsBookmarkedByUser: t.IsBookmarkedByUser,
+		IsRepostedByUser:   t.IsRepostedByUser,
+		IsCommentedByUser:  t.IsCommentedByUser,
+		Categories:         t.Categories,
+	}
+	return threadDTO, nil
+}

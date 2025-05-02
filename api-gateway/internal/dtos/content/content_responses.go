@@ -83,7 +83,10 @@ type GetTrendingHashtagsResponse struct {
 	TrendingHashtags []TrendingHashtagDTO `json:"trending_hashtags"`
 }
 
-// --- Interaction Response DTOs ---
+type GetThreadDetailsResponse struct {
+	Thread  ThreadDisplay   `json:"thread"`
+	Replies []ThreadDisplay `json:"replies"`
+}
 
 type InteractionResponse struct {
 	Message string `json:"message"`

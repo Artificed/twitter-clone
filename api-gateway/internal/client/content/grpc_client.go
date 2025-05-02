@@ -3,7 +3,7 @@ package content
 import (
 	"context"
 
-	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/pkg/logging" 
+	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/pkg/logging"
 	pb "github.com/Acad600-TPA/WEB-PL-242/proto/content"
 	"go.uber.org/zap"
 	"google.golang.org/grpc"
@@ -11,13 +11,13 @@ import (
 
 type grpcClient struct {
 	contentServiceClient pb.ContentServiceClient
-	logger               *zap.Logger 
+	logger               *zap.Logger
 }
 
 func NewContentGRPCClient(conn *grpc.ClientConn) Client {
 	return &grpcClient{
 		contentServiceClient: pb.NewContentServiceClient(conn),
-		logger:               logging.GetLogger(), 
+		logger:               logging.GetLogger(),
 	}
 }
 
@@ -52,6 +52,17 @@ func (c *grpcClient) GetTrendingHashtags(ctx context.Context, req *pb.GetTrendin
 	res, err := c.contentServiceClient.GetTrendingHashtags(ctx, req)
 	if err != nil {
 		c.logger.Error("gRPC Client: GetTrendingHashtags failed", zap.Error(err))
+		return nil, err
+	}
+	return res, nil
+}
+
+// --- Thread Detail Client Method ---
+
+func (c *grpcClient) GetThreadDetails(ctx context.Context, req *pb.GetThreadDetailsRequest) (*pb.GetThreadDetailsResponse, error) {
+	res, err := c.contentServiceClient.GetThreadDetails(ctx, req)
+	if err != nil {
+		c.logger.Error("gRPC Client: GetThreadDetails failed", zap.Error(err), zap.String("threadID", req.ThreadId))
 		return nil, err
 	}
 	return res, nil
