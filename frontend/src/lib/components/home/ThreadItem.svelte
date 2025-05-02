@@ -1,7 +1,16 @@
 <script lang="ts">
+  import contentService from "$lib/api/services/content-service";
   import type { ThreadDisplay } from "../../api/dtos/content/response/thread-display";
   import { formatDate } from "../../utils/dateUtils";
-  // import { likeThread, unlikeThread, repostThread, unrepostThread, bookmarkThread, unbookmarkThread } from "../../api/content";
+  import type {
+    LikeThreadRequest,
+    UnlikeThreadRequest,
+    RepostThreadRequest,
+    UnrepostThreadRequest,
+    BookmarkThreadRequest,
+    UnbookmarkThreadRequest,
+  } from "../../api/dtos/content/request/interaction.d";
+    import { toastStore } from "$lib/stores/toastStore";
 
   let { thread }: { thread: ThreadDisplay } = $props();
 
@@ -13,30 +22,26 @@
   let repostCount = $state(thread.repost_count);
   let commentCount = $state(thread.comment_count);
 
-  // --- Optimistic Toggle Functions ---
-
   async function toggleLike() {
     const originalLikedState = hasLiked;
     const originalLikeCount = likeCount;
-    const threadId = thread.id; 
+    const threadId = thread.id;
 
     hasLiked = !originalLikedState;
     likeCount = originalLikedState ? likeCount - 1 : likeCount + 1;
 
     try {
-      // 2. Call API
       if (hasLiked) {
-        // await likeThread(threadId); // API call to like
+        const request: LikeThreadRequest = { thread_id: threadId };
+        await contentService.likeThread(request);
       } else {
-        // await unlikeThread(threadId); // API call to unlike
+        const request: UnlikeThreadRequest = { thread_id: threadId };
+        await contentService.unlikeThread(request);
       }
-      // 3. API Success: No UI change needed
     } catch (error) {
-      console.error("Failed to toggle like:", error);
-      // 4. API Failure: Revert UI changes
+      toastStore.show("Failed to toggle like", error, "error");
       hasLiked = originalLikedState;
       likeCount = originalLikeCount;
-      // Optionally: Show error message to user
     }
   }
 
@@ -45,47 +50,41 @@
     const originalRepostCount = repostCount;
     const threadId = thread.id;
 
-    // 1. Optimistic UI Update
     hasReposted = !originalRepostedState;
     repostCount = originalRepostedState ? repostCount - 1 : repostCount + 1;
 
     try {
-      // 2. Call API
       if (hasReposted) {
-        // await repostThread(threadId); // API call to repost
+        const request: RepostThreadRequest = { thread_id: threadId };
+        await contentService.repostThread(request);
       } else {
-        // await unrepostThread(threadId); // API call to unrepost
+        const request: UnrepostThreadRequest = { thread_id: threadId };
+        await contentService.unrepostThread(request);
       }
-      // 3. API Success
     } catch (error) {
-      console.error("Failed to toggle repost:", error);
-      // 4. API Failure: Revert UI changes
+      toastStore.show("Failed to toggle repost", error, "error");
       hasReposted = originalRepostedState;
       repostCount = originalRepostCount;
-      // Optionally: Show error message
     }
   }
 
-   async function toggleBookmark() {
+  async function toggleBookmark() {
     const originalBookmarkedState = hasBookmarked;
     const threadId = thread.id;
 
-    // 1. Optimistic UI Update
     hasBookmarked = !originalBookmarkedState;
 
     try {
-      // 2. Call API
       if (hasBookmarked) {
-        // await bookmarkThread(threadId); // API call to bookmark
+        const request: BookmarkThreadRequest = { thread_id: threadId };
+        await contentService.bookmarkThread(request);
       } else {
-        // await unbookmarkThread(threadId); // API call to unbookmark
+        const request: UnbookmarkThreadRequest = { thread_id: threadId };
+        await contentService.unbookmarkThread(request);
       }
-      // 3. API Success
     } catch (error) {
-      console.error("Failed to toggle bookmark:", error);
-      // 4. API Failure: Revert UI changes
+      toastStore.show("Failed to toggle bookmark", error, "error");
       hasBookmarked = originalBookmarkedState;
-      // Optionally: Show error message
     }
   }
 </script>

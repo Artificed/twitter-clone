@@ -9,6 +9,24 @@ import type { CreateThreadResponse } from "../dtos/content/response/create-threa
 import { GetTrendingHashtagsRequest } from "../dtos/content/request/trending-hashtags";
 import { GetTrendingHashtagsResponse } from "../dtos/content/response/trending-hashtags";
 
+// Import Interaction DTOs
+import type {
+  LikeThreadRequest,
+  UnlikeThreadRequest,
+  RepostThreadRequest,
+  UnrepostThreadRequest,
+  BookmarkThreadRequest,
+  UnbookmarkThreadRequest,
+} from "../dtos/content/request/interaction.d";
+import type {
+  LikeThreadResponse,
+  UnlikeThreadResponse,
+  RepostThreadResponse,
+  UnrepostThreadResponse,
+  BookmarkThreadResponse,
+  UnbookmarkThreadResponse,
+} from "../dtos/content/response/interaction.d";
+
 const getThreadDisplays = async (
   params: GetThreadDisplaysRequest,
 ): Promise<Response<GetThreadDisplaysResponse>> => {
@@ -70,11 +88,55 @@ const getTrendingHashtags = async (
   return apiClient.get<GetTrendingHashtagsResponse>(url);
 };
 
+// --- Interaction Service Functions ---
+
+const likeThread = async (
+  data: LikeThreadRequest,
+): Promise<Response<LikeThreadResponse>> => {
+  return apiClient.post<LikeThreadResponse, LikeThreadRequest>("/content/threads/like", data);
+};
+
+const unlikeThread = async (
+  data: UnlikeThreadRequest,
+): Promise<Response<UnlikeThreadResponse>> => {
+  return apiClient.post<UnlikeThreadResponse, UnlikeThreadRequest>("/content/threads/unlike", data);
+};
+
+const repostThread = async (
+  data: RepostThreadRequest,
+): Promise<Response<RepostThreadResponse>> => {
+  return apiClient.post<RepostThreadResponse, RepostThreadRequest>("/content/threads/repost", data);
+};
+
+const unrepostThread = async (
+  data: UnrepostThreadRequest,
+): Promise<Response<UnrepostThreadResponse>> => {
+  return apiClient.post<UnrepostThreadResponse, UnrepostThreadRequest>("/content/threads/unrepost", data);
+};
+
+const bookmarkThread = async (
+  data: BookmarkThreadRequest,
+): Promise<Response<BookmarkThreadResponse>> => {
+  return apiClient.post<BookmarkThreadResponse, BookmarkThreadRequest>("/content/threads/bookmark", data);
+};
+
+const unbookmarkThread = async (
+  data: UnbookmarkThreadRequest,
+): Promise<Response<UnbookmarkThreadResponse>> => {
+  return apiClient.post<UnbookmarkThreadResponse, UnbookmarkThreadRequest>("/content/threads/unbookmark", data);
+};
+
 const contentService = {
   getThreadDisplays,
   getCategories,
   createThread,
   getTrendingHashtags,
+  likeThread,
+  unlikeThread,
+  repostThread,
+  unrepostThread,
+  bookmarkThread,
+  unbookmarkThread,
 };
 
 export default contentService;

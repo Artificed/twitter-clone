@@ -179,9 +179,8 @@
         {#each trendingHashtags as hashtag, index (hashtag)}
           <div id={index.toString()} class="trending-item">
             <div>
-              <span class="trending-category">{hashtag.text}</span>
               <h3 class="trending-title">{hashtag.text}</h3>
-              <span class="trending-posts">{hashtag.thread_count}</span>
+              <span class="trending-posts">{hashtag.thread_count} posts</span>
             </div>
             <div class="more-options">
               <svg
