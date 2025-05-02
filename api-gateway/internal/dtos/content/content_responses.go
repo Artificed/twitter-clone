@@ -67,3 +67,12 @@ type GetCategoriesResponse struct {
 type CreateThreadResponse struct {
 	ThreadID string `json:"thread_id"`
 }
+
+type TrendingHashtagDTO struct {
+	Text        string `json:"text"`
+	ThreadCount int32  `json:"thread_count"`
+}
+
+type GetTrendingHashtagsResponse struct {
+	TrendingHashtags []TrendingHashtagDTO `json:"trending_hashtags"`
+}

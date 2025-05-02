@@ -44,3 +44,12 @@ func (c *grpcClient) CreateThread(ctx context.Context, req *pb.CreateThreadReque
 	}
 	return res, nil
 }
+
+func (c *grpcClient) GetTrendingHashtags(ctx context.Context, req *pb.GetTrendingHashtagsRequest) (*pb.GetTrendingHashtagsResponse, error) {
+    res, err := c.contentServiceClient.GetTrendingHashtags(ctx, req)
+    if err != nil {
+        fmt.Printf("gRPC Client: GetTrendingHashtags failed: %v\n", err)
+        return nil, err
+    }
+    return res, nil
+}

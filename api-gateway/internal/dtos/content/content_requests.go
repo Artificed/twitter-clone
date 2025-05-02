@@ -33,13 +33,13 @@ type PollInputDTO struct {
 }
 
 type CreateThreadRequest struct {
-	Content           string                  `form:"content" binding:"required,max=1000"`
-	ReplyPermission   string                  `form:"reply_permission" binding:"required"`
-	ScheduledPostTime *time.Time           
+	Content           string `form:"content" binding:"required,max=1000"`
+	ReplyPermission   string `form:"reply_permission" binding:"required"`
+	ScheduledPostTime *time.Time
 	CommunityID       *string                 `form:"community_id"`
 	MediaFiles        []*multipart.FileHeader `form:"medias"`
-	CategoryIDs       []string              
-	Poll              *PollInputDTO           
+	CategoryIDs       []string
+	Poll              *PollInputDTO
 
 	ScheduledPostTimeString string `form:"scheduled_post_time"`
 	CategoryIDsString       string `form:"category_ids"`
@@ -53,8 +53,8 @@ func ParseCreateThreadRequest(c *gin.Context) (*CreateThreadRequest, error) {
 	}
 
 	form, err := c.MultipartForm()
-	if err == nil { 
-		req.MediaFiles = form.File["medias"] 
+	if err == nil {
+		req.MediaFiles = form.File["medias"]
 	} else if err != http.ErrNotMultipart {
 		return nil, err
 	}
@@ -81,4 +81,8 @@ func ParseCreateThreadRequest(c *gin.Context) (*CreateThreadRequest, error) {
 	}
 
 	return &req, nil
+}
+
+type GetTrendingHashtagsRequest struct {
+	Limit *int32 `form:"limit"`
 }

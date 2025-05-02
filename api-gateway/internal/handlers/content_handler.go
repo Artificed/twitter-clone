@@ -269,3 +269,62 @@ func (h *ContentHandler) CreateThread(c *gin.Context) {
 
 	c.JSON(http.StatusCreated, httpResp)
 }
+
+// GetTrendingHashtags godoc
+// @Summary Get trending hashtags
+// @Description Get a list of trending hashtags based on thread usage count.
+// @Tags content
+// @Accept json
+// @Produce json
+// @Param limit query int false "Maximum number of hashtags to return (default: 5)"
+// @Success 200 {object} contentdto.GetTrendingHashtagsResponse
+// @Failure 400 {object} map[string]string "error": "Invalid limit parameter"
+// @Failure 500 {object} map[string]string "error": "Internal server error"
+// @Router /content/trending-hashtags [get]
+func (h *ContentHandler) GetTrendingHashtags(c *gin.Context) {
+	limitStr := c.Query("limit")
+	var limit *int32
+
+	if limitStr != "" {
+		limitVal, err := strconv.Atoi(limitStr)
+		if err != nil || limitVal <= 0 {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid limit parameter"})
+			return
+		}
+		limit32 := int32(limitVal)
+		limit = &limit32
+	}
+
+	grpcReq := &pb.GetTrendingHashtagsRequest{
+		Limit: limit,
+	}
+
+	resp, err := h.contentClient.GetTrendingHashtags(c.Request.Context(), grpcReq)
+	if err != nil {
+		log.Printf("gRPC GetTrendingHashtags failed: %v", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch trending hashtags: " + err.Error()})
+		return
+	}
+
+	var hashtagsDTO []contentdto.TrendingHashtagDTO
+	if resp.TrendingHashtags != nil {
+		hashtagsDTO = make([]contentdto.TrendingHashtagDTO, 0, len(resp.TrendingHashtags))
+		for _, ht := range resp.TrendingHashtags {
+			if ht == nil {
+				continue
+			}
+			hashtagsDTO = append(hashtagsDTO, contentdto.TrendingHashtagDTO{
+				Text:        ht.Text,
+				ThreadCount: ht.ThreadCount,
+			})
+		}
+	} else {
+		hashtagsDTO = []contentdto.TrendingHashtagDTO{}
+	}
+
+	httpResp := contentdto.GetTrendingHashtagsResponse{
+		TrendingHashtags: hashtagsDTO,
+	}
+
+	c.JSON(http.StatusOK, httpResp)
+}

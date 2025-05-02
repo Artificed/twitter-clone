@@ -52,6 +52,7 @@ func NewRouter(userHandler *handlers.UserHandler, authHandler *handlers.AuthHand
 			contentRoutes.GET("/threads", contentHandler.GetThreadDisplays)
 			contentRoutes.GET("/categories", contentHandler.GetCategories)
 			contentRoutes.POST("/create-thread", contentHandler.CreateThread)
+			contentRoutes.GET("/trending-hashtags", contentHandler.GetTrendingHashtags)
 		}
 
 		userRoutes := protected.Group("/users")
