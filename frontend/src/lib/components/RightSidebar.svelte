@@ -1,4 +1,6 @@
 <script>
+  import { onMount } from "svelte";
+
   const trendingTopics = [
     {
       category: "Politics · Trending",
@@ -37,26 +39,105 @@
       tag: "VTuber",
     },
   ];
+
+  let searchQuery = "";
+  let recentSearches = [];
+  let showRecentSearches = false;
+
+  const STORAGE_KEY = "recentSearches";
+
+  onMount(() => {
+    const storedSearches = localStorage.getItem(STORAGE_KEY);
+    if (storedSearches) {
+      recentSearches = JSON.parse(storedSearches);
+    }
+  });
+
+  function saveSearch(query) {
+    if (!query || query.trim() === "") return;
+    const trimmedQuery = query.trim();
+
+    recentSearches = recentSearches.filter((s) => s !== trimmedQuery);
+    recentSearches.unshift(trimmedQuery);
+    recentSearches = recentSearches.slice(0, 3);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(recentSearches));
+  }
+
+  function handleSearchSubmit() {
+    saveSearch(searchQuery);
+    window.location.href = `/explore?query=${encodeURIComponent(searchQuery)}`;
+    showRecentSearches = false; 
+  }
+
+  function handleRecentSearchClick(search) {
+    searchQuery = search;
+    handleSearchSubmit();
+  }
+
+  function clearSearches() {
+    recentSearches = [];
+    localStorage.removeItem(STORAGE_KEY);
+    showRecentSearches = false;
+  }
+
+  function handleInputFocus() {
+    showRecentSearches = true;
+  }
+
+  function handleInputBlur() {
+    setTimeout(() => {
+      if (!document.activeElement?.closest(".search-container")) {
+        showRecentSearches = false;
+      }
+    }, 150);
+  }
+
+  function redirectToPremium() {
+    window.location.href = "/premium"
+  }
 </script>
 
 <aside class="right-sidebar">
   <div class="sidebar-content">
     <div class="search-container">
-      <div class="search-bar">
-        <div class="search-icon">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-          >
-            <path
-              fill="currentColor"
-              d="M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z"
-            />
-          </svg>
+      <div class="search-bar-wrapper">
+        <div class="search-bar">
+          <div class="search-icon">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+            >
+              <path
+                fill="currentColor"
+                d="M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z"
+              />
+            </svg>
+          </div>
+          <input
+            type="text"
+            placeholder="Search"
+            bind:value={searchQuery}
+            onfocus={handleInputFocus}
+            onblur={handleInputBlur}
+            onkeydown={(e) => e.key === "Enter" && handleSearchSubmit()}
+          />
         </div>
-        <input type="text" placeholder="Search" />
+        {#if showRecentSearches && recentSearches.length > 0}
+          <div class="recent-searches-dropdown">
+            <ul>
+              {#each recentSearches as search (search)}
+                <li onmousedown={() => handleRecentSearchClick(search)}>
+                  {search}
+                </li>
+              {/each}
+            </ul>
+            <button class="clear-all-button" onmousedown={clearSearches}
+              >Clear All</button
+            >
+          </div>
+        {/if}
       </div>
     </div>
 
@@ -66,7 +147,7 @@
         Subscribe to unlock new features and if eligible, receive a share of
         revenue.
       </p>
-      <button class="subscribe-button" type="button">Subscribe</button>
+      <button class="subscribe-button" type="button" onclick={redirectToPremium}>Subscribe</button>
     </div>
 
     <div class="whats-happening">
@@ -185,9 +266,13 @@
   .search-container {
     position: sticky;
     top: 0;
-    z-index: 1;
+    z-index: 2; /* Ensure dropdown is above other content */
     background-color: var(--bg-color, #000);
     padding: 0.5rem 0;
+  }
+
+  .search-bar-wrapper {
+    position: relative; /* Needed for absolute positioning of dropdown */
   }
 
   .search-bar {
@@ -196,6 +281,8 @@
     border: 1px solid var(--gray-color);
     border-radius: 9999px;
     padding: 0.75rem 1rem;
+    position: relative; /* To potentially layer focus styles if needed */
+    z-index: 1; /* Keep input above dropdown background if overlapping */
   }
 
   .search-icon {
@@ -213,6 +300,55 @@
 
   .search-bar input::placeholder {
     color: #6e767d;
+  }
+
+  .recent-searches-dropdown {
+    position: absolute;
+    top: 100%; /* Position below the search bar */
+    left: 0;
+    right: 0;
+    background-color: var(--bg-color, #000);
+    border: 1px solid var(--gray-color);
+    border-top: none; /* Avoid double border with search bar */
+    border-radius: 0 0 16px 16px; /* Match bottom corners */
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    z-index: 0; /* Below the input field itself */
+    padding: 0.5rem 0;
+    margin-top: -1px; /* Overlap slightly to connect visually */
+  }
+
+  .recent-searches-dropdown ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .recent-searches-dropdown li {
+    padding: 0.75rem 1rem;
+    cursor: pointer;
+    color: var(--text-color, #fff);
+  }
+
+  .recent-searches-dropdown li:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+  }
+
+  .clear-all-button {
+    display: block;
+    width: calc(100% - 2rem); /* Full width minus padding */
+    margin: 0.5rem 1rem 0.5rem 1rem;
+    padding: 0.5rem;
+    background-color: transparent;
+    color: rgb(29, 155, 240);
+    border: 1px solid rgb(29, 155, 240);
+    border-radius: 9999px;
+    cursor: pointer;
+    font-weight: bold;
+    text-align: center;
+  }
+
+  .clear-all-button:hover {
+    background-color: rgba(29, 155, 240, 0.1);
   }
 
   h2 {
