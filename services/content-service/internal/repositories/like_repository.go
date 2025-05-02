@@ -62,3 +62,12 @@ func (r *LikeRepository) CountByThreadID(threadID uuid.UUID) (int64, error) {
 	err := r.db.Model(&models.Like{}).Where("thread_id = ?", threadID).Count(&count).Error
 	return count, err
 }
+
+func (r *LikeRepository) HasUserLikedThread(userID, threadID uuid.UUID) (bool, error) {
+	var count int64
+	err := r.db.Model(&models.Like{}).Where("user_id = ? AND thread_id = ?", userID, threadID).Count(&count).Error
+	if err != nil {
+		return false, err
+	}
+	return count > 0, nil
+}

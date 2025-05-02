@@ -55,16 +55,16 @@ func (r *ThreadRepository) FindByUserID(userID uuid.UUID, page, limit int) (*Pag
 		Where("user_id = ? AND parent_thread_id IS NULL", userID).
 		Where("scheduled_post_time IS NULL OR scheduled_post_time <= ?", time.Now())
 
-	err := query.Count(&total).Error 
+	err := query.Count(&total).Error
 	if err != nil {
 		return nil, err
 	}
 
-	err = query.Order("created_at DESC"). 
-						Offset(offset).
-						Limit(limit).
-						Find(&threads).Error
-	if err != nil { 
+	err = query.Order("created_at DESC").
+		Offset(offset).
+		Limit(limit).
+		Find(&threads).Error
+	if err != nil {
 		return nil, err
 	}
 
@@ -72,7 +72,7 @@ func (r *ThreadRepository) FindByUserID(userID uuid.UUID, page, limit int) (*Pag
 		Data:  threads,
 		Total: total,
 	}
-	return result, nil 
+	return result, nil
 }
 
 func (r *ThreadRepository) FindReplies(parentThreadID uuid.UUID, page, limit int) (*PaginatedResult[models.Thread], error) {
@@ -85,16 +85,16 @@ func (r *ThreadRepository) FindReplies(parentThreadID uuid.UUID, page, limit int
 		Where("parent_thread_id = ?", parentThreadID).
 		Where("scheduled_post_time IS NULL OR scheduled_post_time <= ?", time.Now())
 
-	err := query.Count(&total).Error 
+	err := query.Count(&total).Error
 	if err != nil {
 		return nil, err
 	}
 
 	err = query.Order("created_at ASC").
-						Offset(offset).
-						Limit(limit).
-						Find(&replies).Error
-	if err != nil { 
+		Offset(offset).
+		Limit(limit).
+		Find(&replies).Error
+	if err != nil {
 		return nil, err
 	}
 
@@ -217,4 +217,17 @@ func (r *ThreadRepository) CountReplies(parentThreadID uuid.UUID) (int64, error)
 		Where("scheduled_post_time IS NULL OR scheduled_post_time <= ?", time.Now()).
 		Count(&count).Error
 	return count, err
+}
+
+
+func (r *ThreadRepository) HasUserRepliedToThread(userID, parentThreadID uuid.UUID) (bool, error) {
+	var count int64
+	err := r.db.Model(&models.Thread{}).
+		Where("user_id = ? AND parent_thread_id = ?", userID, parentThreadID).
+		Where("scheduled_post_time IS NULL OR scheduled_post_time <= ?", time.Now()).
+		Count(&count).Error
+	if err != nil {
+		return false, err
+	}
+	return count > 0, nil
 }
