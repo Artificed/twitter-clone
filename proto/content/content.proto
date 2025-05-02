@@ -130,18 +130,9 @@ message SuggestedUser {
   int32 follower_count = 5; 
 }
 
-message GetSuggestedUsersRequest {
-  optional int32 limit = 1;
-}
-
-message GetSuggestedUsersResponse {
-  repeated SuggestedUser suggested_users = 1;
-}
-
 service ContentService {
   rpc GetThreadDisplays(GetThreadDisplaysRequest) returns (GetThreadDisplaysResponse);
   rpc GetCategories(GetCategoriesRequest) returns (GetCategoriesResponse); 
   rpc CreateThread(CreateThreadRequest) returns (CreateThreadResponse);
   rpc GetTrendingHashtags(GetTrendingHashtagsRequest) returns (GetTrendingHashtagsResponse);
-  rpc GetSuggestedUsers(GetSuggestedUsersRequest) returns (GetSuggestedUsersResponse);
 }

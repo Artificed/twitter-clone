@@ -85,10 +85,26 @@ message GetAllUsersResponse {
   repeated User users = 1;
 }
 
+message SuggestedUser {
+  string user_id = 1;
+  string username = 2;
+  string profile_image_url = 3;
+  int32 follower_count = 4;
+}
+
+message GetSuggestedUsersRequest {
+  int32 limit = 1; 
+}
+
+message GetSuggestedUsersResponse {
+  repeated SuggestedUser suggested_users = 1;
+}
+
 service UserService {
   rpc RegisterUser(RegisterUserRequest) returns (RegisterUserResponse);
   rpc FindUserByUsername(FindUserByUsernameRequest) returns (FindUserByUsernameResponse);
   rpc FindUserById(FindUserByIdRequest) returns (FindUserByIdResponse);
   rpc FindUserByEmail(FindUserByEmailRequest) returns (FindUserByEmailResponse);
   rpc GetAllUsers(GetAllUsersRequest) returns (GetAllUsersResponse);
+  rpc GetSuggestedUsers(GetSuggestedUsersRequest) returns (GetSuggestedUsersResponse);
 }
