@@ -1,28 +1,10 @@
-<script>
+<script lang="ts">
   import { onMount } from "svelte";
+  import contentService from "$lib/api/services/content-service"; 
+  import type { TrendingHashtagDTO } from "$lib/api/dtos/content/response/trending-hashtags";
 
-  const trendingTopics = [
-    {
-      category: "Politics · Trending",
-      title: "Trump",
-      posts: "1.96M posts",
-    },
-    {
-      category: "NCT Dream · Trending",
-      title: "#NCT천정",
-      posts: "",
-    },
-    {
-      category: "Trending in Indonesia",
-      title: "Pagji",
-      posts: "9,874 posts",
-    },
-    {
-      category: "Trending in Indonesia",
-      title: "#teddysosokinspirasi",
-      posts: "",
-    },
-  ];
+  let trendingHashtags: TrendingHashtagDTO[];
+  let isLoadingTrending = true;
 
   const usersToFollow = [
     {
@@ -46,10 +28,30 @@
 
   const STORAGE_KEY = "recentSearches";
 
-  onMount(() => {
+  onMount(async () => {
     const storedSearches = localStorage.getItem(STORAGE_KEY);
     if (storedSearches) {
-      recentSearches = JSON.parse(storedSearches);
+      try {
+        recentSearches = JSON.parse(storedSearches);
+      } catch (e) {
+        console.error("Error parsing recent searches from localStorage", e);
+        localStorage.removeItem(STORAGE_KEY); 
+      }
+    }
+
+    try {
+      isLoadingTrending = true;
+      const response = await contentService.getTrendingHashtags({ limit: 5 }); 
+      if (response.statusCode == 200) {
+        trendingHashtags = response.payload.trending_hashtags;
+        console.log("a" + trendingHashtags);
+      } else {
+        console.error("Failed to fetch trending hashtags:", response.error);
+      }
+    } catch (error) {
+      console.error("Error calling getTrendingHashtags:", error);
+    } finally {
+      isLoadingTrending = false;
     }
   });
 
@@ -165,14 +167,12 @@
           </div>
         </div>
 
-        {#each trendingTopics as topic, index (topic)}
-          <div id={index} class="trending-item">
+        {#each trendingHashtags as hashtag, index (hashtag)}
+          <div id={index.toString()} class="trending-item">
             <div>
-              <span class="trending-category">{topic.category}</span>
-              <h3 class="trending-title">{topic.title}</h3>
-              {#if topic.posts}
-                <span class="trending-posts">{topic.posts}</span>
-              {/if}
+              <span class="trending-category">{hashtag.text}</span>
+              <h3 class="trending-title">{hashtag.text}</h3>
+              <span class="trending-posts">{hashtag.thread_count}</span>
             </div>
             <div class="more-options">
               <svg
@@ -197,7 +197,7 @@
     <div class="who-to-follow">
       <h2>Who to follow</h2>
       {#each usersToFollow as user, index (user)}
-        <div id={index} class="user-item">
+        <div id={index.toString()} class="user-item">
           <div class="user-avatar">
             <img src={user.avatar} alt={user.name} />
           </div>

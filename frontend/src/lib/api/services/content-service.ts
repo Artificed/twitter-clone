@@ -6,6 +6,8 @@ import type Response from "../client/response";
 
 import type { CreateThreadFormData, CreateThreadRequest } from "../dtos/content/request/create-thread";
 import type { CreateThreadResponse } from "../dtos/content/response/create-thread";
+import { GetTrendingHashtagsRequest } from "../dtos/content/request/trending-hashtags";
+import { GetTrendingHashtagsResponse } from "../dtos/content/response/trending-hashtags";
 
 const getThreadDisplays = async (
   params: GetThreadDisplaysRequest,
@@ -55,10 +57,24 @@ const createThread = async (
   return apiClient.upload<CreateThreadResponse>("/content/create-thread", formData);
 };
 
+const getTrendingHashtags = async (
+  params?: GetTrendingHashtagsRequest, 
+): Promise<Response<GetTrendingHashtagsResponse>> => {
+  let query = "";
+  if (params?.limit) {
+    query = new URLSearchParams({
+      limit: params.limit.toString(),
+    }).toString();
+  }
+  const url = `/content/trending-hashtags${query ? `?${query}` : ""}`;
+  return apiClient.get<GetTrendingHashtagsResponse>(url);
+};
+
 const contentService = {
   getThreadDisplays,
   getCategories,
   createThread,
+  getTrendingHashtags,
 };
 
 export default contentService;
