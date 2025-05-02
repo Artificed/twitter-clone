@@ -147,10 +147,69 @@ message GetThreadDetailsResponse {
   repeated ThreadDisplay replies = 2;
 }
 
+// --- Thread Interaction Messages ---
+
+message LikeThreadRequest {
+  string thread_id = 1;
+  string user_id = 2; 
+}
+
+message LikeThreadResponse {
+
+}
+
+message UnlikeThreadRequest {
+  string thread_id = 1;
+  string user_id = 2; 
+}
+
+message UnlikeThreadResponse {
+  
+}
+
+message RepostThreadRequest {
+  string thread_id = 1;
+  string user_id = 2;
+}
+
+message RepostThreadResponse {
+}
+
+message UnrepostThreadRequest {
+  string thread_id = 1;
+  string user_id = 2;
+}
+
+message UnrepostThreadResponse {
+}
+
+message BookmarkThreadRequest {
+  string thread_id = 1;
+  string user_id = 2;
+}
+
+message BookmarkThreadResponse {
+}
+
+message UnbookmarkThreadRequest {
+  string thread_id = 1;
+  string user_id = 2; 
+}
+
+message UnbookmarkThreadResponse {
+}
+
 service ContentService {
   rpc GetThreadDisplays(GetThreadDisplaysRequest) returns (GetThreadDisplaysResponse);
   rpc GetCategories(GetCategoriesRequest) returns (GetCategoriesResponse); 
   rpc CreateThread(CreateThreadRequest) returns (CreateThreadResponse);
   rpc GetTrendingHashtags(GetTrendingHashtagsRequest) returns (GetTrendingHashtagsResponse);
   rpc GetThreadDetails(GetThreadDetailsRequest) returns (GetThreadDetailsResponse);
+
+  rpc LikeThread(LikeThreadRequest) returns (LikeThreadResponse);
+  rpc UnlikeThread(UnlikeThreadRequest) returns (UnlikeThreadResponse);
+  rpc RepostThread(RepostThreadRequest) returns (RepostThreadResponse);
+  rpc UnrepostThread(UnrepostThreadRequest) returns (UnrepostThreadResponse);
+  rpc BookmarkThread(BookmarkThreadRequest) returns (BookmarkThreadResponse);
+  rpc UnbookmarkThread(UnbookmarkThreadRequest) returns (UnbookmarkThreadResponse);
 }

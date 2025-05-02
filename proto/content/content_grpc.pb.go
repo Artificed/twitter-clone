@@ -24,6 +24,12 @@ const (
 	ContentService_CreateThread_FullMethodName        = "/content.ContentService/CreateThread"
 	ContentService_GetTrendingHashtags_FullMethodName = "/content.ContentService/GetTrendingHashtags"
 	ContentService_GetThreadDetails_FullMethodName    = "/content.ContentService/GetThreadDetails"
+	ContentService_LikeThread_FullMethodName          = "/content.ContentService/LikeThread"
+	ContentService_UnlikeThread_FullMethodName        = "/content.ContentService/UnlikeThread"
+	ContentService_RepostThread_FullMethodName        = "/content.ContentService/RepostThread"
+	ContentService_UnrepostThread_FullMethodName      = "/content.ContentService/UnrepostThread"
+	ContentService_BookmarkThread_FullMethodName      = "/content.ContentService/BookmarkThread"
+	ContentService_UnbookmarkThread_FullMethodName    = "/content.ContentService/UnbookmarkThread"
 )
 
 // ContentServiceClient is the client API for ContentService service.
@@ -35,6 +41,12 @@ type ContentServiceClient interface {
 	CreateThread(ctx context.Context, in *CreateThreadRequest, opts ...grpc.CallOption) (*CreateThreadResponse, error)
 	GetTrendingHashtags(ctx context.Context, in *GetTrendingHashtagsRequest, opts ...grpc.CallOption) (*GetTrendingHashtagsResponse, error)
 	GetThreadDetails(ctx context.Context, in *GetThreadDetailsRequest, opts ...grpc.CallOption) (*GetThreadDetailsResponse, error)
+	LikeThread(ctx context.Context, in *LikeThreadRequest, opts ...grpc.CallOption) (*LikeThreadResponse, error)
+	UnlikeThread(ctx context.Context, in *UnlikeThreadRequest, opts ...grpc.CallOption) (*UnlikeThreadResponse, error)
+	RepostThread(ctx context.Context, in *RepostThreadRequest, opts ...grpc.CallOption) (*RepostThreadResponse, error)
+	UnrepostThread(ctx context.Context, in *UnrepostThreadRequest, opts ...grpc.CallOption) (*UnrepostThreadResponse, error)
+	BookmarkThread(ctx context.Context, in *BookmarkThreadRequest, opts ...grpc.CallOption) (*BookmarkThreadResponse, error)
+	UnbookmarkThread(ctx context.Context, in *UnbookmarkThreadRequest, opts ...grpc.CallOption) (*UnbookmarkThreadResponse, error)
 }
 
 type contentServiceClient struct {
@@ -95,6 +107,66 @@ func (c *contentServiceClient) GetThreadDetails(ctx context.Context, in *GetThre
 	return out, nil
 }
 
+func (c *contentServiceClient) LikeThread(ctx context.Context, in *LikeThreadRequest, opts ...grpc.CallOption) (*LikeThreadResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(LikeThreadResponse)
+	err := c.cc.Invoke(ctx, ContentService_LikeThread_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *contentServiceClient) UnlikeThread(ctx context.Context, in *UnlikeThreadRequest, opts ...grpc.CallOption) (*UnlikeThreadResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UnlikeThreadResponse)
+	err := c.cc.Invoke(ctx, ContentService_UnlikeThread_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *contentServiceClient) RepostThread(ctx context.Context, in *RepostThreadRequest, opts ...grpc.CallOption) (*RepostThreadResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RepostThreadResponse)
+	err := c.cc.Invoke(ctx, ContentService_RepostThread_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *contentServiceClient) UnrepostThread(ctx context.Context, in *UnrepostThreadRequest, opts ...grpc.CallOption) (*UnrepostThreadResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UnrepostThreadResponse)
+	err := c.cc.Invoke(ctx, ContentService_UnrepostThread_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *contentServiceClient) BookmarkThread(ctx context.Context, in *BookmarkThreadRequest, opts ...grpc.CallOption) (*BookmarkThreadResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(BookmarkThreadResponse)
+	err := c.cc.Invoke(ctx, ContentService_BookmarkThread_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *contentServiceClient) UnbookmarkThread(ctx context.Context, in *UnbookmarkThreadRequest, opts ...grpc.CallOption) (*UnbookmarkThreadResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UnbookmarkThreadResponse)
+	err := c.cc.Invoke(ctx, ContentService_UnbookmarkThread_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // ContentServiceServer is the server API for ContentService service.
 // All implementations must embed UnimplementedContentServiceServer
 // for forward compatibility.
@@ -104,6 +176,12 @@ type ContentServiceServer interface {
 	CreateThread(context.Context, *CreateThreadRequest) (*CreateThreadResponse, error)
 	GetTrendingHashtags(context.Context, *GetTrendingHashtagsRequest) (*GetTrendingHashtagsResponse, error)
 	GetThreadDetails(context.Context, *GetThreadDetailsRequest) (*GetThreadDetailsResponse, error)
+	LikeThread(context.Context, *LikeThreadRequest) (*LikeThreadResponse, error)
+	UnlikeThread(context.Context, *UnlikeThreadRequest) (*UnlikeThreadResponse, error)
+	RepostThread(context.Context, *RepostThreadRequest) (*RepostThreadResponse, error)
+	UnrepostThread(context.Context, *UnrepostThreadRequest) (*UnrepostThreadResponse, error)
+	BookmarkThread(context.Context, *BookmarkThreadRequest) (*BookmarkThreadResponse, error)
+	UnbookmarkThread(context.Context, *UnbookmarkThreadRequest) (*UnbookmarkThreadResponse, error)
 	mustEmbedUnimplementedContentServiceServer()
 }
 
@@ -128,6 +206,24 @@ func (UnimplementedContentServiceServer) GetTrendingHashtags(context.Context, *G
 }
 func (UnimplementedContentServiceServer) GetThreadDetails(context.Context, *GetThreadDetailsRequest) (*GetThreadDetailsResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetThreadDetails not implemented")
+}
+func (UnimplementedContentServiceServer) LikeThread(context.Context, *LikeThreadRequest) (*LikeThreadResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method LikeThread not implemented")
+}
+func (UnimplementedContentServiceServer) UnlikeThread(context.Context, *UnlikeThreadRequest) (*UnlikeThreadResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UnlikeThread not implemented")
+}
+func (UnimplementedContentServiceServer) RepostThread(context.Context, *RepostThreadRequest) (*RepostThreadResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method RepostThread not implemented")
+}
+func (UnimplementedContentServiceServer) UnrepostThread(context.Context, *UnrepostThreadRequest) (*UnrepostThreadResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UnrepostThread not implemented")
+}
+func (UnimplementedContentServiceServer) BookmarkThread(context.Context, *BookmarkThreadRequest) (*BookmarkThreadResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method BookmarkThread not implemented")
+}
+func (UnimplementedContentServiceServer) UnbookmarkThread(context.Context, *UnbookmarkThreadRequest) (*UnbookmarkThreadResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UnbookmarkThread not implemented")
 }
 func (UnimplementedContentServiceServer) mustEmbedUnimplementedContentServiceServer() {}
 func (UnimplementedContentServiceServer) testEmbeddedByValue()                        {}
@@ -240,6 +336,114 @@ func _ContentService_GetThreadDetails_Handler(srv interface{}, ctx context.Conte
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ContentService_LikeThread_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(LikeThreadRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ContentServiceServer).LikeThread(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ContentService_LikeThread_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ContentServiceServer).LikeThread(ctx, req.(*LikeThreadRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ContentService_UnlikeThread_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UnlikeThreadRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ContentServiceServer).UnlikeThread(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ContentService_UnlikeThread_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ContentServiceServer).UnlikeThread(ctx, req.(*UnlikeThreadRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ContentService_RepostThread_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RepostThreadRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ContentServiceServer).RepostThread(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ContentService_RepostThread_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ContentServiceServer).RepostThread(ctx, req.(*RepostThreadRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ContentService_UnrepostThread_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UnrepostThreadRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ContentServiceServer).UnrepostThread(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ContentService_UnrepostThread_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ContentServiceServer).UnrepostThread(ctx, req.(*UnrepostThreadRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ContentService_BookmarkThread_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(BookmarkThreadRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ContentServiceServer).BookmarkThread(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ContentService_BookmarkThread_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ContentServiceServer).BookmarkThread(ctx, req.(*BookmarkThreadRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ContentService_UnbookmarkThread_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UnbookmarkThreadRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ContentServiceServer).UnbookmarkThread(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ContentService_UnbookmarkThread_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ContentServiceServer).UnbookmarkThread(ctx, req.(*UnbookmarkThreadRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // ContentService_ServiceDesc is the grpc.ServiceDesc for ContentService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -266,6 +470,30 @@ var ContentService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetThreadDetails",
 			Handler:    _ContentService_GetThreadDetails_Handler,
+		},
+		{
+			MethodName: "LikeThread",
+			Handler:    _ContentService_LikeThread_Handler,
+		},
+		{
+			MethodName: "UnlikeThread",
+			Handler:    _ContentService_UnlikeThread_Handler,
+		},
+		{
+			MethodName: "RepostThread",
+			Handler:    _ContentService_RepostThread_Handler,
+		},
+		{
+			MethodName: "UnrepostThread",
+			Handler:    _ContentService_UnrepostThread_Handler,
+		},
+		{
+			MethodName: "BookmarkThread",
+			Handler:    _ContentService_BookmarkThread_Handler,
+		},
+		{
+			MethodName: "UnbookmarkThread",
+			Handler:    _ContentService_UnbookmarkThread_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
