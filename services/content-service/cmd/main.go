@@ -36,8 +36,8 @@ func main() {
 	hashtagRepo := repositories.NewHashtagRepository(dbInstance)
 	threadHashtagRepo := repositories.NewThreadHashtagRepository(dbInstance)
 	categoryRepo := repositories.NewThreadCategoryRepository(dbInstance)
-	pollRepo := repositories.NewPollRepository(dbInstance) 
-	pollOptionRepo := repositories.NewPollOptionRepository(dbInstance) 
+	pollRepo := repositories.NewPollRepository(dbInstance)
+	pollOptionRepo := repositories.NewPollOptionRepository(dbInstance)
 
 	contentService := services.NewContentService(
 		*threadRepo,
@@ -51,6 +51,7 @@ func main() {
 		categoryRepo,
 	)
 	threadService := services.NewThreadService(
+		dbInstance,
 		*threadRepo,
 		*likeRepo,
 		*repostRepo,
@@ -65,7 +66,7 @@ func main() {
 	contentGRPCHandler := handlers.NewContentGRPCHandler(
 		*contentService,
 		*threadCategoryService,
-		*threadService,
+		threadService,
 	)
 
 	grpcServer := grpc.NewServer()

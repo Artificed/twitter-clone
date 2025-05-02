@@ -34,6 +34,7 @@ type ThreadService struct {
 }
 
 func NewThreadService(
+	db *gorm.DB,
 	threadRepo repositories.ThreadRepository,
 	likeRepo repositories.LikeRepository,
 	repostRepo repositories.RepostRepository,
@@ -45,6 +46,7 @@ func NewThreadService(
 	pollOptionRepo repositories.PollOptionRepository,
 ) *ThreadService {
 	return &ThreadService{
+		db: db,
 		threadRepo:        threadRepo,
 		likeRepo:          likeRepo,
 		repostRepo:        repostRepo,
@@ -159,7 +161,6 @@ func (s *ThreadService) processHashtags(thread *models.Thread) error {
 			if _, alreadyProcessed := processedTags[hashtagText]; alreadyProcessed {
 				continue
 			}
-
 			hashtagModel := &models.Hashtag{
 				Text: hashtagText,
 			}
@@ -179,7 +180,6 @@ func (s *ThreadService) processHashtags(thread *models.Thread) error {
 
 			err = s.threadHashtagRepo.Create(threadHashtagMapping)
 			if err != nil {
-				// This might error if the mapping already exists (due to FirstOrCreate in repo), which is fine.
 				if !errors.Is(err, gorm.ErrDuplicatedKey) {
 					errMessage := fmt.Errorf("failed to create thread_hashtag mapping for tag '%s' and thread %s: %w", hashtagText, thread.ID, err)
 					fmt.Println(errMessage)

@@ -14,20 +14,20 @@ import (
 
 type ContentGRPCHandler struct {
 	pb.UnimplementedContentServiceServer
-	contentService  services.ContentService 
+	contentService  services.ContentService
 	categoryService services.ThreadCategoryService
-	threadService services.ThreadService
+	threadService   *services.ThreadService
 }
 
 func NewContentGRPCHandler(
 	contentService services.ContentService,
 	categoryService services.ThreadCategoryService,
-	threadService services.ThreadService,
+	threadService *services.ThreadService,
 ) *ContentGRPCHandler {
 	return &ContentGRPCHandler{
 		contentService:  contentService,
-		categoryService: categoryService, 
-		threadService: threadService,
+		categoryService: categoryService,
+		threadService:   threadService,
 	}
 }
 
