@@ -999,6 +999,310 @@ func (x *CreateThreadResponse) GetThreadId() string {
 	return ""
 }
 
+type TrendingHashtag struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Text          string                 `protobuf:"bytes,1,opt,name=text,proto3" json:"text,omitempty"`
+	ThreadCount   int32                  `protobuf:"varint,2,opt,name=thread_count,json=threadCount,proto3" json:"thread_count,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TrendingHashtag) Reset() {
+	*x = TrendingHashtag{}
+	mi := &file_proto_content_content_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TrendingHashtag) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TrendingHashtag) ProtoMessage() {}
+
+func (x *TrendingHashtag) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_content_content_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TrendingHashtag.ProtoReflect.Descriptor instead.
+func (*TrendingHashtag) Descriptor() ([]byte, []int) {
+	return file_proto_content_content_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *TrendingHashtag) GetText() string {
+	if x != nil {
+		return x.Text
+	}
+	return ""
+}
+
+func (x *TrendingHashtag) GetThreadCount() int32 {
+	if x != nil {
+		return x.ThreadCount
+	}
+	return 0
+}
+
+type GetTrendingHashtagsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Limit         *int32                 `protobuf:"varint,1,opt,name=limit,proto3,oneof" json:"limit,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetTrendingHashtagsRequest) Reset() {
+	*x = GetTrendingHashtagsRequest{}
+	mi := &file_proto_content_content_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetTrendingHashtagsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetTrendingHashtagsRequest) ProtoMessage() {}
+
+func (x *GetTrendingHashtagsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_content_content_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetTrendingHashtagsRequest.ProtoReflect.Descriptor instead.
+func (*GetTrendingHashtagsRequest) Descriptor() ([]byte, []int) {
+	return file_proto_content_content_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *GetTrendingHashtagsRequest) GetLimit() int32 {
+	if x != nil && x.Limit != nil {
+		return *x.Limit
+	}
+	return 0
+}
+
+type GetTrendingHashtagsResponse struct {
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	TrendingHashtags []*TrendingHashtag     `protobuf:"bytes,1,rep,name=trending_hashtags,json=trendingHashtags,proto3" json:"trending_hashtags,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *GetTrendingHashtagsResponse) Reset() {
+	*x = GetTrendingHashtagsResponse{}
+	mi := &file_proto_content_content_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetTrendingHashtagsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetTrendingHashtagsResponse) ProtoMessage() {}
+
+func (x *GetTrendingHashtagsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_content_content_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetTrendingHashtagsResponse.ProtoReflect.Descriptor instead.
+func (*GetTrendingHashtagsResponse) Descriptor() ([]byte, []int) {
+	return file_proto_content_content_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *GetTrendingHashtagsResponse) GetTrendingHashtags() []*TrendingHashtag {
+	if x != nil {
+		return x.TrendingHashtags
+	}
+	return nil
+}
+
+type SuggestedUser struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	Id              string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Name            string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	Username        string                 `protobuf:"bytes,3,opt,name=username,proto3" json:"username,omitempty"`
+	ProfileImageUrl string                 `protobuf:"bytes,4,opt,name=profile_image_url,json=profileImageUrl,proto3" json:"profile_image_url,omitempty"`
+	FollowerCount   int32                  `protobuf:"varint,5,opt,name=follower_count,json=followerCount,proto3" json:"follower_count,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *SuggestedUser) Reset() {
+	*x = SuggestedUser{}
+	mi := &file_proto_content_content_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SuggestedUser) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SuggestedUser) ProtoMessage() {}
+
+func (x *SuggestedUser) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_content_content_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SuggestedUser.ProtoReflect.Descriptor instead.
+func (*SuggestedUser) Descriptor() ([]byte, []int) {
+	return file_proto_content_content_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *SuggestedUser) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *SuggestedUser) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *SuggestedUser) GetUsername() string {
+	if x != nil {
+		return x.Username
+	}
+	return ""
+}
+
+func (x *SuggestedUser) GetProfileImageUrl() string {
+	if x != nil {
+		return x.ProfileImageUrl
+	}
+	return ""
+}
+
+func (x *SuggestedUser) GetFollowerCount() int32 {
+	if x != nil {
+		return x.FollowerCount
+	}
+	return 0
+}
+
+type GetSuggestedUsersRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Limit         *int32                 `protobuf:"varint,1,opt,name=limit,proto3,oneof" json:"limit,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetSuggestedUsersRequest) Reset() {
+	*x = GetSuggestedUsersRequest{}
+	mi := &file_proto_content_content_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetSuggestedUsersRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetSuggestedUsersRequest) ProtoMessage() {}
+
+func (x *GetSuggestedUsersRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_content_content_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetSuggestedUsersRequest.ProtoReflect.Descriptor instead.
+func (*GetSuggestedUsersRequest) Descriptor() ([]byte, []int) {
+	return file_proto_content_content_proto_rawDescGZIP(), []int{20}
+}
+
+func (x *GetSuggestedUsersRequest) GetLimit() int32 {
+	if x != nil && x.Limit != nil {
+		return *x.Limit
+	}
+	return 0
+}
+
+type GetSuggestedUsersResponse struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	SuggestedUsers []*SuggestedUser       `protobuf:"bytes,1,rep,name=suggested_users,json=suggestedUsers,proto3" json:"suggested_users,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *GetSuggestedUsersResponse) Reset() {
+	*x = GetSuggestedUsersResponse{}
+	mi := &file_proto_content_content_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetSuggestedUsersResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetSuggestedUsersResponse) ProtoMessage() {}
+
+func (x *GetSuggestedUsersResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_content_content_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetSuggestedUsersResponse.ProtoReflect.Descriptor instead.
+func (*GetSuggestedUsersResponse) Descriptor() ([]byte, []int) {
+	return file_proto_content_content_proto_rawDescGZIP(), []int{21}
+}
+
+func (x *GetSuggestedUsersResponse) GetSuggestedUsers() []*SuggestedUser {
+	if x != nil {
+		return x.SuggestedUsers
+	}
+	return nil
+}
+
 var File_proto_content_content_proto protoreflect.FileDescriptor
 
 const file_proto_content_content_proto_rawDesc = "" +
@@ -1085,11 +1389,32 @@ const file_proto_content_content_proto_rawDesc = "" +
 	"\r_community_idB\a\n" +
 	"\x05_poll\"3\n" +
 	"\x14CreateThreadResponse\x12\x1b\n" +
-	"\tthread_id\x18\x01 \x01(\tR\bthreadId2\x89\x02\n" +
+	"\tthread_id\x18\x01 \x01(\tR\bthreadId\"H\n" +
+	"\x0fTrendingHashtag\x12\x12\n" +
+	"\x04text\x18\x01 \x01(\tR\x04text\x12!\n" +
+	"\fthread_count\x18\x02 \x01(\x05R\vthreadCount\"A\n" +
+	"\x1aGetTrendingHashtagsRequest\x12\x19\n" +
+	"\x05limit\x18\x01 \x01(\x05H\x00R\x05limit\x88\x01\x01B\b\n" +
+	"\x06_limit\"d\n" +
+	"\x1bGetTrendingHashtagsResponse\x12E\n" +
+	"\x11trending_hashtags\x18\x01 \x03(\v2\x18.content.TrendingHashtagR\x10trendingHashtags\"\xa2\x01\n" +
+	"\rSuggestedUser\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1a\n" +
+	"\busername\x18\x03 \x01(\tR\busername\x12*\n" +
+	"\x11profile_image_url\x18\x04 \x01(\tR\x0fprofileImageUrl\x12%\n" +
+	"\x0efollower_count\x18\x05 \x01(\x05R\rfollowerCount\"?\n" +
+	"\x18GetSuggestedUsersRequest\x12\x19\n" +
+	"\x05limit\x18\x01 \x01(\x05H\x00R\x05limit\x88\x01\x01B\b\n" +
+	"\x06_limit\"\\\n" +
+	"\x19GetSuggestedUsersResponse\x12?\n" +
+	"\x0fsuggested_users\x18\x01 \x03(\v2\x16.content.SuggestedUserR\x0esuggestedUsers2\xc7\x03\n" +
 	"\x0eContentService\x12Z\n" +
 	"\x11GetThreadDisplays\x12!.content.GetThreadDisplaysRequest\x1a\".content.GetThreadDisplaysResponse\x12N\n" +
 	"\rGetCategories\x12\x1d.content.GetCategoriesRequest\x1a\x1e.content.GetCategoriesResponse\x12K\n" +
-	"\fCreateThread\x12\x1c.content.CreateThreadRequest\x1a\x1d.content.CreateThreadResponseB<Z:github.com/Acad600-TPA/WEB-PL-242/services/content-serviceb\x06proto3"
+	"\fCreateThread\x12\x1c.content.CreateThreadRequest\x1a\x1d.content.CreateThreadResponse\x12`\n" +
+	"\x13GetTrendingHashtags\x12#.content.GetTrendingHashtagsRequest\x1a$.content.GetTrendingHashtagsResponse\x12Z\n" +
+	"\x11GetSuggestedUsers\x12!.content.GetSuggestedUsersRequest\x1a\".content.GetSuggestedUsersResponseB<Z:github.com/Acad600-TPA/WEB-PL-242/services/content-serviceb\x06proto3"
 
 var (
 	file_proto_content_content_proto_rawDescOnce sync.Once
@@ -1103,51 +1428,63 @@ func file_proto_content_content_proto_rawDescGZIP() []byte {
 	return file_proto_content_content_proto_rawDescData
 }
 
-var file_proto_content_content_proto_msgTypes = make([]protoimpl.MessageInfo, 16)
+var file_proto_content_content_proto_msgTypes = make([]protoimpl.MessageInfo, 22)
 var file_proto_content_content_proto_goTypes = []any{
-	(*UserSummary)(nil),               // 0: content.UserSummary
-	(*ThreadMedia)(nil),               // 1: content.ThreadMedia
-	(*Hashtag)(nil),                   // 2: content.Hashtag
-	(*PollOptionDisplay)(nil),         // 3: content.PollOptionDisplay
-	(*PollDisplay)(nil),               // 4: content.PollDisplay
-	(*ThreadDisplay)(nil),             // 5: content.ThreadDisplay
-	(*GetThreadDisplaysRequest)(nil),  // 6: content.GetThreadDisplaysRequest
-	(*GetThreadDisplaysResponse)(nil), // 7: content.GetThreadDisplaysResponse
-	(*Category)(nil),                  // 8: content.Category
-	(*GetCategoriesRequest)(nil),      // 9: content.GetCategoriesRequest
-	(*GetCategoriesResponse)(nil),     // 10: content.GetCategoriesResponse
-	(*ThreadMediaInput)(nil),          // 11: content.ThreadMediaInput
-	(*PollOptionInput)(nil),           // 12: content.PollOptionInput
-	(*PollInput)(nil),                 // 13: content.PollInput
-	(*CreateThreadRequest)(nil),       // 14: content.CreateThreadRequest
-	(*CreateThreadResponse)(nil),      // 15: content.CreateThreadResponse
-	(*timestamppb.Timestamp)(nil),     // 16: google.protobuf.Timestamp
+	(*UserSummary)(nil),                 // 0: content.UserSummary
+	(*ThreadMedia)(nil),                 // 1: content.ThreadMedia
+	(*Hashtag)(nil),                     // 2: content.Hashtag
+	(*PollOptionDisplay)(nil),           // 3: content.PollOptionDisplay
+	(*PollDisplay)(nil),                 // 4: content.PollDisplay
+	(*ThreadDisplay)(nil),               // 5: content.ThreadDisplay
+	(*GetThreadDisplaysRequest)(nil),    // 6: content.GetThreadDisplaysRequest
+	(*GetThreadDisplaysResponse)(nil),   // 7: content.GetThreadDisplaysResponse
+	(*Category)(nil),                    // 8: content.Category
+	(*GetCategoriesRequest)(nil),        // 9: content.GetCategoriesRequest
+	(*GetCategoriesResponse)(nil),       // 10: content.GetCategoriesResponse
+	(*ThreadMediaInput)(nil),            // 11: content.ThreadMediaInput
+	(*PollOptionInput)(nil),             // 12: content.PollOptionInput
+	(*PollInput)(nil),                   // 13: content.PollInput
+	(*CreateThreadRequest)(nil),         // 14: content.CreateThreadRequest
+	(*CreateThreadResponse)(nil),        // 15: content.CreateThreadResponse
+	(*TrendingHashtag)(nil),             // 16: content.TrendingHashtag
+	(*GetTrendingHashtagsRequest)(nil),  // 17: content.GetTrendingHashtagsRequest
+	(*GetTrendingHashtagsResponse)(nil), // 18: content.GetTrendingHashtagsResponse
+	(*SuggestedUser)(nil),               // 19: content.SuggestedUser
+	(*GetSuggestedUsersRequest)(nil),    // 20: content.GetSuggestedUsersRequest
+	(*GetSuggestedUsersResponse)(nil),   // 21: content.GetSuggestedUsersResponse
+	(*timestamppb.Timestamp)(nil),       // 22: google.protobuf.Timestamp
 }
 var file_proto_content_content_proto_depIdxs = []int32{
-	16, // 0: content.PollDisplay.ends_at:type_name -> google.protobuf.Timestamp
+	22, // 0: content.PollDisplay.ends_at:type_name -> google.protobuf.Timestamp
 	3,  // 1: content.PollDisplay.options:type_name -> content.PollOptionDisplay
 	0,  // 2: content.ThreadDisplay.user:type_name -> content.UserSummary
-	16, // 3: content.ThreadDisplay.created_at:type_name -> google.protobuf.Timestamp
+	22, // 3: content.ThreadDisplay.created_at:type_name -> google.protobuf.Timestamp
 	1,  // 4: content.ThreadDisplay.medias:type_name -> content.ThreadMedia
 	2,  // 5: content.ThreadDisplay.hashtags:type_name -> content.Hashtag
 	4,  // 6: content.ThreadDisplay.poll_data:type_name -> content.PollDisplay
 	5,  // 7: content.GetThreadDisplaysResponse.threads:type_name -> content.ThreadDisplay
 	8,  // 8: content.GetCategoriesResponse.categories:type_name -> content.Category
 	12, // 9: content.PollInput.options:type_name -> content.PollOptionInput
-	16, // 10: content.CreateThreadRequest.scheduled_post_time:type_name -> google.protobuf.Timestamp
+	22, // 10: content.CreateThreadRequest.scheduled_post_time:type_name -> google.protobuf.Timestamp
 	11, // 11: content.CreateThreadRequest.medias:type_name -> content.ThreadMediaInput
 	13, // 12: content.CreateThreadRequest.poll:type_name -> content.PollInput
-	6,  // 13: content.ContentService.GetThreadDisplays:input_type -> content.GetThreadDisplaysRequest
-	9,  // 14: content.ContentService.GetCategories:input_type -> content.GetCategoriesRequest
-	14, // 15: content.ContentService.CreateThread:input_type -> content.CreateThreadRequest
-	7,  // 16: content.ContentService.GetThreadDisplays:output_type -> content.GetThreadDisplaysResponse
-	10, // 17: content.ContentService.GetCategories:output_type -> content.GetCategoriesResponse
-	15, // 18: content.ContentService.CreateThread:output_type -> content.CreateThreadResponse
-	16, // [16:19] is the sub-list for method output_type
-	13, // [13:16] is the sub-list for method input_type
-	13, // [13:13] is the sub-list for extension type_name
-	13, // [13:13] is the sub-list for extension extendee
-	0,  // [0:13] is the sub-list for field type_name
+	16, // 13: content.GetTrendingHashtagsResponse.trending_hashtags:type_name -> content.TrendingHashtag
+	19, // 14: content.GetSuggestedUsersResponse.suggested_users:type_name -> content.SuggestedUser
+	6,  // 15: content.ContentService.GetThreadDisplays:input_type -> content.GetThreadDisplaysRequest
+	9,  // 16: content.ContentService.GetCategories:input_type -> content.GetCategoriesRequest
+	14, // 17: content.ContentService.CreateThread:input_type -> content.CreateThreadRequest
+	17, // 18: content.ContentService.GetTrendingHashtags:input_type -> content.GetTrendingHashtagsRequest
+	20, // 19: content.ContentService.GetSuggestedUsers:input_type -> content.GetSuggestedUsersRequest
+	7,  // 20: content.ContentService.GetThreadDisplays:output_type -> content.GetThreadDisplaysResponse
+	10, // 21: content.ContentService.GetCategories:output_type -> content.GetCategoriesResponse
+	15, // 22: content.ContentService.CreateThread:output_type -> content.CreateThreadResponse
+	18, // 23: content.ContentService.GetTrendingHashtags:output_type -> content.GetTrendingHashtagsResponse
+	21, // 24: content.ContentService.GetSuggestedUsers:output_type -> content.GetSuggestedUsersResponse
+	20, // [20:25] is the sub-list for method output_type
+	15, // [15:20] is the sub-list for method input_type
+	15, // [15:15] is the sub-list for extension type_name
+	15, // [15:15] is the sub-list for extension extendee
+	0,  // [0:15] is the sub-list for field type_name
 }
 
 func init() { file_proto_content_content_proto_init() }
@@ -1157,13 +1494,15 @@ func file_proto_content_content_proto_init() {
 	}
 	file_proto_content_content_proto_msgTypes[5].OneofWrappers = []any{}
 	file_proto_content_content_proto_msgTypes[14].OneofWrappers = []any{}
+	file_proto_content_content_proto_msgTypes[17].OneofWrappers = []any{}
+	file_proto_content_content_proto_msgTypes[20].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_content_content_proto_rawDesc), len(file_proto_content_content_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   16,
+			NumMessages:   22,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

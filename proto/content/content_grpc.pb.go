@@ -19,9 +19,11 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	ContentService_GetThreadDisplays_FullMethodName = "/content.ContentService/GetThreadDisplays"
-	ContentService_GetCategories_FullMethodName     = "/content.ContentService/GetCategories"
-	ContentService_CreateThread_FullMethodName      = "/content.ContentService/CreateThread"
+	ContentService_GetThreadDisplays_FullMethodName   = "/content.ContentService/GetThreadDisplays"
+	ContentService_GetCategories_FullMethodName       = "/content.ContentService/GetCategories"
+	ContentService_CreateThread_FullMethodName        = "/content.ContentService/CreateThread"
+	ContentService_GetTrendingHashtags_FullMethodName = "/content.ContentService/GetTrendingHashtags"
+	ContentService_GetSuggestedUsers_FullMethodName   = "/content.ContentService/GetSuggestedUsers"
 )
 
 // ContentServiceClient is the client API for ContentService service.
@@ -31,6 +33,8 @@ type ContentServiceClient interface {
 	GetThreadDisplays(ctx context.Context, in *GetThreadDisplaysRequest, opts ...grpc.CallOption) (*GetThreadDisplaysResponse, error)
 	GetCategories(ctx context.Context, in *GetCategoriesRequest, opts ...grpc.CallOption) (*GetCategoriesResponse, error)
 	CreateThread(ctx context.Context, in *CreateThreadRequest, opts ...grpc.CallOption) (*CreateThreadResponse, error)
+	GetTrendingHashtags(ctx context.Context, in *GetTrendingHashtagsRequest, opts ...grpc.CallOption) (*GetTrendingHashtagsResponse, error)
+	GetSuggestedUsers(ctx context.Context, in *GetSuggestedUsersRequest, opts ...grpc.CallOption) (*GetSuggestedUsersResponse, error)
 }
 
 type contentServiceClient struct {
@@ -71,6 +75,26 @@ func (c *contentServiceClient) CreateThread(ctx context.Context, in *CreateThrea
 	return out, nil
 }
 
+func (c *contentServiceClient) GetTrendingHashtags(ctx context.Context, in *GetTrendingHashtagsRequest, opts ...grpc.CallOption) (*GetTrendingHashtagsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetTrendingHashtagsResponse)
+	err := c.cc.Invoke(ctx, ContentService_GetTrendingHashtags_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *contentServiceClient) GetSuggestedUsers(ctx context.Context, in *GetSuggestedUsersRequest, opts ...grpc.CallOption) (*GetSuggestedUsersResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetSuggestedUsersResponse)
+	err := c.cc.Invoke(ctx, ContentService_GetSuggestedUsers_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // ContentServiceServer is the server API for ContentService service.
 // All implementations must embed UnimplementedContentServiceServer
 // for forward compatibility.
@@ -78,6 +102,8 @@ type ContentServiceServer interface {
 	GetThreadDisplays(context.Context, *GetThreadDisplaysRequest) (*GetThreadDisplaysResponse, error)
 	GetCategories(context.Context, *GetCategoriesRequest) (*GetCategoriesResponse, error)
 	CreateThread(context.Context, *CreateThreadRequest) (*CreateThreadResponse, error)
+	GetTrendingHashtags(context.Context, *GetTrendingHashtagsRequest) (*GetTrendingHashtagsResponse, error)
+	GetSuggestedUsers(context.Context, *GetSuggestedUsersRequest) (*GetSuggestedUsersResponse, error)
 	mustEmbedUnimplementedContentServiceServer()
 }
 
@@ -96,6 +122,12 @@ func (UnimplementedContentServiceServer) GetCategories(context.Context, *GetCate
 }
 func (UnimplementedContentServiceServer) CreateThread(context.Context, *CreateThreadRequest) (*CreateThreadResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method CreateThread not implemented")
+}
+func (UnimplementedContentServiceServer) GetTrendingHashtags(context.Context, *GetTrendingHashtagsRequest) (*GetTrendingHashtagsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetTrendingHashtags not implemented")
+}
+func (UnimplementedContentServiceServer) GetSuggestedUsers(context.Context, *GetSuggestedUsersRequest) (*GetSuggestedUsersResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetSuggestedUsers not implemented")
 }
 func (UnimplementedContentServiceServer) mustEmbedUnimplementedContentServiceServer() {}
 func (UnimplementedContentServiceServer) testEmbeddedByValue()                        {}
@@ -172,6 +204,42 @@ func _ContentService_CreateThread_Handler(srv interface{}, ctx context.Context, 
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ContentService_GetTrendingHashtags_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetTrendingHashtagsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ContentServiceServer).GetTrendingHashtags(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ContentService_GetTrendingHashtags_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ContentServiceServer).GetTrendingHashtags(ctx, req.(*GetTrendingHashtagsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ContentService_GetSuggestedUsers_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetSuggestedUsersRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ContentServiceServer).GetSuggestedUsers(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ContentService_GetSuggestedUsers_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ContentServiceServer).GetSuggestedUsers(ctx, req.(*GetSuggestedUsersRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // ContentService_ServiceDesc is the grpc.ServiceDesc for ContentService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -190,6 +258,14 @@ var ContentService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "CreateThread",
 			Handler:    _ContentService_CreateThread_Handler,
+		},
+		{
+			MethodName: "GetTrendingHashtags",
+			Handler:    _ContentService_GetTrendingHashtags_Handler,
+		},
+		{
+			MethodName: "GetSuggestedUsers",
+			Handler:    _ContentService_GetSuggestedUsers_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

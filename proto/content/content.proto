@@ -107,8 +107,41 @@ message CreateThreadResponse {
   string thread_id = 1;
 }
 
+message TrendingHashtag {
+  string text = 1;         
+  int32 thread_count = 2;  
+}
+
+message GetTrendingHashtagsRequest {
+  optional int32 limit = 1; 
+}
+
+message GetTrendingHashtagsResponse {
+  repeated TrendingHashtag trending_hashtags = 1;
+}
+
+// --- Suggested User Messages ---
+
+message SuggestedUser {
+  string id = 1;
+  string name = 2;
+  string username = 3;
+  string profile_image_url = 4;
+  int32 follower_count = 5; 
+}
+
+message GetSuggestedUsersRequest {
+  optional int32 limit = 1;
+}
+
+message GetSuggestedUsersResponse {
+  repeated SuggestedUser suggested_users = 1;
+}
+
 service ContentService {
   rpc GetThreadDisplays(GetThreadDisplaysRequest) returns (GetThreadDisplaysResponse);
   rpc GetCategories(GetCategoriesRequest) returns (GetCategoriesResponse); 
   rpc CreateThread(CreateThreadRequest) returns (CreateThreadResponse);
+  rpc GetTrendingHashtags(GetTrendingHashtagsRequest) returns (GetTrendingHashtagsResponse);
+  rpc GetSuggestedUsers(GetSuggestedUsersRequest) returns (GetSuggestedUsersResponse);
 }
