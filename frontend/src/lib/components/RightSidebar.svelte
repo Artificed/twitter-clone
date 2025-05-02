@@ -212,8 +212,8 @@
           </div>
           <div class="user-info">
             <div class="user-name-container">
-              <span class="user-name">{user.username}</span>
-              <!-- {#if true}
+              <span class="user-name">{user.name}</span>
+              {#if user.is_verified}
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   width="16"
@@ -226,7 +226,7 @@
                     d="M23,12L20.56,9.22L20.9,5.54L17.29,4.72L15.4,1.54L12,3L8.6,1.54L6.71,4.72L3.1,5.53L3.44,9.21L1,12L3.44,14.78L3.1,18.47L6.71,19.29L8.6,22.47L12,21L15.4,22.46L17.29,19.28L20.9,18.46L20.56,14.78L23,12M10,17L6,13L7.41,11.59L10,14.17L16.59,7.58L18,9L10,17Z"
                   />
                 </svg>
-              {/if} -->
+              {/if}
             </div>
             <span class="user-handle">{user.username}</span>
           </div>
@@ -272,13 +272,13 @@
   .search-container {
     position: sticky;
     top: 0;
-    z-index: 2; /* Ensure dropdown is above other content */
+    z-index: 2;
     background-color: var(--bg-color, #000);
     padding: 0.5rem 0;
   }
 
   .search-bar-wrapper {
-    position: relative; /* Needed for absolute positioning of dropdown */
+    position: relative; 
   }
 
   .search-bar {
@@ -287,8 +287,8 @@
     border: 1px solid var(--gray-color);
     border-radius: 9999px;
     padding: 0.75rem 1rem;
-    position: relative; /* To potentially layer focus styles if needed */
-    z-index: 1; /* Keep input above dropdown background if overlapping */
+    position: relative; 
+    z-index: 1; 
   }
 
   .search-icon {
@@ -310,17 +310,17 @@
 
   .recent-searches-dropdown {
     position: absolute;
-    top: 100%; /* Position below the search bar */
+    top: 100%; 
     left: 0;
     right: 0;
     background-color: var(--bg-color, #000);
     border: 1px solid var(--gray-color);
-    border-top: none; /* Avoid double border with search bar */
-    border-radius: 0 0 16px 16px; /* Match bottom corners */
+    border-top: none; 
+    border-radius: 0 0 16px 16px; 
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-    z-index: 0; /* Below the input field itself */
+    z-index: 0;
     padding: 0.5rem 0;
-    margin-top: -1px; /* Overlap slightly to connect visually */
+    margin-top: -1px;
   }
 
   .recent-searches-dropdown ul {
@@ -341,7 +341,7 @@
 
   .clear-all-button {
     display: block;
-    width: calc(100% - 2rem); /* Full width minus padding */
+    width: calc(100% - 2rem); 
     margin: 0.5rem 1rem 0.5rem 1rem;
     padding: 0.5rem;
     background-color: transparent;
@@ -357,7 +357,6 @@
     background-color: rgba(29, 155, 240, 0.1);
   }
 
-  /* Add styles for the recent search button */
   .recent-search-button {
     background: none;
     border: none;
@@ -368,7 +367,7 @@
     text-align: left;
     width: 100%;
     cursor: pointer;
-    display: block; /* Ensure it behaves like a block element within the li */
+    display: block; 
   }
 
   h2 {
@@ -492,13 +491,18 @@
   .user-name {
     font-weight: 700;
     margin-right: 0.25rem;
+    display: inline-block;
+  max-width: 100px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
   }
 
-  /* .verified-icon {
+  .verified-icon {
     margin-left: 2px;
-  } */
+  }
 
-  /* .user-tag, */
   .user-handle {
     font-size: 0.9rem;
     color: #6e767d;

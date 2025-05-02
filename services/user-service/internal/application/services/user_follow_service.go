@@ -78,9 +78,11 @@ func (s *userFollowService) GetTopUsersByFollowerCount(limit int) ([]*dtos.UserF
 	for _, user := range users {
 		dto := &dtos.UserFollowDto{
 			UserID:          user.ID.String(),
+			Name:            user.Name,
 			Username:        user.Username,
 			ProfileImageUrl: user.ProfileImage,
 			FollowerCount:   user.FollowerCount,
+			IsVerified:      user.IsVerified,
 		}
 		dtosList = append(dtosList, dto)
 	}

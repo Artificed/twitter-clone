@@ -39,7 +39,9 @@ type RegisterUserResponse struct {
 
 type SuggestedUserDTO struct {
 	UserID          string `json:"user_id"`
+	Name            string `json:"name"` 
 	Username        string `json:"username"`
+	IsVerified      bool   `json:"is_verified"` 
 	ProfileImageURL string `json:"profile_image_url"`
 	FollowerCount   int32  `json:"follower_count"`
 }

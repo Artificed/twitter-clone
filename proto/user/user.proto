@@ -87,9 +87,11 @@ message GetAllUsersResponse {
 
 message SuggestedUser {
   string user_id = 1;
-  string username = 2;
-  string profile_image_url = 3;
-  int32 follower_count = 4;
+  string name = 2;
+  string username = 3;
+  bool is_verified = 4;
+  string profile_image_url = 5;
+  int32 follower_count = 6;
 }
 
 message GetSuggestedUsersRequest {

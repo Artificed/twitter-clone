@@ -369,7 +369,9 @@ func (h *UserHandler) GetSuggestedUsers(c *gin.Context) {
 	for _, suggestedUserProto := range res.SuggestedUsers {
 		suggestedUsersDTO = append(suggestedUsersDTO, &userdto.SuggestedUserDTO{
 			UserID:          suggestedUserProto.UserId,
+			Name: suggestedUserProto.Name,
 			Username:        suggestedUserProto.Username,
+			IsVerified:      suggestedUserProto.IsVerified,
 			ProfileImageURL: suggestedUserProto.ProfileImageUrl,
 			FollowerCount:   suggestedUserProto.FollowerCount,
 		})

@@ -7,7 +7,7 @@ import (
 
 	pb "github.com/Acad600-TPA/WEB-PL-242/proto/user"
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/services"
-	"google.golang.org/grpc/codes" 
+	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
@@ -77,6 +77,7 @@ func (s *userHandler) FindUserByEmail(ctx context.Context, req *pb.FindUserByEma
 		IsActive:               user.IsActive,
 		IsAdmin:                user.IsAdmin,
 		IsBanned:               user.IsBanned,
+		IsVerified:             user.IsVerified,
 	}
 	if !user.DateOfBirth.IsZero() {
 		pbUser.DateOfBirth = timestamppb.New(user.DateOfBirth)
@@ -196,30 +197,31 @@ func (h *userHandler) GetSuggestedUsers(ctx context.Context, req *pb.GetSuggeste
 		limit = 3
 	}
 
-	log.Printf("[DEBUG] GetSuggestedUsers handler: Request limit = %d", limit) 
+	log.Printf("[DEBUG] GetSuggestedUsers handler: Request limit = %d", limit)
 
 	suggestedUserDtos, err := h.userFollowService.GetTopUsersByFollowerCount(limit)
 	if err != nil {
 		log.Printf("[ERROR] GetSuggestedUsers handler: Error from userFollowService.GetTopUsersByFollowerCount: %v", err)
-		return nil, status.Errorf(codes.Internal, "Failed to get suggested users: %v", err)  
+		return nil, status.Errorf(codes.Internal, "Failed to get suggested users: %v", err)
 	}
-
 
 	var pbSuggestedUsers []*pb.SuggestedUser
 	for _, dto := range suggestedUserDtos {
 		pbSuggestedUsers = append(pbSuggestedUsers, &pb.SuggestedUser{
 			UserId:          dto.UserID,
+			Name:            dto.Name,
 			Username:        dto.Username,
+			IsVerified:      dto.IsVerified,
 			ProfileImageUrl: dto.ProfileImageUrl,
 			FollowerCount:   int32(dto.FollowerCount),
 		})
 	}
 
-	response := &pb.GetSuggestedUsersResponse{ 
+	response := &pb.GetSuggestedUsersResponse{
 		SuggestedUsers: pbSuggestedUsers,
 	}
 
 	log.Printf("[DEBUG] GetSuggestedUsers handler: Final response being sent = %+v", response)
 
-	return response, nil 
+	return response, nil
 }
