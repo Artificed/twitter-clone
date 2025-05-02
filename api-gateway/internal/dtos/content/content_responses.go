@@ -18,6 +18,21 @@ type Hashtag struct {
 	Text string `json:"text"`
 }
 
+type PollOptionDisplay struct {
+	ID         string `json:"id"`
+	OptionText string `json:"option_text"`
+	VoteCount  int32  `json:"vote_count"`
+}
+
+type PollDisplay struct {
+	ID                string              `json:"id"`
+	EndsAt            time.Time           `json:"ends_at"`
+	Options           []PollOptionDisplay `json:"options"`
+	TotalVotes        int32               `json:"total_votes"`
+	UserHasVoted      bool                `json:"user_has_voted"`
+	UserVotedOptionID *string             `json:"user_voted_option_id,omitempty"`
+}
+
 type ThreadDisplay struct {
 	ID              string        `json:"id"`
 	UserID          string        `json:"user_id"`
@@ -30,6 +45,7 @@ type ThreadDisplay struct {
 	LikeCount       int32         `json:"like_count"`
 	RepostCount     int32         `json:"repost_count"`
 	CommentCount    int32         `json:"comment_count"`
+	PollData        *PollDisplay  `json:"poll_data,omitempty"`
 }
 
 type GetThreadDisplaysResponse struct {

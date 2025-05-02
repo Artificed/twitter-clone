@@ -61,6 +61,28 @@ func (h *ContentGRPCHandler) GetThreadDisplays(ctx context.Context, req *pb.GetT
 			ProfileImageUrl: td.User.ProfileImageURL,
 		}
 
+		var pbPollData *pb.PollDisplay
+		if td.PollData != nil {
+			pbPollData = &pb.PollDisplay{
+				Id:           td.PollData.ID,
+				EndsAt:       timestamppb.New(td.PollData.EndsAt),
+				Options:      []*pb.PollOptionDisplay{},
+				TotalVotes:   td.PollData.TotalVotes,
+				UserHasVoted: td.PollData.UserHasVoted,
+			}
+			if td.PollData.UserVotedOptionID != nil {
+				pbPollData.UserVotedOptionId = *td.PollData.UserVotedOptionID
+			}
+
+			for _, optionDTO := range td.PollData.Options {
+				pbPollData.Options = append(pbPollData.Options, &pb.PollOptionDisplay{
+					Id:         optionDTO.ID,
+					OptionText: optionDTO.OptionText,
+					VoteCount:  optionDTO.VoteCount,
+				})
+			}
+		}
+
 		pbThreads = append(pbThreads, &pb.ThreadDisplay{
 			Id:              td.ID,
 			UserId:          td.UserID,
@@ -73,6 +95,7 @@ func (h *ContentGRPCHandler) GetThreadDisplays(ctx context.Context, req *pb.GetT
 			LikeCount:       td.LikeCount,
 			RepostCount:     td.RepostCount,
 			CommentCount:    td.CommentCount,
+			PollData:        pbPollData,
 		})
 	}
 

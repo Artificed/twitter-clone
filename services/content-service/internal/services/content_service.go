@@ -2,6 +2,7 @@ package services
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	pbUser "github.com/Acad600-TPA/WEB-PL-242/proto/user"
@@ -9,6 +10,7 @@ import (
 	"github.com/Acad600-TPA/WEB-PL-242/services/content-service/internal/dto"
 	"github.com/Acad600-TPA/WEB-PL-242/services/content-service/internal/models"
 	"github.com/Acad600-TPA/WEB-PL-242/services/content-service/internal/repositories"
+	"github.com/google/uuid"
 	"gorm.io/gorm"
 )
 
@@ -19,6 +21,9 @@ type ContentService struct {
 	mediaRepo         repositories.ThreadMediaRepository
 	hashtagRepo       repositories.HashtagRepository
 	threadHashtagRepo repositories.ThreadHashtagRepository
+	pollRepo          repositories.PollRepository
+	pollOptionRepo    repositories.PollOptionRepository
+	pollVoteRepo      repositories.IPollVoteRepository
 }
 
 func NewContentService(
@@ -28,6 +33,9 @@ func NewContentService(
 	mediaRepo repositories.ThreadMediaRepository,
 	hashtagRepo repositories.HashtagRepository,
 	threadHashtagRepo repositories.ThreadHashtagRepository,
+	pollRepo repositories.PollRepository,
+	pollOptionRepo repositories.PollOptionRepository,
+	pollVoteRepo repositories.IPollVoteRepository,
 ) *ContentService {
 	return &ContentService{
 		threadRepo:        threadRepo,
@@ -36,6 +44,9 @@ func NewContentService(
 		mediaRepo:         mediaRepo,
 		hashtagRepo:       hashtagRepo,
 		threadHashtagRepo: threadHashtagRepo,
+		pollRepo:          pollRepo,
+		pollOptionRepo:    pollOptionRepo,
+		pollVoteRepo:      pollVoteRepo,
 	}
 }
 
@@ -104,6 +115,16 @@ func (s *ContentService) GetThreadDisplays(ctx context.Context, requestingUserID
 
 	var threadDisplays []dto.ThreadDisplay
 
+	requestingUserUUID := uuid.Nil
+	if requestingUserID != "" {
+		parsedUUID, err := uuid.Parse(requestingUserID)
+		if err != nil {
+			fmt.Printf("Warning: Invalid requesting user ID format: %s\n", requestingUserID)
+		} else {
+			requestingUserUUID = parsedUUID 
+		}
+	}
+
 	for _, thread := range threads {
 		userData, err := getUserSummary(ctx, thread.UserID.String())
 		if err != nil {
@@ -142,15 +163,60 @@ func (s *ContentService) GetThreadDisplays(ctx context.Context, requestingUserID
 
 		repostCount, err := s.repostRepo.CountByThreadID(thread.ID)
 		if err != nil {
-			return nil, false, err
+			fmt.Printf("Error counting reposts for thread %s: %v\n", thread.ID, err)
 		}
-
 		commentCount, err := s.threadRepo.CountReplies(thread.ID)
 		if err != nil {
-			return nil, false, err
+			fmt.Printf("Error counting comments for thread %s: %v\n", thread.ID, err)
 		}
 
-		newThreadDisplay := &dto.ThreadDisplay{
+		var pollDisplayDTO *dto.PollDisplay
+		poll, err := s.pollRepo.FindByThreadID(thread.ID)
+		if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
+			fmt.Printf("Error fetching poll for thread %s: %v\n", thread.ID, err)
+		} else if poll != nil {
+			pollOptions, err := s.pollOptionRepo.FindByPollID(poll.ID)
+			if err != nil {
+				fmt.Printf("Error fetching poll options for poll %s: %v\n", poll.ID, err)
+			} else {
+				pollDisplayDTO = &dto.PollDisplay{
+					ID:           poll.ID.String(),
+					EndsAt:       poll.EndsAt,
+					Options:      []dto.PollOptionDisplay{},
+					TotalVotes:   0,
+					UserHasVoted: false,
+				}
+
+				var totalVotes int64 = 0
+				for _, option := range pollOptions {
+					optionVoteCount, err := s.pollVoteRepo.CountByOptionID(option.ID)
+					if err != nil {
+						fmt.Printf("Error counting votes for option %s: %v\n", option.ID, err)
+					}
+					totalVotes += optionVoteCount
+					pollDisplayDTO.Options = append(pollDisplayDTO.Options, dto.PollOptionDisplay{
+						ID:         option.ID.String(),
+						OptionText: option.OptionText,
+						VoteCount:  int32(optionVoteCount),
+					})
+				}
+				pollDisplayDTO.TotalVotes = int32(totalVotes)
+
+				// Check if the requesting user has voted (only if ID is valid)
+				if requestingUserUUID != uuid.Nil { // This check is now safe
+					userVote, err := s.pollVoteRepo.FindByUserAndPoll(requestingUserUUID, poll.ID)
+					if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
+						fmt.Printf("Error checking user vote for poll %s, user %s: %v\n", poll.ID, requestingUserID, err)
+					} else if userVote != nil {
+						pollDisplayDTO.UserHasVoted = true
+						userVotedOptionIDStr := userVote.OptionID.String()
+						pollDisplayDTO.UserVotedOptionID = &userVotedOptionIDStr
+					}
+				}
+			}
+		}
+
+		newThreadDisplay := dto.ThreadDisplay{
 			ID:              thread.ID.String(),
 			UserID:          thread.UserID.String(),
 			User:            *userData,
@@ -162,8 +228,9 @@ func (s *ContentService) GetThreadDisplays(ctx context.Context, requestingUserID
 			LikeCount:       int32(likeCount),
 			RepostCount:     int32(repostCount),
 			CommentCount:    int32(commentCount),
+			PollData:        pollDisplayDTO,
 		}
-		threadDisplays = append(threadDisplays, *newThreadDisplay)
+		threadDisplays = append(threadDisplays, newThreadDisplay)
 	}
 
 	hasMoreData := page*nonAdsPerPage < int(totalNonAds)

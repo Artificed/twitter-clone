@@ -52,9 +52,17 @@ func (h *ContentHandler) GetThreadDisplays(c *gin.Context) {
 		return
 	}
 
+	requestingUserID := ""
+	if userID, exists := c.Get("user_id"); exists {
+		if userIDStr, ok := userID.(string); ok {
+			requestingUserID = userIDStr
+		}
+	}
+
 	grpcReq := &pb.GetThreadDisplaysRequest{
-		Page:  int32(page),
-		Limit: int32(limit),
+		Page:             int32(page),
+		Limit:            int32(limit),
+		RequestingUserId: requestingUserID,
 	}
 
 	resp, err := h.contentClient.GetThreadDisplays(c.Request.Context(), grpcReq)
@@ -88,6 +96,30 @@ func (h *ContentHandler) GetThreadDisplays(c *gin.Context) {
 		if t.CreatedAt != nil {
 			createdAt = t.CreatedAt.AsTime()
 		}
+
+		var pollDataDTO *contentdto.PollDisplay
+		if t.PollData != nil {
+			pollDataDTO = &contentdto.PollDisplay{
+				ID:           t.PollData.Id,
+				EndsAt:       t.PollData.EndsAt.AsTime(),
+				Options:      []contentdto.PollOptionDisplay{},
+				TotalVotes:   t.PollData.TotalVotes,
+				UserHasVoted: t.PollData.UserHasVoted,
+			}
+			if t.PollData.UserVotedOptionId != "" {
+				userVotedOptionID := t.PollData.UserVotedOptionId
+				pollDataDTO.UserVotedOptionID = &userVotedOptionID
+			}
+
+			for _, optionPB := range t.PollData.Options {
+				pollDataDTO.Options = append(pollDataDTO.Options, contentdto.PollOptionDisplay{
+					ID:         optionPB.Id,
+					OptionText: optionPB.OptionText,
+					VoteCount:  optionPB.VoteCount,
+				})
+			}
+		}
+
 		threads = append(threads, contentdto.ThreadDisplay{
 			ID:              t.Id,
 			UserID:          t.UserId,
@@ -100,6 +132,7 @@ func (h *ContentHandler) GetThreadDisplays(c *gin.Context) {
 			LikeCount:       t.LikeCount,
 			RepostCount:     t.RepostCount,
 			CommentCount:    t.CommentCount,
+			PollData:        pollDataDTO, // Assign mapped poll data (will be nil if t.PollData was nil)
 		})
 	}
 	c.JSON(http.StatusOK, contentdto.GetThreadDisplaysResponse{
@@ -181,7 +214,7 @@ func (h *ContentHandler) CreateThread(c *gin.Context) {
 		uploadedMedia = make([]*pb.ThreadMediaInput, 0, len(req.MediaFiles))
 		for _, fileHeader := range req.MediaFiles {
 			mediaType := utils.InferMediaType(fileHeader.Filename)
-			destinationPath := fmt.Sprintf("threads/%s", fileHeader.Filename) 
+			destinationPath := fmt.Sprintf("threads/%s", fileHeader.Filename)
 			fileURL, err := utils.UploadImageToSupabase(fileHeader, destinationPath)
 			if err != nil {
 				log.Printf("Error uploading file %s: %v", fileHeader.Filename, err)
@@ -204,7 +237,7 @@ func (h *ContentHandler) CreateThread(c *gin.Context) {
 		Medias:          uploadedMedia,
 	}
 
-	if req.ScheduledPostTime != nil { 
+	if req.ScheduledPostTime != nil {
 		grpcReq.ScheduledPostTime = timestamppb.New(*req.ScheduledPostTime)
 	}
 

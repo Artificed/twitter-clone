@@ -43,6 +43,8 @@
         limit: LIMIT,
       });
 
+      console.log(response)
+
       await new Promise((r) => setTimeout(r, 1000));
 
       if (response.statusCode >= 200 && response.statusCode < 300) {

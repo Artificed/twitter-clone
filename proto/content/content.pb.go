@@ -186,6 +186,150 @@ func (x *Hashtag) GetText() string {
 	return ""
 }
 
+type PollOptionDisplay struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	OptionText    string                 `protobuf:"bytes,2,opt,name=option_text,json=optionText,proto3" json:"option_text,omitempty"`
+	VoteCount     int32                  `protobuf:"varint,3,opt,name=vote_count,json=voteCount,proto3" json:"vote_count,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PollOptionDisplay) Reset() {
+	*x = PollOptionDisplay{}
+	mi := &file_proto_content_content_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PollOptionDisplay) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PollOptionDisplay) ProtoMessage() {}
+
+func (x *PollOptionDisplay) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_content_content_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PollOptionDisplay.ProtoReflect.Descriptor instead.
+func (*PollOptionDisplay) Descriptor() ([]byte, []int) {
+	return file_proto_content_content_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *PollOptionDisplay) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *PollOptionDisplay) GetOptionText() string {
+	if x != nil {
+		return x.OptionText
+	}
+	return ""
+}
+
+func (x *PollOptionDisplay) GetVoteCount() int32 {
+	if x != nil {
+		return x.VoteCount
+	}
+	return 0
+}
+
+type PollDisplay struct {
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	Id                string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	EndsAt            *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=ends_at,json=endsAt,proto3" json:"ends_at,omitempty"`
+	Options           []*PollOptionDisplay   `protobuf:"bytes,3,rep,name=options,proto3" json:"options,omitempty"`
+	TotalVotes        int32                  `protobuf:"varint,4,opt,name=total_votes,json=totalVotes,proto3" json:"total_votes,omitempty"`
+	UserHasVoted      bool                   `protobuf:"varint,5,opt,name=user_has_voted,json=userHasVoted,proto3" json:"user_has_voted,omitempty"`
+	UserVotedOptionId string                 `protobuf:"bytes,6,opt,name=user_voted_option_id,json=userVotedOptionId,proto3" json:"user_voted_option_id,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *PollDisplay) Reset() {
+	*x = PollDisplay{}
+	mi := &file_proto_content_content_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PollDisplay) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PollDisplay) ProtoMessage() {}
+
+func (x *PollDisplay) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_content_content_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PollDisplay.ProtoReflect.Descriptor instead.
+func (*PollDisplay) Descriptor() ([]byte, []int) {
+	return file_proto_content_content_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *PollDisplay) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *PollDisplay) GetEndsAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.EndsAt
+	}
+	return nil
+}
+
+func (x *PollDisplay) GetOptions() []*PollOptionDisplay {
+	if x != nil {
+		return x.Options
+	}
+	return nil
+}
+
+func (x *PollDisplay) GetTotalVotes() int32 {
+	if x != nil {
+		return x.TotalVotes
+	}
+	return 0
+}
+
+func (x *PollDisplay) GetUserHasVoted() bool {
+	if x != nil {
+		return x.UserHasVoted
+	}
+	return false
+}
+
+func (x *PollDisplay) GetUserVotedOptionId() string {
+	if x != nil {
+		return x.UserVotedOptionId
+	}
+	return ""
+}
+
 type ThreadDisplay struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
 	Id              string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -199,13 +343,14 @@ type ThreadDisplay struct {
 	LikeCount       int32                  `protobuf:"varint,9,opt,name=like_count,json=likeCount,proto3" json:"like_count,omitempty"`
 	RepostCount     int32                  `protobuf:"varint,10,opt,name=repost_count,json=repostCount,proto3" json:"repost_count,omitempty"`
 	CommentCount    int32                  `protobuf:"varint,11,opt,name=comment_count,json=commentCount,proto3" json:"comment_count,omitempty"`
+	PollData        *PollDisplay           `protobuf:"bytes,12,opt,name=poll_data,json=pollData,proto3,oneof" json:"poll_data,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
 }
 
 func (x *ThreadDisplay) Reset() {
 	*x = ThreadDisplay{}
-	mi := &file_proto_content_content_proto_msgTypes[3]
+	mi := &file_proto_content_content_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -217,7 +362,7 @@ func (x *ThreadDisplay) String() string {
 func (*ThreadDisplay) ProtoMessage() {}
 
 func (x *ThreadDisplay) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_content_content_proto_msgTypes[3]
+	mi := &file_proto_content_content_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -230,7 +375,7 @@ func (x *ThreadDisplay) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ThreadDisplay.ProtoReflect.Descriptor instead.
 func (*ThreadDisplay) Descriptor() ([]byte, []int) {
-	return file_proto_content_content_proto_rawDescGZIP(), []int{3}
+	return file_proto_content_content_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *ThreadDisplay) GetId() string {
@@ -310,17 +455,25 @@ func (x *ThreadDisplay) GetCommentCount() int32 {
 	return 0
 }
 
+func (x *ThreadDisplay) GetPollData() *PollDisplay {
+	if x != nil {
+		return x.PollData
+	}
+	return nil
+}
+
 type GetThreadDisplaysRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Page          int32                  `protobuf:"varint,1,opt,name=page,proto3" json:"page,omitempty"`
-	Limit         int32                  `protobuf:"varint,2,opt,name=limit,proto3" json:"limit,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	Page             int32                  `protobuf:"varint,1,opt,name=page,proto3" json:"page,omitempty"`
+	Limit            int32                  `protobuf:"varint,2,opt,name=limit,proto3" json:"limit,omitempty"`
+	RequestingUserId string                 `protobuf:"bytes,3,opt,name=requesting_user_id,json=requestingUserId,proto3" json:"requesting_user_id,omitempty"` // Add requesting user ID
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *GetThreadDisplaysRequest) Reset() {
 	*x = GetThreadDisplaysRequest{}
-	mi := &file_proto_content_content_proto_msgTypes[4]
+	mi := &file_proto_content_content_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -332,7 +485,7 @@ func (x *GetThreadDisplaysRequest) String() string {
 func (*GetThreadDisplaysRequest) ProtoMessage() {}
 
 func (x *GetThreadDisplaysRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_content_content_proto_msgTypes[4]
+	mi := &file_proto_content_content_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -345,7 +498,7 @@ func (x *GetThreadDisplaysRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetThreadDisplaysRequest.ProtoReflect.Descriptor instead.
 func (*GetThreadDisplaysRequest) Descriptor() ([]byte, []int) {
-	return file_proto_content_content_proto_rawDescGZIP(), []int{4}
+	return file_proto_content_content_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *GetThreadDisplaysRequest) GetPage() int32 {
@@ -362,6 +515,13 @@ func (x *GetThreadDisplaysRequest) GetLimit() int32 {
 	return 0
 }
 
+func (x *GetThreadDisplaysRequest) GetRequestingUserId() string {
+	if x != nil {
+		return x.RequestingUserId
+	}
+	return ""
+}
+
 type GetThreadDisplaysResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Threads       []*ThreadDisplay       `protobuf:"bytes,1,rep,name=threads,proto3" json:"threads,omitempty"`
@@ -372,7 +532,7 @@ type GetThreadDisplaysResponse struct {
 
 func (x *GetThreadDisplaysResponse) Reset() {
 	*x = GetThreadDisplaysResponse{}
-	mi := &file_proto_content_content_proto_msgTypes[5]
+	mi := &file_proto_content_content_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -384,7 +544,7 @@ func (x *GetThreadDisplaysResponse) String() string {
 func (*GetThreadDisplaysResponse) ProtoMessage() {}
 
 func (x *GetThreadDisplaysResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_content_content_proto_msgTypes[5]
+	mi := &file_proto_content_content_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -397,7 +557,7 @@ func (x *GetThreadDisplaysResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetThreadDisplaysResponse.ProtoReflect.Descriptor instead.
 func (*GetThreadDisplaysResponse) Descriptor() ([]byte, []int) {
-	return file_proto_content_content_proto_rawDescGZIP(), []int{5}
+	return file_proto_content_content_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *GetThreadDisplaysResponse) GetThreads() []*ThreadDisplay {
@@ -424,7 +584,7 @@ type Category struct {
 
 func (x *Category) Reset() {
 	*x = Category{}
-	mi := &file_proto_content_content_proto_msgTypes[6]
+	mi := &file_proto_content_content_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -436,7 +596,7 @@ func (x *Category) String() string {
 func (*Category) ProtoMessage() {}
 
 func (x *Category) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_content_content_proto_msgTypes[6]
+	mi := &file_proto_content_content_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -449,7 +609,7 @@ func (x *Category) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Category.ProtoReflect.Descriptor instead.
 func (*Category) Descriptor() ([]byte, []int) {
-	return file_proto_content_content_proto_rawDescGZIP(), []int{6}
+	return file_proto_content_content_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *Category) GetId() string {
@@ -474,7 +634,7 @@ type GetCategoriesRequest struct {
 
 func (x *GetCategoriesRequest) Reset() {
 	*x = GetCategoriesRequest{}
-	mi := &file_proto_content_content_proto_msgTypes[7]
+	mi := &file_proto_content_content_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -486,7 +646,7 @@ func (x *GetCategoriesRequest) String() string {
 func (*GetCategoriesRequest) ProtoMessage() {}
 
 func (x *GetCategoriesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_content_content_proto_msgTypes[7]
+	mi := &file_proto_content_content_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -499,7 +659,7 @@ func (x *GetCategoriesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetCategoriesRequest.ProtoReflect.Descriptor instead.
 func (*GetCategoriesRequest) Descriptor() ([]byte, []int) {
-	return file_proto_content_content_proto_rawDescGZIP(), []int{7}
+	return file_proto_content_content_proto_rawDescGZIP(), []int{9}
 }
 
 type GetCategoriesResponse struct {
@@ -511,7 +671,7 @@ type GetCategoriesResponse struct {
 
 func (x *GetCategoriesResponse) Reset() {
 	*x = GetCategoriesResponse{}
-	mi := &file_proto_content_content_proto_msgTypes[8]
+	mi := &file_proto_content_content_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -523,7 +683,7 @@ func (x *GetCategoriesResponse) String() string {
 func (*GetCategoriesResponse) ProtoMessage() {}
 
 func (x *GetCategoriesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_content_content_proto_msgTypes[8]
+	mi := &file_proto_content_content_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -536,7 +696,7 @@ func (x *GetCategoriesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetCategoriesResponse.ProtoReflect.Descriptor instead.
 func (*GetCategoriesResponse) Descriptor() ([]byte, []int) {
-	return file_proto_content_content_proto_rawDescGZIP(), []int{8}
+	return file_proto_content_content_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *GetCategoriesResponse) GetCategories() []*Category {
@@ -557,7 +717,7 @@ type ThreadMediaInput struct {
 
 func (x *ThreadMediaInput) Reset() {
 	*x = ThreadMediaInput{}
-	mi := &file_proto_content_content_proto_msgTypes[9]
+	mi := &file_proto_content_content_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -569,7 +729,7 @@ func (x *ThreadMediaInput) String() string {
 func (*ThreadMediaInput) ProtoMessage() {}
 
 func (x *ThreadMediaInput) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_content_content_proto_msgTypes[9]
+	mi := &file_proto_content_content_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -582,7 +742,7 @@ func (x *ThreadMediaInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ThreadMediaInput.ProtoReflect.Descriptor instead.
 func (*ThreadMediaInput) Descriptor() ([]byte, []int) {
-	return file_proto_content_content_proto_rawDescGZIP(), []int{9}
+	return file_proto_content_content_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *ThreadMediaInput) GetMediaUrl() string {
@@ -608,7 +768,7 @@ type PollOptionInput struct {
 
 func (x *PollOptionInput) Reset() {
 	*x = PollOptionInput{}
-	mi := &file_proto_content_content_proto_msgTypes[10]
+	mi := &file_proto_content_content_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -620,7 +780,7 @@ func (x *PollOptionInput) String() string {
 func (*PollOptionInput) ProtoMessage() {}
 
 func (x *PollOptionInput) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_content_content_proto_msgTypes[10]
+	mi := &file_proto_content_content_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -633,7 +793,7 @@ func (x *PollOptionInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PollOptionInput.ProtoReflect.Descriptor instead.
 func (*PollOptionInput) Descriptor() ([]byte, []int) {
-	return file_proto_content_content_proto_rawDescGZIP(), []int{10}
+	return file_proto_content_content_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *PollOptionInput) GetOptionText() string {
@@ -653,7 +813,7 @@ type PollInput struct {
 
 func (x *PollInput) Reset() {
 	*x = PollInput{}
-	mi := &file_proto_content_content_proto_msgTypes[11]
+	mi := &file_proto_content_content_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -665,7 +825,7 @@ func (x *PollInput) String() string {
 func (*PollInput) ProtoMessage() {}
 
 func (x *PollInput) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_content_content_proto_msgTypes[11]
+	mi := &file_proto_content_content_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -678,7 +838,7 @@ func (x *PollInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PollInput.ProtoReflect.Descriptor instead.
 func (*PollInput) Descriptor() ([]byte, []int) {
-	return file_proto_content_content_proto_rawDescGZIP(), []int{11}
+	return file_proto_content_content_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *PollInput) GetDurationMinutes() int32 {
@@ -711,7 +871,7 @@ type CreateThreadRequest struct {
 
 func (x *CreateThreadRequest) Reset() {
 	*x = CreateThreadRequest{}
-	mi := &file_proto_content_content_proto_msgTypes[12]
+	mi := &file_proto_content_content_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -723,7 +883,7 @@ func (x *CreateThreadRequest) String() string {
 func (*CreateThreadRequest) ProtoMessage() {}
 
 func (x *CreateThreadRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_content_content_proto_msgTypes[12]
+	mi := &file_proto_content_content_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -736,7 +896,7 @@ func (x *CreateThreadRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateThreadRequest.ProtoReflect.Descriptor instead.
 func (*CreateThreadRequest) Descriptor() ([]byte, []int) {
-	return file_proto_content_content_proto_rawDescGZIP(), []int{12}
+	return file_proto_content_content_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *CreateThreadRequest) GetUserId() string {
@@ -804,7 +964,7 @@ type CreateThreadResponse struct {
 
 func (x *CreateThreadResponse) Reset() {
 	*x = CreateThreadResponse{}
-	mi := &file_proto_content_content_proto_msgTypes[13]
+	mi := &file_proto_content_content_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -816,7 +976,7 @@ func (x *CreateThreadResponse) String() string {
 func (*CreateThreadResponse) ProtoMessage() {}
 
 func (x *CreateThreadResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_content_content_proto_msgTypes[13]
+	mi := &file_proto_content_content_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -829,7 +989,7 @@ func (x *CreateThreadResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateThreadResponse.ProtoReflect.Descriptor instead.
 func (*CreateThreadResponse) Descriptor() ([]byte, []int) {
-	return file_proto_content_content_proto_rawDescGZIP(), []int{13}
+	return file_proto_content_content_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *CreateThreadResponse) GetThreadId() string {
@@ -854,7 +1014,21 @@ const file_proto_content_content_proto_rawDesc = "" +
 	"\n" +
 	"media_type\x18\x02 \x01(\tR\tmediaType\"\x1d\n" +
 	"\aHashtag\x12\x12\n" +
-	"\x04text\x18\x01 \x01(\tR\x04text\"\xa5\x03\n" +
+	"\x04text\x18\x01 \x01(\tR\x04text\"c\n" +
+	"\x11PollOptionDisplay\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1f\n" +
+	"\voption_text\x18\x02 \x01(\tR\n" +
+	"optionText\x12\x1d\n" +
+	"\n" +
+	"vote_count\x18\x03 \x01(\x05R\tvoteCount\"\x80\x02\n" +
+	"\vPollDisplay\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x123\n" +
+	"\aends_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\x06endsAt\x124\n" +
+	"\aoptions\x18\x03 \x03(\v2\x1a.content.PollOptionDisplayR\aoptions\x12\x1f\n" +
+	"\vtotal_votes\x18\x04 \x01(\x05R\n" +
+	"totalVotes\x12$\n" +
+	"\x0euser_has_voted\x18\x05 \x01(\bR\fuserHasVoted\x12/\n" +
+	"\x14user_voted_option_id\x18\x06 \x01(\tR\x11userVotedOptionId\"\xeb\x03\n" +
 	"\rThreadDisplay\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
 	"\auser_id\x18\x02 \x01(\tR\x06userId\x12(\n" +
@@ -869,10 +1043,14 @@ const file_proto_content_content_proto_rawDesc = "" +
 	"like_count\x18\t \x01(\x05R\tlikeCount\x12!\n" +
 	"\frepost_count\x18\n" +
 	" \x01(\x05R\vrepostCount\x12#\n" +
-	"\rcomment_count\x18\v \x01(\x05R\fcommentCount\"D\n" +
+	"\rcomment_count\x18\v \x01(\x05R\fcommentCount\x126\n" +
+	"\tpoll_data\x18\f \x01(\v2\x14.content.PollDisplayH\x00R\bpollData\x88\x01\x01B\f\n" +
+	"\n" +
+	"_poll_data\"r\n" +
 	"\x18GetThreadDisplaysRequest\x12\x12\n" +
 	"\x04page\x18\x01 \x01(\x05R\x04page\x12\x14\n" +
-	"\x05limit\x18\x02 \x01(\x05R\x05limit\"q\n" +
+	"\x05limit\x18\x02 \x01(\x05R\x05limit\x12,\n" +
+	"\x12requesting_user_id\x18\x03 \x01(\tR\x10requestingUserId\"q\n" +
 	"\x19GetThreadDisplaysResponse\x120\n" +
 	"\athreads\x18\x01 \x03(\v2\x16.content.ThreadDisplayR\athreads\x12\"\n" +
 	"\rhas_more_data\x18\x02 \x01(\bR\vhasMoreData\".\n" +
@@ -925,46 +1103,51 @@ func file_proto_content_content_proto_rawDescGZIP() []byte {
 	return file_proto_content_content_proto_rawDescData
 }
 
-var file_proto_content_content_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
+var file_proto_content_content_proto_msgTypes = make([]protoimpl.MessageInfo, 16)
 var file_proto_content_content_proto_goTypes = []any{
 	(*UserSummary)(nil),               // 0: content.UserSummary
 	(*ThreadMedia)(nil),               // 1: content.ThreadMedia
 	(*Hashtag)(nil),                   // 2: content.Hashtag
-	(*ThreadDisplay)(nil),             // 3: content.ThreadDisplay
-	(*GetThreadDisplaysRequest)(nil),  // 4: content.GetThreadDisplaysRequest
-	(*GetThreadDisplaysResponse)(nil), // 5: content.GetThreadDisplaysResponse
-	(*Category)(nil),                  // 6: content.Category
-	(*GetCategoriesRequest)(nil),      // 7: content.GetCategoriesRequest
-	(*GetCategoriesResponse)(nil),     // 8: content.GetCategoriesResponse
-	(*ThreadMediaInput)(nil),          // 9: content.ThreadMediaInput
-	(*PollOptionInput)(nil),           // 10: content.PollOptionInput
-	(*PollInput)(nil),                 // 11: content.PollInput
-	(*CreateThreadRequest)(nil),       // 12: content.CreateThreadRequest
-	(*CreateThreadResponse)(nil),      // 13: content.CreateThreadResponse
-	(*timestamppb.Timestamp)(nil),     // 14: google.protobuf.Timestamp
+	(*PollOptionDisplay)(nil),         // 3: content.PollOptionDisplay
+	(*PollDisplay)(nil),               // 4: content.PollDisplay
+	(*ThreadDisplay)(nil),             // 5: content.ThreadDisplay
+	(*GetThreadDisplaysRequest)(nil),  // 6: content.GetThreadDisplaysRequest
+	(*GetThreadDisplaysResponse)(nil), // 7: content.GetThreadDisplaysResponse
+	(*Category)(nil),                  // 8: content.Category
+	(*GetCategoriesRequest)(nil),      // 9: content.GetCategoriesRequest
+	(*GetCategoriesResponse)(nil),     // 10: content.GetCategoriesResponse
+	(*ThreadMediaInput)(nil),          // 11: content.ThreadMediaInput
+	(*PollOptionInput)(nil),           // 12: content.PollOptionInput
+	(*PollInput)(nil),                 // 13: content.PollInput
+	(*CreateThreadRequest)(nil),       // 14: content.CreateThreadRequest
+	(*CreateThreadResponse)(nil),      // 15: content.CreateThreadResponse
+	(*timestamppb.Timestamp)(nil),     // 16: google.protobuf.Timestamp
 }
 var file_proto_content_content_proto_depIdxs = []int32{
-	0,  // 0: content.ThreadDisplay.user:type_name -> content.UserSummary
-	14, // 1: content.ThreadDisplay.created_at:type_name -> google.protobuf.Timestamp
-	1,  // 2: content.ThreadDisplay.medias:type_name -> content.ThreadMedia
-	2,  // 3: content.ThreadDisplay.hashtags:type_name -> content.Hashtag
-	3,  // 4: content.GetThreadDisplaysResponse.threads:type_name -> content.ThreadDisplay
-	6,  // 5: content.GetCategoriesResponse.categories:type_name -> content.Category
-	10, // 6: content.PollInput.options:type_name -> content.PollOptionInput
-	14, // 7: content.CreateThreadRequest.scheduled_post_time:type_name -> google.protobuf.Timestamp
-	9,  // 8: content.CreateThreadRequest.medias:type_name -> content.ThreadMediaInput
-	11, // 9: content.CreateThreadRequest.poll:type_name -> content.PollInput
-	4,  // 10: content.ContentService.GetThreadDisplays:input_type -> content.GetThreadDisplaysRequest
-	7,  // 11: content.ContentService.GetCategories:input_type -> content.GetCategoriesRequest
-	12, // 12: content.ContentService.CreateThread:input_type -> content.CreateThreadRequest
-	5,  // 13: content.ContentService.GetThreadDisplays:output_type -> content.GetThreadDisplaysResponse
-	8,  // 14: content.ContentService.GetCategories:output_type -> content.GetCategoriesResponse
-	13, // 15: content.ContentService.CreateThread:output_type -> content.CreateThreadResponse
-	13, // [13:16] is the sub-list for method output_type
-	10, // [10:13] is the sub-list for method input_type
-	10, // [10:10] is the sub-list for extension type_name
-	10, // [10:10] is the sub-list for extension extendee
-	0,  // [0:10] is the sub-list for field type_name
+	16, // 0: content.PollDisplay.ends_at:type_name -> google.protobuf.Timestamp
+	3,  // 1: content.PollDisplay.options:type_name -> content.PollOptionDisplay
+	0,  // 2: content.ThreadDisplay.user:type_name -> content.UserSummary
+	16, // 3: content.ThreadDisplay.created_at:type_name -> google.protobuf.Timestamp
+	1,  // 4: content.ThreadDisplay.medias:type_name -> content.ThreadMedia
+	2,  // 5: content.ThreadDisplay.hashtags:type_name -> content.Hashtag
+	4,  // 6: content.ThreadDisplay.poll_data:type_name -> content.PollDisplay
+	5,  // 7: content.GetThreadDisplaysResponse.threads:type_name -> content.ThreadDisplay
+	8,  // 8: content.GetCategoriesResponse.categories:type_name -> content.Category
+	12, // 9: content.PollInput.options:type_name -> content.PollOptionInput
+	16, // 10: content.CreateThreadRequest.scheduled_post_time:type_name -> google.protobuf.Timestamp
+	11, // 11: content.CreateThreadRequest.medias:type_name -> content.ThreadMediaInput
+	13, // 12: content.CreateThreadRequest.poll:type_name -> content.PollInput
+	6,  // 13: content.ContentService.GetThreadDisplays:input_type -> content.GetThreadDisplaysRequest
+	9,  // 14: content.ContentService.GetCategories:input_type -> content.GetCategoriesRequest
+	14, // 15: content.ContentService.CreateThread:input_type -> content.CreateThreadRequest
+	7,  // 16: content.ContentService.GetThreadDisplays:output_type -> content.GetThreadDisplaysResponse
+	10, // 17: content.ContentService.GetCategories:output_type -> content.GetCategoriesResponse
+	15, // 18: content.ContentService.CreateThread:output_type -> content.CreateThreadResponse
+	16, // [16:19] is the sub-list for method output_type
+	13, // [13:16] is the sub-list for method input_type
+	13, // [13:13] is the sub-list for extension type_name
+	13, // [13:13] is the sub-list for extension extendee
+	0,  // [0:13] is the sub-list for field type_name
 }
 
 func init() { file_proto_content_content_proto_init() }
@@ -972,14 +1155,15 @@ func file_proto_content_content_proto_init() {
 	if File_proto_content_content_proto != nil {
 		return
 	}
-	file_proto_content_content_proto_msgTypes[12].OneofWrappers = []any{}
+	file_proto_content_content_proto_msgTypes[5].OneofWrappers = []any{}
+	file_proto_content_content_proto_msgTypes[14].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_content_content_proto_rawDesc), len(file_proto_content_content_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   14,
+			NumMessages:   16,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -14,4 +14,5 @@ type ThreadDisplay struct {
 	LikeCount       int32         `json:"like_count"`
 	RepostCount     int32         `json:"repost_count"`
 	CommentCount    int32         `json:"comment_count"`
+	PollData        *PollDisplay  `json:"poll_data,omitempty"`
 }

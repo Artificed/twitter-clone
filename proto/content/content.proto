@@ -22,6 +22,21 @@ message Hashtag {
   string text = 1;
 }
 
+message PollOptionDisplay {
+  string id = 1;
+  string option_text = 2;
+  int32 vote_count = 3; 
+}
+
+message PollDisplay {
+  string id = 1;
+  google.protobuf.Timestamp ends_at = 2;
+  repeated PollOptionDisplay options = 3;
+  int32 total_votes = 4; 
+  bool user_has_voted = 5;
+  string user_voted_option_id = 6; 
+}
+
 message ThreadDisplay {
   string id = 1;
   string user_id = 2;
@@ -34,11 +49,13 @@ message ThreadDisplay {
   int32 like_count = 9;
   int32 repost_count = 10;
   int32 comment_count = 11;
+  optional PollDisplay poll_data = 12; 
 }
 
 message GetThreadDisplaysRequest {
   int32 page = 1;
   int32 limit = 2;
+  string requesting_user_id = 3; // Add requesting user ID
 }
 
 message GetThreadDisplaysResponse {

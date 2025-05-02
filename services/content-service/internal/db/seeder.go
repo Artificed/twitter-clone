@@ -205,7 +205,7 @@ func seedThreadsAndRepliesWithHashtags(db *gorm.DB, categories map[string]models
 func seedPollsAndVotes(db *gorm.DB, threads []models.Thread, userIDs []uuid.UUID) {
 	log.Println("Seeding polls and votes...")
 	for i, thread := range threads {
-		if i%5 == 0 {
+		if i%4 == 0 {
 			poll := models.Poll{
 				ThreadID:        thread.ID,
 				EndsAt:          randomTimeBetween(thread.CreatedAt, thread.CreatedAt.Add(7*24*time.Hour)),

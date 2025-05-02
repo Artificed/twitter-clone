@@ -38,6 +38,7 @@ func main() {
 	categoryRepo := repositories.NewThreadCategoryRepository(dbInstance)
 	pollRepo := repositories.NewPollRepository(dbInstance)
 	pollOptionRepo := repositories.NewPollOptionRepository(dbInstance)
+	pollVoteRepo := repositories.NewPollVoteRepository(dbInstance) 
 
 	contentService := services.NewContentService(
 		*threadRepo,
@@ -46,6 +47,9 @@ func main() {
 		*mediaRepo,
 		*hashtagRepo,
 		*threadHashtagRepo,
+		*pollRepo,      
+		*pollOptionRepo, 
+		pollVoteRepo,   
 	)
 	threadCategoryService := services.NewThreadCategoryService(
 		categoryRepo,

@@ -14,6 +14,21 @@ export interface Hashtag {
   text: string;
 }
 
+export interface PollOptionDisplay {
+  id: string;
+  option_text: string;
+  vote_count: number;
+}
+
+export interface PollDisplay {
+  id: string;
+  ends_at: string;
+  options: PollOptionDisplay[];
+  total_votes: number;
+  user_has_voted: boolean;
+  user_voted_option_id?: string;
+}
+
 export interface ThreadDisplay {
   id: string;
   user_id: string;
@@ -26,6 +41,7 @@ export interface ThreadDisplay {
   like_count: number;
   repost_count: number;
   comment_count: number;
+  poll_data?: PollDisplay;
 }
 
 export interface GetThreadDisplaysResponse {
