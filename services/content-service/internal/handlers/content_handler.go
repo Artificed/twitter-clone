@@ -32,9 +32,10 @@ func NewContentGRPCHandler(
 }
 
 func (h *ContentGRPCHandler) GetThreadDisplays(ctx context.Context, req *pb.GetThreadDisplaysRequest) (*pb.GetThreadDisplaysResponse, error) {
-	threadDisplays, hasMoreData, err := h.contentService.GetThreadDisplays(ctx, "", "", int(req.Page), int(req.Limit))
+	threadDisplays, hasMoreData, err := h.contentService.GetThreadDisplays(ctx, req.RequestingUserId, "", int(req.Page), int(req.Limit))
 	if err != nil {
-		return nil, err
+		log.Printf("Error calling GetThreadDisplays service: %v", err)
+		return nil, status.Errorf(codes.Internal, "failed to get thread displays: %v", err)
 	}
 
 	var pbThreads []*pb.ThreadDisplay
@@ -59,6 +60,7 @@ func (h *ContentGRPCHandler) GetThreadDisplays(ctx context.Context, req *pb.GetT
 			Name:            td.User.Name,
 			Username:        td.User.Username,
 			ProfileImageUrl: td.User.ProfileImageURL,
+			IsVerified:      td.User.IsVerified,
 		}
 
 		var pbPollData *pb.PollDisplay
@@ -84,18 +86,22 @@ func (h *ContentGRPCHandler) GetThreadDisplays(ctx context.Context, req *pb.GetT
 		}
 
 		pbThreads = append(pbThreads, &pb.ThreadDisplay{
-			Id:              td.ID,
-			UserId:          td.UserID,
-			User:            pbUser,
-			Content:         td.Content,
-			CreatedAt:       timestamppb.New(td.CreatedAt),
-			IsAdvertisement: td.IsAdvertisement,
-			Medias:          pbMedias,
-			Hashtags:        pbHashtags,
-			LikeCount:       td.LikeCount,
-			RepostCount:     td.RepostCount,
-			CommentCount:    td.CommentCount,
-			PollData:        pbPollData,
+			Id:                 td.ID,
+			UserId:             td.UserID,
+			User:               pbUser,
+			Content:            td.Content,
+			CreatedAt:          timestamppb.New(td.CreatedAt),
+			IsAdvertisement:    td.IsAdvertisement,
+			Medias:             pbMedias,
+			Hashtags:           pbHashtags,
+			LikeCount:          td.LikeCount,
+			RepostCount:        td.RepostCount,
+			CommentCount:       td.CommentCount,
+			PollData:           pbPollData,
+			IsCommentedByUser:  td.IsCommentedByUser,
+			IsLikedByUser:      td.IsLikedByUser,
+			IsRepostedByUser:   td.IsRepostedByUser,
+			IsBookmarkedByUser: td.IsBookmarkedByUser,
 		})
 	}
 
@@ -188,25 +194,25 @@ func (h *ContentGRPCHandler) GetCategories(ctx context.Context, req *pb.GetCateg
 }
 
 func (h *ContentGRPCHandler) GetTrendingHashtags(ctx context.Context, req *pb.GetTrendingHashtagsRequest) (*pb.GetTrendingHashtagsResponse, error) {
-    log.Printf("Received GetTrendingHashtags request with limit: %v", req.Limit) 
+	log.Printf("Received GetTrendingHashtags request with limit: %v", req.Limit)
 
-    trendingDTOs, err := h.contentService.GetTrendingHashtags(ctx, req.Limit)
-    if err != nil {
-        log.Printf("Error calling GetTrendingHashtags service: %v", err)
-        return nil, status.Errorf(codes.Internal, "failed to get trending hashtags: %v", err)
-    }
+	trendingDTOs, err := h.contentService.GetTrendingHashtags(ctx, req.Limit)
+	if err != nil {
+		log.Printf("Error calling GetTrendingHashtags service: %v", err)
+		return nil, status.Errorf(codes.Internal, "failed to get trending hashtags: %v", err)
+	}
 
-    respHashtags := make([]*pb.TrendingHashtag, 0, len(trendingDTOs))
-    for _, dto := range trendingDTOs {
-        respHashtags = append(respHashtags, &pb.TrendingHashtag{
-            Text:        dto.Text,
-            ThreadCount: dto.ThreadCount,
-        })
-    }
+	respHashtags := make([]*pb.TrendingHashtag, 0, len(trendingDTOs))
+	for _, dto := range trendingDTOs {
+		respHashtags = append(respHashtags, &pb.TrendingHashtag{
+			Text:        dto.Text,
+			ThreadCount: dto.ThreadCount,
+		})
+	}
 
-    log.Printf("Successfully fetched %d trending hashtags", len(respHashtags))
+	log.Printf("Successfully fetched %d trending hashtags", len(respHashtags))
 
-    return &pb.GetTrendingHashtagsResponse{
-        TrendingHashtags: respHashtags,
-    }, nil
+	return &pb.GetTrendingHashtagsResponse{
+		TrendingHashtags: respHashtags,
+	}, nil
 }

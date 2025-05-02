@@ -27,7 +27,7 @@ type UserSummary struct {
 	Id              string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
 	Name            string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
 	Username        string                 `protobuf:"bytes,3,opt,name=username,proto3" json:"username,omitempty"`
-	IsVerified      string                 `protobuf:"bytes,4,opt,name=is_verified,json=isVerified,proto3" json:"is_verified,omitempty"`
+	IsVerified      bool                   `protobuf:"varint,4,opt,name=is_verified,json=isVerified,proto3" json:"is_verified,omitempty"`
 	ProfileImageUrl string                 `protobuf:"bytes,5,opt,name=profile_image_url,json=profileImageUrl,proto3" json:"profile_image_url,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
@@ -84,11 +84,11 @@ func (x *UserSummary) GetUsername() string {
 	return ""
 }
 
-func (x *UserSummary) GetIsVerified() string {
+func (x *UserSummary) GetIsVerified() bool {
 	if x != nil {
 		return x.IsVerified
 	}
-	return ""
+	return false
 }
 
 func (x *UserSummary) GetProfileImageUrl() string {
@@ -1368,7 +1368,7 @@ const file_proto_content_content_proto_rawDesc = "" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1a\n" +
 	"\busername\x18\x03 \x01(\tR\busername\x12\x1f\n" +
-	"\vis_verified\x18\x04 \x01(\tR\n" +
+	"\vis_verified\x18\x04 \x01(\bR\n" +
 	"isVerified\x12*\n" +
 	"\x11profile_image_url\x18\x05 \x01(\tR\x0fprofileImageUrl\"I\n" +
 	"\vThreadMedia\x12\x1b\n" +

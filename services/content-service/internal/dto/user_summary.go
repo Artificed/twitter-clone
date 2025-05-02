@@ -5,4 +5,5 @@ type UserSummary struct {
 	Name            string `json:"name"`
 	Username        string `json:"username"`
 	ProfileImageURL string `json:"profile_image_url"`
+	IsVerified      bool   `json:"is_verified"`
 }

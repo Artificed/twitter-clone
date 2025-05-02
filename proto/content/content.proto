@@ -10,7 +10,7 @@ message UserSummary {
   string id = 1;
   string name = 2;
   string username = 3;
-  string is_verified = 4;
+  bool is_verified = 4;
   string profile_image_url = 5;
 }
 

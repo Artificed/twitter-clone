@@ -25,6 +25,7 @@ type ContentService struct {
 	pollRepo          repositories.PollRepository
 	pollOptionRepo    repositories.PollOptionRepository
 	pollVoteRepo      repositories.IPollVoteRepository
+	bookmarkRepo      repositories.BookmarkRepository
 }
 
 func NewContentService(
@@ -37,6 +38,7 @@ func NewContentService(
 	pollRepo repositories.PollRepository,
 	pollOptionRepo repositories.PollOptionRepository,
 	pollVoteRepo repositories.IPollVoteRepository,
+	bookmarkRepo repositories.BookmarkRepository,
 ) *ContentService {
 	return &ContentService{
 		threadRepo:        threadRepo,
@@ -48,6 +50,7 @@ func NewContentService(
 		pollRepo:          pollRepo,
 		pollOptionRepo:    pollOptionRepo,
 		pollVoteRepo:      pollVoteRepo,
+		bookmarkRepo:      bookmarkRepo,
 	}
 }
 
@@ -68,6 +71,7 @@ func getUserSummary(ctx context.Context, userId string) (*dto.UserSummary, error
 		Name:            response.User.Name,
 		Username:        response.User.Username,
 		ProfileImageURL: response.User.ProfileImageUrl,
+		IsVerified:      response.User.IsVerified,
 	}
 
 	return &summary, nil
@@ -129,12 +133,13 @@ func (s *ContentService) GetThreadDisplays(ctx context.Context, requestingUserID
 	for _, thread := range threads {
 		userData, err := getUserSummary(ctx, thread.UserID.String())
 		if err != nil {
-			return nil, false, fmt.Errorf("failed to get user summary for thread %s: %w", thread.ID, err)
+			log.Printf("Error getting user summary for thread %s: %v. Skipping user data.", thread.ID, err)
+			userData = &dto.UserSummary{ID: thread.UserID.String(), Name: "Unknown User", Username: "unknown"}
 		}
 
 		threadMedias, err := s.mediaRepo.FindByThreadID(thread.ID)
 		if err != nil {
-			return nil, false, err
+			log.Printf("Error fetching media for thread %s: %v", thread.ID, err)
 		}
 
 		var threadMediaDTOs []dto.ThreadMedia
@@ -147,7 +152,7 @@ func (s *ContentService) GetThreadDisplays(ctx context.Context, requestingUserID
 
 		hashtags, err := s.threadHashtagRepo.FindByThreadID(thread.ID)
 		if err != nil {
-			return nil, false, err
+			log.Printf("Error fetching hashtags for thread %s: %v", thread.ID, err)
 		}
 
 		var hashtagDTOs []dto.Hashtag
@@ -159,16 +164,46 @@ func (s *ContentService) GetThreadDisplays(ctx context.Context, requestingUserID
 
 		likeCount, err := s.likeRepo.CountByThreadID(thread.ID)
 		if err != nil {
-			return nil, false, err
+			log.Printf("Error counting likes for thread %s: %v", thread.ID, err)
+			likeCount = 0
 		}
 
 		repostCount, err := s.repostRepo.CountByThreadID(thread.ID)
 		if err != nil {
-			fmt.Printf("Error counting reposts for thread %s: %v\n", thread.ID, err)
+			log.Printf("Error counting reposts for thread %s: %v\n", thread.ID, err)
+			repostCount = 0
 		}
 		commentCount, err := s.threadRepo.CountReplies(thread.ID)
 		if err != nil {
-			fmt.Printf("Error counting comments for thread %s: %v\n", thread.ID, err)
+			log.Printf("Error counting comments for thread %s: %v\n", thread.ID, err)
+			commentCount = 0
+		}
+
+		isLikedByUser := false
+		isBookmarkedByUser := false
+		isRepostedByUser := false
+		isCommentedByUser := false
+
+		if requestingUserUUID != uuid.Nil {
+			isLikedByUser, err = s.likeRepo.HasUserLikedThread(requestingUserUUID, thread.ID)
+			if err != nil {
+				log.Printf("Error checking if user %s liked thread %s: %v", requestingUserID, thread.ID, err)
+			}
+
+			isBookmarkedByUser, err = s.bookmarkRepo.HasUserBookmarkedThread(requestingUserUUID, thread.ID)
+			if err != nil {
+				log.Printf("Error checking if user %s bookmarked thread %s: %v", requestingUserID, thread.ID, err)
+			}
+
+			isRepostedByUser, err = s.repostRepo.HasUserRepostedThread(requestingUserUUID, thread.ID)
+			if err != nil {
+				log.Printf("Error checking if user %s reposted thread %s: %v", requestingUserID, thread.ID, err)
+			}
+
+			isCommentedByUser, err = s.threadRepo.HasUserRepliedToThread(requestingUserUUID, thread.ID)
+			if err != nil {
+				log.Printf("Error checking if user %s replied to thread %s: %v", requestingUserID, thread.ID, err)
+			}
 		}
 
 		var pollDisplayDTO *dto.PollDisplay
@@ -203,8 +238,7 @@ func (s *ContentService) GetThreadDisplays(ctx context.Context, requestingUserID
 				}
 				pollDisplayDTO.TotalVotes = int32(totalVotes)
 
-				// Check if the requesting user has voted (only if ID is valid)
-				if requestingUserUUID != uuid.Nil { // This check is now safe
+				if requestingUserUUID != uuid.Nil {
 					userVote, err := s.pollVoteRepo.FindByUserAndPoll(requestingUserUUID, poll.ID)
 					if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
 						fmt.Printf("Error checking user vote for poll %s, user %s: %v\n", poll.ID, requestingUserID, err)
@@ -218,18 +252,22 @@ func (s *ContentService) GetThreadDisplays(ctx context.Context, requestingUserID
 		}
 
 		newThreadDisplay := dto.ThreadDisplay{
-			ID:              thread.ID.String(),
-			UserID:          thread.UserID.String(),
-			User:            *userData,
-			Content:         thread.Content,
-			CreatedAt:       thread.CreatedAt,
-			IsAdvertisement: thread.IsAdvertisement,
-			Medias:          threadMediaDTOs,
-			Hashtags:        hashtagDTOs,
-			LikeCount:       int32(likeCount),
-			RepostCount:     int32(repostCount),
-			CommentCount:    int32(commentCount),
-			PollData:        pollDisplayDTO,
+			ID:                 thread.ID.String(),
+			UserID:             thread.UserID.String(),
+			User:               *userData,
+			Content:            thread.Content,
+			CreatedAt:          thread.CreatedAt,
+			IsAdvertisement:    thread.IsAdvertisement,
+			Medias:             threadMediaDTOs,
+			Hashtags:           hashtagDTOs,
+			LikeCount:          int32(likeCount),
+			RepostCount:        int32(repostCount),
+			CommentCount:       int32(commentCount),
+			PollData:           pollDisplayDTO,
+			IsLikedByUser:      isLikedByUser,
+			IsBookmarkedByUser: isBookmarkedByUser,
+			IsRepostedByUser:   isRepostedByUser,
+			IsCommentedByUser:  isCommentedByUser,
 		}
 		threadDisplays = append(threadDisplays, newThreadDisplay)
 	}

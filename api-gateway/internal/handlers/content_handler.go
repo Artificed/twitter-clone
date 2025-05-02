@@ -91,6 +91,7 @@ func (h *ContentHandler) GetThreadDisplays(c *gin.Context) {
 			Name:            t.User.Name,
 			Username:        t.User.Username,
 			ProfileImageURL: t.User.ProfileImageUrl,
+			IsVerified:      t.User.IsVerified,
 		}
 		var createdAt time.Time
 		if t.CreatedAt != nil {
@@ -121,18 +122,22 @@ func (h *ContentHandler) GetThreadDisplays(c *gin.Context) {
 		}
 
 		threads = append(threads, contentdto.ThreadDisplay{
-			ID:              t.Id,
-			UserID:          t.UserId,
-			User:            user,
-			Content:         t.Content,
-			CreatedAt:       createdAt,
-			IsAdvertisement: t.IsAdvertisement,
-			Medias:          medias,
-			Hashtags:        hashtags,
-			LikeCount:       t.LikeCount,
-			RepostCount:     t.RepostCount,
-			CommentCount:    t.CommentCount,
-			PollData:        pollDataDTO, // Assign mapped poll data (will be nil if t.PollData was nil)
+			ID:                 t.Id,
+			UserID:             t.UserId,
+			User:               user,
+			Content:            t.Content,
+			CreatedAt:          createdAt,
+			IsAdvertisement:    t.IsAdvertisement,
+			Medias:             medias,
+			Hashtags:           hashtags,
+			LikeCount:          t.LikeCount,
+			RepostCount:        t.RepostCount,
+			CommentCount:       t.CommentCount,
+			PollData:           pollDataDTO,
+			IsLikedByUser:      t.IsLikedByUser,
+			IsBookmarkedByUser: t.IsBookmarkedByUser,
+			IsRepostedByUser:   t.IsRepostedByUser,
+			IsCommentedByUser:  t.IsCommentedByUser,
 		})
 	}
 	c.JSON(http.StatusOK, contentdto.GetThreadDisplaysResponse{

@@ -16,7 +16,7 @@ import (
 func Seed(db *gorm.DB, numUsers int, numFollowsPerUser int) {
 	if err := SeedUsers(db, numUsers); err != nil {
 		log.Printf("Error seeding users: %v", err)
-		return 
+		return
 	}
 	if err := SeedUserFollows(db, numFollowsPerUser); err != nil {
 		log.Printf("Error seeding user follows: %v", err)
@@ -53,7 +53,7 @@ func SeedUsers(db *gorm.DB, numUsers int) error {
 		dateOfBirth, err := time.Parse("2006-01-02", dateOfBirthStr)
 		if err != nil {
 			log.Printf("Error parsing date of birth: %v\n", err)
-			dateOfBirth = randomTimePastYear() 
+			dateOfBirth = randomTimePastYear()
 		}
 		user := models.User{
 			ID:                     userID,
@@ -67,7 +67,7 @@ func SeedUsers(db *gorm.DB, numUsers int) error {
 			DateOfBirth:            dateOfBirth,
 			Bio:                    bio,
 			IsAdmin:                false,
-			IsVerified:             rand.Intn(10) == 0,
+			IsVerified:             rand.Intn(2) == 0,
 			IsActive:               true,
 			IsBanned:               false,
 			IsPrivate:              rand.Intn(5) == 0,
@@ -115,17 +115,17 @@ func SeedUserFollows(db *gorm.DB, numFollowsPerUser int) error {
 
 	totalFollowsCreated := 0
 	for _, user := range users {
-		followsToCreate := rand.Intn(numFollowsPerUser + 1) 
+		followsToCreate := rand.Intn(numFollowsPerUser + 1)
 
 		alreadyFollowing := make(map[string]bool)
-		alreadyFollowing[user.ID.String()] = true 
+		alreadyFollowing[user.ID.String()] = true
 
 		for i := 0; i < followsToCreate; i++ {
 			targetUserIndex := rand.Intn(len(users))
 			targetUserID := users[targetUserIndex].ID.String()
 
 			if alreadyFollowing[targetUserID] {
-				continue 
+				continue
 			}
 
 			var existingFollow models.UserFollow

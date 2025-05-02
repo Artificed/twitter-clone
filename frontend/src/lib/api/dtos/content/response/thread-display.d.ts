@@ -2,6 +2,7 @@ export interface UserSummary {
   id: string;
   name: string;
   username: string;
+  is_verified: boolean; 
   profile_image_url: string;
 }
 
@@ -42,6 +43,10 @@ export interface ThreadDisplay {
   repost_count: number;
   comment_count: number;
   poll_data?: PollDisplay;
+  is_liked_by_user: boolean;
+  is_bookmarked_by_user: boolean; 
+  is_reposted_by_user: boolean;
+  is_commented_by_user: boolean;
 }
 
 export interface GetThreadDisplaysResponse {

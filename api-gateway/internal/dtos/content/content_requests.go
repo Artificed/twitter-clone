@@ -11,8 +11,9 @@ import (
 )
 
 type GetThreadDisplaysRequest struct {
-	Page  int32 `form:"page" binding:"required"`
-	Limit int32 `form:"limit" binding:"required"`
+	Page             int32  `form:"page" binding:"required"`
+	Limit            int32  `form:"limit" binding:"required"`
+	RequestingUserID string `form:"requesting_user_id"` 
 }
 
 // MediaInputDTO is now primarily for the JSON string part if needed,
