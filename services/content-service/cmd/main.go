@@ -68,11 +68,18 @@ func main() {
 		*pollRepo,
 		*pollOptionRepo,
 	)
+	interactionService := services.NewInteractionService(
+		likeRepo,
+		repostRepo,
+		bookmarkRepo,
+		threadRepo,
+	)
 
 	contentGRPCHandler := handlers.NewContentGRPCHandler(
 		*contentService,
 		*threadCategoryService,
 		threadService,
+		interactionService,
 	)
 
 	grpcServer := grpc.NewServer()

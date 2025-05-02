@@ -2,11 +2,12 @@ package handlers
 
 import (
 	"context"
-	"log"
 
 	pb "github.com/Acad600-TPA/WEB-PL-242/proto/content"
 	"github.com/Acad600-TPA/WEB-PL-242/services/content-service/internal/dto/requests"
 	"github.com/Acad600-TPA/WEB-PL-242/services/content-service/internal/services"
+	"github.com/Acad600-TPA/WEB-PL-242/services/content-service/pkg/logging"
+	"go.uber.org/zap"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/timestamppb"
@@ -14,27 +15,33 @@ import (
 
 type ContentGRPCHandler struct {
 	pb.UnimplementedContentServiceServer
-	contentService  services.ContentService
-	categoryService services.ThreadCategoryService
-	threadService   *services.ThreadService
+	contentService     services.ContentService
+	categoryService    services.ThreadCategoryService
+	threadService      *services.ThreadService
+	interactionService services.InteractionService
+	logger             *zap.Logger
 }
 
 func NewContentGRPCHandler(
 	contentService services.ContentService,
 	categoryService services.ThreadCategoryService,
 	threadService *services.ThreadService,
+	interactionService services.InteractionService,
 ) *ContentGRPCHandler {
 	return &ContentGRPCHandler{
-		contentService:  contentService,
-		categoryService: categoryService,
-		threadService:   threadService,
+		contentService:     contentService,
+		categoryService:    categoryService,
+		threadService:      threadService,
+		interactionService: interactionService,
+		logger:             logging.GetLogger(),
 	}
 }
 
 func (h *ContentGRPCHandler) GetThreadDisplays(ctx context.Context, req *pb.GetThreadDisplaysRequest) (*pb.GetThreadDisplaysResponse, error) {
+	h.logger.Info("Received GetThreadDisplays request", zap.String("requestingUserID", req.RequestingUserId), zap.Int32("page", req.Page), zap.Int32("limit", req.Limit))
 	threadDisplays, hasMoreData, err := h.contentService.GetThreadDisplays(ctx, req.RequestingUserId, "", int(req.Page), int(req.Limit))
 	if err != nil {
-		log.Printf("Error calling GetThreadDisplays service: %v", err)
+		h.logger.Error("Error calling GetThreadDisplays service", zap.Error(err))
 		return nil, status.Errorf(codes.Internal, "failed to get thread displays: %v", err)
 	}
 
@@ -105,6 +112,7 @@ func (h *ContentGRPCHandler) GetThreadDisplays(ctx context.Context, req *pb.GetT
 		})
 	}
 
+	h.logger.Info("Successfully processed GetThreadDisplays request", zap.Int("threadCount", len(pbThreads)))
 	return &pb.GetThreadDisplaysResponse{
 		Threads:     pbThreads,
 		HasMoreData: hasMoreData,
@@ -112,7 +120,7 @@ func (h *ContentGRPCHandler) GetThreadDisplays(ctx context.Context, req *pb.GetT
 }
 
 func (h *ContentGRPCHandler) CreateThread(ctx context.Context, req *pb.CreateThreadRequest) (*pb.CreateThreadResponse, error) {
-	log.Printf("Received CreateThread request for user: %s", req.UserId)
+	h.logger.Info("Received CreateThread request", zap.String("userID", req.UserId))
 
 	internalReq := &requests.CreateThreadRequest{
 		UserID:          req.UserId,
@@ -158,7 +166,7 @@ func (h *ContentGRPCHandler) CreateThread(ctx context.Context, req *pb.CreateThr
 
 	serviceResp, err := h.threadService.CreateThread(ctx, internalReq)
 	if err != nil {
-		log.Printf("Error calling CreateThread service: %v", err)
+		h.logger.Error("Error calling CreateThread service", zap.Error(err))
 		return nil, status.Errorf(codes.Internal, "failed to create thread: %v", err)
 	}
 
@@ -166,16 +174,16 @@ func (h *ContentGRPCHandler) CreateThread(ctx context.Context, req *pb.CreateThr
 		ThreadId: serviceResp.ThreadID,
 	}
 
-	log.Printf("Successfully created thread with ID: %s", grpcResp.ThreadId)
+	h.logger.Info("Successfully created thread", zap.String("threadID", grpcResp.ThreadId))
 	return grpcResp, nil
 }
 
 func (h *ContentGRPCHandler) GetCategories(ctx context.Context, req *pb.GetCategoriesRequest) (*pb.GetCategoriesResponse, error) {
-	log.Println("Received GetCategories request")
+	h.logger.Info("Received GetCategories request")
 
 	response, err := h.categoryService.GetAllCategories(ctx)
 	if err != nil {
-		log.Printf("Error fetching categories: %v", err)
+		h.logger.Error("Error fetching categories", zap.Error(err))
 		return nil, status.Errorf(codes.Internal, "failed to fetch categories: %v", err)
 	}
 
@@ -189,16 +197,16 @@ func (h *ContentGRPCHandler) GetCategories(ctx context.Context, req *pb.GetCateg
 		})
 	}
 
-	log.Printf("Successfully fetched %d categories", len(respCategories))
+	h.logger.Info("Successfully fetched categories", zap.Int("count", len(respCategories)))
 	return &pb.GetCategoriesResponse{Categories: respCategories}, nil
 }
 
 func (h *ContentGRPCHandler) GetTrendingHashtags(ctx context.Context, req *pb.GetTrendingHashtagsRequest) (*pb.GetTrendingHashtagsResponse, error) {
-	log.Printf("Received GetTrendingHashtags request with limit: %v", req.Limit)
+	h.logger.Info("Received GetTrendingHashtags request")
 
 	trendingDTOs, err := h.contentService.GetTrendingHashtags(ctx, req.Limit)
 	if err != nil {
-		log.Printf("Error calling GetTrendingHashtags service: %v", err)
+		h.logger.Error("Error calling GetTrendingHashtags service", zap.Error(err))
 		return nil, status.Errorf(codes.Internal, "failed to get trending hashtags: %v", err)
 	}
 
@@ -210,9 +218,77 @@ func (h *ContentGRPCHandler) GetTrendingHashtags(ctx context.Context, req *pb.Ge
 		})
 	}
 
-	log.Printf("Successfully fetched %d trending hashtags", len(respHashtags))
+	h.logger.Info("Successfully fetched trending hashtags", zap.Int("count", len(respHashtags)))
 
 	return &pb.GetTrendingHashtagsResponse{
 		TrendingHashtags: respHashtags,
 	}, nil
+}
+
+// --- Interaction Handlers ---
+
+func (h *ContentGRPCHandler) LikeThread(ctx context.Context, req *pb.LikeThreadRequest) (*pb.LikeThreadResponse, error) {
+	h.logger.Info("Received LikeThread request", zap.String("userID", req.UserId), zap.String("threadID", req.ThreadId))
+	err := h.interactionService.LikeThread(ctx, req.UserId, req.ThreadId)
+	if err != nil {
+		h.logger.Error("Error calling LikeThread service", zap.Error(err), zap.String("userID", req.UserId), zap.String("threadID", req.ThreadId))
+		return nil, status.Errorf(codes.Internal, "failed to like thread: %v", err)
+	}
+	h.logger.Info("Successfully processed LikeThread request", zap.String("userID", req.UserId), zap.String("threadID", req.ThreadId))
+	return &pb.LikeThreadResponse{}, nil
+}
+
+func (h *ContentGRPCHandler) UnlikeThread(ctx context.Context, req *pb.UnlikeThreadRequest) (*pb.UnlikeThreadResponse, error) {
+	h.logger.Info("Received UnlikeThread request", zap.String("userID", req.UserId), zap.String("threadID", req.ThreadId))
+	err := h.interactionService.UnlikeThread(ctx, req.UserId, req.ThreadId)
+	if err != nil {
+		h.logger.Error("Error calling UnlikeThread service", zap.Error(err), zap.String("userID", req.UserId), zap.String("threadID", req.ThreadId))
+		return nil, status.Errorf(codes.Internal, "failed to unlike thread: %v", err)
+	}
+	h.logger.Info("Successfully processed UnlikeThread request", zap.String("userID", req.UserId), zap.String("threadID", req.ThreadId))
+	return &pb.UnlikeThreadResponse{}, nil
+}
+
+func (h *ContentGRPCHandler) RepostThread(ctx context.Context, req *pb.RepostThreadRequest) (*pb.RepostThreadResponse, error) {
+	h.logger.Info("Received RepostThread request", zap.String("userID", req.UserId), zap.String("threadID", req.ThreadId))
+	err := h.interactionService.RepostThread(ctx, req.UserId, req.ThreadId)
+	if err != nil {
+		h.logger.Error("Error calling RepostThread service", zap.Error(err), zap.String("userID", req.UserId), zap.String("threadID", req.ThreadId))
+		return nil, status.Errorf(codes.Internal, "failed to repost thread: %v", err)
+	}
+	h.logger.Info("Successfully processed RepostThread request", zap.String("userID", req.UserId), zap.String("threadID", req.ThreadId))
+	return &pb.RepostThreadResponse{}, nil
+}
+
+func (h *ContentGRPCHandler) UnrepostThread(ctx context.Context, req *pb.UnrepostThreadRequest) (*pb.UnrepostThreadResponse, error) {
+	h.logger.Info("Received UnrepostThread request", zap.String("userID", req.UserId), zap.String("threadID", req.ThreadId))
+	err := h.interactionService.UnrepostThread(ctx, req.UserId, req.ThreadId)
+	if err != nil {
+		h.logger.Error("Error calling UnrepostThread service", zap.Error(err), zap.String("userID", req.UserId), zap.String("threadID", req.ThreadId))
+		return nil, status.Errorf(codes.Internal, "failed to unrepost thread: %v", err)
+	}
+	h.logger.Info("Successfully processed UnrepostThread request", zap.String("userID", req.UserId), zap.String("threadID", req.ThreadId))
+	return &pb.UnrepostThreadResponse{}, nil
+}
+
+func (h *ContentGRPCHandler) BookmarkThread(ctx context.Context, req *pb.BookmarkThreadRequest) (*pb.BookmarkThreadResponse, error) {
+	h.logger.Info("Received BookmarkThread request", zap.String("userID", req.UserId), zap.String("threadID", req.ThreadId))
+	err := h.interactionService.BookmarkThread(ctx, req.UserId, req.ThreadId)
+	if err != nil {
+		h.logger.Error("Error calling BookmarkThread service", zap.Error(err), zap.String("userID", req.UserId), zap.String("threadID", req.ThreadId))
+		return nil, status.Errorf(codes.Internal, "failed to bookmark thread: %v", err)
+	}
+	h.logger.Info("Successfully processed BookmarkThread request", zap.String("userID", req.UserId), zap.String("threadID", req.ThreadId))
+	return &pb.BookmarkThreadResponse{}, nil
+}
+
+func (h *ContentGRPCHandler) UnbookmarkThread(ctx context.Context, req *pb.UnbookmarkThreadRequest) (*pb.UnbookmarkThreadResponse, error) {
+	h.logger.Info("Received UnbookmarkThread request", zap.String("userID", req.UserId), zap.String("threadID", req.ThreadId))
+	err := h.interactionService.UnbookmarkThread(ctx, req.UserId, req.ThreadId)
+	if err != nil {
+		h.logger.Error("Error calling UnbookmarkThread service", zap.Error(err), zap.String("userID", req.UserId), zap.String("threadID", req.ThreadId))
+		return nil, status.Errorf(codes.Internal, "failed to unbookmark thread: %v", err)
+	}
+	h.logger.Info("Successfully processed UnbookmarkThread request", zap.String("userID", req.UserId), zap.String("threadID", req.ThreadId))
+	return &pb.UnbookmarkThreadResponse{}, nil
 }
