@@ -10,7 +10,8 @@ message UserSummary {
   string id = 1;
   string name = 2;
   string username = 3;
-  string profile_image_url = 4;
+  string is_verified = 4;
+  string profile_image_url = 5;
 }
 
 message ThreadMedia {
@@ -50,12 +51,16 @@ message ThreadDisplay {
   int32 repost_count = 10;
   int32 comment_count = 11;
   optional PollDisplay poll_data = 12; 
+  bool is_commented_by_user = 13;
+  bool is_liked_by_user = 14; 
+  bool is_reposted_by_user = 15;
+  bool is_bookmarked_by_user = 16;
 }
 
 message GetThreadDisplaysRequest {
   int32 page = 1;
   int32 limit = 2;
-  string requesting_user_id = 3; // Add requesting user ID
+  string requesting_user_id = 3; 
 }
 
 message GetThreadDisplaysResponse {
@@ -130,9 +135,22 @@ message SuggestedUser {
   int32 follower_count = 5; 
 }
 
+// --- Thread Detail Messages ---
+
+message GetThreadDetailsRequest {
+  string thread_id = 1;
+  string requesting_user_id = 2; 
+}
+
+message GetThreadDetailsResponse {
+  ThreadDisplay thread = 1;
+  repeated ThreadDisplay replies = 2;
+}
+
 service ContentService {
   rpc GetThreadDisplays(GetThreadDisplaysRequest) returns (GetThreadDisplaysResponse);
   rpc GetCategories(GetCategoriesRequest) returns (GetCategoriesResponse); 
   rpc CreateThread(CreateThreadRequest) returns (CreateThreadResponse);
   rpc GetTrendingHashtags(GetTrendingHashtagsRequest) returns (GetTrendingHashtagsResponse);
+  rpc GetThreadDetails(GetThreadDetailsRequest) returns (GetThreadDetailsResponse);
 }

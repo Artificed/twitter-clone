@@ -27,7 +27,8 @@ type UserSummary struct {
 	Id              string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
 	Name            string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
 	Username        string                 `protobuf:"bytes,3,opt,name=username,proto3" json:"username,omitempty"`
-	ProfileImageUrl string                 `protobuf:"bytes,4,opt,name=profile_image_url,json=profileImageUrl,proto3" json:"profile_image_url,omitempty"`
+	IsVerified      string                 `protobuf:"bytes,4,opt,name=is_verified,json=isVerified,proto3" json:"is_verified,omitempty"`
+	ProfileImageUrl string                 `protobuf:"bytes,5,opt,name=profile_image_url,json=profileImageUrl,proto3" json:"profile_image_url,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
 }
@@ -79,6 +80,13 @@ func (x *UserSummary) GetName() string {
 func (x *UserSummary) GetUsername() string {
 	if x != nil {
 		return x.Username
+	}
+	return ""
+}
+
+func (x *UserSummary) GetIsVerified() string {
+	if x != nil {
+		return x.IsVerified
 	}
 	return ""
 }
@@ -331,21 +339,25 @@ func (x *PollDisplay) GetUserVotedOptionId() string {
 }
 
 type ThreadDisplay struct {
-	state           protoimpl.MessageState `protogen:"open.v1"`
-	Id              string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	UserId          string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
-	User            *UserSummary           `protobuf:"bytes,3,opt,name=user,proto3" json:"user,omitempty"`
-	Content         string                 `protobuf:"bytes,4,opt,name=content,proto3" json:"content,omitempty"`
-	CreatedAt       *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	IsAdvertisement bool                   `protobuf:"varint,6,opt,name=is_advertisement,json=isAdvertisement,proto3" json:"is_advertisement,omitempty"`
-	Medias          []*ThreadMedia         `protobuf:"bytes,7,rep,name=medias,proto3" json:"medias,omitempty"`
-	Hashtags        []*Hashtag             `protobuf:"bytes,8,rep,name=hashtags,proto3" json:"hashtags,omitempty"`
-	LikeCount       int32                  `protobuf:"varint,9,opt,name=like_count,json=likeCount,proto3" json:"like_count,omitempty"`
-	RepostCount     int32                  `protobuf:"varint,10,opt,name=repost_count,json=repostCount,proto3" json:"repost_count,omitempty"`
-	CommentCount    int32                  `protobuf:"varint,11,opt,name=comment_count,json=commentCount,proto3" json:"comment_count,omitempty"`
-	PollData        *PollDisplay           `protobuf:"bytes,12,opt,name=poll_data,json=pollData,proto3,oneof" json:"poll_data,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	state              protoimpl.MessageState `protogen:"open.v1"`
+	Id                 string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	UserId             string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	User               *UserSummary           `protobuf:"bytes,3,opt,name=user,proto3" json:"user,omitempty"`
+	Content            string                 `protobuf:"bytes,4,opt,name=content,proto3" json:"content,omitempty"`
+	CreatedAt          *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	IsAdvertisement    bool                   `protobuf:"varint,6,opt,name=is_advertisement,json=isAdvertisement,proto3" json:"is_advertisement,omitempty"`
+	Medias             []*ThreadMedia         `protobuf:"bytes,7,rep,name=medias,proto3" json:"medias,omitempty"`
+	Hashtags           []*Hashtag             `protobuf:"bytes,8,rep,name=hashtags,proto3" json:"hashtags,omitempty"`
+	LikeCount          int32                  `protobuf:"varint,9,opt,name=like_count,json=likeCount,proto3" json:"like_count,omitempty"`
+	RepostCount        int32                  `protobuf:"varint,10,opt,name=repost_count,json=repostCount,proto3" json:"repost_count,omitempty"`
+	CommentCount       int32                  `protobuf:"varint,11,opt,name=comment_count,json=commentCount,proto3" json:"comment_count,omitempty"`
+	PollData           *PollDisplay           `protobuf:"bytes,12,opt,name=poll_data,json=pollData,proto3,oneof" json:"poll_data,omitempty"`
+	IsCommentedByUser  bool                   `protobuf:"varint,13,opt,name=is_commented_by_user,json=isCommentedByUser,proto3" json:"is_commented_by_user,omitempty"`
+	IsLikedByUser      bool                   `protobuf:"varint,14,opt,name=is_liked_by_user,json=isLikedByUser,proto3" json:"is_liked_by_user,omitempty"`
+	IsRepostedByUser   bool                   `protobuf:"varint,15,opt,name=is_reposted_by_user,json=isRepostedByUser,proto3" json:"is_reposted_by_user,omitempty"`
+	IsBookmarkedByUser bool                   `protobuf:"varint,16,opt,name=is_bookmarked_by_user,json=isBookmarkedByUser,proto3" json:"is_bookmarked_by_user,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *ThreadDisplay) Reset() {
@@ -462,11 +474,39 @@ func (x *ThreadDisplay) GetPollData() *PollDisplay {
 	return nil
 }
 
+func (x *ThreadDisplay) GetIsCommentedByUser() bool {
+	if x != nil {
+		return x.IsCommentedByUser
+	}
+	return false
+}
+
+func (x *ThreadDisplay) GetIsLikedByUser() bool {
+	if x != nil {
+		return x.IsLikedByUser
+	}
+	return false
+}
+
+func (x *ThreadDisplay) GetIsRepostedByUser() bool {
+	if x != nil {
+		return x.IsRepostedByUser
+	}
+	return false
+}
+
+func (x *ThreadDisplay) GetIsBookmarkedByUser() bool {
+	if x != nil {
+		return x.IsBookmarkedByUser
+	}
+	return false
+}
+
 type GetThreadDisplaysRequest struct {
 	state            protoimpl.MessageState `protogen:"open.v1"`
 	Page             int32                  `protobuf:"varint,1,opt,name=page,proto3" json:"page,omitempty"`
 	Limit            int32                  `protobuf:"varint,2,opt,name=limit,proto3" json:"limit,omitempty"`
-	RequestingUserId string                 `protobuf:"bytes,3,opt,name=requesting_user_id,json=requestingUserId,proto3" json:"requesting_user_id,omitempty"` // Add requesting user ID
+	RequestingUserId string                 `protobuf:"bytes,3,opt,name=requesting_user_id,json=requestingUserId,proto3" json:"requesting_user_id,omitempty"`
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
 }
@@ -1215,16 +1255,122 @@ func (x *SuggestedUser) GetFollowerCount() int32 {
 	return 0
 }
 
+type GetThreadDetailsRequest struct {
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	ThreadId         string                 `protobuf:"bytes,1,opt,name=thread_id,json=threadId,proto3" json:"thread_id,omitempty"`
+	RequestingUserId string                 `protobuf:"bytes,2,opt,name=requesting_user_id,json=requestingUserId,proto3" json:"requesting_user_id,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *GetThreadDetailsRequest) Reset() {
+	*x = GetThreadDetailsRequest{}
+	mi := &file_proto_content_content_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetThreadDetailsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetThreadDetailsRequest) ProtoMessage() {}
+
+func (x *GetThreadDetailsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_content_content_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetThreadDetailsRequest.ProtoReflect.Descriptor instead.
+func (*GetThreadDetailsRequest) Descriptor() ([]byte, []int) {
+	return file_proto_content_content_proto_rawDescGZIP(), []int{20}
+}
+
+func (x *GetThreadDetailsRequest) GetThreadId() string {
+	if x != nil {
+		return x.ThreadId
+	}
+	return ""
+}
+
+func (x *GetThreadDetailsRequest) GetRequestingUserId() string {
+	if x != nil {
+		return x.RequestingUserId
+	}
+	return ""
+}
+
+type GetThreadDetailsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Thread        *ThreadDisplay         `protobuf:"bytes,1,opt,name=thread,proto3" json:"thread,omitempty"`
+	Replies       []*ThreadDisplay       `protobuf:"bytes,2,rep,name=replies,proto3" json:"replies,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetThreadDetailsResponse) Reset() {
+	*x = GetThreadDetailsResponse{}
+	mi := &file_proto_content_content_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetThreadDetailsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetThreadDetailsResponse) ProtoMessage() {}
+
+func (x *GetThreadDetailsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_content_content_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetThreadDetailsResponse.ProtoReflect.Descriptor instead.
+func (*GetThreadDetailsResponse) Descriptor() ([]byte, []int) {
+	return file_proto_content_content_proto_rawDescGZIP(), []int{21}
+}
+
+func (x *GetThreadDetailsResponse) GetThread() *ThreadDisplay {
+	if x != nil {
+		return x.Thread
+	}
+	return nil
+}
+
+func (x *GetThreadDetailsResponse) GetReplies() []*ThreadDisplay {
+	if x != nil {
+		return x.Replies
+	}
+	return nil
+}
+
 var File_proto_content_content_proto protoreflect.FileDescriptor
 
 const file_proto_content_content_proto_rawDesc = "" +
 	"\n" +
-	"\x1bproto/content/content.proto\x12\acontent\x1a\x1fgoogle/protobuf/timestamp.proto\"y\n" +
+	"\x1bproto/content/content.proto\x12\acontent\x1a\x1fgoogle/protobuf/timestamp.proto\"\x9a\x01\n" +
 	"\vUserSummary\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1a\n" +
-	"\busername\x18\x03 \x01(\tR\busername\x12*\n" +
-	"\x11profile_image_url\x18\x04 \x01(\tR\x0fprofileImageUrl\"I\n" +
+	"\busername\x18\x03 \x01(\tR\busername\x12\x1f\n" +
+	"\vis_verified\x18\x04 \x01(\tR\n" +
+	"isVerified\x12*\n" +
+	"\x11profile_image_url\x18\x05 \x01(\tR\x0fprofileImageUrl\"I\n" +
 	"\vThreadMedia\x12\x1b\n" +
 	"\tmedia_url\x18\x01 \x01(\tR\bmediaUrl\x12\x1d\n" +
 	"\n" +
@@ -1244,7 +1390,7 @@ const file_proto_content_content_proto_rawDesc = "" +
 	"\vtotal_votes\x18\x04 \x01(\x05R\n" +
 	"totalVotes\x12$\n" +
 	"\x0euser_has_voted\x18\x05 \x01(\bR\fuserHasVoted\x12/\n" +
-	"\x14user_voted_option_id\x18\x06 \x01(\tR\x11userVotedOptionId\"\xeb\x03\n" +
+	"\x14user_voted_option_id\x18\x06 \x01(\tR\x11userVotedOptionId\"\xa7\x05\n" +
 	"\rThreadDisplay\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
 	"\auser_id\x18\x02 \x01(\tR\x06userId\x12(\n" +
@@ -1260,7 +1406,11 @@ const file_proto_content_content_proto_rawDesc = "" +
 	"\frepost_count\x18\n" +
 	" \x01(\x05R\vrepostCount\x12#\n" +
 	"\rcomment_count\x18\v \x01(\x05R\fcommentCount\x126\n" +
-	"\tpoll_data\x18\f \x01(\v2\x14.content.PollDisplayH\x00R\bpollData\x88\x01\x01B\f\n" +
+	"\tpoll_data\x18\f \x01(\v2\x14.content.PollDisplayH\x00R\bpollData\x88\x01\x01\x12/\n" +
+	"\x14is_commented_by_user\x18\r \x01(\bR\x11isCommentedByUser\x12'\n" +
+	"\x10is_liked_by_user\x18\x0e \x01(\bR\risLikedByUser\x12-\n" +
+	"\x13is_reposted_by_user\x18\x0f \x01(\bR\x10isRepostedByUser\x121\n" +
+	"\x15is_bookmarked_by_user\x18\x10 \x01(\bR\x12isBookmarkedByUserB\f\n" +
 	"\n" +
 	"_poll_data\"r\n" +
 	"\x18GetThreadDisplaysRequest\x12\x12\n" +
@@ -1315,12 +1465,19 @@ const file_proto_content_content_proto_rawDesc = "" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1a\n" +
 	"\busername\x18\x03 \x01(\tR\busername\x12*\n" +
 	"\x11profile_image_url\x18\x04 \x01(\tR\x0fprofileImageUrl\x12%\n" +
-	"\x0efollower_count\x18\x05 \x01(\x05R\rfollowerCount2\xeb\x02\n" +
+	"\x0efollower_count\x18\x05 \x01(\x05R\rfollowerCount\"d\n" +
+	"\x17GetThreadDetailsRequest\x12\x1b\n" +
+	"\tthread_id\x18\x01 \x01(\tR\bthreadId\x12,\n" +
+	"\x12requesting_user_id\x18\x02 \x01(\tR\x10requestingUserId\"|\n" +
+	"\x18GetThreadDetailsResponse\x12.\n" +
+	"\x06thread\x18\x01 \x01(\v2\x16.content.ThreadDisplayR\x06thread\x120\n" +
+	"\areplies\x18\x02 \x03(\v2\x16.content.ThreadDisplayR\areplies2\xc4\x03\n" +
 	"\x0eContentService\x12Z\n" +
 	"\x11GetThreadDisplays\x12!.content.GetThreadDisplaysRequest\x1a\".content.GetThreadDisplaysResponse\x12N\n" +
 	"\rGetCategories\x12\x1d.content.GetCategoriesRequest\x1a\x1e.content.GetCategoriesResponse\x12K\n" +
 	"\fCreateThread\x12\x1c.content.CreateThreadRequest\x1a\x1d.content.CreateThreadResponse\x12`\n" +
-	"\x13GetTrendingHashtags\x12#.content.GetTrendingHashtagsRequest\x1a$.content.GetTrendingHashtagsResponseB<Z:github.com/Acad600-TPA/WEB-PL-242/services/content-serviceb\x06proto3"
+	"\x13GetTrendingHashtags\x12#.content.GetTrendingHashtagsRequest\x1a$.content.GetTrendingHashtagsResponse\x12W\n" +
+	"\x10GetThreadDetails\x12 .content.GetThreadDetailsRequest\x1a!.content.GetThreadDetailsResponseB<Z:github.com/Acad600-TPA/WEB-PL-242/services/content-serviceb\x06proto3"
 
 var (
 	file_proto_content_content_proto_rawDescOnce sync.Once
@@ -1334,7 +1491,7 @@ func file_proto_content_content_proto_rawDescGZIP() []byte {
 	return file_proto_content_content_proto_rawDescData
 }
 
-var file_proto_content_content_proto_msgTypes = make([]protoimpl.MessageInfo, 20)
+var file_proto_content_content_proto_msgTypes = make([]protoimpl.MessageInfo, 22)
 var file_proto_content_content_proto_goTypes = []any{
 	(*UserSummary)(nil),                 // 0: content.UserSummary
 	(*ThreadMedia)(nil),                 // 1: content.ThreadMedia
@@ -1356,36 +1513,42 @@ var file_proto_content_content_proto_goTypes = []any{
 	(*GetTrendingHashtagsRequest)(nil),  // 17: content.GetTrendingHashtagsRequest
 	(*GetTrendingHashtagsResponse)(nil), // 18: content.GetTrendingHashtagsResponse
 	(*SuggestedUser)(nil),               // 19: content.SuggestedUser
-	(*timestamppb.Timestamp)(nil),       // 20: google.protobuf.Timestamp
+	(*GetThreadDetailsRequest)(nil),     // 20: content.GetThreadDetailsRequest
+	(*GetThreadDetailsResponse)(nil),    // 21: content.GetThreadDetailsResponse
+	(*timestamppb.Timestamp)(nil),       // 22: google.protobuf.Timestamp
 }
 var file_proto_content_content_proto_depIdxs = []int32{
-	20, // 0: content.PollDisplay.ends_at:type_name -> google.protobuf.Timestamp
+	22, // 0: content.PollDisplay.ends_at:type_name -> google.protobuf.Timestamp
 	3,  // 1: content.PollDisplay.options:type_name -> content.PollOptionDisplay
 	0,  // 2: content.ThreadDisplay.user:type_name -> content.UserSummary
-	20, // 3: content.ThreadDisplay.created_at:type_name -> google.protobuf.Timestamp
+	22, // 3: content.ThreadDisplay.created_at:type_name -> google.protobuf.Timestamp
 	1,  // 4: content.ThreadDisplay.medias:type_name -> content.ThreadMedia
 	2,  // 5: content.ThreadDisplay.hashtags:type_name -> content.Hashtag
 	4,  // 6: content.ThreadDisplay.poll_data:type_name -> content.PollDisplay
 	5,  // 7: content.GetThreadDisplaysResponse.threads:type_name -> content.ThreadDisplay
 	8,  // 8: content.GetCategoriesResponse.categories:type_name -> content.Category
 	12, // 9: content.PollInput.options:type_name -> content.PollOptionInput
-	20, // 10: content.CreateThreadRequest.scheduled_post_time:type_name -> google.protobuf.Timestamp
+	22, // 10: content.CreateThreadRequest.scheduled_post_time:type_name -> google.protobuf.Timestamp
 	11, // 11: content.CreateThreadRequest.medias:type_name -> content.ThreadMediaInput
 	13, // 12: content.CreateThreadRequest.poll:type_name -> content.PollInput
 	16, // 13: content.GetTrendingHashtagsResponse.trending_hashtags:type_name -> content.TrendingHashtag
-	6,  // 14: content.ContentService.GetThreadDisplays:input_type -> content.GetThreadDisplaysRequest
-	9,  // 15: content.ContentService.GetCategories:input_type -> content.GetCategoriesRequest
-	14, // 16: content.ContentService.CreateThread:input_type -> content.CreateThreadRequest
-	17, // 17: content.ContentService.GetTrendingHashtags:input_type -> content.GetTrendingHashtagsRequest
-	7,  // 18: content.ContentService.GetThreadDisplays:output_type -> content.GetThreadDisplaysResponse
-	10, // 19: content.ContentService.GetCategories:output_type -> content.GetCategoriesResponse
-	15, // 20: content.ContentService.CreateThread:output_type -> content.CreateThreadResponse
-	18, // 21: content.ContentService.GetTrendingHashtags:output_type -> content.GetTrendingHashtagsResponse
-	18, // [18:22] is the sub-list for method output_type
-	14, // [14:18] is the sub-list for method input_type
-	14, // [14:14] is the sub-list for extension type_name
-	14, // [14:14] is the sub-list for extension extendee
-	0,  // [0:14] is the sub-list for field type_name
+	5,  // 14: content.GetThreadDetailsResponse.thread:type_name -> content.ThreadDisplay
+	5,  // 15: content.GetThreadDetailsResponse.replies:type_name -> content.ThreadDisplay
+	6,  // 16: content.ContentService.GetThreadDisplays:input_type -> content.GetThreadDisplaysRequest
+	9,  // 17: content.ContentService.GetCategories:input_type -> content.GetCategoriesRequest
+	14, // 18: content.ContentService.CreateThread:input_type -> content.CreateThreadRequest
+	17, // 19: content.ContentService.GetTrendingHashtags:input_type -> content.GetTrendingHashtagsRequest
+	20, // 20: content.ContentService.GetThreadDetails:input_type -> content.GetThreadDetailsRequest
+	7,  // 21: content.ContentService.GetThreadDisplays:output_type -> content.GetThreadDisplaysResponse
+	10, // 22: content.ContentService.GetCategories:output_type -> content.GetCategoriesResponse
+	15, // 23: content.ContentService.CreateThread:output_type -> content.CreateThreadResponse
+	18, // 24: content.ContentService.GetTrendingHashtags:output_type -> content.GetTrendingHashtagsResponse
+	21, // 25: content.ContentService.GetThreadDetails:output_type -> content.GetThreadDetailsResponse
+	21, // [21:26] is the sub-list for method output_type
+	16, // [16:21] is the sub-list for method input_type
+	16, // [16:16] is the sub-list for extension type_name
+	16, // [16:16] is the sub-list for extension extendee
+	0,  // [0:16] is the sub-list for field type_name
 }
 
 func init() { file_proto_content_content_proto_init() }
@@ -1402,7 +1565,7 @@ func file_proto_content_content_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_content_content_proto_rawDesc), len(file_proto_content_content_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   20,
+			NumMessages:   22,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -23,6 +23,7 @@ const (
 	ContentService_GetCategories_FullMethodName       = "/content.ContentService/GetCategories"
 	ContentService_CreateThread_FullMethodName        = "/content.ContentService/CreateThread"
 	ContentService_GetTrendingHashtags_FullMethodName = "/content.ContentService/GetTrendingHashtags"
+	ContentService_GetThreadDetails_FullMethodName    = "/content.ContentService/GetThreadDetails"
 )
 
 // ContentServiceClient is the client API for ContentService service.
@@ -33,6 +34,7 @@ type ContentServiceClient interface {
 	GetCategories(ctx context.Context, in *GetCategoriesRequest, opts ...grpc.CallOption) (*GetCategoriesResponse, error)
 	CreateThread(ctx context.Context, in *CreateThreadRequest, opts ...grpc.CallOption) (*CreateThreadResponse, error)
 	GetTrendingHashtags(ctx context.Context, in *GetTrendingHashtagsRequest, opts ...grpc.CallOption) (*GetTrendingHashtagsResponse, error)
+	GetThreadDetails(ctx context.Context, in *GetThreadDetailsRequest, opts ...grpc.CallOption) (*GetThreadDetailsResponse, error)
 }
 
 type contentServiceClient struct {
@@ -83,6 +85,16 @@ func (c *contentServiceClient) GetTrendingHashtags(ctx context.Context, in *GetT
 	return out, nil
 }
 
+func (c *contentServiceClient) GetThreadDetails(ctx context.Context, in *GetThreadDetailsRequest, opts ...grpc.CallOption) (*GetThreadDetailsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetThreadDetailsResponse)
+	err := c.cc.Invoke(ctx, ContentService_GetThreadDetails_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // ContentServiceServer is the server API for ContentService service.
 // All implementations must embed UnimplementedContentServiceServer
 // for forward compatibility.
@@ -91,6 +103,7 @@ type ContentServiceServer interface {
 	GetCategories(context.Context, *GetCategoriesRequest) (*GetCategoriesResponse, error)
 	CreateThread(context.Context, *CreateThreadRequest) (*CreateThreadResponse, error)
 	GetTrendingHashtags(context.Context, *GetTrendingHashtagsRequest) (*GetTrendingHashtagsResponse, error)
+	GetThreadDetails(context.Context, *GetThreadDetailsRequest) (*GetThreadDetailsResponse, error)
 	mustEmbedUnimplementedContentServiceServer()
 }
 
@@ -112,6 +125,9 @@ func (UnimplementedContentServiceServer) CreateThread(context.Context, *CreateTh
 }
 func (UnimplementedContentServiceServer) GetTrendingHashtags(context.Context, *GetTrendingHashtagsRequest) (*GetTrendingHashtagsResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetTrendingHashtags not implemented")
+}
+func (UnimplementedContentServiceServer) GetThreadDetails(context.Context, *GetThreadDetailsRequest) (*GetThreadDetailsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetThreadDetails not implemented")
 }
 func (UnimplementedContentServiceServer) mustEmbedUnimplementedContentServiceServer() {}
 func (UnimplementedContentServiceServer) testEmbeddedByValue()                        {}
@@ -206,6 +222,24 @@ func _ContentService_GetTrendingHashtags_Handler(srv interface{}, ctx context.Co
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ContentService_GetThreadDetails_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetThreadDetailsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ContentServiceServer).GetThreadDetails(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ContentService_GetThreadDetails_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ContentServiceServer).GetThreadDetails(ctx, req.(*GetThreadDetailsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // ContentService_ServiceDesc is the grpc.ServiceDesc for ContentService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -228,6 +262,10 @@ var ContentService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetTrendingHashtags",
 			Handler:    _ContentService_GetTrendingHashtags_Handler,
+		},
+		{
+			MethodName: "GetThreadDetails",
+			Handler:    _ContentService_GetThreadDetails_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
