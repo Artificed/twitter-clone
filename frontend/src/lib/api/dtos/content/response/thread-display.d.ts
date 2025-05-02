@@ -47,6 +47,7 @@ export interface ThreadDisplay {
   is_bookmarked_by_user: boolean; 
   is_reposted_by_user: boolean;
   is_commented_by_user: boolean;
+  categories: string[];
 }
 
 export interface GetThreadDisplaysResponse {

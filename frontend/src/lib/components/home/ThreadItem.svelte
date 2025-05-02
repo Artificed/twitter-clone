@@ -149,6 +149,14 @@
       </div>
     {/if}
 
+    {#if thread.categories && thread.categories.length > 0}
+      <div class="thread-categories">
+        {#each thread.categories as category (category)}
+          <span class="category-tag">{category}</span>
+        {/each}
+      </div>
+    {/if}
+
     <div class="thread-actions">
       <button
         type="button"
@@ -333,6 +341,23 @@
 
   .thread-media:not(.grid) .thread-media-item {
     aspect-ratio: auto;
+  }
+
+  .thread-categories {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .category-tag {
+    background-color: var(--gray-color);
+    opacity: 70%;
+    color: var(--dark-gray-color);
+    padding: 3px 8px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 500;
   }
 
   .thread-actions {
