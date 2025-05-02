@@ -37,6 +37,7 @@ func (s *userHandler) FindUserByUsername(ctx context.Context, req *pb.FindUserBy
 		Id:           user.ID.String(),
 		Username:     user.Username,
 		PasswordHash: user.PasswordHash,
+		IsVerified:   user.IsVerified,
 	}
 
 	return &pb.FindUserByUsernameResponse{User: pbUser}, nil
@@ -49,10 +50,23 @@ func (s *userHandler) FindUserById(ctx context.Context, req *pb.FindUserByIdRequ
 	}
 
 	pbUser := &pb.User{
-		Id:              user.ID.String(),
-		Name:            user.Name,
-		Username:        user.Username,
-		ProfileImageUrl: user.ProfileImage,
+		Id:                     user.ID.String(),
+		Name:                   user.Name,
+		Username:               user.Username,
+		Email:                  user.Email, 
+		Gender:                 user.Gender, 
+		ProfileImageUrl:        user.ProfileImage,
+		BannerImageUrl:         user.BannerImage,           
+		Bio:                    user.Bio,                   
+		IsAdmin:                user.IsAdmin,                
+		IsVerified:             user.IsVerified,             
+		IsActive:               user.IsActive,               
+		IsBanned:               user.IsBanned,               
+		IsPrivate:              user.IsPrivate,              
+		SubscribedToNewsletter: user.SubscribedToNewsletter, 
+	}
+	if !user.DateOfBirth.IsZero() {
+		pbUser.DateOfBirth = timestamppb.New(user.DateOfBirth)
 	}
 
 	return &pb.FindUserByIdResponse{User: pbUser}, nil
