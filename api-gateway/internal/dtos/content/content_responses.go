@@ -51,6 +51,7 @@ type ThreadDisplay struct {
 	IsBookmarkedByUser bool          `json:"is_bookmarked_by_user"`
 	IsRepostedByUser   bool          `json:"is_reposted_by_user"`
 	IsCommentedByUser  bool          `json:"is_commented_by_user"`
+	Categories         []string      `json:"categories,omitempty"`
 }
 
 type GetThreadDisplaysResponse struct {

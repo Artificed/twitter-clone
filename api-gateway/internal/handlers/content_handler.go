@@ -138,6 +138,7 @@ func (h *ContentHandler) GetThreadDisplays(c *gin.Context) {
 			IsBookmarkedByUser: t.IsBookmarkedByUser,
 			IsRepostedByUser:   t.IsRepostedByUser,
 			IsCommentedByUser:  t.IsCommentedByUser,
+			Categories:         t.Categories,
 		})
 	}
 	c.JSON(http.StatusOK, contentdto.GetThreadDisplaysResponse{
