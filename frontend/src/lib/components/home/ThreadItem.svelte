@@ -87,9 +87,14 @@
       hasBookmarked = originalBookmarkedState;
     }
   }
+
+  async function getThreadDetailData(thread_id: string) {
+    const data = await contentService.getThreadDetails(thread_id); 
+    console.log(data)
+  }
 </script>
 
-<div class="thread {thread.is_advertisement ? "ad-thread" : ""}">
+<div onclick={() => getThreadDetailData(thread.id)} class="thread {thread.is_advertisement ? "ad-thread" : ""}">
   <div class="thread-avatar">
     <img src={thread.user.profile_image_url} alt={thread.user.name} />
   </div>

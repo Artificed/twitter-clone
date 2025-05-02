@@ -55,4 +55,9 @@ export interface GetThreadDisplaysResponse {
   has_more_data: boolean;
 }
 
+export interface GetThreadDetailsResponse {
+  thread: ThreadDisplay;
+  replies: ThreadDisplay[];
+}
+
 export {};

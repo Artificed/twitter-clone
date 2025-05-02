@@ -1,6 +1,6 @@
 import apiClient from "../client/api-client";
 import type { GetThreadDisplaysRequest } from "../dtos/content/request/thread-display";
-import type { GetThreadDisplaysResponse } from "../dtos/content/response/thread-display.d";
+import type { GetThreadDisplaysResponse, GetThreadDetailsResponse } from "../dtos/content/response/thread-display.d"; // Added GetThreadDetailsResponse
 import type { GetCategoriesResponse } from "../dtos/content/response/get-categories";
 import type Response from "../client/response";
 
@@ -35,6 +35,12 @@ const getThreadDisplays = async (
     limit: params.limit.toString(),
   }).toString();
   return apiClient.get<GetThreadDisplaysResponse>(`/content/threads?${query}`);
+};
+
+const getThreadDetails = async (
+  threadId: string,
+): Promise<Response<GetThreadDetailsResponse>> => {
+  return apiClient.get<GetThreadDetailsResponse>(`/content/threads/${threadId}`);
 };
 
 const getCategories = async (): Promise<Response<GetCategoriesResponse>> => {
@@ -128,6 +134,7 @@ const unbookmarkThread = async (
 
 const contentService = {
   getThreadDisplays,
+  getThreadDetails,
   getCategories,
   createThread,
   getTrendingHashtags,
