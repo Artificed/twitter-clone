@@ -333,3 +333,275 @@ func (h *ContentHandler) GetTrendingHashtags(c *gin.Context) {
 
 	c.JSON(http.StatusOK, httpResp)
 }
+
+// --- Interaction Handlers ---
+
+// LikeThread godoc
+// @Summary Like a thread
+// @Description Marks a thread as liked by the authenticated user.
+// @Tags content, interaction
+// @Accept json
+// @Produce json
+// @Param thread body contentdto.LikeThreadRequest true "Thread ID to like"
+// @Success 200 {object} contentdto.InteractionResponse "message": "Thread liked successfully"
+// @Failure 400 {object} map[string]string "error": "Invalid request body or thread ID"
+// @Failure 401 {object} map[string]string "error": "Unauthorized"
+// @Failure 500 {object} map[string]string "error": "Internal server error"
+// @Router /content/threads/like [post]
+func (h *ContentHandler) LikeThread(c *gin.Context) {
+	var req contentdto.LikeThreadRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request body: " + err.Error()})
+		return
+	}
+
+	userID, exists := c.Get("user_id")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "User ID not found in context"})
+		return
+	}
+	userIDStr, ok := userID.(string)
+	if !ok {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Invalid User ID format in context"})
+		return
+	}
+
+	grpcReq := &pb.LikeThreadRequest{
+		ThreadId: req.ThreadID,
+		UserId:   userIDStr,
+	}
+
+	_, err := h.contentClient.LikeThread(c.Request.Context(), grpcReq)
+	if err != nil {
+		log.Printf("gRPC LikeThread failed: %v", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to like thread: " + err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, contentdto.InteractionResponse{Message: "Thread liked successfully"})
+}
+
+// UnlikeThread godoc
+// @Summary Unlike a thread
+// @Description Removes the like from a thread for the authenticated user.
+// @Tags content, interaction
+// @Accept json
+// @Produce json
+// @Param thread body contentdto.UnlikeThreadRequest true "Thread ID to unlike"
+// @Success 200 {object} contentdto.InteractionResponse "message": "Thread unliked successfully"
+// @Failure 400 {object} map[string]string "error": "Invalid request body or thread ID"
+// @Failure 401 {object} map[string]string "error": "Unauthorized"
+// @Failure 500 {object} map[string]string "error": "Internal server error"
+// @Router /content/threads/unlike [post]
+func (h *ContentHandler) UnlikeThread(c *gin.Context) {
+	var req contentdto.UnlikeThreadRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request body: " + err.Error()})
+		return
+	}
+
+	userID, exists := c.Get("user_id")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "User ID not found in context"})
+		return
+	}
+	userIDStr, ok := userID.(string)
+	if !ok {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Invalid User ID format in context"})
+		return
+	}
+
+	grpcReq := &pb.UnlikeThreadRequest{
+		ThreadId: req.ThreadID,
+		UserId:   userIDStr,
+	}
+
+	_, err := h.contentClient.UnlikeThread(c.Request.Context(), grpcReq)
+	if err != nil {
+		log.Printf("gRPC UnlikeThread failed: %v", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to unlike thread: " + err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, contentdto.InteractionResponse{Message: "Thread unliked successfully"})
+}
+
+// RepostThread godoc
+// @Summary Repost a thread
+// @Description Marks a thread as reposted by the authenticated user.
+// @Tags content, interaction
+// @Accept json
+// @Produce json
+// @Param thread body contentdto.RepostThreadRequest true "Thread ID to repost"
+// @Success 200 {object} contentdto.InteractionResponse "message": "Thread reposted successfully"
+// @Failure 400 {object} map[string]string "error": "Invalid request body or thread ID"
+// @Failure 401 {object} map[string]string "error": "Unauthorized"
+// @Failure 500 {object} map[string]string "error": "Internal server error"
+// @Router /content/threads/repost [post]
+func (h *ContentHandler) RepostThread(c *gin.Context) {
+	var req contentdto.RepostThreadRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request body: " + err.Error()})
+		return
+	}
+
+	userID, exists := c.Get("user_id")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "User ID not found in context"})
+		return
+	}
+	userIDStr, ok := userID.(string)
+	if !ok {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Invalid User ID format in context"})
+		return
+	}
+
+	grpcReq := &pb.RepostThreadRequest{
+		ThreadId: req.ThreadID,
+		UserId:   userIDStr,
+	}
+
+	_, err := h.contentClient.RepostThread(c.Request.Context(), grpcReq)
+	if err != nil {
+		log.Printf("gRPC RepostThread failed: %v", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to repost thread: " + err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, contentdto.InteractionResponse{Message: "Thread reposted successfully"})
+}
+
+// UnrepostThread godoc
+// @Summary Unrepost a thread
+// @Description Removes the repost from a thread for the authenticated user.
+// @Tags content, interaction
+// @Accept json
+// @Produce json
+// @Param thread body contentdto.UnrepostThreadRequest true "Thread ID to unrepost"
+// @Success 200 {object} contentdto.InteractionResponse "message": "Thread unreposted successfully"
+// @Failure 400 {object} map[string]string "error": "Invalid request body or thread ID"
+// @Failure 401 {object} map[string]string "error": "Unauthorized"
+// @Failure 500 {object} map[string]string "error": "Internal server error"
+// @Router /content/threads/unrepost [post]
+func (h *ContentHandler) UnrepostThread(c *gin.Context) {
+	var req contentdto.UnrepostThreadRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request body: " + err.Error()})
+		return
+	}
+
+	userID, exists := c.Get("user_id")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "User ID not found in context"})
+		return
+	}
+	userIDStr, ok := userID.(string)
+	if !ok {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Invalid User ID format in context"})
+		return
+	}
+
+	grpcReq := &pb.UnrepostThreadRequest{
+		ThreadId: req.ThreadID,
+		UserId:   userIDStr,
+	}
+
+	_, err := h.contentClient.UnrepostThread(c.Request.Context(), grpcReq)
+	if err != nil {
+		log.Printf("gRPC UnrepostThread failed: %v", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to unrepost thread: " + err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, contentdto.InteractionResponse{Message: "Thread unreposted successfully"})
+}
+
+// BookmarkThread godoc
+// @Summary Bookmark a thread
+// @Description Adds a thread to the authenticated user's bookmarks.
+// @Tags content, interaction
+// @Accept json
+// @Produce json
+// @Param thread body contentdto.BookmarkThreadRequest true "Thread ID to bookmark"
+// @Success 200 {object} contentdto.InteractionResponse "message": "Thread bookmarked successfully"
+// @Failure 400 {object} map[string]string "error": "Invalid request body or thread ID"
+// @Failure 401 {object} map[string]string "error": "Unauthorized"
+// @Failure 500 {object} map[string]string "error": "Internal server error"
+// @Router /content/threads/bookmark [post]
+func (h *ContentHandler) BookmarkThread(c *gin.Context) {
+	var req contentdto.BookmarkThreadRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request body: " + err.Error()})
+		return
+	}
+
+	userID, exists := c.Get("user_id")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "User ID not found in context"})
+		return
+	}
+	userIDStr, ok := userID.(string)
+	if !ok {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Invalid User ID format in context"})
+		return
+	}
+
+	grpcReq := &pb.BookmarkThreadRequest{
+		ThreadId: req.ThreadID,
+		UserId:   userIDStr,
+	}
+
+	_, err := h.contentClient.BookmarkThread(c.Request.Context(), grpcReq)
+	if err != nil {
+		log.Printf("gRPC BookmarkThread failed: %v", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to bookmark thread: " + err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, contentdto.InteractionResponse{Message: "Thread bookmarked successfully"})
+}
+
+// UnbookmarkThread godoc
+// @Summary Unbookmark a thread
+// @Description Removes a thread from the authenticated user's bookmarks.
+// @Tags content, interaction
+// @Accept json
+// @Produce json
+// @Param thread body contentdto.UnbookmarkThreadRequest true "Thread ID to unbookmark"
+// @Success 200 {object} contentdto.InteractionResponse "message": "Thread unbookmarked successfully"
+// @Failure 400 {object} map[string]string "error": "Invalid request body or thread ID"
+// @Failure 401 {object} map[string]string "error": "Unauthorized"
+// @Failure 500 {object} map[string]string "error": "Internal server error"
+// @Router /content/threads/unbookmark [post]
+func (h *ContentHandler) UnbookmarkThread(c *gin.Context) {
+	var req contentdto.UnbookmarkThreadRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request body: " + err.Error()})
+		return
+	}
+
+	userID, exists := c.Get("user_id")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "User ID not found in context"})
+		return
+	}
+	userIDStr, ok := userID.(string)
+	if !ok {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Invalid User ID format in context"})
+		return
+	}
+
+	grpcReq := &pb.UnbookmarkThreadRequest{
+		ThreadId: req.ThreadID,
+		UserId:   userIDStr,
+	}
+
+	_, err := h.contentClient.UnbookmarkThread(c.Request.Context(), grpcReq)
+	if err != nil {
+		log.Printf("gRPC UnbookmarkThread failed: %v", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to unbookmark thread: " + err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, contentdto.InteractionResponse{Message: "Thread unbookmarked successfully"})
+}

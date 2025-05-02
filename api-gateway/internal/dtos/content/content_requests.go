@@ -13,7 +13,7 @@ import (
 type GetThreadDisplaysRequest struct {
 	Page             int32  `form:"page" binding:"required"`
 	Limit            int32  `form:"limit" binding:"required"`
-	RequestingUserID string `form:"requesting_user_id"` 
+	RequestingUserID string `form:"requesting_user_id"`
 }
 
 // MediaInputDTO is now primarily for the JSON string part if needed,
@@ -86,4 +86,28 @@ func ParseCreateThreadRequest(c *gin.Context) (*CreateThreadRequest, error) {
 
 type GetTrendingHashtagsRequest struct {
 	Limit *int32 `form:"limit"`
+}
+
+type LikeThreadRequest struct {
+	ThreadID string `json:"thread_id" binding:"required,uuid"`
+}
+
+type UnlikeThreadRequest struct {
+	ThreadID string `json:"thread_id" binding:"required,uuid"`
+}
+
+type RepostThreadRequest struct {
+	ThreadID string `json:"thread_id" binding:"required,uuid"`
+}
+
+type UnrepostThreadRequest struct {
+	ThreadID string `json:"thread_id" binding:"required,uuid"`
+}
+
+type BookmarkThreadRequest struct {
+	ThreadID string `json:"thread_id" binding:"required,uuid"`
+}
+
+type UnbookmarkThreadRequest struct {
+	ThreadID string `json:"thread_id" binding:"required,uuid"`
 }

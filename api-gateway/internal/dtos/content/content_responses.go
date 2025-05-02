@@ -81,3 +81,33 @@ type TrendingHashtagDTO struct {
 type GetTrendingHashtagsResponse struct {
 	TrendingHashtags []TrendingHashtagDTO `json:"trending_hashtags"`
 }
+
+// --- Interaction Response DTOs ---
+
+type InteractionResponse struct {
+	Message string `json:"message"`
+}
+
+type LikeThreadResponse struct {
+	Message string `json:"message,omitempty"`
+}
+
+type UnlikeThreadResponse struct {
+	Message string `json:"message,omitempty"`
+}
+
+type RepostThreadResponse struct {
+	Message string `json:"message,omitempty"`
+}
+
+type UnrepostThreadResponse struct {
+	Message string `json:"message,omitempty"`
+}
+
+type BookmarkThreadResponse struct {
+	Message string `json:"message,omitempty"`
+}
+
+type UnbookmarkThreadResponse struct {
+	Message string `json:"message,omitempty"`
+}

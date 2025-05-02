@@ -53,6 +53,16 @@ func NewRouter(userHandler *handlers.UserHandler, authHandler *handlers.AuthHand
 			contentRoutes.GET("/categories", contentHandler.GetCategories)
 			contentRoutes.POST("/create-thread", contentHandler.CreateThread)
 			contentRoutes.GET("/trending-hashtags", contentHandler.GetTrendingHashtags)
+
+			interactionRoutes := contentRoutes.Group("/threads")
+			{
+				interactionRoutes.POST("/like", contentHandler.LikeThread)
+				interactionRoutes.POST("/unlike", contentHandler.UnlikeThread)
+				interactionRoutes.POST("/repost", contentHandler.RepostThread)
+				interactionRoutes.POST("/unrepost", contentHandler.UnrepostThread)
+				interactionRoutes.POST("/bookmark", contentHandler.BookmarkThread)
+				interactionRoutes.POST("/unbookmark", contentHandler.UnbookmarkThread)
+			}
 		}
 
 		userRoutes := protected.Group("/users")

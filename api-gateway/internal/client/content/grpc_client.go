@@ -2,26 +2,29 @@ package content
 
 import (
 	"context"
-	"fmt"
 
+	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/pkg/logging" 
 	pb "github.com/Acad600-TPA/WEB-PL-242/proto/content"
+	"go.uber.org/zap"
 	"google.golang.org/grpc"
 )
 
 type grpcClient struct {
 	contentServiceClient pb.ContentServiceClient
+	logger               *zap.Logger 
 }
 
 func NewContentGRPCClient(conn *grpc.ClientConn) Client {
 	return &grpcClient{
 		contentServiceClient: pb.NewContentServiceClient(conn),
+		logger:               logging.GetLogger(), 
 	}
 }
 
 func (c *grpcClient) GetThreadDisplays(ctx context.Context, req *pb.GetThreadDisplaysRequest) (*pb.GetThreadDisplaysResponse, error) {
 	res, err := c.contentServiceClient.GetThreadDisplays(ctx, req)
 	if err != nil {
-		fmt.Printf("gRPC Client: GetThreadDisplays failed: %v\n", err)
+		c.logger.Error("gRPC Client: GetThreadDisplays failed", zap.Error(err))
 		return nil, err
 	}
 	return res, nil
@@ -30,7 +33,7 @@ func (c *grpcClient) GetThreadDisplays(ctx context.Context, req *pb.GetThreadDis
 func (c *grpcClient) GetCategories(ctx context.Context, req *pb.GetCategoriesRequest) (*pb.GetCategoriesResponse, error) {
 	res, err := c.contentServiceClient.GetCategories(ctx, req)
 	if err != nil {
-		fmt.Printf("gRPC Client: GetCategories failed: %v\n", err)
+		c.logger.Error("gRPC Client: GetCategories failed", zap.Error(err))
 		return nil, err
 	}
 	return res, nil
@@ -39,17 +42,73 @@ func (c *grpcClient) GetCategories(ctx context.Context, req *pb.GetCategoriesReq
 func (c *grpcClient) CreateThread(ctx context.Context, req *pb.CreateThreadRequest) (*pb.CreateThreadResponse, error) {
 	res, err := c.contentServiceClient.CreateThread(ctx, req)
 	if err != nil {
-		fmt.Printf("gRPC Client: CreateThread failed: %v\n", err)
+		c.logger.Error("gRPC Client: CreateThread failed", zap.Error(err))
 		return nil, err
 	}
 	return res, nil
 }
 
 func (c *grpcClient) GetTrendingHashtags(ctx context.Context, req *pb.GetTrendingHashtagsRequest) (*pb.GetTrendingHashtagsResponse, error) {
-    res, err := c.contentServiceClient.GetTrendingHashtags(ctx, req)
-    if err != nil {
-        fmt.Printf("gRPC Client: GetTrendingHashtags failed: %v\n", err)
-        return nil, err
-    }
-    return res, nil
+	res, err := c.contentServiceClient.GetTrendingHashtags(ctx, req)
+	if err != nil {
+		c.logger.Error("gRPC Client: GetTrendingHashtags failed", zap.Error(err))
+		return nil, err
+	}
+	return res, nil
+}
+
+// --- Interaction Client Methods ---
+
+func (c *grpcClient) LikeThread(ctx context.Context, req *pb.LikeThreadRequest) (*pb.LikeThreadResponse, error) {
+	res, err := c.contentServiceClient.LikeThread(ctx, req)
+	if err != nil {
+		c.logger.Error("gRPC Client: LikeThread failed", zap.Error(err), zap.String("threadID", req.ThreadId), zap.String("userID", req.UserId))
+		return nil, err
+	}
+	return res, nil
+}
+
+func (c *grpcClient) UnlikeThread(ctx context.Context, req *pb.UnlikeThreadRequest) (*pb.UnlikeThreadResponse, error) {
+	res, err := c.contentServiceClient.UnlikeThread(ctx, req)
+	if err != nil {
+		c.logger.Error("gRPC Client: UnlikeThread failed", zap.Error(err), zap.String("threadID", req.ThreadId), zap.String("userID", req.UserId))
+		return nil, err
+	}
+	return res, nil
+}
+
+func (c *grpcClient) RepostThread(ctx context.Context, req *pb.RepostThreadRequest) (*pb.RepostThreadResponse, error) {
+	res, err := c.contentServiceClient.RepostThread(ctx, req)
+	if err != nil {
+		c.logger.Error("gRPC Client: RepostThread failed", zap.Error(err), zap.String("threadID", req.ThreadId), zap.String("userID", req.UserId))
+		return nil, err
+	}
+	return res, nil
+}
+
+func (c *grpcClient) UnrepostThread(ctx context.Context, req *pb.UnrepostThreadRequest) (*pb.UnrepostThreadResponse, error) {
+	res, err := c.contentServiceClient.UnrepostThread(ctx, req)
+	if err != nil {
+		c.logger.Error("gRPC Client: UnrepostThread failed", zap.Error(err), zap.String("threadID", req.ThreadId), zap.String("userID", req.UserId))
+		return nil, err
+	}
+	return res, nil
+}
+
+func (c *grpcClient) BookmarkThread(ctx context.Context, req *pb.BookmarkThreadRequest) (*pb.BookmarkThreadResponse, error) {
+	res, err := c.contentServiceClient.BookmarkThread(ctx, req)
+	if err != nil {
+		c.logger.Error("gRPC Client: BookmarkThread failed", zap.Error(err), zap.String("threadID", req.ThreadId), zap.String("userID", req.UserId))
+		return nil, err
+	}
+	return res, nil
+}
+
+func (c *grpcClient) UnbookmarkThread(ctx context.Context, req *pb.UnbookmarkThreadRequest) (*pb.UnbookmarkThreadResponse, error) {
+	res, err := c.contentServiceClient.UnbookmarkThread(ctx, req)
+	if err != nil {
+		c.logger.Error("gRPC Client: UnbookmarkThread failed", zap.Error(err), zap.String("threadID", req.ThreadId), zap.String("userID", req.UserId))
+		return nil, err
+	}
+	return res, nil
 }
