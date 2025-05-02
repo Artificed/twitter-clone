@@ -10,21 +10,21 @@
   import PostActions from "$lib/components/features/post/post-components/PostActions.svelte";
   import type { CategoryDTO } from "$lib/api/dtos/content/response/get-categories.d";
   import contentService from "$lib/api/services/content-service";
-  import type { CreateThreadFormData } from "$lib/api/dtos/content/request/create-thread"; 
+  import type { CreateThreadFormData } from "$lib/api/dtos/content/request/create-thread";
 
   const { show = false, onClose = () => {} } = $props();
 
   let user = $state<UserProfileResponse | null>(null);
   let isLoading = $state(true);
-  let isSubmitting = $state(false); 
+  let isSubmitting = $state(false);
   let postContent = $state("");
   let selectedFiles = $state<File[]>([]);
   let filePreviewUrls = $state<string[]>([]);
-  let replyOption = $state("everyone"); 
+  let replyOption = $state("everyone");
   let selectedCategories = $state<CategoryDTO[]>([]);
   let scheduledDateTime = $state<string | null>(null);
   let isScheduled = $state(false);
-  let postTarget = $state("personal"); 
+  let postTarget = $state("personal");
   let selectedCommunity = $state("");
   const communities = $state([
     { id: "1", name: "Tech Enthusiasts" },
@@ -105,22 +105,28 @@
   }
 
   async function submitPost() {
-    if (isSubmitting) return; 
+    if (isSubmitting) return;
 
     isSubmitting = true;
 
     const formData: CreateThreadFormData = {
       content: postContent,
-      reply_permission: replyOption as 'Everyone' | 'Following' | 'Verified', 
+      reply_permission: replyOption as "Everyone" | "Following" | "Verified",
       medias: selectedFiles,
     };
 
     if (isScheduled && scheduledDateTime) {
       try {
-        formData.scheduled_post_time = new Date(scheduledDateTime).toISOString();
+        formData.scheduled_post_time = new Date(
+          scheduledDateTime,
+        ).toISOString();
       } catch (e) {
         console.error("Error parsing scheduled date:", e);
-        toastStore.show("Invalid Date", "Scheduled date format is invalid.", "error");
+        toastStore.show(
+          "Invalid Date",
+          "Scheduled date format is invalid.",
+          "error",
+        );
         isSubmitting = false;
         return;
       }
@@ -131,20 +137,26 @@
     }
 
     if (selectedCategories.length > 0) {
-      formData.category_ids = JSON.stringify(selectedCategories.map((c) => c.id));
+      formData.category_ids = JSON.stringify(
+        selectedCategories.map((c) => c.id),
+      );
     }
 
     if (showPoll) {
       const pollData = {
         duration_minutes: parseDurationToMinutes(pollDuration),
         options: pollOptions
-          .filter((opt) => opt.trim() !== "") 
+          .filter((opt) => opt.trim() !== "")
           .map((opt) => ({ option_text: opt })),
       };
       if (pollData.options.length < 2) {
-         toastStore.show("Invalid Poll", "A poll must have at least two options.", "error");
-         isSubmitting = false;
-         return;
+        toastStore.show(
+          "Invalid Poll",
+          "A poll must have at least two options.",
+          "error",
+        );
+        isSubmitting = false;
+        return;
       }
       formData.poll = JSON.stringify(pollData);
     }
@@ -152,7 +164,11 @@
     try {
       const response = await contentService.createThread(formData);
 
-      if (response.statusCode >= 200 && response.statusCode < 300 && response.payload) {
+      if (
+        response.statusCode >= 200 &&
+        response.statusCode < 300 &&
+        response.payload
+      ) {
         toastStore.show(
           "Success!",
           `Thread created successfully (ID: ${response.payload.thread_id})`,
@@ -172,7 +188,11 @@
       if (e instanceof Error) {
         toastStore.show("Submission Error", e.message, "error");
       } else {
-        toastStore.show("Submission Error", "An unexpected error occurred.", "error");
+        toastStore.show(
+          "Submission Error",
+          "An unexpected error occurred.",
+          "error",
+        );
       }
     } finally {
       isSubmitting = false;
@@ -426,7 +446,8 @@
       <PostActions
         {remainingChars}
         {circlePercent}
-        disabled={isSubmitting || remainingChars < 0 || // Disable button while submitting
+        disabled={isSubmitting ||
+          remainingChars < 0 || // Disable button while submitting
           (postContent.trim() === "" &&
             selectedFiles.length === 0 &&
             !showPoll)}
@@ -536,7 +557,7 @@
 
   .post-content {
     flex-grow: 1;
-    overflow-y: hidden; 
+    overflow-y: hidden;
   }
 
   textarea {
@@ -635,7 +656,7 @@
   .media-button {
     background: none;
     border: none;
-    color: var(--text-color); 
+    color: var(--text-color);
     width: 34px;
     height: 34px;
     border-radius: 50%;
@@ -648,9 +669,7 @@
   }
 
   .media-button:hover:not(:disabled) {
-    background-color: var(
-      --light-gray-muted-color
-    );
+    background-color: var(--light-gray-muted-color);
   }
 
   .media-button:disabled {
