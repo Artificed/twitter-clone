@@ -7,6 +7,8 @@ import (
 
 	pb "github.com/Acad600-TPA/WEB-PL-242/proto/user"
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/services"
+	"google.golang.org/grpc/codes" 
+	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
@@ -14,12 +16,14 @@ type userHandler struct {
 	pb.UnimplementedUserServiceServer
 	userService             services.UserService
 	securityQuestionService services.SecurityQuestionService
+	userFollowService       services.UserFollowService
 }
 
-func NewUserHandler(securityQuestionService services.SecurityQuestionService, userService services.UserService) *userHandler {
+func NewUserHandler(securityQuestionService services.SecurityQuestionService, userService services.UserService, userFollowService services.UserFollowService) *userHandler {
 	return &userHandler{
 		securityQuestionService: securityQuestionService,
 		userService:             userService,
+		userFollowService:       userFollowService,
 	}
 }
 
@@ -184,4 +188,38 @@ func (s *userHandler) GetAllUsers(ctx context.Context, req *pb.GetAllUsersReques
 	}
 
 	return &pb.GetAllUsersResponse{Users: pbUsers}, nil
+}
+
+func (h *userHandler) GetSuggestedUsers(ctx context.Context, req *pb.GetSuggestedUsersRequest) (*pb.GetSuggestedUsersResponse, error) {
+	limit := int(req.Limit)
+	if limit <= 0 {
+		limit = 3
+	}
+
+	log.Printf("[DEBUG] GetSuggestedUsers handler: Request limit = %d", limit) 
+
+	suggestedUserDtos, err := h.userFollowService.GetTopUsersByFollowerCount(limit)
+	if err != nil {
+		log.Printf("[ERROR] GetSuggestedUsers handler: Error from userFollowService.GetTopUsersByFollowerCount: %v", err)
+		return nil, status.Errorf(codes.Internal, "Failed to get suggested users: %v", err)  
+	}
+
+
+	var pbSuggestedUsers []*pb.SuggestedUser
+	for _, dto := range suggestedUserDtos {
+		pbSuggestedUsers = append(pbSuggestedUsers, &pb.SuggestedUser{
+			UserId:          dto.UserID,
+			Username:        dto.Username,
+			ProfileImageUrl: dto.ProfileImageUrl,
+			FollowerCount:   int32(dto.FollowerCount),
+		})
+	}
+
+	response := &pb.GetSuggestedUsersResponse{ 
+		SuggestedUsers: pbSuggestedUsers,
+	}
+
+	log.Printf("[DEBUG] GetSuggestedUsers handler: Final response being sent = %+v", response)
+
+	return response, nil 
 }

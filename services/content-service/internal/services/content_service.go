@@ -253,6 +253,10 @@ func (s *ContentService) GetTrendingHashtags(ctx context.Context, limit *int32) 
 		return nil, fmt.Errorf("failed to get trending hashtags")
 	}
 
+	if len(trendingResults) > actualLimit {
+		trendingResults = trendingResults[:actualLimit]
+	}
+
 	var trendingDTOs []dto.TrendingHashtag
 	for _, result := range trendingResults {
 		trendingDTOs = append(trendingDTOs, dto.TrendingHashtag{

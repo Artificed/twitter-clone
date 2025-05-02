@@ -9,7 +9,7 @@ import (
 	"syscall"
 	"time"
 
-	pb "github.com/Acad600-TPA/WEB-PL-242/proto/user"
+	pbUser "github.com/Acad600-TPA/WEB-PL-242/proto/user"
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/config"
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/application/handlers"
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/application/services"
@@ -53,13 +53,13 @@ func main() {
 	log.Println("Migration attempted.")
 
 	log.Println("Attempting database seeding...")
-	db.SeedUsers(dbConn, 100)
+	db.Seed(dbConn, 100, 10)
 	log.Println("Migration attempted.")
 
 	log.Println("Fetching redis instance...")
 	redis := cache.GetRedisClient()
 
-	log.Println("Initializing repositories and handlers...")
+	log.Println("Initializing repositories and services...")
 	securityQuestionRepository := repositories.NewSecurityQuestionRepository(dbConn)
 	securityQuestionRepositoryCache := repositories.NewSecurityQuestionRepositoryCache(&securityQuestionRepository, redis)
 	securityQuestionService := services.NewSecurityQuestionService(securityQuestionRepositoryCache)
@@ -67,13 +67,19 @@ func main() {
 	userRepository := repositories.NewUserRepository(dbConn)
 	userRepositoryCache := repositories.NewUserRepositoryCache(&userRepository, redis)
 	userService := services.NewUserService(securityQuestionRepositoryCache, userRepositoryCache)
-	userGrpcHandler := handlers.NewUserHandler(securityQuestionService, userService)
+
+	userFollowRepository := repositories.NewUserFollowRepository(dbConn)
+	userFollowService := services.NewUserFollowService(userRepositoryCache, userFollowRepository)
+
+	log.Println("Initializing gRPC handlers...")
+	userGrpcHandler := handlers.NewUserHandler(securityQuestionService, userService, userFollowService)
 
 	cfg := config.GetInstance()
 	log.Printf("Configuring gRPC server on port: %s", cfg.GRPCPort)
 	grpcServer := grpc.NewServer()
 
-	pb.RegisterUserServiceServer(grpcServer, userGrpcHandler)
+	pbUser.RegisterUserServiceServer(grpcServer, userGrpcHandler)
+
 	reflection.Register(grpcServer)
 	log.Println("gRPC server configured.")
 
