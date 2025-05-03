@@ -26,16 +26,16 @@ message Hashtag {
 message PollOptionDisplay {
   string id = 1;
   string option_text = 2;
-  int32 vote_count = 3; 
+  int32 vote_count = 3;
 }
 
 message PollDisplay {
   string id = 1;
   google.protobuf.Timestamp ends_at = 2;
   repeated PollOptionDisplay options = 3;
-  int32 total_votes = 4; 
+  int32 total_votes = 4;
   bool user_has_voted = 5;
-  string user_voted_option_id = 6; 
+  string user_voted_option_id = 6;
 }
 
 message ThreadDisplay {
@@ -50,18 +50,18 @@ message ThreadDisplay {
   int32 like_count = 9;
   int32 repost_count = 10;
   int32 comment_count = 11;
-  optional PollDisplay poll_data = 12; 
+  optional PollDisplay poll_data = 12;
   bool is_commented_by_user = 13;
-  bool is_liked_by_user = 14; 
+  bool is_liked_by_user = 14;
   bool is_reposted_by_user = 15;
   bool is_bookmarked_by_user = 16;
-  repeated string categories = 17; 
+  repeated string categories = 17;
 }
 
 message GetThreadDisplaysRequest {
   int32 page = 1;
   int32 limit = 2;
-  string requesting_user_id = 3; 
+  string requesting_user_id = 3;
 }
 
 message GetThreadDisplaysResponse {
@@ -76,8 +76,7 @@ message Category {
   string name = 2;
 }
 
-message GetCategoriesRequest {
-}
+message GetCategoriesRequest {}
 
 message GetCategoriesResponse {
   repeated Category categories = 1;
@@ -107,6 +106,7 @@ message CreateThreadRequest {
   repeated ThreadMediaInput medias = 6;
   repeated string category_ids = 7;
   optional PollInput poll = 8;
+  optional string parent_thread_id = 9;
 }
 
 message CreateThreadResponse {
@@ -114,12 +114,12 @@ message CreateThreadResponse {
 }
 
 message TrendingHashtag {
-  string text = 1;         
-  int32 thread_count = 2;  
+  string text = 1;
+  int32 thread_count = 2;
 }
 
 message GetTrendingHashtagsRequest {
-  optional int32 limit = 1; 
+  optional int32 limit = 1;
 }
 
 message GetTrendingHashtagsResponse {
@@ -133,14 +133,14 @@ message SuggestedUser {
   string name = 2;
   string username = 3;
   string profile_image_url = 4;
-  int32 follower_count = 5; 
+  int32 follower_count = 5;
 }
 
 // --- Thread Detail Messages ---
 
 message GetThreadDetailsRequest {
   string thread_id = 1;
-  string requesting_user_id = 2; 
+  string requesting_user_id = 2;
 }
 
 message GetThreadDetailsResponse {
@@ -152,57 +152,49 @@ message GetThreadDetailsResponse {
 
 message LikeThreadRequest {
   string thread_id = 1;
-  string user_id = 2; 
+  string user_id = 2;
 }
 
-message LikeThreadResponse {
-
-}
+message LikeThreadResponse {}
 
 message UnlikeThreadRequest {
   string thread_id = 1;
-  string user_id = 2; 
+  string user_id = 2;
 }
 
-message UnlikeThreadResponse {
-  
-}
+message UnlikeThreadResponse {}
 
 message RepostThreadRequest {
   string thread_id = 1;
   string user_id = 2;
 }
 
-message RepostThreadResponse {
-}
+message RepostThreadResponse {}
 
 message UnrepostThreadRequest {
   string thread_id = 1;
   string user_id = 2;
 }
 
-message UnrepostThreadResponse {
-}
+message UnrepostThreadResponse {}
 
 message BookmarkThreadRequest {
   string thread_id = 1;
   string user_id = 2;
 }
 
-message BookmarkThreadResponse {
-}
+message BookmarkThreadResponse {}
 
 message UnbookmarkThreadRequest {
   string thread_id = 1;
-  string user_id = 2; 
+  string user_id = 2;
 }
 
-message UnbookmarkThreadResponse {
-}
+message UnbookmarkThreadResponse {}
 
 service ContentService {
   rpc GetThreadDisplays(GetThreadDisplaysRequest) returns (GetThreadDisplaysResponse);
-  rpc GetCategories(GetCategoriesRequest) returns (GetCategoriesResponse); 
+  rpc GetCategories(GetCategoriesRequest) returns (GetCategoriesResponse);
   rpc CreateThread(CreateThreadRequest) returns (CreateThreadResponse);
   rpc GetTrendingHashtags(GetTrendingHashtagsRequest) returns (GetTrendingHashtagsResponse);
   rpc GetThreadDetails(GetThreadDetailsRequest) returns (GetThreadDetailsResponse);

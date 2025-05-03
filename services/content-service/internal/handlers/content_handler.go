@@ -131,6 +131,7 @@ func (h *ContentGRPCHandler) CreateThread(ctx context.Context, req *pb.CreateThr
 		ReplyPermission: req.ReplyPermission,
 		CategoryIDs:     req.CategoryIds,
 		CommunityID:     req.CommunityId,
+		ParentThreadID: *req.ParentThreadId,
 	}
 
 	if req.ScheduledPostTime != nil && req.ScheduledPostTime.IsValid() {

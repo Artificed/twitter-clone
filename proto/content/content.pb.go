@@ -913,6 +913,7 @@ type CreateThreadRequest struct {
 	Medias            []*ThreadMediaInput    `protobuf:"bytes,6,rep,name=medias,proto3" json:"medias,omitempty"`
 	CategoryIds       []string               `protobuf:"bytes,7,rep,name=category_ids,json=categoryIds,proto3" json:"category_ids,omitempty"`
 	Poll              *PollInput             `protobuf:"bytes,8,opt,name=poll,proto3,oneof" json:"poll,omitempty"`
+	ParentThreadId    *string                `protobuf:"bytes,9,opt,name=parent_thread_id,json=parentThreadId,proto3,oneof" json:"parent_thread_id,omitempty"`
 	unknownFields     protoimpl.UnknownFields
 	sizeCache         protoimpl.SizeCache
 }
@@ -1001,6 +1002,13 @@ func (x *CreateThreadRequest) GetPoll() *PollInput {
 		return x.Poll
 	}
 	return nil
+}
+
+func (x *CreateThreadRequest) GetParentThreadId() string {
+	if x != nil && x.ParentThreadId != nil {
+		return *x.ParentThreadId
+	}
+	return ""
 }
 
 type CreateThreadResponse struct {
@@ -1976,7 +1984,7 @@ const file_proto_content_content_proto_rawDesc = "" +
 	"optionText\"j\n" +
 	"\tPollInput\x12)\n" +
 	"\x10duration_minutes\x18\x01 \x01(\x05R\x0fdurationMinutes\x122\n" +
-	"\aoptions\x18\x02 \x03(\v2\x18.content.PollOptionInputR\aoptions\"\xa1\x03\n" +
+	"\aoptions\x18\x02 \x03(\v2\x18.content.PollOptionInputR\aoptions\"\xe5\x03\n" +
 	"\x13CreateThreadRequest\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x18\n" +
 	"\acontent\x18\x02 \x01(\tR\acontent\x12)\n" +
@@ -1985,10 +1993,12 @@ const file_proto_content_content_proto_rawDesc = "" +
 	"\fcommunity_id\x18\x05 \x01(\tH\x01R\vcommunityId\x88\x01\x01\x121\n" +
 	"\x06medias\x18\x06 \x03(\v2\x19.content.ThreadMediaInputR\x06medias\x12!\n" +
 	"\fcategory_ids\x18\a \x03(\tR\vcategoryIds\x12+\n" +
-	"\x04poll\x18\b \x01(\v2\x12.content.PollInputH\x02R\x04poll\x88\x01\x01B\x16\n" +
+	"\x04poll\x18\b \x01(\v2\x12.content.PollInputH\x02R\x04poll\x88\x01\x01\x12-\n" +
+	"\x10parent_thread_id\x18\t \x01(\tH\x03R\x0eparentThreadId\x88\x01\x01B\x16\n" +
 	"\x14_scheduled_post_timeB\x0f\n" +
 	"\r_community_idB\a\n" +
-	"\x05_poll\"3\n" +
+	"\x05_pollB\x13\n" +
+	"\x11_parent_thread_id\"3\n" +
 	"\x14CreateThreadResponse\x12\x1b\n" +
 	"\tthread_id\x18\x01 \x01(\tR\bthreadId\"H\n" +
 	"\x0fTrendingHashtag\x12\x12\n" +

@@ -25,4 +25,5 @@ type CreateThreadRequest struct {
 	Medias            []ThreadMediaInputDTO `json:"medias,omitempty"`
 	CategoryIDs       []string              `json:"category_ids,omitempty"`
 	Poll              *PollInputDTO         `json:"poll,omitempty"`
+	ParentThreadID    string                `json:"parent_thread_id"`
 }
