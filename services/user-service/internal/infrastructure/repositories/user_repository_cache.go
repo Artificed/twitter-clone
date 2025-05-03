@@ -8,18 +8,22 @@ import (
 
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/models"
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/repositories"
+	logging "github.com/Acad600-TPA/WEB-PL-242/services/user-service/pkg/logging"
 	"github.com/redis/go-redis/v9"
+	"go.uber.org/zap"
 )
 
 type userRepositoryCache struct {
-	userRepository repositories.UserRepository
+	userRepository repositories.UserRepository 
 	redis          *redis.Client
+	logger         *zap.Logger 
 }
 
-func NewUserRepositoryCache(userRepository *repositories.UserRepository, redis *redis.Client) repositories.UserRepository {
+func NewUserRepositoryCache(userRepository repositories.UserRepository, redis *redis.Client) repositories.UserRepository {
 	return &userRepositoryCache{
-		userRepository: *userRepository,
+		userRepository: userRepository,
 		redis:          redis,
+		logger:         logging.GetLogger().Named("UserRepositoryCache"), 
 	}
 }
 
@@ -30,9 +34,22 @@ func (c *userRepositoryCache) RegisterUser(user *models.User) (*models.User, err
 	}
 
 	ctx := context.Background()
-	cacheKey := fmt.Sprintf("user:id:%s", createdUser.ID)
-	data, _ := json.Marshal(createdUser)
-	c.redis.Set(ctx, cacheKey, data, 24*time.Hour)
+	c.redis.Del(ctx, "users:all")
+
+	cacheKeyID := fmt.Sprintf("user:id:%s", createdUser.ID)
+	cacheKeyUsername := fmt.Sprintf("user:username:%s", createdUser.Username)
+	cacheKeyEmail := fmt.Sprintf("user:email:%s", createdUser.Email)
+	data, err := json.Marshal(createdUser)
+	if err != nil {
+		c.logger.Error("Failed to marshal user for caching", zap.Error(err), zap.String("userID", createdUser.ID.String()))
+		// Don't fail the operation, just log the caching error
+	} else {
+		expiration := 24 * time.Hour
+		c.redis.Set(ctx, cacheKeyID, data, expiration)
+		c.redis.Set(ctx, cacheKeyUsername, data, expiration)
+		c.redis.Set(ctx, cacheKeyEmail, data, expiration)
+		c.logger.Debug("Cached new user", zap.String("userID", createdUser.ID.String()))
+	}
 
 	return createdUser, nil
 }
@@ -45,17 +62,33 @@ func (c *userRepositoryCache) FindUserByUsername(username string) (*models.User,
 	if err == nil {
 		var user models.User
 		if json.Unmarshal([]byte(value), &user) == nil {
+			c.logger.Debug("Cache hit for FindUserByUsername", zap.String("username", username))
 			return &user, nil
 		}
+		c.logger.Warn("Failed to unmarshal cached user data for username", zap.String("username", username))
+	}
+	if err != redis.Nil {
+		c.logger.Error("Redis error getting user by username", zap.String("username", username), zap.Error(err))
+		// Fallback to DB, but log the error
 	}
 
+	c.logger.Debug("Cache miss for FindUserByUsername", zap.String("username", username))
 	user, err := c.userRepository.FindUserByUsername(username)
 	if err != nil {
 		return nil, err
 	}
 
-	data, _ := json.Marshal(user)
-	c.redis.Set(ctx, cacheKey, data, 24*time.Hour)
+	data, err := json.Marshal(user)
+	if err != nil {
+		c.logger.Error("Failed to marshal user for caching", zap.Error(err), zap.String("username", username))
+	} else {
+		c.redis.Set(ctx, cacheKey, data, 24*time.Hour)
+		// Also cache by ID and email if found
+		cacheKeyID := fmt.Sprintf("user:id:%s", user.ID)
+		cacheKeyEmail := fmt.Sprintf("user:email:%s", user.Email)
+		c.redis.Set(ctx, cacheKeyID, data, 24*time.Hour)
+		c.redis.Set(ctx, cacheKeyEmail, data, 24*time.Hour)
+	}
 	return user, nil
 }
 
@@ -67,17 +100,32 @@ func (c *userRepositoryCache) FindUserById(id string) (*models.User, error) {
 	if err == nil {
 		var user models.User
 		if json.Unmarshal([]byte(value), &user) == nil {
+			c.logger.Debug("Cache hit for FindUserById", zap.String("id", id))
 			return &user, nil
 		}
+		c.logger.Warn("Failed to unmarshal cached user data for id", zap.String("id", id))
+	}
+	if err != redis.Nil {
+		c.logger.Error("Redis error getting user by id", zap.String("id", id), zap.Error(err))
 	}
 
+	c.logger.Debug("Cache miss for FindUserById", zap.String("id", id))
 	user, err := c.userRepository.FindUserById(id)
 	if err != nil {
 		return nil, err
 	}
 
-	data, _ := json.Marshal(user)
-	c.redis.Set(ctx, cacheKey, data, 24*time.Hour)
+	data, err := json.Marshal(user)
+	if err != nil {
+		c.logger.Error("Failed to marshal user for caching", zap.Error(err), zap.String("id", id))
+	} else {
+		c.redis.Set(ctx, cacheKey, data, 24*time.Hour)
+		// Also cache by username and email if found
+		cacheKeyUsername := fmt.Sprintf("user:username:%s", user.Username)
+		cacheKeyEmail := fmt.Sprintf("user:email:%s", user.Email)
+		c.redis.Set(ctx, cacheKeyUsername, data, 24*time.Hour)
+		c.redis.Set(ctx, cacheKeyEmail, data, 24*time.Hour)
+	}
 	return user, nil
 }
 
@@ -89,20 +137,63 @@ func (c *userRepositoryCache) FindUserByEmail(email string) (*models.User, error
 	if err == nil {
 		var user models.User
 		if json.Unmarshal([]byte(value), &user) == nil {
+			c.logger.Debug("Cache hit for FindUserByEmail", zap.String("email", email))
 			return &user, nil
 		}
+		c.logger.Warn("Failed to unmarshal cached user data for email", zap.String("email", email))
+	}
+	if err != redis.Nil {
+		c.logger.Error("Redis error getting user by email", zap.String("email", email), zap.Error(err))
 	}
 
+	c.logger.Debug("Cache miss for FindUserByEmail", zap.String("email", email))
 	user, err := c.userRepository.FindUserByEmail(email)
 	if err != nil {
 		return nil, err
 	}
 
-	data, _ := json.Marshal(user)
-	c.redis.Set(ctx, cacheKey, data, 24*time.Hour)
+	data, err := json.Marshal(user)
+	if err != nil {
+		c.logger.Error("Failed to marshal user for caching", zap.Error(err), zap.String("email", email))
+	} else {
+		c.redis.Set(ctx, cacheKey, data, 24*time.Hour)
+		// Also cache by ID and username if found
+		cacheKeyID := fmt.Sprintf("user:id:%s", user.ID)
+		cacheKeyUsername := fmt.Sprintf("user:username:%s", user.Username)
+		c.redis.Set(ctx, cacheKeyID, data, 24*time.Hour)
+		c.redis.Set(ctx, cacheKeyUsername, data, 24*time.Hour)
+	}
 	return user, nil
 }
 
-func (c *userRepositoryCache) GetAllUsers() ([] *models.User, error) {
-	return c.userRepository.GetAllUsers()
+func (c *userRepositoryCache) GetAllUsers() ([]*models.User, error) {
+	ctx := context.Background()
+	cacheKey := "users:all"
+
+	value, err := c.redis.Get(ctx, cacheKey).Result()
+	if err == nil {
+		var users []*models.User
+		if json.Unmarshal([]byte(value), &users) == nil {
+			c.logger.Debug("Cache hit for GetAllUsers")
+			return users, nil
+		}
+		c.logger.Warn("Failed to unmarshal cached data for GetAllUsers")
+	}
+	if err != redis.Nil {
+		c.logger.Error("Redis error getting all users", zap.Error(err))
+	}
+
+	c.logger.Debug("Cache miss for GetAllUsers")
+	users, err := c.userRepository.GetAllUsers()
+	if err != nil {
+		return nil, err
+	}
+
+	data, err := json.Marshal(users)
+	if err != nil {
+		c.logger.Error("Failed to marshal all users for caching", zap.Error(err))
+	} else {
+		c.redis.Set(ctx, cacheKey, data, 1*time.Hour) // Shorter expiry for potentially large/volatile list
+	}
+	return users, nil
 }

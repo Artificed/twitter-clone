@@ -3,43 +3,57 @@ package services
 import (
 	"context"
 	"errors"
-	"log"
 	"regexp"
 	"strconv"
 	"strings"
 	"time"
 
-	pb "github.com/Acad600-TPA/WEB-PL-242/proto/auth"
+	authProto "github.com/Acad600-TPA/WEB-PL-242/proto/auth"
+	userProto "github.com/Acad600-TPA/WEB-PL-242/proto/user"
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/models"
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/repositories"
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/services"
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/infrastructure/client"
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/infrastructure/messaging"
+	logging "github.com/Acad600-TPA/WEB-PL-242/services/user-service/pkg/logging"
+	"github.com/google/uuid"
+	"go.uber.org/zap"
 	"golang.org/x/crypto/bcrypt"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/types/known/timestamppb"
 	"gorm.io/gorm"
 )
 
 type UserService struct {
 	securityQuestionRepository repositories.SecurityQuestionRepository
 	userRepository             repositories.UserRepository
+	followRepository           repositories.UserFollowRepository
+	blockRepository            repositories.BlockRepository
 }
 
-func NewUserService(securityQuestionRepository repositories.SecurityQuestionRepository, userRepository repositories.UserRepository) services.UserService {
+func NewUserService(
+	securityQuestionRepository repositories.SecurityQuestionRepository,
+	userRepository repositories.UserRepository,
+	followRepository repositories.UserFollowRepository,
+	blockRepository repositories.BlockRepository,
+) services.UserService {
 	return &UserService{
 		securityQuestionRepository: securityQuestionRepository,
 		userRepository:             userRepository,
+		followRepository:           followRepository,
+		blockRepository:            blockRepository,
 	}
 }
 
 func (s *UserService) checkVerificationCode(email, verificationCode string) (bool, error) {
+	logger := logging.GetLogger()
 	if verificationCode == "" {
 		return false, errors.New("please enter the verification code")
 	}
 
 	if verificationCode == "google-oauth" {
-		log.Println("[DEBUG] Using special verification code for Google OAuth")
+		logger.Debug("Using special verification code for Google OAuth")
 		return true, nil
 	}
 
@@ -54,7 +68,7 @@ func (s *UserService) checkVerificationCode(email, verificationCode string) (boo
 	}
 	defer conn.Close()
 
-	req := &pb.VerifyOtpRequest{
+	req := &authProto.VerifyOtpRequest{
 		Email:            email,
 		VerificationCode: int32(code),
 	}
@@ -73,14 +87,15 @@ func (s *UserService) checkVerificationCode(email, verificationCode string) (boo
 }
 
 func ValidateEmail(email string) error {
+	logger := logging.GetLogger()
 	if !strings.Contains(email, "@") {
-		log.Println("[DEBUG] Email validation failed: missing @")
+		logger.Debug("Email validation failed: missing @")
 		return errors.New("invalid email format, missing '@'")
 	}
 
 	parts := strings.Split(email, "@")
 	if len(parts) != 2 {
-		log.Println("[DEBUG] Email validation failed: multiple @")
+		logger.Debug("Email validation failed: multiple @")
 		return errors.New("invalid email format, must contain exactly one '@'")
 	}
 
@@ -88,18 +103,18 @@ func ValidateEmail(email string) error {
 	domainPart := parts[1]
 
 	if namePart == "" {
-		log.Println("[DEBUG] Email validation failed: empty name part")
+		logger.Debug("Email validation failed: empty name part")
 		return errors.New("invalid email format, missing name part before '@'")
 	}
 
 	if !strings.HasSuffix(domainPart, ".com") {
-		log.Println("[DEBUG] Email validation failed: domain does not end with .com")
+		logger.Debug("Email validation failed: domain does not end with .com")
 		return errors.New("invalid email format, domain must end with '.com'")
 	}
 
 	domainName := strings.TrimSuffix(domainPart, ".com")
 	if domainName == "" || strings.Contains(domainName, " ") {
-		log.Println("[DEBUG] Email validation failed: invalid domain name")
+		logger.Debug("Email validation failed: invalid domain name")
 		return errors.New("invalid email format, invalid domain name before '.com'")
 	}
 
@@ -118,74 +133,75 @@ func (s *UserService) RegisterUser(
 	subscribedToNewsletter bool,
 	verificationCode string,
 ) (*models.User, error) {
-	log.Printf("[DEBUG] RegisterUser called with: name=%s, username=%s, email=%s", name, username, email)
+	logger := logging.GetLogger()
+	logger.Debug("RegisterUser called", zap.String("name", name), zap.String("username", username), zap.String("email", email))
 	_, err := s.checkVerificationCode(email, verificationCode)
 	if err != nil {
-		log.Printf("[DEBUG] Verification code check failed: %v", err)
+		logger.Debug("Verification code check failed", zap.Error(err))
 		return nil, err
 	}
 
 	if name == "" || username == "" || email == "" || password == "" ||
 		gender == "" || profileImage == "" || bannerImage == "" {
-		log.Println("[DEBUG] Missing required fields")
+		logger.Debug("Missing required fields")
 		return nil, errors.New("missing required fields")
 	}
 
 	nameRegex := regexp.MustCompile(`^[A-Za-z ]{5,}$`)
 	if !nameRegex.MatchString(name) {
-		log.Println("[DEBUG] Name validation failed")
+		logger.Debug("Name validation failed")
 		return nil, errors.New("name must be at least 5 characters and contain only letters and spaces")
 	}
 
 	existingUser, err := s.userRepository.FindUserByUsername(username)
 	if err == nil && existingUser != nil {
-		log.Println("[DEBUG] Username already taken")
+		logger.Debug("Username already taken")
 		return nil, errors.New("username already taken")
 	} else if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
-		log.Printf("[DEBUG] Error checking username: %v", err)
+		logger.Debug("Error checking username", zap.Error(err))
 		return nil, err
 	}
 
 	err = ValidateEmail(email)
 	if err != nil {
-		log.Println("[DEBUG] Email validation failed")
+		logger.Debug("Email validation failed")
 		return nil, errors.New("invalid email format, must follow pattern: name@domain.com")
 	}
 
 	existingUserByEmail, err := s.userRepository.FindUserByEmail(email)
 	if err == nil && existingUserByEmail != nil {
-		log.Println("[DEBUG] Email already registered")
+		logger.Debug("Email already registered")
 		return nil, errors.New("email already registered")
 	} else if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
-		log.Printf("[DEBUG] Error checking email: %v", err)
+		logger.Debug("Error checking email", zap.Error(err))
 		return nil, err
 	}
 
 	if err := validatePassword(password); err != nil {
-		log.Printf("[DEBUG] Password validation failed: %v", err)
+		logger.Debug("Password validation failed", zap.Error(err))
 		return nil, err
 	}
 
 	if gender != "male" && gender != "female" {
-		log.Println("[DEBUG] Gender validation failed")
+		logger.Debug("Gender validation failed")
 		return nil, errors.New("gender must be either male or female")
 	}
 
 	if dateOfBirth == nil {
-		log.Println("[DEBUG] Date of birth is nil")
+		logger.Debug("Date of birth is nil")
 		return nil, errors.New("date of birth is required")
 	} else {
 		age := calculateAge(*dateOfBirth)
-		log.Printf("[DEBUG] Calculated age: %d", age)
+		logger.Debug("Calculated age", zap.Int("age", age))
 		if age < 13 {
-			log.Println("[DEBUG] User is under 13 years old")
+			logger.Debug("User is under 13 years old")
 			return nil, errors.New("user must be at least 13 years old")
 		}
 	}
 
 	encryptedPassword, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
 	if err != nil {
-		log.Printf("[DEBUG] Password encryption failed: %v", err)
+		logger.Debug("Password encryption failed", zap.Error(err))
 		return nil, err
 	}
 
@@ -204,13 +220,13 @@ func (s *UserService) RegisterUser(
 		user.DateOfBirth = *dateOfBirth
 	}
 
-	log.Printf("[DEBUG] About to create user: %+v", user)
+	logger.Debug("About to create user", zap.Any("user", user))
 	createdUser, err := s.userRepository.RegisterUser(user)
 	if err != nil {
-		log.Printf("[DEBUG] User creation failed: %v", err)
+		logger.Debug("User creation failed", zap.Error(err))
 		return nil, err
 	}
-	log.Printf("[DEBUG] User created: %+v", createdUser)
+	logger.Debug("User created", zap.Any("createdUser", createdUser))
 
 	messaging.SendRegistrationSuccessMessage(createdUser.Email, createdUser.Email, createdUser.ID.String())
 
@@ -323,4 +339,161 @@ func (s *UserService) GetAllUsers() ([]*models.User, error) {
 	}
 
 	return users, nil
+}
+
+func (s *UserService) GetOwnProfile(userID string) (*userProto.GetUserProfileResponse, error) {
+	logger := logging.GetLogger()
+	logger.Debug("GetOwnProfile called", zap.String("userID", userID))
+
+	if userID == "" {
+		return nil, status.Errorf(codes.InvalidArgument, "User ID cannot be empty")
+	}
+
+	userUUID, err := uuid.Parse(userID)
+	if err != nil {
+		return nil, status.Errorf(codes.InvalidArgument, "Invalid User ID format: %v", err)
+	}
+
+	user, err := s.userRepository.FindUserById(userID)
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, status.Errorf(codes.NotFound, "User with ID %s not found", userID)
+		}
+		logger.Error("Failed to find user by ID", zap.String("userID", userID), zap.Error(err))
+		return nil, status.Errorf(codes.Internal, "Failed to retrieve user data")
+	}
+
+	followersCount, err := s.followRepository.GetFollowerCount(userUUID)
+	if err != nil {
+		logger.Error("Failed to get follower count", zap.String("userID", userID), zap.Error(err))
+		return nil, status.Errorf(codes.Internal, "Failed to retrieve follower count")
+	}
+
+	followingCount, err := s.followRepository.GetFollowingCount(userUUID)
+	if err != nil {
+		logger.Error("Failed to get following count", zap.String("userID", userID), zap.Error(err))
+		return nil, status.Errorf(codes.Internal, "Failed to retrieve following count")
+	}
+
+	response := &userProto.GetUserProfileResponse{
+		Id:              user.ID.String(),
+		Name:            user.Name,
+		Username:        user.Username,
+		Bio:             user.Bio,
+		ProfileImageUrl: user.ProfileImage,
+		BannerImageUrl:  user.BannerImage,
+		IsVerified:      user.IsVerified,
+		JoinedAt:        timestamppb.New(user.CreatedAt),
+		FollowingCount:  followingCount,
+		FollowersCount:  followersCount,
+		IsPrivate:       user.IsPrivate,
+
+		Email:                  &user.Email,
+		DateOfBirth:            timestamppb.New(user.DateOfBirth),
+		Gender:                 &user.Gender,
+		SubscribedToNewsletter: &user.SubscribedToNewsletter,
+	}
+
+	if user.PinnedThreadID != nil {
+		pinnedThreadStr := user.PinnedThreadID.String()
+		response.PinnedThreadId = &pinnedThreadStr
+	}
+	if user.PinnedReplyID != nil {
+		pinnedReplyStr := user.PinnedReplyID.String()
+		response.PinnedReplyId = &pinnedReplyStr
+	}
+
+	logger.Debug("Successfully assembled GetOwnProfile response", zap.String("userID", userID))
+	return response, nil
+}
+
+func (s *UserService) GetOtherUserProfile(profileUserID, viewerUserID string) (*userProto.GetUserProfileResponse, error) {
+	logger := logging.GetLogger()
+	logger.Debug("GetOtherUserProfile called", zap.String("profileUserID", profileUserID), zap.String("viewerUserID", viewerUserID))
+
+	if profileUserID == "" || viewerUserID == "" {
+		return nil, status.Errorf(codes.InvalidArgument, "Profile User ID and Viewer User ID cannot be empty")
+	}
+	if profileUserID == viewerUserID {
+		logger.Warn("GetOtherUserProfile called with identical profile and viewer IDs. Redirecting to GetOwnProfile.")
+		return s.GetOwnProfile(profileUserID)
+	}
+
+	profileUUID, err := uuid.Parse(profileUserID)
+	if err != nil {
+		return nil, status.Errorf(codes.InvalidArgument, "Invalid Profile User ID format: %v", err)
+	}
+	viewerUUID, err := uuid.Parse(viewerUserID)
+	if err != nil {
+		return nil, status.Errorf(codes.InvalidArgument, "Invalid Viewer User ID format: %v", err)
+	}
+
+	user, err := s.userRepository.FindUserById(profileUserID)
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, status.Errorf(codes.NotFound, "User with ID %s not found", profileUserID)
+		}
+		logger.Error("Failed to find user by ID", zap.String("profileUserID", profileUserID), zap.Error(err))
+		return nil, status.Errorf(codes.Internal, "Failed to retrieve user data")
+	}
+
+	followersCount, err := s.followRepository.GetFollowerCount(profileUUID)
+	if err != nil {
+		logger.Error("Failed to get follower count", zap.String("profileUserID", profileUserID), zap.Error(err))
+		return nil, status.Errorf(codes.Internal, "Failed to retrieve follower count")
+	}
+
+	followingCount, err := s.followRepository.GetFollowingCount(profileUUID)
+	if err != nil {
+		logger.Error("Failed to get following count", zap.String("profileUserID", profileUserID), zap.Error(err))
+		return nil, status.Errorf(codes.Internal, "Failed to retrieve following count")
+	}
+
+	isFollowing, err := s.followRepository.IsFollowing(viewerUUID, profileUUID)
+	if err != nil {
+		logger.Error("Failed to check follow status", zap.String("viewerUserID", viewerUserID), zap.String("profileUserID", profileUserID), zap.Error(err))
+		return nil, status.Errorf(codes.Internal, "Failed to check follow status")
+	}
+
+	isBlocked, err := s.blockRepository.IsBlocking(viewerUUID, profileUUID)
+	if err != nil {
+		logger.Error("Failed to check block status (viewer blocking profile)", zap.String("viewerUserID", viewerUserID), zap.String("profileUserID", profileUserID), zap.Error(err))
+		return nil, status.Errorf(codes.Internal, "Failed to check block status")
+	}
+
+	isBlockingViewer, err := s.blockRepository.IsBlocking(profileUUID, viewerUUID)
+	if err != nil {
+		logger.Error("Failed to check block status (profile blocking viewer)", zap.String("profileUserID", profileUserID), zap.String("viewerUserID", viewerUserID), zap.Error(err))
+		return nil, status.Errorf(codes.Internal, "Failed to check block status")
+	}
+
+	response := &userProto.GetUserProfileResponse{
+		Id:              user.ID.String(),
+		Name:            user.Name,
+		Username:        user.Username,
+		Bio:             user.Bio,
+		ProfileImageUrl: user.ProfileImage,
+		BannerImageUrl:  user.BannerImage,
+		IsVerified:      user.IsVerified,
+		JoinedAt:        timestamppb.New(user.CreatedAt),
+		FollowingCount:  followingCount,
+		FollowersCount:  followersCount,
+		IsPrivate:       user.IsPrivate,
+
+		IsFollowing:      &isFollowing,
+		IsBlocked:        &isBlocked,
+		IsBlockingViewer: &isBlockingViewer,
+	}
+
+	if user.PinnedThreadID != nil {
+		pinnedThreadStr := user.PinnedThreadID.String()
+		response.PinnedThreadId = &pinnedThreadStr
+	}
+	if user.PinnedReplyID != nil {
+		pinnedReplyStr := user.PinnedReplyID.String()
+		response.PinnedReplyId = &pinnedReplyStr
+	}
+
+	logger.Debug("Successfully assembled GetOtherUserProfile response", zap.String("profileUserID", profileUserID), zap.String("viewerUserID", viewerUserID))
+	return response, nil
 }

@@ -2,11 +2,12 @@ package handlers
 
 import (
 	"context"
-	"log"
 	"time"
 
 	pb "github.com/Acad600-TPA/WEB-PL-242/proto/user"
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/services"
+	logging "github.com/Acad600-TPA/WEB-PL-242/services/user-service/pkg/logging" 
+	"go.uber.org/zap"                                                         
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/timestamppb"
@@ -28,8 +29,11 @@ func NewUserHandler(securityQuestionService services.SecurityQuestionService, us
 }
 
 func (s *userHandler) FindUserByUsername(ctx context.Context, req *pb.FindUserByUsernameRequest) (*pb.FindUserByUsernameResponse, error) {
+	logger := logging.GetLogger()
+	logger.Debug("FindUserByUsername handler called", zap.String("username", req.Username))
 	user, err := s.userService.FindUserByUsername(req.Username)
 	if err != nil {
+		logger.Error("FindUserByUsername handler error", zap.Error(err))
 		return nil, err
 	}
 
@@ -40,12 +44,16 @@ func (s *userHandler) FindUserByUsername(ctx context.Context, req *pb.FindUserBy
 		IsVerified:   user.IsVerified,
 	}
 
+	logger.Debug("FindUserByUsername handler success", zap.String("username", req.Username))
 	return &pb.FindUserByUsernameResponse{User: pbUser}, nil
 }
 
 func (s *userHandler) FindUserById(ctx context.Context, req *pb.FindUserByIdRequest) (*pb.FindUserByIdResponse, error) {
+	logger := logging.GetLogger()
+	logger.Debug("FindUserById handler called", zap.String("id", req.Id))
 	user, err := s.userService.FindUserById(req.Id)
 	if err != nil {
+		logger.Error("FindUserById handler error", zap.Error(err))
 		return nil, err
 	}
 
@@ -53,28 +61,32 @@ func (s *userHandler) FindUserById(ctx context.Context, req *pb.FindUserByIdRequ
 		Id:                     user.ID.String(),
 		Name:                   user.Name,
 		Username:               user.Username,
-		Email:                  user.Email, 
-		Gender:                 user.Gender, 
+		Email:                  user.Email,
+		Gender:                 user.Gender,
 		ProfileImageUrl:        user.ProfileImage,
-		BannerImageUrl:         user.BannerImage,           
-		Bio:                    user.Bio,                   
-		IsAdmin:                user.IsAdmin,                
-		IsVerified:             user.IsVerified,             
-		IsActive:               user.IsActive,               
-		IsBanned:               user.IsBanned,               
-		IsPrivate:              user.IsPrivate,              
-		SubscribedToNewsletter: user.SubscribedToNewsletter, 
+		BannerImageUrl:         user.BannerImage,
+		Bio:                    user.Bio,
+		IsAdmin:                user.IsAdmin,
+		IsVerified:             user.IsVerified,
+		IsActive:               user.IsActive,
+		IsBanned:               user.IsBanned,
+		IsPrivate:              user.IsPrivate,
+		SubscribedToNewsletter: user.SubscribedToNewsletter,
 	}
 	if !user.DateOfBirth.IsZero() {
 		pbUser.DateOfBirth = timestamppb.New(user.DateOfBirth)
 	}
 
+	logger.Debug("FindUserById handler success", zap.String("id", req.Id))
 	return &pb.FindUserByIdResponse{User: pbUser}, nil
 }
 
 func (s *userHandler) FindUserByEmail(ctx context.Context, req *pb.FindUserByEmailRequest) (*pb.FindUserByEmailResponse, error) {
+	logger := logging.GetLogger()
+	logger.Debug("FindUserByEmail handler called", zap.String("email", req.Email))
 	user, err := s.userService.FindUserByEmail(req.Email)
 	if err != nil {
+		logger.Error("FindUserByEmail handler error", zap.Error(err))
 		return nil, err
 	}
 
@@ -97,11 +109,13 @@ func (s *userHandler) FindUserByEmail(ctx context.Context, req *pb.FindUserByEma
 		pbUser.DateOfBirth = timestamppb.New(user.DateOfBirth)
 	}
 
+	logger.Debug("FindUserByEmail handler success", zap.String("email", req.Email))
 	return &pb.FindUserByEmailResponse{User: pbUser}, nil
 }
 
 func (s *userHandler) RegisterUser(ctx context.Context, req *pb.RegisterUserRequest) (*pb.RegisterUserResponse, error) {
-	log.Printf("[DEBUG] gRPC RegisterUser called with: username=%s, email=%s", req.Username, req.Email)
+	logger := logging.GetLogger()
+	logger.Debug("RegisterUser handler called", zap.String("username", req.Username), zap.String("email", req.Email))
 	var dateOfBirth *time.Time
 	t := req.DateOfBirth.AsTime()
 	dateOfBirth = &t
@@ -119,22 +133,22 @@ func (s *userHandler) RegisterUser(ctx context.Context, req *pb.RegisterUserRequ
 		req.VerificationCode,
 	)
 	if err != nil {
-		log.Printf("[DEBUG] gRPC RegisterUser: userService.RegisterUser error: %v", err)
+		logger.Error("RegisterUser handler: userService.RegisterUser error", zap.Error(err))
 		return nil, err
 	}
 
-	log.Printf("[DEBUG] gRPC RegisterUser: createdUser: %+v", createdUser)
-	log.Println(len(req.SecurityQuestionData))
+	logger.Debug("RegisterUser handler: user created", zap.Any("createdUser", createdUser))
+	logger.Debug("RegisterUser handler: security question data length", zap.Int("length", len(req.SecurityQuestionData)))
 
 	for _, data := range req.SecurityQuestionData {
-		log.Printf("[DEBUG] Creating security question for userID=%s: Q=%s", createdUser.ID.String(), data.Question)
+		logger.Debug("Creating security question", zap.String("userID", createdUser.ID.String()), zap.String("question", data.Question))
 		_, err := s.securityQuestionService.CreateSecurityQuestion(
 			createdUser.ID.String(),
 			data.Question,
 			data.Answer,
 		)
 		if err != nil {
-			log.Printf("[DEBUG] Error creating security question: %v", err)
+			logger.Error("Error creating security question", zap.Error(err))
 			return nil, err
 		}
 	}
@@ -153,12 +167,16 @@ func (s *userHandler) RegisterUser(ctx context.Context, req *pb.RegisterUserRequ
 	if !createdUser.DateOfBirth.IsZero() {
 		pbUser.DateOfBirth = timestamppb.New(createdUser.DateOfBirth)
 	}
+	logger.Debug("RegisterUser handler success", zap.String("userID", createdUser.ID.String()))
 	return &pb.RegisterUserResponse{User: pbUser}, nil
 }
 
 func (s *userHandler) GetAllUsers(ctx context.Context, req *pb.GetAllUsersRequest) (*pb.GetAllUsersResponse, error) {
+	logger := logging.GetLogger()
+	logger.Debug("GetAllUsers handler called")
 	users, err := s.userService.GetAllUsers()
 	if err != nil {
+		logger.Error("GetAllUsers handler error", zap.Error(err))
 		return nil, err
 	}
 
@@ -202,20 +220,22 @@ func (s *userHandler) GetAllUsers(ctx context.Context, req *pb.GetAllUsersReques
 		pbUsers = append(pbUsers, pbUser)
 	}
 
+	logger.Debug("GetAllUsers handler success", zap.Int("userCount", len(users)))
 	return &pb.GetAllUsersResponse{Users: pbUsers}, nil
 }
 
 func (h *userHandler) GetSuggestedUsers(ctx context.Context, req *pb.GetSuggestedUsersRequest) (*pb.GetSuggestedUsersResponse, error) {
+	logger := logging.GetLogger()
 	limit := int(req.Limit)
 	if limit <= 0 {
 		limit = 3
 	}
 
-	log.Printf("[DEBUG] GetSuggestedUsers handler: Request limit = %d", limit)
+	logger.Debug("GetSuggestedUsers handler called", zap.Int("limit", limit))
 
 	suggestedUserDtos, err := h.userFollowService.GetTopUsersByFollowerCount(limit)
 	if err != nil {
-		log.Printf("[ERROR] GetSuggestedUsers handler: Error from userFollowService.GetTopUsersByFollowerCount: %v", err)
+		logger.Error("GetSuggestedUsers handler error", zap.Error(err))
 		return nil, status.Errorf(codes.Internal, "Failed to get suggested users: %v", err)
 	}
 
@@ -235,7 +255,44 @@ func (h *userHandler) GetSuggestedUsers(ctx context.Context, req *pb.GetSuggeste
 		SuggestedUsers: pbSuggestedUsers,
 	}
 
-	log.Printf("[DEBUG] GetSuggestedUsers handler: Final response being sent = %+v", response)
+	logger.Debug("GetSuggestedUsers handler success", zap.Int("suggestedCount", len(pbSuggestedUsers)))
+	return response, nil
+}
 
+func (h *userHandler) GetUserProfile(ctx context.Context, req *pb.GetUserProfileRequest) (*pb.GetUserProfileResponse, error) {
+	logger := logging.GetLogger()
+	profileUserID := req.GetProfileUserId()
+	viewerUserID := req.GetViewerUserId()
+
+	if profileUserID == "" {
+		return nil, status.Errorf(codes.InvalidArgument, "Profile User ID cannot be empty")
+	}
+
+	logger.Debug("GetUserProfile handler called", zap.String("profileUserID", profileUserID), zap.String("viewerUserID", viewerUserID))
+
+	if profileUserID == viewerUserID {
+		logger.Debug("GetUserProfile handler: Detected request for own profile")
+		response, err := h.userService.GetOwnProfile(profileUserID)
+		if err != nil {
+			logger.Error("GetUserProfile handler: Error calling GetOwnProfile", zap.String("userID", profileUserID), zap.Error(err))
+			if _, ok := status.FromError(err); ok {
+				return nil, err
+			}
+			return nil, status.Errorf(codes.Internal, "Failed to get own profile data: %v", err)
+		}
+		logger.Debug("GetUserProfile handler: Successfully retrieved own profile", zap.String("userID", profileUserID))
+		return response, nil
+	}
+
+	logger.Debug("GetUserProfile handler: Detected request for other's profile")
+	response, err := h.userService.GetOtherUserProfile(profileUserID, viewerUserID)
+	if err != nil {
+		logger.Error("GetUserProfile handler: Error calling GetOtherUserProfile", zap.String("profileUserID", profileUserID), zap.String("viewerUserID", viewerUserID), zap.Error(err))
+		if _, ok := status.FromError(err); ok {
+			return nil, err
+		}
+		return nil, status.Errorf(codes.Internal, "Failed to get other user profile data: %v", err)
+	}
+	logger.Debug("GetUserProfile handler: Successfully retrieved other user profile", zap.String("profileUserID", profileUserID), zap.String("viewerUserID", viewerUserID))
 	return response, nil
 }

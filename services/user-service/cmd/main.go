@@ -65,11 +65,15 @@ func main() {
 	securityQuestionService := services.NewSecurityQuestionService(securityQuestionRepositoryCache)
 
 	userRepository := repositories.NewUserRepository(dbConn)
-	userRepositoryCache := repositories.NewUserRepositoryCache(&userRepository, redis)
-	userService := services.NewUserService(securityQuestionRepositoryCache, userRepositoryCache)
+	userRepositoryCache := repositories.NewUserRepositoryCache(userRepository, redis)
 
 	userFollowRepository := repositories.NewUserFollowRepository(dbConn)
 	userFollowService := services.NewUserFollowService(userRepositoryCache, userFollowRepository)
+
+	blockRepository := repositories.NewBlockRepository(dbConn)
+	blockRepositoryCache := repositories.NewBlockRepositoryCache(blockRepository, redis)
+
+	userService := services.NewUserService(securityQuestionRepositoryCache, userRepositoryCache, userFollowRepository, blockRepositoryCache)
 
 	log.Println("Initializing gRPC handlers...")
 	userGrpcHandler := handlers.NewUserHandler(securityQuestionService, userService, userFollowService)

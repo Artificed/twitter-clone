@@ -3,6 +3,7 @@ package services
 import (
 	"time"
 
+	userProto "github.com/Acad600-TPA/WEB-PL-242/proto/user"
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/models"
 )
 
@@ -23,4 +24,7 @@ type UserService interface {
 		verificationCode string,
 	) (*models.User, error)
 	GetAllUsers() ([]*models.User, error)
+
+	GetOwnProfile(userID string) (*userProto.GetUserProfileResponse, error)
+	GetOtherUserProfile(profileUserID, viewerUserID string) (*userProto.GetUserProfileResponse, error)
 }
