@@ -11,6 +11,8 @@
   import contentService from "$lib/api/services/content-service";
   import type { CreateThreadFormData } from "$lib/api/dtos/content/request/create-thread";
 
+  const props = $props<{ parentThreadId?: string }>();
+
   let user = $state<UserProfileResponse | null>(null);
   let isLoading = $state(true);
   let isSubmitting = $state(false);
@@ -105,6 +107,10 @@
       reply_permission: replyOption as "Everyone" | "Following" | "Verified",
       medias: selectedFiles,
     };
+
+    if (props.parentThreadId) {
+      formData.parent_thread_id = props.parentThreadId;
+    }
 
     if (isScheduled && scheduledDateTime) {
       try {
