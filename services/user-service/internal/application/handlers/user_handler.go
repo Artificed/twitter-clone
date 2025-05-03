@@ -75,6 +75,8 @@ func (s *userHandler) FindUserById(ctx context.Context, req *pb.FindUserByIdRequ
 		IsBanned:               user.IsBanned,
 		IsPrivate:              user.IsPrivate,
 		SubscribedToNewsletter: user.SubscribedToNewsletter,
+		PinnedThreadId: user.PinnedThreadID.String(),
+		PinnedReplyId: user.PinnedReplyID.String(),
 	}
 	if !user.DateOfBirth.IsZero() {
 		pbUser.DateOfBirth = timestamppb.New(user.DateOfBirth)
