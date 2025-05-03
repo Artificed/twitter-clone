@@ -67,17 +67,15 @@
     event.stopPropagation();
     showOptionsMenu = false;
     
-    if (confirm('Are you sure you want to delete this thread?')) {
-      try {
-        await contentService.deleteThread({ thread_id: thread.id });
-        toastStore.show("Success", "Thread deleted successfully", "success");
-        const deleteEvent = new CustomEvent('threadDeleted', { 
-          detail: { threadId: thread.id } 
-        });
-        document.dispatchEvent(deleteEvent);
-      } catch (error) {
-        toastStore.show("Failed to delete thread", error, "error");
-      }
+    try {
+      await contentService.deleteThread({ thread_id: thread.id });
+      toastStore.show("Success", "Thread deleted successfully", "success");
+      const deleteEvent = new CustomEvent('threadDeleted', { 
+        detail: { threadId: thread.id } 
+      });
+      document.dispatchEvent(deleteEvent);
+    } catch (error) {
+      toastStore.show("Failed to delete thread", error, "error");
     }
   }
   

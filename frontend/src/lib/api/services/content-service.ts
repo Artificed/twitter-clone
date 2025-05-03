@@ -148,7 +148,8 @@ const unbookmarkThread = async (
 const deleteThread = async (
   request: DeleteThreadRequest,
 ): Promise<Response<DeleteThreadResponse>> => {
-  return apiClient.delete<DeleteThreadResponse, DeleteThreadRequest>("/content/threads", request);
+  const url = `/content/threads/${request.thread_id}`;
+  return apiClient.delete<DeleteThreadResponse>(url);
 };
 
 const pinThread = async (

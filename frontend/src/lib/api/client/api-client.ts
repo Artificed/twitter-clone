@@ -110,9 +110,9 @@ async function patch<T, U>(url: string, data: U): Promise<Response<T>> {
   }
 }
 
-async function del<T, U>(url: string, data: U): Promise<Response<T>> {
+async function del<T>(url: string): Promise<Response<T>> {
   try {
-    const response = await axiosInstance.delete<T>(url, data);
+    const response = await axiosInstance.delete<T>(url);
     return {
       statusCode: response.status,
       payload: response.data,
