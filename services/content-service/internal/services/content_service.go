@@ -465,3 +465,173 @@ func (s *ContentService) GetThreadDetails(ctx context.Context, threadIDStr strin
 	logger.Info("GetThreadDetails service finished successfully", zap.String("threadId", threadIDStr))
 	return response, nil
 }
+
+// GetUserPosts fetches all top-level posts created by a specific user.
+func (s *ContentService) GetUserPosts(ctx context.Context, targetUserIDStr string, requestingUserIDStr string) ([]dto.ThreadDisplay, error) {
+	logger := logging.GetLogger()
+	logger.Info("GetUserPosts service called", zap.String("targetUserId", targetUserIDStr), zap.String("requestingUserId", requestingUserIDStr))
+
+	targetUserUUID, err := uuid.Parse(targetUserIDStr)
+	if err != nil {
+		logger.Error("Invalid target user ID format", zap.String("targetUserId", targetUserIDStr), zap.Error(err))
+		return nil, fmt.Errorf("invalid target user ID format: %w", err)
+	}
+
+	requestingUserUUID := uuid.Nil
+	if requestingUserIDStr != "" {
+		parsedUUID, err := uuid.Parse(requestingUserIDStr)
+		if err != nil {
+			logger.Warn("Invalid requesting user ID format, proceeding without user context", zap.String("requestingUserId", requestingUserIDStr), zap.Error(err))
+			// Continue with uuid.Nil, interactions will be false
+		} else {
+			requestingUserUUID = parsedUUID
+		}
+	}
+
+	// Fetch all threads for the target user using the new repository method
+	threads, err := s.threadRepo.FindAllByUserID(targetUserUUID)
+	if err != nil {
+		logger.Error("Failed to fetch user posts from repository", zap.String("targetUserId", targetUserIDStr), zap.Error(err))
+		return nil, fmt.Errorf("failed to fetch user posts: %w", err)
+	}
+
+	var threadDisplays []dto.ThreadDisplay
+	for i, thread := range threads {
+		logger.Debug("Processing thread for GetUserPosts", zap.Int("index", i), zap.String("threadId", thread.ID.String()))
+		displayDTO, err := s.mapThreadToDisplayDTO(ctx, thread, requestingUserUUID)
+		if err != nil {
+			// Log the error but continue processing other threads
+			logger.Error("Failed to map thread to display DTO for GetUserPosts", zap.String("threadId", thread.ID.String()), zap.Error(err))
+			continue // Skip this thread if mapping fails critically
+		}
+		if displayDTO != nil {
+			threadDisplays = append(threadDisplays, *displayDTO)
+		}
+	}
+
+	logger.Info("GetUserPosts finished successfully", zap.String("targetUserId", targetUserIDStr), zap.Int("postCount", len(threadDisplays)))
+	return threadDisplays, nil
+}
+
+// GetUserReplies fetches all replies created by a specific user.
+func (s *ContentService) GetUserReplies(ctx context.Context, targetUserIDStr string, requestingUserIDStr string) ([]dto.ThreadDisplay, error) {
+	logger := logging.GetLogger()
+	logger.Info("GetUserReplies service called", zap.String("targetUserId", targetUserIDStr), zap.String("requestingUserId", requestingUserIDStr))
+
+	targetUserUUID, err := uuid.Parse(targetUserIDStr)
+	if err != nil {
+		logger.Error("Invalid target user ID format", zap.String("targetUserId", targetUserIDStr), zap.Error(err))
+		return nil, fmt.Errorf("invalid target user ID format: %w", err)
+	}
+
+	requestingUserUUID := uuid.Nil
+	if requestingUserIDStr != "" {
+		parsedUUID, err := uuid.Parse(requestingUserIDStr)
+		if err != nil {
+			logger.Warn("Invalid requesting user ID format, proceeding without user context", zap.String("requestingUserId", requestingUserIDStr), zap.Error(err))
+			// Continue with uuid.Nil, interactions will be false
+		} else {
+			requestingUserUUID = parsedUUID
+		}
+	}
+
+	// Fetch all replies for the target user using the new repository method
+	replies, err := s.threadRepo.FindAllRepliesByUserID(targetUserUUID) // Use the new method
+	if err != nil {
+		logger.Error("Failed to fetch user replies from repository", zap.String("targetUserId", targetUserIDStr), zap.Error(err))
+		return nil, fmt.Errorf("failed to fetch user replies: %w", err)
+	}
+
+	var replyDisplays []dto.ThreadDisplay
+	for i, reply := range replies {
+		logger.Debug("Processing reply for GetUserReplies", zap.Int("index", i), zap.String("replyId", reply.ID.String()))
+		displayDTO, err := s.mapThreadToDisplayDTO(ctx, reply, requestingUserUUID)
+		if err != nil {
+			// Log the error but continue processing other replies
+			logger.Error("Failed to map reply to display DTO for GetUserReplies", zap.String("replyId", reply.ID.String()), zap.Error(err))
+			continue // Skip this reply if mapping fails critically
+		}
+		if displayDTO != nil {
+			replyDisplays = append(replyDisplays, *displayDTO)
+		}
+	}
+
+	logger.Info("GetUserReplies finished successfully", zap.String("targetUserId", targetUserIDStr), zap.Int("replyCount", len(replyDisplays)))
+	return replyDisplays, nil
+}
+
+func (s *ContentService) GetUserLikedThreads(ctx context.Context, targetUserIDStr string, requestingUserIDStr string) ([]dto.ThreadDisplay, error) {
+	logger := logging.GetLogger()
+	logger.Info("GetUserLikedThreads service called", zap.String("targetUserId", targetUserIDStr), zap.String("requestingUserId", requestingUserIDStr))
+
+	targetUserUUID, err := uuid.Parse(targetUserIDStr)
+	if err != nil {
+		logger.Error("Invalid target user ID format", zap.String("targetUserId", targetUserIDStr), zap.Error(err))
+		return nil, fmt.Errorf("invalid target user ID format: %w", err)
+	}
+
+	requestingUserUUID := uuid.Nil
+	if requestingUserIDStr != "" {
+		parsedUUID, err := uuid.Parse(requestingUserIDStr)
+		if err != nil {
+			logger.Warn("Invalid requesting user ID format, proceeding without user context", zap.String("requestingUserId", requestingUserIDStr), zap.Error(err))
+		} else {
+			requestingUserUUID = parsedUUID
+		}
+	}
+
+	likedThreadIDs, err := s.likeRepo.FindThreadIDsByUserID(targetUserUUID)
+	if err != nil {
+		logger.Error("Failed to fetch liked thread IDs from repository", zap.String("targetUserId", targetUserIDStr), zap.Error(err))
+		return nil, fmt.Errorf("failed to fetch liked threads: %w", err)
+	}
+
+	if len(likedThreadIDs) == 0 {
+		logger.Info("User has not liked any threads", zap.String("targetUserId", targetUserIDStr))
+		return []dto.ThreadDisplay{}, nil
+	}
+
+	threads, err := s.threadRepo.FindAllByIDs(likedThreadIDs)
+	if err != nil {
+		logger.Error("Failed to fetch liked threads from repository using IDs", zap.String("targetUserId", targetUserIDStr), zap.Any("threadIds", likedThreadIDs), zap.Error(err))
+		return nil, fmt.Errorf("failed to fetch liked threads: %w", err)
+	}
+
+	var threadDisplays []dto.ThreadDisplay
+	for i, thread := range threads {
+		logger.Debug("Processing liked thread for GetUserLikedThreads", zap.Int("index", i), zap.String("threadId", thread.ID.String()))
+		displayDTO, err := s.mapThreadToDisplayDTO(ctx, thread, requestingUserUUID)
+		if err != nil {
+			logger.Error("Failed to map liked thread to display DTO for GetUserLikedThreads", zap.String("threadId", thread.ID.String()), zap.Error(err))
+			continue
+		}
+		if displayDTO != nil {
+			threadDisplays = append(threadDisplays, *displayDTO)
+		}
+	}
+
+	logger.Info("GetUserLikedThreads finished successfully", zap.String("targetUserId", targetUserIDStr), zap.Int("likedThreadCount", len(threadDisplays)))
+	return threadDisplays, nil
+}
+
+// GetUserThreadsWithMedia fetches all media items associated with a user's top-level threads.
+func (s *ContentService) GetUserThreadsWithMedia(ctx context.Context, targetUserIDStr string) ([]dto.UserThreadMediaDTO, error) {
+	logger := logging.GetLogger()
+	logger.Info("GetUserThreadsWithMedia service called", zap.String("targetUserId", targetUserIDStr))
+
+	targetUserUUID, err := uuid.Parse(targetUserIDStr)
+	if err != nil {
+		logger.Error("Invalid target user ID format", zap.String("targetUserId", targetUserIDStr), zap.Error(err))
+		return nil, fmt.Errorf("invalid target user ID format: %w", err)
+	}
+
+	// Call the new repository method to get the specific DTO directly
+	results, err := s.threadRepo.FindThreadsWithMediaByUserID(targetUserUUID)
+	if err != nil {
+		logger.Error("Failed to fetch user threads with media from repository", zap.String("targetUserId", targetUserIDStr), zap.Error(err))
+		return nil, fmt.Errorf("failed to fetch user threads with media: %w", err)
+	}
+
+	logger.Info("GetUserThreadsWithMedia finished successfully", zap.String("targetUserId", targetUserIDStr), zap.Int("mediaCount", len(results)))
+	return results, nil
+}

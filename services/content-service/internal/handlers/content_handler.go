@@ -131,7 +131,7 @@ func (h *ContentGRPCHandler) CreateThread(ctx context.Context, req *pb.CreateThr
 		ReplyPermission: req.ReplyPermission,
 		CategoryIDs:     req.CategoryIds,
 		CommunityID:     req.CommunityId,
-		ParentThreadID: *req.ParentThreadId,
+		ParentThreadID:  *req.ParentThreadId,
 	}
 
 	if req.ScheduledPostTime != nil && req.ScheduledPostTime.IsValid() {
@@ -229,7 +229,6 @@ func (h *ContentGRPCHandler) GetTrendingHashtags(ctx context.Context, req *pb.Ge
 	}, nil
 }
 
-
 func (h *ContentGRPCHandler) GetThreadDetails(ctx context.Context, req *pb.GetThreadDetailsRequest) (*pb.GetThreadDetailsResponse, error) {
 	h.logger.Info("Received GetThreadDetails request", zap.String("threadID", req.ThreadId), zap.String("requestingUserID", req.RequestingUserId))
 
@@ -247,14 +246,14 @@ func (h *ContentGRPCHandler) GetThreadDetails(ctx context.Context, req *pb.GetTh
 		return nil, status.Errorf(codes.Internal, "failed to get thread details: %v", err)
 	}
 
-	pbMainThread, err := convertThreadDTOToProto(&serviceResp.Thread) 
+	pbMainThread, err := convertThreadDTOToProto(&serviceResp.Thread)
 	if err != nil {
 		h.logger.Error("Failed to convert main thread DTO to proto", zap.Error(err), zap.String("threadID", req.ThreadId))
 		return nil, status.Errorf(codes.Internal, "failed to process thread details: %v", err)
 	}
 
 	pbReplies := make([]*pb.ThreadDisplay, 0, len(serviceResp.Replies))
-	for i := range serviceResp.Replies { 
+	for i := range serviceResp.Replies {
 		reply := &serviceResp.Replies[i]
 		pbReply, err := convertThreadDTOToProto(reply)
 		if err != nil {
@@ -272,7 +271,6 @@ func (h *ContentGRPCHandler) GetThreadDetails(ctx context.Context, req *pb.GetTh
 	h.logger.Info("Successfully processed GetThreadDetails request", zap.String("threadID", req.ThreadId))
 	return grpcResp, nil
 }
-
 
 func (h *ContentGRPCHandler) LikeThread(ctx context.Context, req *pb.LikeThreadRequest) (*pb.LikeThreadResponse, error) {
 	h.logger.Info("Received LikeThread request", zap.String("userID", req.UserId), zap.String("threadID", req.ThreadId))
@@ -410,4 +408,135 @@ func convertThreadDTOToProto(dtoThread *dto.ThreadDisplay) (*pb.ThreadDisplay, e
 	}
 
 	return pbThread, nil
+}
+
+func (h *ContentGRPCHandler) GetUserPosts(ctx context.Context, req *pb.GetUserPostsRequest) (*pb.GetUserPostsResponse, error) {
+	h.logger.Info("Received GetUserPosts request", zap.String("targetUserID", req.TargetUserId), zap.String("requestingUserID", req.RequestingUserId))
+
+	if req.TargetUserId == "" {
+		h.logger.Warn("GetUserPosts request missing target user ID")
+		return nil, status.Error(codes.InvalidArgument, "target_user_id is required")
+	}
+
+	serviceResp, err := h.contentService.GetUserPosts(ctx, req.TargetUserId, req.RequestingUserId)
+	if err != nil {
+		h.logger.Error("Error calling GetUserPosts service", zap.Error(err), zap.String("targetUserID", req.TargetUserId))
+		return nil, status.Errorf(codes.Internal, "failed to get user posts: %v", err)
+	}
+
+	pbThreads := make([]*pb.ThreadDisplay, 0, len(serviceResp))
+	for i := range serviceResp {
+		thread := &serviceResp[i]
+		pbThread, err := convertThreadDTOToProto(thread)
+		if err != nil {
+			h.logger.Error("Failed to convert user post DTO to proto", zap.Error(err), zap.String("threadID", thread.ID))
+			continue // Skip this thread if conversion fails
+		}
+		pbThreads = append(pbThreads, pbThread)
+	}
+
+	grpcResp := &pb.GetUserPostsResponse{
+		Threads: pbThreads,
+	}
+
+	h.logger.Info("Successfully processed GetUserPosts request", zap.String("targetUserID", req.TargetUserId), zap.Int("postCount", len(pbThreads)))
+	return grpcResp, nil
+}
+
+func (h *ContentGRPCHandler) GetUserReplies(ctx context.Context, req *pb.GetUserRepliesRequest) (*pb.GetUserRepliesResponse, error) {
+	h.logger.Info("Received GetUserReplies request", zap.String("targetUserID", req.TargetUserId), zap.String("requestingUserID", req.RequestingUserId))
+
+	if req.TargetUserId == "" {
+		h.logger.Warn("GetUserReplies request missing target user ID")
+		return nil, status.Error(codes.InvalidArgument, "target_user_id is required")
+	}
+
+	serviceResp, err := h.contentService.GetUserReplies(ctx, req.TargetUserId, req.RequestingUserId)
+	if err != nil {
+		h.logger.Error("Error calling GetUserReplies service", zap.Error(err), zap.String("targetUserID", req.TargetUserId))
+		return nil, status.Errorf(codes.Internal, "failed to get user replies: %v", err)
+	}
+
+	pbThreads := make([]*pb.ThreadDisplay, 0, len(serviceResp))
+	for i := range serviceResp {
+		reply := &serviceResp[i]
+		pbReply, err := convertThreadDTOToProto(reply)
+		if err != nil {
+			h.logger.Error("Failed to convert user reply DTO to proto", zap.Error(err), zap.String("replyID", reply.ID))
+			continue // Skip this reply if conversion fails
+		}
+		pbThreads = append(pbThreads, pbReply)
+	}
+
+	grpcResp := &pb.GetUserRepliesResponse{
+		Threads: pbThreads,
+	}
+
+	h.logger.Info("Successfully processed GetUserReplies request", zap.String("targetUserID", req.TargetUserId), zap.Int("replyCount", len(pbThreads)))
+	return grpcResp, nil
+}
+
+func (h *ContentGRPCHandler) GetUserLikedThreads(ctx context.Context, req *pb.GetUserLikedThreadsRequest) (*pb.GetUserLikedThreadsResponse, error) {
+	h.logger.Info("Received GetUserLikedThreads request", zap.String("targetUserID", req.TargetUserId), zap.String("requestingUserID", req.RequestingUserId))
+
+	if req.TargetUserId == "" {
+		h.logger.Warn("GetUserLikedThreads request missing target user ID")
+		return nil, status.Error(codes.InvalidArgument, "target_user_id is required")
+	}
+
+	serviceResp, err := h.contentService.GetUserLikedThreads(ctx, req.TargetUserId, req.RequestingUserId)
+	if err != nil {
+		h.logger.Error("Error calling GetUserLikedThreads service", zap.Error(err), zap.String("targetUserID", req.TargetUserId))
+		return nil, status.Errorf(codes.Internal, "failed to get user liked threads: %v", err)
+	}
+
+	pbThreads := make([]*pb.ThreadDisplay, 0, len(serviceResp))
+	for i := range serviceResp {
+		thread := &serviceResp[i]
+		pbThread, err := convertThreadDTOToProto(thread)
+		if err != nil {
+			h.logger.Error("Failed to convert liked thread DTO to proto", zap.Error(err), zap.String("threadID", thread.ID))
+			continue // Skip this thread if conversion fails
+		}
+		pbThreads = append(pbThreads, pbThread)
+	}
+
+	grpcResp := &pb.GetUserLikedThreadsResponse{
+		Threads: pbThreads,
+	}
+
+	h.logger.Info("Successfully processed GetUserLikedThreads request", zap.String("targetUserID", req.TargetUserId), zap.Int("likedThreadCount", len(pbThreads)))
+	return grpcResp, nil
+}
+
+func (h *ContentGRPCHandler) GetUserThreadsWithMedia(ctx context.Context, req *pb.GetUserThreadsWithMediaRequest) (*pb.GetUserThreadsWithMediaResponse, error) {
+	h.logger.Info("Received GetUserThreadsWithMedia request", zap.String("targetUserID", req.TargetUserId))
+
+	if req.TargetUserId == "" {
+		h.logger.Warn("GetUserThreadsWithMedia request missing target user ID")
+		return nil, status.Error(codes.InvalidArgument, "target_user_id is required")
+	}
+
+	serviceResp, err := h.contentService.GetUserThreadsWithMedia(ctx, req.TargetUserId)
+	if err != nil {
+		h.logger.Error("Error calling GetUserThreadsWithMedia service", zap.Error(err), zap.String("targetUserID", req.TargetUserId))
+		return nil, status.Errorf(codes.Internal, "failed to get user threads with media: %v", err)
+	}
+
+	pbItems := make([]*pb.UserThreadMediaItem, 0, len(serviceResp))
+	for _, item := range serviceResp {
+		pbItems = append(pbItems, &pb.UserThreadMediaItem{
+			ThreadId:  item.ThreadID.String(),
+			UserId:    item.UserID.String(),
+			MediaType: item.MediaType,
+			MediaUrl:  item.MediaURL,
+		})
+	}
+
+	grpcResp := &pb.GetUserThreadsWithMediaResponse{
+		Items: pbItems,
+	}
+
+	h.logger.Info("Successfully processed GetUserThreadsWithMedia request", zap.String("targetUserID", req.TargetUserId), zap.Int("mediaCount", len(pbItems)))
+	return grpcResp, nil
 }

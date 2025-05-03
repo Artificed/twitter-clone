@@ -71,3 +71,12 @@ func (r *LikeRepository) HasUserLikedThread(userID, threadID uuid.UUID) (bool, e
 	}
 	return count > 0, nil
 }
+
+func (r *LikeRepository) FindThreadIDsByUserID(userID uuid.UUID) ([]uuid.UUID, error) {
+	var threadIDs []uuid.UUID
+	err := r.db.Model(&models.Like{}).Where("user_id = ?", userID).Pluck("thread_id", &threadIDs).Error
+	if err != nil {
+		return nil, err
+	}
+	return threadIDs, nil
+}

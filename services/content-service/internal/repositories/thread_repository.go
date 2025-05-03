@@ -3,6 +3,7 @@ package repositories
 import (
 	"time"
 
+	"github.com/Acad600-TPA/WEB-PL-242/services/content-service/internal/dto"
 	"github.com/Acad600-TPA/WEB-PL-242/services/content-service/internal/models"
 	"github.com/google/uuid"
 	"gorm.io/gorm"
@@ -157,6 +158,49 @@ func (r *ThreadRepository) FindNonAdvertisementsSortedByNewest(offset, limit int
 	return result, err
 }
 
+func (r *ThreadRepository) FindAllByUserID(userID uuid.UUID) ([]models.Thread, error) {
+	var threads []models.Thread
+	err := r.db.Model(&models.Thread{}).
+		Where("user_id = ? AND parent_thread_id IS NULL", userID).
+		Where("scheduled_post_time IS NULL OR scheduled_post_time <= ?", time.Now()).
+		Order("created_at DESC").
+		Find(&threads).Error
+	if err != nil {
+		return nil, err
+	}
+	return threads, nil
+}
+
+// FindAllRepliesByUserID retrieves all replies (threads with a parent) created by a specific user.
+func (r *ThreadRepository) FindAllRepliesByUserID(userID uuid.UUID) ([]models.Thread, error) {
+	var replies []models.Thread
+	err := r.db.Model(&models.Thread{}).
+		Where("user_id = ? AND parent_thread_id IS NOT NULL", userID).
+		Where("scheduled_post_time IS NULL OR scheduled_post_time <= ?", time.Now()).
+		Order("created_at DESC").
+		Find(&replies).Error
+	if err != nil {
+		return nil, err
+	}
+	return replies, nil
+}
+
+func (r *ThreadRepository) FindAllByIDs(threadIDs []uuid.UUID) ([]models.Thread, error) {
+	var threads []models.Thread
+	if len(threadIDs) == 0 {
+		return threads, nil
+	}
+	err := r.db.Model(&models.Thread{}).
+		Where("id IN ?", threadIDs).
+		Where("scheduled_post_time IS NULL OR scheduled_post_time <= ?", time.Now()).
+		Order("created_at DESC").
+		Find(&threads).Error
+	if err != nil {
+		return nil, err
+	}
+	return threads, nil
+}
+
 func (r *ThreadRepository) FindAdvertisements(page, limit int) (*PaginatedResult[models.Thread], error) {
 	var ads []models.Thread
 	var total int64
@@ -219,7 +263,6 @@ func (r *ThreadRepository) CountReplies(parentThreadID uuid.UUID) (int64, error)
 	return count, err
 }
 
-
 func (r *ThreadRepository) HasUserRepliedToThread(userID, parentThreadID uuid.UUID) (bool, error) {
 	var count int64
 	err := r.db.Model(&models.Thread{}).
@@ -230,4 +273,23 @@ func (r *ThreadRepository) HasUserRepliedToThread(userID, parentThreadID uuid.UU
 		return false, err
 	}
 	return count > 0, nil
+}
+
+// FindThreadsWithMediaByUserID retrieves a list of media items associated with a user's top-level threads.
+func (r *ThreadRepository) FindThreadsWithMediaByUserID(userID uuid.UUID) ([]dto.UserThreadMediaDTO, error) {
+	var results []dto.UserThreadMediaDTO
+
+	err := r.db.Table("threads").
+		Select("threads.id as thread_id, threads.user_id, thread_media.media_type, thread_media.media_url").
+		Joins("inner join thread_media on thread_media.thread_id = threads.id").
+		Where("threads.user_id = ?", userID).
+		Where("threads.parent_thread_id IS NULL"). // Ensure it's a top-level thread, not a reply
+		Where("threads.scheduled_post_time IS NULL OR threads.scheduled_post_time <= ?", time.Now()).
+		Order("threads.created_at DESC, thread_media.id"). // Order by thread creation then media ID
+		Scan(&results).Error
+
+	if err != nil {
+		return nil, err
+	}
+	return results, nil
 }
