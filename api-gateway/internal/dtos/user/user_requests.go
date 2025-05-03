@@ -54,3 +54,7 @@ func ParseRegisterUserRequest(c *gin.Context) (*RegisterUserRequest, error) {
 type GetSuggestedUsersRequest struct {
 	Limit int32 `json:"limit"`
 }
+
+type GetUserProfileRequest struct {
+	ProfileUserID string `uri:"user_id" binding:"required,uuid"` 
+}

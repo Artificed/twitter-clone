@@ -369,7 +369,7 @@ func (h *UserHandler) GetSuggestedUsers(c *gin.Context) {
 	for _, suggestedUserProto := range res.SuggestedUsers {
 		suggestedUsersDTO = append(suggestedUsersDTO, &userdto.SuggestedUserDTO{
 			UserID:          suggestedUserProto.UserId,
-			Name: suggestedUserProto.Name,
+			Name:            suggestedUserProto.Name,
 			Username:        suggestedUserProto.Username,
 			IsVerified:      suggestedUserProto.IsVerified,
 			ProfileImageURL: suggestedUserProto.ProfileImageUrl,
@@ -382,4 +382,102 @@ func (h *UserHandler) GetSuggestedUsers(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, responseDTO)
+}
+
+// GetUserProfile godoc
+// @Summary Get User Profile
+// @Description Retrieves the profile information for a specific user, including viewer-specific context (following/blocking status).
+// @Tags users
+// @Produce json
+// @Param user_id path string true "The UUID of the user whose profile is being requested"
+// @Security BearerAuth
+// @Success 200 {object} userdto.GetUserProfileResponse
+// @Failure 400 {object} map[string]string "error": "Invalid user ID format" or gRPC InvalidArgument message
+// @Failure 401 {object} map[string]string "error": "Unauthorized" // If viewer ID is missing
+// @Failure 404 {object} map[string]string "error": "User not found"
+// @Failure 500 {object} map[string]string "error": "Internal server error"
+// @Failure 503 {object} map[string]string "error": "User service unavailable"
+// @Router /users/{user_id}/profile [get]
+func (h *UserHandler) GetUserProfile(c *gin.Context) {
+	var req userdto.GetUserProfileRequest
+	if err := c.ShouldBindUri(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid user ID format: " + err.Error()})
+		return
+	}
+
+	// Get the viewer's ID from the context (set by AuthRequiredMiddleware)
+	viewerUserID, exists := c.Get("user_id")
+	if !exists {
+		// This should ideally not happen if middleware is applied correctly
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized: Viewer user ID not found in context"})
+		return
+	}
+
+	viewerUserIDStr, ok := viewerUserID.(string)
+	if !ok {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal error: Viewer user ID has unexpected type"})
+		return
+	}
+
+	grpcReq := &userpb.GetUserProfileRequest{
+		ProfileUserId: req.ProfileUserID,
+		ViewerUserId:  viewerUserIDStr,
+	}
+
+	res, err := h.userClient.GetUserProfile(c.Request.Context(), grpcReq)
+	if err != nil {
+		st, ok := status.FromError(err)
+		if ok {
+			switch st.Code() {
+			case codes.NotFound:
+				c.JSON(http.StatusNotFound, gin.H{"error": "User not found"})
+			case codes.InvalidArgument:
+				c.JSON(http.StatusBadRequest, gin.H{"error": st.Message()})
+			case codes.Unavailable:
+				c.JSON(http.StatusServiceUnavailable, gin.H{"error": "User service is temporarily unavailable"})
+			default:
+				fmt.Printf("GetUserProfile failed with unexpected gRPC error: %v\n", err)
+				c.JSON(http.StatusInternalServerError, gin.H{"error": "An unexpected error occurred communicating with the user service"})
+			}
+		} else {
+			fmt.Printf("GetUserProfile failed: %v\n", err)
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "An internal server error occurred"})
+		}
+		return
+	}
+
+	// Map gRPC response to DTO
+	profileResponse := userdto.GetUserProfileResponse{
+		ID:              res.Id,
+		Name:            res.Name,
+		Username:        res.Username,
+		Bio:             res.Bio,
+		ProfileImageURL: res.ProfileImageUrl,
+		BannerImageURL:  res.BannerImageUrl,
+		IsVerified:      res.IsVerified,
+		JoinedAt:        res.JoinedAt.AsTime(),
+		FollowingCount:  res.FollowingCount,
+		FollowersCount:  res.FollowersCount,
+		IsPrivate:       res.IsPrivate,
+		PinnedThreadID:  res.PinnedThreadId,
+		PinnedReplyID:   res.PinnedReplyId,
+
+		// Viewer-specific fields (will be nil if not applicable or not viewing another user)
+		IsFollowing:      res.IsFollowing,
+		IsBlocked:        res.IsBlocked,
+		IsBlockingViewer: res.IsBlockingViewer,
+
+		// Own-profile fields (will be nil if not viewing own profile or not provided)
+		Email:                  res.Email,
+		Gender:                 res.Gender,
+		SubscribedToNewsletter: res.SubscribedToNewsletter,
+	}
+
+	// Handle timestamp conversion for DateOfBirth (it's optional in proto)
+	if res.DateOfBirth != nil {
+		dob := res.DateOfBirth.AsTime()
+		profileResponse.DateOfBirth = &dob
+	}
+
+	c.JSON(http.StatusOK, profileResponse)
 }

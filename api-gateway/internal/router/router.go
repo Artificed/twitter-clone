@@ -70,6 +70,7 @@ func NewRouter(userHandler *handlers.UserHandler, authHandler *handlers.AuthHand
 		{
 			userRoutes.GET("/me", userHandler.GetCurrentUserProfile)
 			userRoutes.GET("/suggested", userHandler.GetSuggestedUsers)
+			userRoutes.GET("/profile/:user_id", userHandler.GetUserProfile)
 		}
 	}
 

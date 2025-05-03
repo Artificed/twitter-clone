@@ -12,4 +12,5 @@ type Client interface {
 	FindUserById(ctx context.Context, req *pb.FindUserByIdRequest) (*pb.User, error)
 	FindUserByEmail(ctx context.Context, req *pb.FindUserByEmailRequest) (*pb.User, error)
 	GetSuggestedUsers(ctx context.Context, req *pb.GetSuggestedUsersRequest) (*pb.GetSuggestedUsersResponse, error)
+	GetUserProfile(ctx context.Context, req *pb.GetUserProfileRequest) (*pb.GetUserProfileResponse, error)
 }

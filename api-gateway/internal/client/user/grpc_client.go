@@ -79,3 +79,18 @@ func (c *grpcClient) GetSuggestedUsers(ctx context.Context, req *pb.GetSuggested
 	}
 	return res, nil
 }
+
+func (c *grpcClient) GetUserProfile(ctx context.Context, req *pb.GetUserProfileRequest) (*pb.GetUserProfileResponse, error) {
+	res, err := c.userServiceClient.GetUserProfile(ctx, req)
+	if err != nil {
+		st, ok := status.FromError(err)
+		if ok {
+			fmt.Printf("gRPC Client: GetUserProfile failed with code %s: %v\n", st.Code(), st.Message())
+		} else {
+			fmt.Printf("gRPC Client: GetUserProfile failed with non-gRPC error: %v\n", err)
+		}
+		return nil, err 
+	}
+
+	return res, nil
+}
