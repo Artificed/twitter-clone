@@ -6,6 +6,9 @@
   import Toast from "./lib/components/ui/Toast.svelte";
   import Landing from "./routes/landing/Landing.svelte";
   import MainLayout from "./lib/components/MainLayout.svelte";
+  import Home from "./routes/home/Home.svelte"; 
+  import ThreadDetails from "./routes/thread/ThreadDetails.svelte";
+
   export let url = "";
 </script>
 
@@ -22,9 +25,19 @@
   <Route path="/auth/callback">
     <GoogleCallback />
   </Route>
-  <Route path="/home/*">
-    <MainLayout />
+
+  <Route path="/home">
+    <MainLayout>
+      <Home />
+    </MainLayout>
   </Route>
+
+  <Route path="/thread/:id" let:params>
+    <MainLayout>
+      <ThreadDetails threadId={params.id} />
+    </MainLayout>
+  </Route>
+
   <Toast />
 </Router>
 

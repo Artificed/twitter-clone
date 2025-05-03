@@ -2,12 +2,13 @@
   import Home from "../../routes/home/Home.svelte";
   import LeftSidebar from "./LeftSidebar.svelte";
   import RightSidebar from "./RightSidebar.svelte";
+  import ThreadDetails from "../../routes/thread/ThreadDetails.svelte"; 
 </script>
 
 <div class="layout-container">
   <LeftSidebar />
   <main class="main-content">
-    <Home />
+    <slot></slot>
   </main>
   <RightSidebar />
 </div>
