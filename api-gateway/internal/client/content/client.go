@@ -24,4 +24,5 @@ type Client interface {
 	GetUserReplies(ctx context.Context, req *pb.GetUserRepliesRequest) (*pb.GetUserRepliesResponse, error)
 	GetUserLikedThreads(ctx context.Context, req *pb.GetUserLikedThreadsRequest) (*pb.GetUserLikedThreadsResponse, error)
 	GetUserThreadsWithMedia(ctx context.Context, req *pb.GetUserThreadsWithMediaRequest) (*pb.GetUserThreadsWithMediaResponse, error)
+	DeleteThread(ctx context.Context, req *pb.DeleteThreadRequest) (*pb.DeleteThreadResponse, error)
 }

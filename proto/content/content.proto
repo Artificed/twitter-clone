@@ -126,6 +126,17 @@ message GetTrendingHashtagsResponse {
   repeated TrendingHashtag trending_hashtags = 1;
 }
 
+// --- Thread Deletion Messages ---
+
+message DeleteThreadRequest {
+  string thread_id = 1;
+  string user_id = 2;  // The user who is requesting the deletion
+}
+
+message DeleteThreadResponse {
+  bool success = 1;
+}
+
 // --- Suggested User Messages ---
 
 message SuggestedUser {
@@ -241,6 +252,7 @@ service ContentService {
   rpc CreateThread(CreateThreadRequest) returns (CreateThreadResponse);
   rpc GetTrendingHashtags(GetTrendingHashtagsRequest) returns (GetTrendingHashtagsResponse);
   rpc GetThreadDetails(GetThreadDetailsRequest) returns (GetThreadDetailsResponse);
+  rpc DeleteThread(DeleteThreadRequest) returns (DeleteThreadResponse);
 
   rpc LikeThread(LikeThreadRequest) returns (LikeThreadResponse);
   rpc UnlikeThread(UnlikeThreadRequest) returns (UnlikeThreadResponse);

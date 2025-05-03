@@ -159,3 +159,12 @@ func (c *grpcClient) GetUserThreadsWithMedia(ctx context.Context, req *pb.GetUse
 	}
 	return res, nil
 }
+
+func (c *grpcClient) DeleteThread(ctx context.Context, req *pb.DeleteThreadRequest) (*pb.DeleteThreadResponse, error) {
+	res, err := c.contentServiceClient.DeleteThread(ctx, req)
+	if err != nil {
+		c.logger.Error("gRPC Client: DeleteThread failed", zap.Error(err), zap.String("threadID", req.ThreadId), zap.String("userID", req.UserId))
+		return nil, err
+	}
+	return res, nil
+}

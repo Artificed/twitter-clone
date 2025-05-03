@@ -2,7 +2,7 @@ package handlers
 
 import (
 	"context"
-	"errors" // Added for helper function
+	"errors"
 
 	pb "github.com/Acad600-TPA/WEB-PL-242/proto/content"
 	"github.com/Acad600-TPA/WEB-PL-242/services/content-service/internal/dto" // Added for helper function
@@ -336,6 +336,28 @@ func (h *ContentGRPCHandler) UnbookmarkThread(ctx context.Context, req *pb.Unboo
 	}
 	h.logger.Info("Successfully processed UnbookmarkThread request", zap.String("userID", req.UserId), zap.String("threadID", req.ThreadId))
 	return &pb.UnbookmarkThreadResponse{}, nil
+}
+
+func (h *ContentGRPCHandler) DeleteThread(ctx context.Context, req *pb.DeleteThreadRequest) (*pb.DeleteThreadResponse, error) {
+	h.logger.Info("Received DeleteThread request for thread ID: %s from user ID: %s", zap.String("ThreadId", req.ThreadId), zap.String("UserId", req.UserId))
+
+	if req.ThreadId == "" {
+		return nil, status.Error(codes.InvalidArgument, "thread_id is required")
+	}
+	if req.UserId == "" {
+		return nil, status.Error(codes.InvalidArgument, "user_id is required")
+	}
+
+	err := h.contentService.DeleteThread(ctx, req.ThreadId, req.UserId)
+	if err != nil {
+		h.logger.Error("Error deleting thread: %s", zap.Error(err))
+		return nil, status.Errorf(codes.Internal, "Failed to delete thread: %v", err)
+	}
+
+	h.logger.Info("Thread deleted successfully: %s", zap.String("thread_id", req.ThreadId))
+	return &pb.DeleteThreadResponse{
+		Success: true,
+	}, nil
 }
 
 func convertThreadDTOToProto(dtoThread *dto.ThreadDisplay) (*pb.ThreadDisplay, error) {

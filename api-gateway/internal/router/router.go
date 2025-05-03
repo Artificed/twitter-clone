@@ -71,6 +71,7 @@ func NewRouter(userHandler *handlers.UserHandler, authHandler *handlers.AuthHand
 			contentRoutes.POST("/create-thread", contentHandler.CreateThread)
 			contentRoutes.GET("/trending-hashtags", contentHandler.GetTrendingHashtags)
 			contentRoutes.GET("/threads/:thread_id", contentHandler.GetThreadDetails)
+			contentRoutes.DELETE("/threads/:thread_id", contentHandler.DeleteThread)
 
 			interactionRoutes := contentRoutes.Group("/threads")
 			{

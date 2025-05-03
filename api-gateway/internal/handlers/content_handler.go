@@ -951,3 +951,66 @@ func (h *ContentHandler) GetUserThreadsWithMedia(c *gin.Context) {
 	}
 	c.JSON(http.StatusOK, httpResp)
 }
+
+// DeleteThread godoc
+// @Summary Delete a thread
+// @Description Deletes a thread and all associated data (likes, reposts, replies, etc.) if the requesting user is the owner.
+// @Tags content
+// @Accept json
+// @Produce json
+// @Param thread_id path string true "Thread ID (UUID) to delete"
+// @Success 200 {object} contentdto.DeleteThreadResponse "message": "Thread deleted successfully"
+// @Failure 400 {object} map[string]string "error": "Invalid thread ID format"
+// @Failure 401 {object} map[string]string "error": "User ID not found in context"
+// @Failure 403 {object} map[string]string "error": "User does not have permission to delete this thread"
+// @Failure 404 {object} map[string]string "error": "Thread not found"
+// @Failure 500 {object} map[string]string "error": "Internal server error"
+// @Security BearerAuth
+// @Router /content/threads/{thread_id} [delete]
+func (h *ContentHandler) DeleteThread(c *gin.Context) {
+	var req contentdto.DeleteThreadRequest
+	if err := c.ShouldBindUri(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid thread ID format: " + err.Error()})
+		return
+	}
+
+	userID, exists := c.Get("user_id")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "User ID not found in context"})
+		return
+	}
+	userIDStr, ok := userID.(string)
+	if !ok {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Invalid User ID format in context"})
+		return
+	}
+	req.RequestingUserID = userIDStr // Set the user ID from context
+
+	grpcReq := &pb.DeleteThreadRequest{
+		ThreadId: req.ThreadID,
+		UserId:   req.RequestingUserID,
+	}
+
+	resp, err := h.contentClient.DeleteThread(c.Request.Context(), grpcReq)
+	if err != nil {
+		log.Printf("gRPC DeleteThread failed: %v", err)
+		// TODO: Map specific gRPC error codes (NotFound, PermissionDenied) to HTTP status codes
+		// For now, using a generic error message, but ideally check err details
+		if err.Error() == "rpc error: code = NotFound desc = thread not found" { // Example check
+			c.JSON(http.StatusNotFound, gin.H{"error": "Thread not found"})
+		} else if err.Error() == "rpc error: code = PermissionDenied desc = user does not have permission to delete this thread" { // Example check
+			c.JSON(http.StatusForbidden, gin.H{"error": "User does not have permission to delete this thread"})
+		} else {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to delete thread: " + err.Error()})
+		}
+		return
+	}
+
+	if !resp.Success {
+		// This case might be redundant if errors are handled above, but included for completeness
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to delete thread, operation reported unsuccessful"})
+		return
+	}
+
+	c.JSON(http.StatusOK, contentdto.DeleteThreadResponse{Message: "Thread deleted successfully"})
+}

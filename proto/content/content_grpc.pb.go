@@ -24,6 +24,7 @@ const (
 	ContentService_CreateThread_FullMethodName            = "/content.ContentService/CreateThread"
 	ContentService_GetTrendingHashtags_FullMethodName     = "/content.ContentService/GetTrendingHashtags"
 	ContentService_GetThreadDetails_FullMethodName        = "/content.ContentService/GetThreadDetails"
+	ContentService_DeleteThread_FullMethodName            = "/content.ContentService/DeleteThread"
 	ContentService_LikeThread_FullMethodName              = "/content.ContentService/LikeThread"
 	ContentService_UnlikeThread_FullMethodName            = "/content.ContentService/UnlikeThread"
 	ContentService_RepostThread_FullMethodName            = "/content.ContentService/RepostThread"
@@ -45,6 +46,7 @@ type ContentServiceClient interface {
 	CreateThread(ctx context.Context, in *CreateThreadRequest, opts ...grpc.CallOption) (*CreateThreadResponse, error)
 	GetTrendingHashtags(ctx context.Context, in *GetTrendingHashtagsRequest, opts ...grpc.CallOption) (*GetTrendingHashtagsResponse, error)
 	GetThreadDetails(ctx context.Context, in *GetThreadDetailsRequest, opts ...grpc.CallOption) (*GetThreadDetailsResponse, error)
+	DeleteThread(ctx context.Context, in *DeleteThreadRequest, opts ...grpc.CallOption) (*DeleteThreadResponse, error)
 	LikeThread(ctx context.Context, in *LikeThreadRequest, opts ...grpc.CallOption) (*LikeThreadResponse, error)
 	UnlikeThread(ctx context.Context, in *UnlikeThreadRequest, opts ...grpc.CallOption) (*UnlikeThreadResponse, error)
 	RepostThread(ctx context.Context, in *RepostThreadRequest, opts ...grpc.CallOption) (*RepostThreadResponse, error)
@@ -109,6 +111,16 @@ func (c *contentServiceClient) GetThreadDetails(ctx context.Context, in *GetThre
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(GetThreadDetailsResponse)
 	err := c.cc.Invoke(ctx, ContentService_GetThreadDetails_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *contentServiceClient) DeleteThread(ctx context.Context, in *DeleteThreadRequest, opts ...grpc.CallOption) (*DeleteThreadResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DeleteThreadResponse)
+	err := c.cc.Invoke(ctx, ContentService_DeleteThread_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -224,6 +236,7 @@ type ContentServiceServer interface {
 	CreateThread(context.Context, *CreateThreadRequest) (*CreateThreadResponse, error)
 	GetTrendingHashtags(context.Context, *GetTrendingHashtagsRequest) (*GetTrendingHashtagsResponse, error)
 	GetThreadDetails(context.Context, *GetThreadDetailsRequest) (*GetThreadDetailsResponse, error)
+	DeleteThread(context.Context, *DeleteThreadRequest) (*DeleteThreadResponse, error)
 	LikeThread(context.Context, *LikeThreadRequest) (*LikeThreadResponse, error)
 	UnlikeThread(context.Context, *UnlikeThreadRequest) (*UnlikeThreadResponse, error)
 	RepostThread(context.Context, *RepostThreadRequest) (*RepostThreadResponse, error)
@@ -258,6 +271,9 @@ func (UnimplementedContentServiceServer) GetTrendingHashtags(context.Context, *G
 }
 func (UnimplementedContentServiceServer) GetThreadDetails(context.Context, *GetThreadDetailsRequest) (*GetThreadDetailsResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetThreadDetails not implemented")
+}
+func (UnimplementedContentServiceServer) DeleteThread(context.Context, *DeleteThreadRequest) (*DeleteThreadResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method DeleteThread not implemented")
 }
 func (UnimplementedContentServiceServer) LikeThread(context.Context, *LikeThreadRequest) (*LikeThreadResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method LikeThread not implemented")
@@ -396,6 +412,24 @@ func _ContentService_GetThreadDetails_Handler(srv interface{}, ctx context.Conte
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(ContentServiceServer).GetThreadDetails(ctx, req.(*GetThreadDetailsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ContentService_DeleteThread_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteThreadRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ContentServiceServer).DeleteThread(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ContentService_DeleteThread_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ContentServiceServer).DeleteThread(ctx, req.(*DeleteThreadRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -606,6 +640,10 @@ var ContentService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetThreadDetails",
 			Handler:    _ContentService_GetThreadDetails_Handler,
+		},
+		{
+			MethodName: "DeleteThread",
+			Handler:    _ContentService_DeleteThread_Handler,
 		},
 		{
 			MethodName: "LikeThread",

@@ -118,6 +118,11 @@ type UnbookmarkThreadRequest struct {
 	ThreadID string `json:"thread_id" binding:"required,uuid"`
 }
 
+type DeleteThreadRequest struct {
+	ThreadID         string `uri:"thread_id" binding:"required,uuid"` // From path parameter
+	RequestingUserID string // Set internally from middleware/context
+}
+
 // --- User Profile Content Requests ---
 
 type GetUserPostsRequest struct {
