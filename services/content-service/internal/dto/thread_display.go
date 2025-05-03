@@ -20,4 +20,6 @@ type ThreadDisplay struct {
 	IsRepostedByUser   bool          `json:"is_reposted_by_user"`
 	IsCommentedByUser  bool          `json:"is_commented_by_user"`
 	Categories         []string      `json:"categories,omitempty"`
+	ParentThreadID     *string       `json:"parent_thread_id,omitempty"` 
+	IsPinned           bool          `json:"is_pinned"`              
 }

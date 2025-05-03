@@ -94,7 +94,7 @@ func (h *ContentGRPCHandler) GetThreadDisplays(ctx context.Context, req *pb.GetT
 			}
 		}
 
-		pbThreads = append(pbThreads, &pb.ThreadDisplay{
+		pbThread := &pb.ThreadDisplay{
 			Id:                 td.ID,
 			UserId:             td.UserID,
 			User:               pbUser,
@@ -112,7 +112,15 @@ func (h *ContentGRPCHandler) GetThreadDisplays(ctx context.Context, req *pb.GetT
 			IsRepostedByUser:   td.IsRepostedByUser,
 			IsBookmarkedByUser: td.IsBookmarkedByUser,
 			Categories:         td.Categories,
-		})
+			IsPinned:           td.IsPinned,
+		}
+
+		// Handle optional ParentThreadID
+		if td.ParentThreadID != nil {
+			pbThread.ParentThreadId = td.ParentThreadID // Corrected: Assign pointer directly
+		}
+
+		pbThreads = append(pbThreads, pbThread)
 	}
 
 	h.logger.Info("Successfully processed GetThreadDisplays request", zap.Int("threadCount", len(pbThreads)))
@@ -427,6 +435,12 @@ func convertThreadDTOToProto(dtoThread *dto.ThreadDisplay) (*pb.ThreadDisplay, e
 		IsRepostedByUser:   dtoThread.IsRepostedByUser,
 		IsBookmarkedByUser: dtoThread.IsBookmarkedByUser,
 		Categories:         dtoThread.Categories,
+		IsPinned:           dtoThread.IsPinned, // Added IsPinned
+	}
+
+	// Handle optional ParentThreadID
+	if dtoThread.ParentThreadID != nil {
+		pbThread.ParentThreadId = dtoThread.ParentThreadID // Corrected: Assign pointer directly
 	}
 
 	return pbThread, nil

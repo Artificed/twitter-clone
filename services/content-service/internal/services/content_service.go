@@ -288,6 +288,13 @@ func (s *ContentService) mapThreadToDisplayDTO(ctx context.Context, thread model
 		}
 	}
 
+	// Handle ParentThreadID
+	var parentThreadIDStr *string
+	if thread.ParentThreadID != nil {
+		idStr := thread.ParentThreadID.String()
+		parentThreadIDStr = &idStr
+	}
+
 	newThreadDisplay := &dto.ThreadDisplay{
 		ID:                 thread.ID.String(),
 		UserID:             thread.UserID.String(),
@@ -306,6 +313,8 @@ func (s *ContentService) mapThreadToDisplayDTO(ctx context.Context, thread model
 		IsRepostedByUser:   isRepostedByUser,
 		IsCommentedByUser:  isCommentedByUser,
 		Categories:         categoryNames,
+		ParentThreadID:     parentThreadIDStr, 
+		IsPinned:           false,      
 	}
 
 	dtoBytes, _ := json.Marshal(newThreadDisplay)
@@ -518,69 +527,58 @@ func (s *ContentService) GetUserPosts(ctx context.Context, targetUserIDStr strin
 
 	pinnedThreadIdStr := user.PinnedThreadId
 	var pinnedThreadUUID uuid.UUID
-	var pinnedThreadDTO *dto.ThreadDisplay
+	// var pinnedThreadDTO *dto.ThreadDisplay // No longer need to store the DTO separately here
 	hasPinnedThread := false
 
-	// --- Handle Pinned Thread (if exists) ---
+	// --- Handle Pinned Thread ID (if exists) ---
 	if pinnedThreadIdStr != "" {
 		parsedPinnedUUID, err := uuid.Parse(pinnedThreadIdStr)
 		if err != nil {
 			logger.Warn("Invalid pinned thread ID format received from user service", zap.String("pinnedThreadId", pinnedThreadIdStr), zap.Error(err))
-			// Continue without the pinned thread if ID is invalid
 		} else {
-			pinnedThreadUUID = parsedPinnedUUID
-			hasPinnedThread = true
-			logger.Info("User has a pinned thread", zap.String("targetUserId", targetUserIDStr), zap.String("pinnedThreadId", pinnedThreadIdStr))
-
-			pinnedThreadModel, err := s.threadRepo.FindByID(pinnedThreadUUID)
+			// Verify the pinned thread actually exists and belongs to the user (optional but good practice)
+			_, err := s.threadRepo.FindByID(parsedPinnedUUID) // Check existence
 			if err != nil {
-				if errors.Is(err, gorm.ErrRecordNotFound) {
-					logger.Warn("Pinned thread specified by user service not found in content service DB", zap.String("pinnedThreadId", pinnedThreadIdStr), zap.Error(err))
-					hasPinnedThread = false
-				} else {
-					logger.Error("Failed to fetch pinned thread details", zap.String("pinnedThreadId", pinnedThreadIdStr), zap.Error(err))
-					hasPinnedThread = false
-				}
+				logger.Warn("Pinned thread specified by user service not found or error fetching", zap.String("pinnedThreadId", pinnedThreadIdStr), zap.Error(err))
 			} else {
-				dto, mapErr := s.mapThreadToDisplayDTO(ctx, *pinnedThreadModel, requestingUserUUID)
-				if mapErr != nil {
-					logger.Error("Failed to map pinned thread to display DTO", zap.String("pinnedThreadId", pinnedThreadIdStr), zap.Error(mapErr))
-					hasPinnedThread = false
-				} else {
-					pinnedThreadDTO = dto // Store the mapped DTO
-				}
+				pinnedThreadUUID = parsedPinnedUUID
+				hasPinnedThread = true
+				logger.Info("User has a valid pinned thread ID", zap.String("targetUserId", targetUserIDStr), zap.String("pinnedThreadId", pinnedThreadIdStr))
 			}
 		}
 	}
 
-	// --- Fetch All Other Threads by User ---
-	// Fetch all *top-level* threads for the target user
-	threads, err := s.threadRepo.FindAllByUserID(targetUserUUID) // Assuming this fetches only top-level posts
+	threads, err := s.threadRepo.FindAllByUserID(targetUserUUID)
 	if err != nil {
 		logger.Error("Failed to fetch user posts from repository", zap.String("targetUserId", targetUserIDStr), zap.Error(err))
 		return nil, fmt.Errorf("failed to fetch user posts: %w", err)
 	}
 
 	var threadDisplays []dto.ThreadDisplay
-
-	if hasPinnedThread && pinnedThreadDTO != nil {
-		threadDisplays = append(threadDisplays, *pinnedThreadDTO)
-	}
+	var pinnedThreadIndex = -1 
 
 	for i, thread := range threads {
-		if hasPinnedThread && thread.ID == pinnedThreadUUID {
-			continue
-		}
-
 		logger.Debug("Processing thread for GetUserPosts", zap.Int("index", i), zap.String("threadId", thread.ID.String()))
 		displayDTO, err := s.mapThreadToDisplayDTO(ctx, thread, requestingUserUUID)
 		if err != nil {
 			logger.Error("Failed to map thread to display DTO for GetUserPosts", zap.String("threadId", thread.ID.String()), zap.Error(err))
-			continue // Skip this thread if mapping fails critically
+			continue
 		}
 		if displayDTO != nil {
+			if hasPinnedThread && thread.ID == pinnedThreadUUID {
+				displayDTO.IsPinned = true 
+				pinnedThreadIndex = len(threadDisplays) 
+				logger.Debug("Marked thread as pinned", zap.String("threadId", thread.ID.String()))
+			}
 			threadDisplays = append(threadDisplays, *displayDTO)
 		}
+	}
+
+	if hasPinnedThread && pinnedThreadIndex != -1 && len(threadDisplays) > 1 {
+		pinnedDTO := threadDisplays[pinnedThreadIndex]
+		threadDisplays = append(threadDisplays[:pinnedThreadIndex], threadDisplays[pinnedThreadIndex+1:]...)
+		threadDisplays = append([]dto.ThreadDisplay{pinnedDTO}, threadDisplays...)
+		logger.Debug("Moved pinned thread to the top", zap.String("threadId", pinnedDTO.ID))
 	}
 
 	logger.Info("GetUserPosts finished successfully", zap.String("targetUserId", targetUserIDStr), zap.Int("postCount", len(threadDisplays)))
@@ -603,22 +601,20 @@ func (s *ContentService) GetUserReplies(ctx context.Context, targetUserIDStr str
 		parsedUUID, err := uuid.Parse(requestingUserIDStr)
 		if err != nil {
 			logger.Warn("Invalid requesting user ID format, proceeding without user context", zap.String("requestingUserId", requestingUserIDStr), zap.Error(err))
-			// Continue with uuid.Nil, interactions will be false
 		} else {
 			requestingUserUUID = parsedUUID
 		}
 	}
 
-	// --- Fetch User Info including Pinned Reply ID ---
 	userClient, conn, err := client.NewUserServiceClient()
 	if err != nil {
 		logger.Error("Failed to connect to user service", zap.Error(err))
 		return nil, fmt.Errorf("failed to connect to user service: %v", err)
 	}
-	defer conn.Close() // Ensure connection is closed
+	defer conn.Close()
 
 	findUserReq := &pbUser.FindUserByIdRequest{Id: targetUserIDStr}
-	findUserRes, err := userClient.FindUserById(ctx, findUserReq) // Use ctx from function arguments
+	findUserRes, err := userClient.FindUserById(ctx, findUserReq) 
 	if err != nil {
 		st, ok := status.FromError(err)
 		if ok && st.Code() == codes.NotFound {
@@ -635,83 +631,59 @@ func (s *ContentService) GetUserReplies(ctx context.Context, targetUserIDStr str
 		return nil, errors.New("user data not found")
 	}
 
-	pinnedReplyIdStr := user.PinnedReplyId // Get pinned reply ID string
+	pinnedReplyIdStr := user.PinnedReplyId
 	var pinnedReplyUUID uuid.UUID
-	var pinnedReplyDTO *dto.ThreadDisplay
 	hasPinnedReply := false
 
-	// --- Handle Pinned Reply (if exists) ---
 	if pinnedReplyIdStr != "" {
 		parsedPinnedUUID, err := uuid.Parse(pinnedReplyIdStr)
 		if err != nil {
 			logger.Warn("Invalid pinned reply ID format received from user service", zap.String("pinnedReplyId", pinnedReplyIdStr), zap.Error(err))
-			// Continue without the pinned reply if ID is invalid
 		} else {
-			pinnedReplyUUID = parsedPinnedUUID
-			hasPinnedReply = true
-			logger.Info("User has a pinned reply", zap.String("targetUserId", targetUserIDStr), zap.String("pinnedReplyId", pinnedReplyIdStr))
-
-			// Fetch the pinned reply model
-			pinnedReplyModel, err := s.threadRepo.FindByID(pinnedReplyUUID) // Use FindByID
+			pinnedReplyModel, err := s.threadRepo.FindByID(parsedPinnedUUID)
 			if err != nil {
-				if errors.Is(err, gorm.ErrRecordNotFound) {
-					logger.Warn("Pinned reply specified by user service not found in content service DB", zap.String("pinnedReplyId", pinnedReplyIdStr), zap.Error(err))
-					hasPinnedReply = false // Treat as if there's no valid pinned reply
-				} else {
-					logger.Error("Failed to fetch pinned reply details", zap.String("pinnedReplyId", pinnedReplyIdStr), zap.Error(err))
-					// Continue without the pinned reply but log the error
-					hasPinnedReply = false
-				}
+				logger.Warn("Pinned reply specified by user service not found or error fetching", zap.String("pinnedReplyId", pinnedReplyIdStr), zap.Error(err))
+			} else if pinnedReplyModel.ParentThreadID == nil || pinnedReplyModel.UserID != targetUserUUID {
+				logger.Warn("Pinned thread ID does not correspond to a valid reply for this user", zap.String("pinnedReplyId", pinnedReplyIdStr), zap.String("targetUserId", targetUserIDStr))
 			} else {
-				// Ensure the fetched thread is actually a reply and belongs to the target user
-				if pinnedReplyModel.ParentThreadID == nil || pinnedReplyModel.UserID != targetUserUUID {
-					logger.Warn("Pinned thread ID does not correspond to a valid reply for this user", zap.String("pinnedReplyId", pinnedReplyIdStr), zap.String("targetUserId", targetUserIDStr))
-					hasPinnedReply = false
-				} else {
-					// Map the pinned reply model to DTO
-					dto, mapErr := s.mapThreadToDisplayDTO(ctx, *pinnedReplyModel, requestingUserUUID)
-					if mapErr != nil {
-						logger.Error("Failed to map pinned reply to display DTO", zap.String("pinnedReplyId", pinnedReplyIdStr), zap.Error(mapErr))
-						hasPinnedReply = false // Cannot display it if mapping fails
-					} else {
-						pinnedReplyDTO = dto // Store the mapped DTO
-					}
-				}
+				pinnedReplyUUID = parsedPinnedUUID
+				hasPinnedReply = true
+				logger.Info("User has a valid pinned reply ID", zap.String("targetUserId", targetUserIDStr), zap.String("pinnedReplyId", pinnedReplyIdStr))
 			}
 		}
 	}
 
-	// --- Fetch All Other Replies by User ---
-	replies, err := s.threadRepo.FindAllRepliesByUserID(targetUserUUID) // Use the existing method
+	replies, err := s.threadRepo.FindAllRepliesByUserID(targetUserUUID)
 	if err != nil {
 		logger.Error("Failed to fetch user replies from repository", zap.String("targetUserId", targetUserIDStr), zap.Error(err))
 		return nil, fmt.Errorf("failed to fetch user replies: %w", err)
 	}
 
-	// --- Map and Combine Replies ---
 	var replyDisplays []dto.ThreadDisplay
+	var pinnedReplyIndex = -1 
 
-	// Add pinned reply first if it exists and was mapped successfully
-	if hasPinnedReply && pinnedReplyDTO != nil {
-		replyDisplays = append(replyDisplays, *pinnedReplyDTO)
-	}
-
-	// Map the rest of the replies, skipping the pinned one if it's in this list
 	for i, reply := range replies {
-		// Skip if this reply is the pinned reply (already added)
-		if hasPinnedReply && reply.ID == pinnedReplyUUID {
-			continue
-		}
-
 		logger.Debug("Processing reply for GetUserReplies", zap.Int("index", i), zap.String("replyId", reply.ID.String()))
 		displayDTO, err := s.mapThreadToDisplayDTO(ctx, reply, requestingUserUUID)
 		if err != nil {
 			logger.Error("Failed to map reply to display DTO for GetUserReplies", zap.String("replyId", reply.ID.String()), zap.Error(err))
-			continue // Skip this reply if mapping fails critically
+			continue
 		}
 		if displayDTO != nil {
+			if hasPinnedReply && reply.ID == pinnedReplyUUID {
+				displayDTO.IsPinned = true 
+				pinnedReplyIndex = len(replyDisplays)
+				logger.Debug("Marked reply as pinned", zap.String("replyId", reply.ID.String()))
+			}
 			replyDisplays = append(replyDisplays, *displayDTO)
 		}
+	}
+
+	if hasPinnedReply && pinnedReplyIndex != -1 && len(replyDisplays) > 1 {
+		pinnedDTO := replyDisplays[pinnedReplyIndex]
+		replyDisplays = append(replyDisplays[:pinnedReplyIndex], replyDisplays[pinnedReplyIndex+1:]...)
+		replyDisplays = append([]dto.ThreadDisplay{pinnedDTO}, replyDisplays...)
+		logger.Debug("Moved pinned reply to the top", zap.String("replyId", pinnedDTO.ID))
 	}
 
 	logger.Info("GetUserReplies finished successfully", zap.String("targetUserId", targetUserIDStr), zap.Int("replyCount", len(replyDisplays)))

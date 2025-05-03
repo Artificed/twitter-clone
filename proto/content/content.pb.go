@@ -357,6 +357,8 @@ type ThreadDisplay struct {
 	IsRepostedByUser   bool                   `protobuf:"varint,15,opt,name=is_reposted_by_user,json=isRepostedByUser,proto3" json:"is_reposted_by_user,omitempty"`
 	IsBookmarkedByUser bool                   `protobuf:"varint,16,opt,name=is_bookmarked_by_user,json=isBookmarkedByUser,proto3" json:"is_bookmarked_by_user,omitempty"`
 	Categories         []string               `protobuf:"bytes,17,rep,name=categories,proto3" json:"categories,omitempty"`
+	ParentThreadId     *string                `protobuf:"bytes,18,opt,name=parent_thread_id,json=parentThreadId,proto3,oneof" json:"parent_thread_id,omitempty"`
+	IsPinned           bool                   `protobuf:"varint,19,opt,name=is_pinned,json=isPinned,proto3" json:"is_pinned,omitempty"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
@@ -508,6 +510,20 @@ func (x *ThreadDisplay) GetCategories() []string {
 		return x.Categories
 	}
 	return nil
+}
+
+func (x *ThreadDisplay) GetParentThreadId() string {
+	if x != nil && x.ParentThreadId != nil {
+		return *x.ParentThreadId
+	}
+	return ""
+}
+
+func (x *ThreadDisplay) GetIsPinned() bool {
+	if x != nil {
+		return x.IsPinned
+	}
+	return false
 }
 
 type GetThreadDisplaysRequest struct {
@@ -2564,7 +2580,7 @@ const file_proto_content_content_proto_rawDesc = "" +
 	"\vtotal_votes\x18\x04 \x01(\x05R\n" +
 	"totalVotes\x12$\n" +
 	"\x0euser_has_voted\x18\x05 \x01(\bR\fuserHasVoted\x12/\n" +
-	"\x14user_voted_option_id\x18\x06 \x01(\tR\x11userVotedOptionId\"\xc7\x05\n" +
+	"\x14user_voted_option_id\x18\x06 \x01(\tR\x11userVotedOptionId\"\xa8\x06\n" +
 	"\rThreadDisplay\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
 	"\auser_id\x18\x02 \x01(\tR\x06userId\x12(\n" +
@@ -2587,9 +2603,12 @@ const file_proto_content_content_proto_rawDesc = "" +
 	"\x15is_bookmarked_by_user\x18\x10 \x01(\bR\x12isBookmarkedByUser\x12\x1e\n" +
 	"\n" +
 	"categories\x18\x11 \x03(\tR\n" +
-	"categoriesB\f\n" +
+	"categories\x12-\n" +
+	"\x10parent_thread_id\x18\x12 \x01(\tH\x01R\x0eparentThreadId\x88\x01\x01\x12\x1b\n" +
+	"\tis_pinned\x18\x13 \x01(\bR\bisPinnedB\f\n" +
 	"\n" +
-	"_poll_data\"r\n" +
+	"_poll_dataB\x13\n" +
+	"\x11_parent_thread_id\"r\n" +
 	"\x18GetThreadDisplaysRequest\x12\x12\n" +
 	"\x04page\x18\x01 \x01(\x05R\x04page\x12\x14\n" +
 	"\x05limit\x18\x02 \x01(\x05R\x05limit\x12,\n" +

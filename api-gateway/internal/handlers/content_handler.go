@@ -121,7 +121,7 @@ func (h *ContentHandler) GetThreadDisplays(c *gin.Context) {
 			}
 		}
 
-		threads = append(threads, contentdto.ThreadDisplay{
+		threadDTO := contentdto.ThreadDisplay{ // Renamed 'threads' to 'threadDTO' for clarity in this scope
 			ID:                 t.Id,
 			UserID:             t.UserId,
 			User:               user,
@@ -139,7 +139,15 @@ func (h *ContentHandler) GetThreadDisplays(c *gin.Context) {
 			IsRepostedByUser:   t.IsRepostedByUser,
 			IsCommentedByUser:  t.IsCommentedByUser,
 			Categories:         t.Categories,
-		})
+			IsPinned:           t.IsPinned, // Map IsPinned
+		}
+
+		// Map ParentThreadID if it exists
+		if t.ParentThreadId != nil {
+			threadDTO.ParentThreadID = t.ParentThreadId // Assign pointer directly
+		}
+
+		threads = append(threads, threadDTO) // Append the constructed DTO
 	}
 	c.JSON(http.StatusOK, contentdto.GetThreadDisplaysResponse{
 		Threads:     threads,
@@ -738,7 +746,14 @@ func convertProtoToThreadDisplayDTO(t *pb.ThreadDisplay) (*contentdto.ThreadDisp
 		IsRepostedByUser:   t.IsRepostedByUser,
 		IsCommentedByUser:  t.IsCommentedByUser,
 		Categories:         t.Categories,
+		IsPinned:           t.IsPinned, // Map IsPinned
 	}
+
+	// Map ParentThreadID if it exists
+	if t.ParentThreadId != nil {
+		threadDTO.ParentThreadID = t.ParentThreadId // Assign pointer directly
+	}
+
 	return threadDTO, nil
 }
 

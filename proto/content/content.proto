@@ -56,6 +56,8 @@ message ThreadDisplay {
   bool is_reposted_by_user = 15;
   bool is_bookmarked_by_user = 16;
   repeated string categories = 17;
+  optional string parent_thread_id = 18;
+  bool is_pinned = 19;
 }
 
 message GetThreadDisplaysRequest {
