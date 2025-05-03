@@ -91,8 +91,6 @@
     height: 2.5rem;
     transition: all var(--fast-transition-speed);
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-    top: 1rem;
-    right: 1rem;
     z-index: 100;
     outline: 2px solid var(--focus-border-color);
   }

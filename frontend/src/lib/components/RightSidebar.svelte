@@ -5,58 +5,91 @@
     import type { SuggestedUser } from "$lib/api/dtos/user/response/suggested";
     import userService from "$lib/api/services/user-service";
 
-  let trendingHashtags: TrendingHashtagDTO[];
+  let trendingHashtags: TrendingHashtagDTO[] = $state([]);
   let isLoadingTrending = true;
   
-  let usersToFollow: SuggestedUser[];
+  let usersToFollow: SuggestedUser[] = $state([]);
   let isLoadingUserSuggestions = true;
 
-  let searchQuery = "";
-  let recentSearches = [];
-  let showRecentSearches = false;
+  let searchQuery = $state("");
+  let recentSearches = $state([]);
+  let showRecentSearches = $state(false);
+  
+  let isSidebarVisible = $state(false);
 
   const STORAGE_KEY = "recentSearches";
 
-  onMount(async () => {
-    const storedSearches = localStorage.getItem(STORAGE_KEY);
-    if (storedSearches) {
+  onMount(() => {
+    const initializeData = async () => {
+      const storedSearches = localStorage.getItem(STORAGE_KEY);
+      if (storedSearches) {
+        try {
+          recentSearches = JSON.parse(storedSearches);
+        } catch (e) {
+          console.error("Error parsing recent searches from localStorage", e);
+          localStorage.removeItem(STORAGE_KEY); 
+        }
+      }
+
       try {
-        recentSearches = JSON.parse(storedSearches);
-      } catch (e) {
-        console.error("Error parsing recent searches from localStorage", e);
-        localStorage.removeItem(STORAGE_KEY); 
+        isLoadingTrending = true;
+        const response = await contentService.getTrendingHashtags({ limit: 5 }); 
+        if (response.statusCode == 200) {
+          trendingHashtags = response.payload.trending_hashtags;
+        } else {
+          console.error("Failed to fetch trending hashtags:", response.error);
+        }
+      } catch (error) {
+        console.error("Error calling getTrendingHashtags:", error);
+      } finally {
+        isLoadingTrending = false;
       }
-    }
 
-    try {
-      isLoadingTrending = true;
-      const response = await contentService.getTrendingHashtags({ limit: 5 }); 
-      if (response.statusCode == 200) {
-        trendingHashtags = response.payload.trending_hashtags;
-      } else {
-        console.error("Failed to fetch trending hashtags:", response.error);
+      try {
+        isLoadingUserSuggestions = true;
+        const response = await userService.getSuggestedUsers(); 
+        if (response.statusCode == 200) {
+          usersToFollow = response.payload.suggested_users;
+        } else {
+          console.error("Failed to fetch user suggestions:", response.error);
+        }
+      } catch (error) {
+        console.error("Error calling getSuggestedUsers:", error);
+      } finally {
+        isLoadingTrending = false;
       }
-    } catch (error) {
-      console.error("Error calling getTrendingHashtags:", error);
-    } finally {
-      isLoadingTrending = false;
-    }
+    };
 
-    try {
-      isLoadingUserSuggestions = true;
-      const response = await userService.getSuggestedUsers(); 
-      if (response.statusCode == 200) {
-        usersToFollow = response.payload.suggested_users;
-      } else {
-        console.error("Failed to fetch user suggestions:", response.error);
+    // Start the async data loading
+    initializeData();
+
+    // Set up event listeners for UI interactions
+    const handleClickOutside = (event: MouseEvent) => {
+      const sidebar = document.querySelector('.right-sidebar');
+      if (isSidebarVisible && sidebar && !sidebar.contains(event.target as Node)) {
+        isSidebarVisible = false;
       }
-    } catch (error) {
-      console.error("Error calling getSuggestedUsers:", error);
-    } finally {
-      isLoadingTrending = false;
-    }
+    };
 
+    const handleResize = () => {
+      if (window.innerWidth > 900) {
+        isSidebarVisible = false; // Reset when returning to larger screens
+      }
+    };
+
+    document.addEventListener('click', handleClickOutside);
+    window.addEventListener('resize', handleResize);
+
+    // Return a cleanup function (not wrapped in a Promise)
+    return () => {
+      document.removeEventListener('click', handleClickOutside);
+      window.removeEventListener('resize', handleResize);
+    };
   });
+
+  function toggleSidebar() {
+    isSidebarVisible = !isSidebarVisible;
+  }
 
   function saveSearch(query) {
     if (!query || query.trim() === "") return;
@@ -102,7 +135,12 @@
   }
 </script>
 
-<aside class="right-sidebar">
+<aside class="right-sidebar" class:visible={isSidebarVisible}>
+  <button type="button" class="toggle-right-sidebar-button" onclick={toggleSidebar} aria-label="Toggle sidebar">
+    <svg viewBox="0 0 24 24" width="24" height="24">
+      <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" fill="currentColor"></path>
+    </svg>
+  </button>
   <div class="sidebar-content">
     <div class="search-container">
       <div class="search-bar-wrapper">
@@ -247,6 +285,12 @@
   </div>
 </aside>
 
+<button type="button" class="sidebar-open-button" onclick={toggleSidebar} aria-label="Open sidebar">
+  <svg viewBox="0 0 24 24" width="24" height="24">
+    <path d="M19.43 12.98c.04-.32.07-.64.07-.98 0-.34-.03-.66-.07-.98l2.11-1.65c.19-.15.24-.42.12-.64l-2-3.46c-.12-.22-.39-.3-.61-.22l-2.49 1c-.52-.4-1.08-.73-1.69-.98l-.38-2.65C14.46 2.18 14.25 2 14 2h-4c-.25 0-.46.18-.49.42l-.38 2.65c-.61.25-1.17.59-1.69.98l-2.49-1c-.23-.09-.49 0-.61.22l-2 3.46c-.13.22-.07.49.12.64l2.11 1.65c-.04.32-.07.65-.07.98 0 .33.03.66.07.98l-2.11 1.65c-.19.15-.24.42-.12.64l2 3.46c.12.22.39.3.61.22l2.49-1c.52.4 1.08.73 1.69.98l.38 2.65c.03.24.24.42.49.42h4c.25 0 .46-.18.49-.42l.38-2.65c.61-.25 1.17-.59 1.69-.98l2.49 1c.23.09.49 0 .61-.22l2-3.46c.12-.22.07-.49-.12-.64l-2.11-1.65zm-7.43 2.52c-1.93 0-3.5-1.57-3.5-3.5s1.57-3.5 3.5-3.5 3.5 1.57 3.5 3.5-1.57 3.5-3.5 3.5z" fill="currentColor"></path>
+  </svg>
+</button>
+
 <style>
   .right-sidebar {
     width: 350px;
@@ -257,6 +301,8 @@
     border-left: 1px solid rgb(47, 51, 54);
     display: flex;
     justify-content: flex-start;
+    position: relative;
+    transition: width 0.3s ease, transform 0.3s ease;
   }
 
   .sidebar-content {
@@ -538,5 +584,109 @@
     display: block;
     color: #6e767d;
     margin-top: 0.5rem;
+  }
+
+  /* Responsive styles for different screen sizes */
+  @media (max-width: 1280px) { 
+    .right-sidebar {
+      width: 290px; 
+      min-width: 290px;
+    }
+  }
+
+  @media (max-width: 1000px) { 
+    .right-sidebar {
+      width: 270px; 
+      min-width: 270px;
+    }
+    
+    .sidebar-content {
+      width: 95%;
+    }
+    
+    h2 {
+      font-size: 1.1rem;
+    }
+    
+    .premium-container p {
+      font-size: 0.8rem;
+    }
+    
+    .trending-title {
+      font-size: 0.9rem;
+    }
+  }
+
+  @media (max-width: 900px) { 
+    .right-sidebar {
+      position: fixed;
+      right: 0;
+      top: 0;
+      z-index: 1000;
+      width: 320px;
+      transform: translateX(100%);
+      box-shadow: -5px 0 15px rgba(0, 0, 0, 0.1);
+    }
+    
+    .right-sidebar.visible {
+      transform: translateX(0);
+    }
+  }
+
+  @media (max-width: 480px) {
+    .right-sidebar {
+      width: 100%;
+    }
+    
+    .user-name {
+      max-width: 140px;
+    }
+  }
+
+  .toggle-right-sidebar-button {
+    display: none;
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: none;
+    border: none;
+    color: var(--text-color);
+    padding: 8px;
+    border-radius: 50%;
+    cursor: pointer;
+    z-index: 10;
+  }
+  
+  .toggle-right-sidebar-button:hover {
+    background-color: rgba(231, 233, 234, 0.1);
+  }
+  
+  /* Floating button to open the sidebar on mobile */
+  .sidebar-open-button {
+    display: none;
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background-color: var(--dark-gray-color);
+    color: var(--primary-color);
+    border: none;
+    cursor: pointer;
+    z-index: 999;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    align-items: center;
+    justify-content: center;
+  }
+  
+  @media (max-width: 900px) { 
+    .toggle-right-sidebar-button {
+      display: block;
+    }
+    
+    .sidebar-open-button {
+      display: flex;
+    }
   }
 </style>
