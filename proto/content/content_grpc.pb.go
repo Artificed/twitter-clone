@@ -35,6 +35,7 @@ const (
 	ContentService_GetUserReplies_FullMethodName          = "/content.ContentService/GetUserReplies"
 	ContentService_GetUserLikedThreads_FullMethodName     = "/content.ContentService/GetUserLikedThreads"
 	ContentService_GetUserThreadsWithMedia_FullMethodName = "/content.ContentService/GetUserThreadsWithMedia"
+	ContentService_IsItemReply_FullMethodName             = "/content.ContentService/IsItemReply"
 )
 
 // ContentServiceClient is the client API for ContentService service.
@@ -57,6 +58,7 @@ type ContentServiceClient interface {
 	GetUserReplies(ctx context.Context, in *GetUserRepliesRequest, opts ...grpc.CallOption) (*GetUserRepliesResponse, error)
 	GetUserLikedThreads(ctx context.Context, in *GetUserLikedThreadsRequest, opts ...grpc.CallOption) (*GetUserLikedThreadsResponse, error)
 	GetUserThreadsWithMedia(ctx context.Context, in *GetUserThreadsWithMediaRequest, opts ...grpc.CallOption) (*GetUserThreadsWithMediaResponse, error)
+	IsItemReply(ctx context.Context, in *IsItemReplyRequest, opts ...grpc.CallOption) (*IsItemReplyResponse, error)
 }
 
 type contentServiceClient struct {
@@ -227,6 +229,16 @@ func (c *contentServiceClient) GetUserThreadsWithMedia(ctx context.Context, in *
 	return out, nil
 }
 
+func (c *contentServiceClient) IsItemReply(ctx context.Context, in *IsItemReplyRequest, opts ...grpc.CallOption) (*IsItemReplyResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(IsItemReplyResponse)
+	err := c.cc.Invoke(ctx, ContentService_IsItemReply_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // ContentServiceServer is the server API for ContentService service.
 // All implementations must embed UnimplementedContentServiceServer
 // for forward compatibility.
@@ -247,6 +259,7 @@ type ContentServiceServer interface {
 	GetUserReplies(context.Context, *GetUserRepliesRequest) (*GetUserRepliesResponse, error)
 	GetUserLikedThreads(context.Context, *GetUserLikedThreadsRequest) (*GetUserLikedThreadsResponse, error)
 	GetUserThreadsWithMedia(context.Context, *GetUserThreadsWithMediaRequest) (*GetUserThreadsWithMediaResponse, error)
+	IsItemReply(context.Context, *IsItemReplyRequest) (*IsItemReplyResponse, error)
 	mustEmbedUnimplementedContentServiceServer()
 }
 
@@ -304,6 +317,9 @@ func (UnimplementedContentServiceServer) GetUserLikedThreads(context.Context, *G
 }
 func (UnimplementedContentServiceServer) GetUserThreadsWithMedia(context.Context, *GetUserThreadsWithMediaRequest) (*GetUserThreadsWithMediaResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetUserThreadsWithMedia not implemented")
+}
+func (UnimplementedContentServiceServer) IsItemReply(context.Context, *IsItemReplyRequest) (*IsItemReplyResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method IsItemReply not implemented")
 }
 func (UnimplementedContentServiceServer) mustEmbedUnimplementedContentServiceServer() {}
 func (UnimplementedContentServiceServer) testEmbeddedByValue()                        {}
@@ -614,6 +630,24 @@ func _ContentService_GetUserThreadsWithMedia_Handler(srv interface{}, ctx contex
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ContentService_IsItemReply_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(IsItemReplyRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ContentServiceServer).IsItemReply(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ContentService_IsItemReply_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ContentServiceServer).IsItemReply(ctx, req.(*IsItemReplyRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // ContentService_ServiceDesc is the grpc.ServiceDesc for ContentService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -684,6 +718,10 @@ var ContentService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetUserThreadsWithMedia",
 			Handler:    _ContentService_GetUserThreadsWithMedia_Handler,
+		},
+		{
+			MethodName: "IsItemReply",
+			Handler:    _ContentService_IsItemReply_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

@@ -155,6 +155,15 @@ message UpdateUserResponse {
   GetUserProfileResponse user = 1;
 }
 
+// --- Update Pinned Item ---
+message UpdateUserPinnedItemRequest {
+  string user_id = 1;
+  string item_id = 2;
+}
+
+message UpdateUserPinnedItemResponse {
+}
+
 service UserService {
   rpc RegisterUser(RegisterUserRequest) returns (RegisterUserResponse);
   rpc FindUserByUsername(FindUserByUsernameRequest) returns (FindUserByUsernameResponse);
@@ -164,4 +173,5 @@ service UserService {
   rpc GetSuggestedUsers(GetSuggestedUsersRequest) returns (GetSuggestedUsersResponse);
   rpc GetUserProfile(GetUserProfileRequest) returns (GetUserProfileResponse);
   rpc UpdateUser(UpdateUserRequest) returns (UpdateUserResponse); 
+  rpc UpdateUserPinnedItem(UpdateUserPinnedItemRequest) returns (UpdateUserPinnedItemResponse);
 }

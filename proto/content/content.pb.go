@@ -2444,6 +2444,95 @@ func (x *GetUserThreadsWithMediaResponse) GetItems() []*UserThreadMediaItem {
 	return nil
 }
 
+// --- Check If Item Is Reply ---
+type IsItemReplyRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ItemId        string                 `protobuf:"bytes,1,opt,name=item_id,json=itemId,proto3" json:"item_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *IsItemReplyRequest) Reset() {
+	*x = IsItemReplyRequest{}
+	mi := &file_proto_content_content_proto_msgTypes[45]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *IsItemReplyRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*IsItemReplyRequest) ProtoMessage() {}
+
+func (x *IsItemReplyRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_content_content_proto_msgTypes[45]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use IsItemReplyRequest.ProtoReflect.Descriptor instead.
+func (*IsItemReplyRequest) Descriptor() ([]byte, []int) {
+	return file_proto_content_content_proto_rawDescGZIP(), []int{45}
+}
+
+func (x *IsItemReplyRequest) GetItemId() string {
+	if x != nil {
+		return x.ItemId
+	}
+	return ""
+}
+
+type IsItemReplyResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	IsReply       bool                   `protobuf:"varint,1,opt,name=is_reply,json=isReply,proto3" json:"is_reply,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *IsItemReplyResponse) Reset() {
+	*x = IsItemReplyResponse{}
+	mi := &file_proto_content_content_proto_msgTypes[46]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *IsItemReplyResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*IsItemReplyResponse) ProtoMessage() {}
+
+func (x *IsItemReplyResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_content_content_proto_msgTypes[46]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use IsItemReplyResponse.ProtoReflect.Descriptor instead.
+func (*IsItemReplyResponse) Descriptor() ([]byte, []int) {
+	return file_proto_content_content_proto_rawDescGZIP(), []int{46}
+}
+
+func (x *IsItemReplyResponse) GetIsReply() bool {
+	if x != nil {
+		return x.IsReply
+	}
+	return false
+}
+
 var File_proto_content_content_proto protoreflect.FileDescriptor
 
 const file_proto_content_content_proto_rawDesc = "" +
@@ -2615,8 +2704,11 @@ const file_proto_content_content_proto_rawDesc = "" +
 	"\x1eGetUserThreadsWithMediaRequest\x12$\n" +
 	"\x0etarget_user_id\x18\x01 \x01(\tR\ftargetUserId\"U\n" +
 	"\x1fGetUserThreadsWithMediaResponse\x122\n" +
-	"\x05items\x18\x01 \x03(\v2\x1c.content.UserThreadMediaItemR\x05items2\xe1\n" +
-	"\n" +
+	"\x05items\x18\x01 \x03(\v2\x1c.content.UserThreadMediaItemR\x05items\"-\n" +
+	"\x12IsItemReplyRequest\x12\x17\n" +
+	"\aitem_id\x18\x01 \x01(\tR\x06itemId\"0\n" +
+	"\x13IsItemReplyResponse\x12\x19\n" +
+	"\bis_reply\x18\x01 \x01(\bR\aisReply2\xab\v\n" +
 	"\x0eContentService\x12Z\n" +
 	"\x11GetThreadDisplays\x12!.content.GetThreadDisplaysRequest\x1a\".content.GetThreadDisplaysResponse\x12N\n" +
 	"\rGetCategories\x12\x1d.content.GetCategoriesRequest\x1a\x1e.content.GetCategoriesResponse\x12K\n" +
@@ -2634,7 +2726,8 @@ const file_proto_content_content_proto_rawDesc = "" +
 	"\fGetUserPosts\x12\x1c.content.GetUserPostsRequest\x1a\x1d.content.GetUserPostsResponse\x12Q\n" +
 	"\x0eGetUserReplies\x12\x1e.content.GetUserRepliesRequest\x1a\x1f.content.GetUserRepliesResponse\x12`\n" +
 	"\x13GetUserLikedThreads\x12#.content.GetUserLikedThreadsRequest\x1a$.content.GetUserLikedThreadsResponse\x12l\n" +
-	"\x17GetUserThreadsWithMedia\x12'.content.GetUserThreadsWithMediaRequest\x1a(.content.GetUserThreadsWithMediaResponseB<Z:github.com/Acad600-TPA/WEB-PL-242/services/content-serviceb\x06proto3"
+	"\x17GetUserThreadsWithMedia\x12'.content.GetUserThreadsWithMediaRequest\x1a(.content.GetUserThreadsWithMediaResponse\x12H\n" +
+	"\vIsItemReply\x12\x1b.content.IsItemReplyRequest\x1a\x1c.content.IsItemReplyResponseB<Z:github.com/Acad600-TPA/WEB-PL-242/services/content-serviceb\x06proto3"
 
 var (
 	file_proto_content_content_proto_rawDescOnce sync.Once
@@ -2648,7 +2741,7 @@ func file_proto_content_content_proto_rawDescGZIP() []byte {
 	return file_proto_content_content_proto_rawDescData
 }
 
-var file_proto_content_content_proto_msgTypes = make([]protoimpl.MessageInfo, 45)
+var file_proto_content_content_proto_msgTypes = make([]protoimpl.MessageInfo, 47)
 var file_proto_content_content_proto_goTypes = []any{
 	(*UserSummary)(nil),                     // 0: content.UserSummary
 	(*ThreadMedia)(nil),                     // 1: content.ThreadMedia
@@ -2695,20 +2788,22 @@ var file_proto_content_content_proto_goTypes = []any{
 	(*UserThreadMediaItem)(nil),             // 42: content.UserThreadMediaItem
 	(*GetUserThreadsWithMediaRequest)(nil),  // 43: content.GetUserThreadsWithMediaRequest
 	(*GetUserThreadsWithMediaResponse)(nil), // 44: content.GetUserThreadsWithMediaResponse
-	(*timestamppb.Timestamp)(nil),           // 45: google.protobuf.Timestamp
+	(*IsItemReplyRequest)(nil),              // 45: content.IsItemReplyRequest
+	(*IsItemReplyResponse)(nil),             // 46: content.IsItemReplyResponse
+	(*timestamppb.Timestamp)(nil),           // 47: google.protobuf.Timestamp
 }
 var file_proto_content_content_proto_depIdxs = []int32{
-	45, // 0: content.PollDisplay.ends_at:type_name -> google.protobuf.Timestamp
+	47, // 0: content.PollDisplay.ends_at:type_name -> google.protobuf.Timestamp
 	3,  // 1: content.PollDisplay.options:type_name -> content.PollOptionDisplay
 	0,  // 2: content.ThreadDisplay.user:type_name -> content.UserSummary
-	45, // 3: content.ThreadDisplay.created_at:type_name -> google.protobuf.Timestamp
+	47, // 3: content.ThreadDisplay.created_at:type_name -> google.protobuf.Timestamp
 	1,  // 4: content.ThreadDisplay.medias:type_name -> content.ThreadMedia
 	2,  // 5: content.ThreadDisplay.hashtags:type_name -> content.Hashtag
 	4,  // 6: content.ThreadDisplay.poll_data:type_name -> content.PollDisplay
 	5,  // 7: content.GetThreadDisplaysResponse.threads:type_name -> content.ThreadDisplay
 	8,  // 8: content.GetCategoriesResponse.categories:type_name -> content.Category
 	12, // 9: content.PollInput.options:type_name -> content.PollOptionInput
-	45, // 10: content.CreateThreadRequest.scheduled_post_time:type_name -> google.protobuf.Timestamp
+	47, // 10: content.CreateThreadRequest.scheduled_post_time:type_name -> google.protobuf.Timestamp
 	11, // 11: content.CreateThreadRequest.medias:type_name -> content.ThreadMediaInput
 	13, // 12: content.CreateThreadRequest.poll:type_name -> content.PollInput
 	16, // 13: content.GetTrendingHashtagsResponse.trending_hashtags:type_name -> content.TrendingHashtag
@@ -2734,24 +2829,26 @@ var file_proto_content_content_proto_depIdxs = []int32{
 	38, // 33: content.ContentService.GetUserReplies:input_type -> content.GetUserRepliesRequest
 	40, // 34: content.ContentService.GetUserLikedThreads:input_type -> content.GetUserLikedThreadsRequest
 	43, // 35: content.ContentService.GetUserThreadsWithMedia:input_type -> content.GetUserThreadsWithMediaRequest
-	7,  // 36: content.ContentService.GetThreadDisplays:output_type -> content.GetThreadDisplaysResponse
-	10, // 37: content.ContentService.GetCategories:output_type -> content.GetCategoriesResponse
-	15, // 38: content.ContentService.CreateThread:output_type -> content.CreateThreadResponse
-	18, // 39: content.ContentService.GetTrendingHashtags:output_type -> content.GetTrendingHashtagsResponse
-	23, // 40: content.ContentService.GetThreadDetails:output_type -> content.GetThreadDetailsResponse
-	20, // 41: content.ContentService.DeleteThread:output_type -> content.DeleteThreadResponse
-	25, // 42: content.ContentService.LikeThread:output_type -> content.LikeThreadResponse
-	27, // 43: content.ContentService.UnlikeThread:output_type -> content.UnlikeThreadResponse
-	29, // 44: content.ContentService.RepostThread:output_type -> content.RepostThreadResponse
-	31, // 45: content.ContentService.UnrepostThread:output_type -> content.UnrepostThreadResponse
-	33, // 46: content.ContentService.BookmarkThread:output_type -> content.BookmarkThreadResponse
-	35, // 47: content.ContentService.UnbookmarkThread:output_type -> content.UnbookmarkThreadResponse
-	37, // 48: content.ContentService.GetUserPosts:output_type -> content.GetUserPostsResponse
-	39, // 49: content.ContentService.GetUserReplies:output_type -> content.GetUserRepliesResponse
-	41, // 50: content.ContentService.GetUserLikedThreads:output_type -> content.GetUserLikedThreadsResponse
-	44, // 51: content.ContentService.GetUserThreadsWithMedia:output_type -> content.GetUserThreadsWithMediaResponse
-	36, // [36:52] is the sub-list for method output_type
-	20, // [20:36] is the sub-list for method input_type
+	45, // 36: content.ContentService.IsItemReply:input_type -> content.IsItemReplyRequest
+	7,  // 37: content.ContentService.GetThreadDisplays:output_type -> content.GetThreadDisplaysResponse
+	10, // 38: content.ContentService.GetCategories:output_type -> content.GetCategoriesResponse
+	15, // 39: content.ContentService.CreateThread:output_type -> content.CreateThreadResponse
+	18, // 40: content.ContentService.GetTrendingHashtags:output_type -> content.GetTrendingHashtagsResponse
+	23, // 41: content.ContentService.GetThreadDetails:output_type -> content.GetThreadDetailsResponse
+	20, // 42: content.ContentService.DeleteThread:output_type -> content.DeleteThreadResponse
+	25, // 43: content.ContentService.LikeThread:output_type -> content.LikeThreadResponse
+	27, // 44: content.ContentService.UnlikeThread:output_type -> content.UnlikeThreadResponse
+	29, // 45: content.ContentService.RepostThread:output_type -> content.RepostThreadResponse
+	31, // 46: content.ContentService.UnrepostThread:output_type -> content.UnrepostThreadResponse
+	33, // 47: content.ContentService.BookmarkThread:output_type -> content.BookmarkThreadResponse
+	35, // 48: content.ContentService.UnbookmarkThread:output_type -> content.UnbookmarkThreadResponse
+	37, // 49: content.ContentService.GetUserPosts:output_type -> content.GetUserPostsResponse
+	39, // 50: content.ContentService.GetUserReplies:output_type -> content.GetUserRepliesResponse
+	41, // 51: content.ContentService.GetUserLikedThreads:output_type -> content.GetUserLikedThreadsResponse
+	44, // 52: content.ContentService.GetUserThreadsWithMedia:output_type -> content.GetUserThreadsWithMediaResponse
+	46, // 53: content.ContentService.IsItemReply:output_type -> content.IsItemReplyResponse
+	37, // [37:54] is the sub-list for method output_type
+	20, // [20:37] is the sub-list for method input_type
 	20, // [20:20] is the sub-list for extension type_name
 	20, // [20:20] is the sub-list for extension extendee
 	0,  // [0:20] is the sub-list for field type_name
@@ -2771,7 +2868,7 @@ func file_proto_content_content_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_content_content_proto_rawDesc), len(file_proto_content_content_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   45,
+			NumMessages:   47,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

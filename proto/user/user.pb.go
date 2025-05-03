@@ -1396,6 +1396,95 @@ func (x *UpdateUserResponse) GetUser() *GetUserProfileResponse {
 	return nil
 }
 
+// --- Update Pinned Item ---
+type UpdateUserPinnedItemRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	ItemId        string                 `protobuf:"bytes,2,opt,name=item_id,json=itemId,proto3" json:"item_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateUserPinnedItemRequest) Reset() {
+	*x = UpdateUserPinnedItemRequest{}
+	mi := &file_proto_user_user_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateUserPinnedItemRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateUserPinnedItemRequest) ProtoMessage() {}
+
+func (x *UpdateUserPinnedItemRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_user_user_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateUserPinnedItemRequest.ProtoReflect.Descriptor instead.
+func (*UpdateUserPinnedItemRequest) Descriptor() ([]byte, []int) {
+	return file_proto_user_user_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *UpdateUserPinnedItemRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *UpdateUserPinnedItemRequest) GetItemId() string {
+	if x != nil {
+		return x.ItemId
+	}
+	return ""
+}
+
+type UpdateUserPinnedItemResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateUserPinnedItemResponse) Reset() {
+	*x = UpdateUserPinnedItemResponse{}
+	mi := &file_proto_user_user_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateUserPinnedItemResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateUserPinnedItemResponse) ProtoMessage() {}
+
+func (x *UpdateUserPinnedItemResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_user_user_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateUserPinnedItemResponse.ProtoReflect.Descriptor instead.
+func (*UpdateUserPinnedItemResponse) Descriptor() ([]byte, []int) {
+	return file_proto_user_user_proto_rawDescGZIP(), []int{20}
+}
+
 var File_proto_user_user_proto protoreflect.FileDescriptor
 
 const file_proto_user_user_proto_rawDesc = "" +
@@ -1544,7 +1633,11 @@ const file_proto_user_user_proto_rawDesc = "" +
 	"\x19_subscribed_to_newsletterB\v\n" +
 	"\t_password\"F\n" +
 	"\x12UpdateUserResponse\x120\n" +
-	"\x04user\x18\x01 \x01(\v2\x1c.user.GetUserProfileResponseR\x04user2\xec\x04\n" +
+	"\x04user\x18\x01 \x01(\v2\x1c.user.GetUserProfileResponseR\x04user\"O\n" +
+	"\x1bUpdateUserPinnedItemRequest\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x17\n" +
+	"\aitem_id\x18\x02 \x01(\tR\x06itemId\"\x1e\n" +
+	"\x1cUpdateUserPinnedItemResponse2\xcb\x05\n" +
 	"\vUserService\x12E\n" +
 	"\fRegisterUser\x12\x19.user.RegisterUserRequest\x1a\x1a.user.RegisterUserResponse\x12W\n" +
 	"\x12FindUserByUsername\x12\x1f.user.FindUserByUsernameRequest\x1a .user.FindUserByUsernameResponse\x12E\n" +
@@ -1554,7 +1647,8 @@ const file_proto_user_user_proto_rawDesc = "" +
 	"\x11GetSuggestedUsers\x12\x1e.user.GetSuggestedUsersRequest\x1a\x1f.user.GetSuggestedUsersResponse\x12K\n" +
 	"\x0eGetUserProfile\x12\x1b.user.GetUserProfileRequest\x1a\x1c.user.GetUserProfileResponse\x12?\n" +
 	"\n" +
-	"UpdateUser\x12\x17.user.UpdateUserRequest\x1a\x18.user.UpdateUserResponseB9Z7github.com/Acad600-TPA/WEB-PL-242/services/user-serviceb\x06proto3"
+	"UpdateUser\x12\x17.user.UpdateUserRequest\x1a\x18.user.UpdateUserResponse\x12]\n" +
+	"\x14UpdateUserPinnedItem\x12!.user.UpdateUserPinnedItemRequest\x1a\".user.UpdateUserPinnedItemResponseB9Z7github.com/Acad600-TPA/WEB-PL-242/services/user-serviceb\x06proto3"
 
 var (
 	file_proto_user_user_proto_rawDescOnce sync.Once
@@ -1568,35 +1662,37 @@ func file_proto_user_user_proto_rawDescGZIP() []byte {
 	return file_proto_user_user_proto_rawDescData
 }
 
-var file_proto_user_user_proto_msgTypes = make([]protoimpl.MessageInfo, 19)
+var file_proto_user_user_proto_msgTypes = make([]protoimpl.MessageInfo, 21)
 var file_proto_user_user_proto_goTypes = []any{
-	(*User)(nil),                       // 0: user.User
-	(*SecurityQuestionData)(nil),       // 1: user.SecurityQuestionData
-	(*RegisterUserRequest)(nil),        // 2: user.RegisterUserRequest
-	(*RegisterUserResponse)(nil),       // 3: user.RegisterUserResponse
-	(*FindUserByUsernameRequest)(nil),  // 4: user.FindUserByUsernameRequest
-	(*FindUserByUsernameResponse)(nil), // 5: user.FindUserByUsernameResponse
-	(*FindUserByIdRequest)(nil),        // 6: user.FindUserByIdRequest
-	(*FindUserByIdResponse)(nil),       // 7: user.FindUserByIdResponse
-	(*FindUserByEmailRequest)(nil),     // 8: user.FindUserByEmailRequest
-	(*FindUserByEmailResponse)(nil),    // 9: user.FindUserByEmailResponse
-	(*GetAllUsersRequest)(nil),         // 10: user.GetAllUsersRequest
-	(*GetAllUsersResponse)(nil),        // 11: user.GetAllUsersResponse
-	(*SuggestedUser)(nil),              // 12: user.SuggestedUser
-	(*GetSuggestedUsersRequest)(nil),   // 13: user.GetSuggestedUsersRequest
-	(*GetSuggestedUsersResponse)(nil),  // 14: user.GetSuggestedUsersResponse
-	(*GetUserProfileRequest)(nil),      // 15: user.GetUserProfileRequest
-	(*GetUserProfileResponse)(nil),     // 16: user.GetUserProfileResponse
-	(*UpdateUserRequest)(nil),          // 17: user.UpdateUserRequest
-	(*UpdateUserResponse)(nil),         // 18: user.UpdateUserResponse
-	(*timestamppb.Timestamp)(nil),      // 19: google.protobuf.Timestamp
+	(*User)(nil),                         // 0: user.User
+	(*SecurityQuestionData)(nil),         // 1: user.SecurityQuestionData
+	(*RegisterUserRequest)(nil),          // 2: user.RegisterUserRequest
+	(*RegisterUserResponse)(nil),         // 3: user.RegisterUserResponse
+	(*FindUserByUsernameRequest)(nil),    // 4: user.FindUserByUsernameRequest
+	(*FindUserByUsernameResponse)(nil),   // 5: user.FindUserByUsernameResponse
+	(*FindUserByIdRequest)(nil),          // 6: user.FindUserByIdRequest
+	(*FindUserByIdResponse)(nil),         // 7: user.FindUserByIdResponse
+	(*FindUserByEmailRequest)(nil),       // 8: user.FindUserByEmailRequest
+	(*FindUserByEmailResponse)(nil),      // 9: user.FindUserByEmailResponse
+	(*GetAllUsersRequest)(nil),           // 10: user.GetAllUsersRequest
+	(*GetAllUsersResponse)(nil),          // 11: user.GetAllUsersResponse
+	(*SuggestedUser)(nil),                // 12: user.SuggestedUser
+	(*GetSuggestedUsersRequest)(nil),     // 13: user.GetSuggestedUsersRequest
+	(*GetSuggestedUsersResponse)(nil),    // 14: user.GetSuggestedUsersResponse
+	(*GetUserProfileRequest)(nil),        // 15: user.GetUserProfileRequest
+	(*GetUserProfileResponse)(nil),       // 16: user.GetUserProfileResponse
+	(*UpdateUserRequest)(nil),            // 17: user.UpdateUserRequest
+	(*UpdateUserResponse)(nil),           // 18: user.UpdateUserResponse
+	(*UpdateUserPinnedItemRequest)(nil),  // 19: user.UpdateUserPinnedItemRequest
+	(*UpdateUserPinnedItemResponse)(nil), // 20: user.UpdateUserPinnedItemResponse
+	(*timestamppb.Timestamp)(nil),        // 21: google.protobuf.Timestamp
 }
 var file_proto_user_user_proto_depIdxs = []int32{
-	19, // 0: user.User.date_of_birth:type_name -> google.protobuf.Timestamp
-	19, // 1: user.User.created_at:type_name -> google.protobuf.Timestamp
-	19, // 2: user.User.updated_at:type_name -> google.protobuf.Timestamp
-	19, // 3: user.User.last_login_at:type_name -> google.protobuf.Timestamp
-	19, // 4: user.RegisterUserRequest.date_of_birth:type_name -> google.protobuf.Timestamp
+	21, // 0: user.User.date_of_birth:type_name -> google.protobuf.Timestamp
+	21, // 1: user.User.created_at:type_name -> google.protobuf.Timestamp
+	21, // 2: user.User.updated_at:type_name -> google.protobuf.Timestamp
+	21, // 3: user.User.last_login_at:type_name -> google.protobuf.Timestamp
+	21, // 4: user.RegisterUserRequest.date_of_birth:type_name -> google.protobuf.Timestamp
 	1,  // 5: user.RegisterUserRequest.security_question_data:type_name -> user.SecurityQuestionData
 	0,  // 6: user.RegisterUserResponse.user:type_name -> user.User
 	0,  // 7: user.FindUserByUsernameResponse.user:type_name -> user.User
@@ -1604,9 +1700,9 @@ var file_proto_user_user_proto_depIdxs = []int32{
 	0,  // 9: user.FindUserByEmailResponse.user:type_name -> user.User
 	0,  // 10: user.GetAllUsersResponse.users:type_name -> user.User
 	12, // 11: user.GetSuggestedUsersResponse.suggested_users:type_name -> user.SuggestedUser
-	19, // 12: user.GetUserProfileResponse.joined_at:type_name -> google.protobuf.Timestamp
-	19, // 13: user.GetUserProfileResponse.date_of_birth:type_name -> google.protobuf.Timestamp
-	19, // 14: user.UpdateUserRequest.date_of_birth:type_name -> google.protobuf.Timestamp
+	21, // 12: user.GetUserProfileResponse.joined_at:type_name -> google.protobuf.Timestamp
+	21, // 13: user.GetUserProfileResponse.date_of_birth:type_name -> google.protobuf.Timestamp
+	21, // 14: user.UpdateUserRequest.date_of_birth:type_name -> google.protobuf.Timestamp
 	16, // 15: user.UpdateUserResponse.user:type_name -> user.GetUserProfileResponse
 	2,  // 16: user.UserService.RegisterUser:input_type -> user.RegisterUserRequest
 	4,  // 17: user.UserService.FindUserByUsername:input_type -> user.FindUserByUsernameRequest
@@ -1616,16 +1712,18 @@ var file_proto_user_user_proto_depIdxs = []int32{
 	13, // 21: user.UserService.GetSuggestedUsers:input_type -> user.GetSuggestedUsersRequest
 	15, // 22: user.UserService.GetUserProfile:input_type -> user.GetUserProfileRequest
 	17, // 23: user.UserService.UpdateUser:input_type -> user.UpdateUserRequest
-	3,  // 24: user.UserService.RegisterUser:output_type -> user.RegisterUserResponse
-	5,  // 25: user.UserService.FindUserByUsername:output_type -> user.FindUserByUsernameResponse
-	7,  // 26: user.UserService.FindUserById:output_type -> user.FindUserByIdResponse
-	9,  // 27: user.UserService.FindUserByEmail:output_type -> user.FindUserByEmailResponse
-	11, // 28: user.UserService.GetAllUsers:output_type -> user.GetAllUsersResponse
-	14, // 29: user.UserService.GetSuggestedUsers:output_type -> user.GetSuggestedUsersResponse
-	16, // 30: user.UserService.GetUserProfile:output_type -> user.GetUserProfileResponse
-	18, // 31: user.UserService.UpdateUser:output_type -> user.UpdateUserResponse
-	24, // [24:32] is the sub-list for method output_type
-	16, // [16:24] is the sub-list for method input_type
+	19, // 24: user.UserService.UpdateUserPinnedItem:input_type -> user.UpdateUserPinnedItemRequest
+	3,  // 25: user.UserService.RegisterUser:output_type -> user.RegisterUserResponse
+	5,  // 26: user.UserService.FindUserByUsername:output_type -> user.FindUserByUsernameResponse
+	7,  // 27: user.UserService.FindUserById:output_type -> user.FindUserByIdResponse
+	9,  // 28: user.UserService.FindUserByEmail:output_type -> user.FindUserByEmailResponse
+	11, // 29: user.UserService.GetAllUsers:output_type -> user.GetAllUsersResponse
+	14, // 30: user.UserService.GetSuggestedUsers:output_type -> user.GetSuggestedUsersResponse
+	16, // 31: user.UserService.GetUserProfile:output_type -> user.GetUserProfileResponse
+	18, // 32: user.UserService.UpdateUser:output_type -> user.UpdateUserResponse
+	20, // 33: user.UserService.UpdateUserPinnedItem:output_type -> user.UpdateUserPinnedItemResponse
+	25, // [25:34] is the sub-list for method output_type
+	16, // [16:25] is the sub-list for method input_type
 	16, // [16:16] is the sub-list for extension type_name
 	16, // [16:16] is the sub-list for extension extendee
 	0,  // [0:16] is the sub-list for field type_name
@@ -1644,7 +1742,7 @@ func file_proto_user_user_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_user_user_proto_rawDesc), len(file_proto_user_user_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   19,
+			NumMessages:   21,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -246,6 +246,15 @@ message GetUserThreadsWithMediaResponse {
   repeated UserThreadMediaItem items = 1;
 }
 
+// --- Check If Item Is Reply ---
+message IsItemReplyRequest {
+  string item_id = 1;
+}
+
+message IsItemReplyResponse {
+  bool is_reply = 1;
+}
+
 service ContentService {
   rpc GetThreadDisplays(GetThreadDisplaysRequest) returns (GetThreadDisplaysResponse);
   rpc GetCategories(GetCategoriesRequest) returns (GetCategoriesResponse);
@@ -265,4 +274,5 @@ service ContentService {
   rpc GetUserReplies(GetUserRepliesRequest) returns (GetUserRepliesResponse);
   rpc GetUserLikedThreads(GetUserLikedThreadsRequest) returns (GetUserLikedThreadsResponse);
   rpc GetUserThreadsWithMedia(GetUserThreadsWithMediaRequest) returns (GetUserThreadsWithMediaResponse);
+  rpc IsItemReply(IsItemReplyRequest) returns (IsItemReplyResponse); // Added RPC
 }
