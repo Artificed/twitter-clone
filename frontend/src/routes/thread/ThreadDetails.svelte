@@ -7,6 +7,7 @@
   import ThreadForm from "$lib/components/home/ThreadForm.svelte";
   import LoadingSkeleton from "$lib/components/home/LoadingSkeleton.svelte";
   import ThreadList from "$lib/components/home/ThreadList.svelte";
+    import authService from "$lib/api/services/auth-service";
 
   const props = $props();
 
@@ -18,6 +19,13 @@
   let replyPage = $state(1);
   let replyHasMore = $state(false); 
   let replyLoading = $state(false);
+
+  onMount(async () => {
+    const status = await authService.checkAuthStatus();
+    if (status.isAuthenticated == false) {
+      authService.logout();
+    }
+  });
 
   $effect(() => {
     if (props.threadId) {

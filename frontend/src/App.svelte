@@ -8,6 +8,7 @@
   import MainLayout from "./lib/components/MainLayout.svelte";
   import Home from "./routes/home/Home.svelte"; 
   import ThreadDetails from "./routes/thread/ThreadDetails.svelte";
+  import UserProfile from "./routes/user/UserProfile.svelte"; 
 
   export let url = "";
 </script>
@@ -35,6 +36,12 @@
   <Route path="/thread/:id" let:params>
     <MainLayout>
       <ThreadDetails threadId={decodeURIComponent(params.id)} />
+    </MainLayout>
+  </Route>
+
+  <Route path="/profile/:id" let:params>
+    <MainLayout>
+      <UserProfile userId={decodeURIComponent(params.id)} /> 
     </MainLayout>
   </Route>
 

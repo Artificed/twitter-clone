@@ -92,13 +92,13 @@
     }
   }
 
-  function handleCommentClick(event: MouseEvent) {
-    event.stopPropagation(); 
-    console.log("Comment button clicked, propagation stopped.");
-  }
-
   function redirectToThreadDetail(thread_id: string) {
     navigate(`/thread/${thread_id}`);
+  }
+
+  const redirectToProfilePage = async (e: MouseEvent, user_id: string) => {
+    e.stopPropagation();
+    navigate(`/profile/${user_id}`);
   }
 </script>
 
@@ -106,7 +106,7 @@
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <!-- TODO: Redirect to thread detail page -->
 <div onclick={() => redirectToThreadDetail(thread.id)} class="thread {thread.is_advertisement ? "ad-thread" : ""}">
-  <div class="thread-avatar">
+  <div class="thread-avatar" onclick={(e) => redirectToProfilePage(e, thread.user.id)}>
     <img src={thread.user.profile_image_url} alt={thread.user.name} />
   </div>
   <div class="thread-content">
@@ -177,7 +177,6 @@
       <button
         type="button"
         class="thread-action comment"
-        onclick={handleCommentClick}
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
