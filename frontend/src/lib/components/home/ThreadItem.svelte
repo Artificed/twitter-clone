@@ -13,7 +13,15 @@
   import { toastStore } from "$lib/stores/toastStore";
   import { navigate } from "svelte-routing";
 
-  let { thread }: { thread: ThreadDisplay } = $props();
+  let { 
+    thread,
+    deletable = false,
+    pinnable = false 
+  }: { 
+    thread: ThreadDisplay,
+    deletable?: boolean,
+    pinnable?: boolean 
+  } = $props();
 
   let hasLiked = $state(thread.is_liked_by_user || false);
   let hasReposted = $state(thread.is_reposted_by_user || false);
@@ -22,6 +30,68 @@
   let likeCount = $state(thread.like_count);
   let repostCount = $state(thread.repost_count);
   let commentCount = $state(thread.comment_count);
+  
+  // Menu state for thread options
+  let showOptionsMenu = $state(false);
+
+  // Function to toggle the options menu
+  function toggleOptionsMenu(event: MouseEvent) {
+    event.stopPropagation();
+    showOptionsMenu = !showOptionsMenu;
+  }
+  
+  // Close menu when clicking elsewhere
+  function handleClickOutside(event: MouseEvent) {
+    if (showOptionsMenu) {
+      const target = event.target as HTMLElement;
+      const menu = document.getElementById(`options-menu-${thread.id}`);
+      const button = document.getElementById(`options-button-${thread.id}`);
+      
+      if (menu && !menu.contains(target) && button && !button.contains(target)) {
+        showOptionsMenu = false;
+      }
+    }
+  }
+  
+  // Add event listener when component mounts
+  $effect(() => {
+    if (deletable || pinnable) {
+      document.addEventListener('click', handleClickOutside);
+      return () => {
+        document.removeEventListener('click', handleClickOutside);
+      };
+    }
+  });
+  
+  async function deleteThread(event: MouseEvent) {
+    event.stopPropagation();
+    showOptionsMenu = false;
+    
+    if (confirm('Are you sure you want to delete this thread?')) {
+      try {
+        await contentService.deleteThread({ thread_id: thread.id });
+        toastStore.show("Success", "Thread deleted successfully", "success");
+        const deleteEvent = new CustomEvent('threadDeleted', { 
+          detail: { threadId: thread.id } 
+        });
+        document.dispatchEvent(deleteEvent);
+      } catch (error) {
+        toastStore.show("Failed to delete thread", error, "error");
+      }
+    }
+  }
+  
+  async function pinThread(event: MouseEvent) {
+    event.stopPropagation();
+    showOptionsMenu = false;
+    
+    try {
+      await contentService.pinThread({ thread_id: thread.id });
+      toastStore.show("Success", "Thread pinned to your profile", "success");
+    } catch (error) {
+      toastStore.show("Failed to pin thread", error, "error");
+    }
+  }
 
   async function toggleLike(event: MouseEvent) {
     event.stopPropagation(); 
@@ -111,25 +181,63 @@
   </div>
   <div class="thread-content">
     <div class="thread-header">
-      <span class="thread-name">{thread.user.name}</span>
-      {#if thread.user.is_verified}
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          class="verified-icon"
-        >
-          <path
-            fill="#1DA1F2"
-            d="M23,12L20.56,9.22L20.9,5.54L17.29,4.72L15.4,1.54L12,3L8.6,1.54L6.71,4.72L3.1,5.53L3.44,9.21L1,12L3.44,14.78L3.1,18.47L6.71,19.29L8.6,22.47L12,21L15.4,22.46L17.29,19.28L20.9,18.46L20.56,14.78L23,12M10,17L6,13L7.41,11.59L10,14.17L16.59,7.58L18,9L10,17Z"
-          />
-        </svg>
-      {/if}
-      <span class="thread-username">@{thread.user.username}</span>
-      <span class="thread-date">· {formatDate(thread.created_at)}</span>
-      {#if thread.is_advertisement}
-        <span class="ad-tag">Advertisement</span>
+      <div class="thread-user-info">
+        <span class="thread-name">{thread.user.name}</span>
+        {#if thread.user.is_verified}
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            class="verified-icon"
+          >
+            <path
+              fill="#1DA1F2"
+              d="M23,12L20.56,9.22L20.9,5.54L17.29,4.72L15.4,1.54L12,3L8.6,1.54L6.71,4.72L3.1,5.53L3.44,9.21L1,12L3.44,14.78L3.1,18.47L6.71,19.29L8.6,22.47L12,21L15.4,22.46L17.29,19.28L20.9,18.46L20.56,14.78L23,12M10,17L6,13L7.41,11.59L10,14.17L16.59,7.58L18,9L10,17Z"
+            />
+          </svg>
+        {/if}
+        <span class="thread-username">@{thread.user.username}</span>
+        <span class="thread-date">· {formatDate(thread.created_at)}</span>
+        {#if thread.is_advertisement}
+          <span class="ad-tag">Advertisement</span>
+        {/if}
+      </div>
+      
+      {#if deletable || pinnable}
+        <div class="thread-options">
+          <button
+            aria-label="options-button"
+            id={`options-button-${thread.id}`}
+            class="options-button"
+            onclick={toggleOptionsMenu}
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+            >
+              <path
+                fill="currentColor"
+                d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"
+              />
+            </svg>
+          </button>
+          {#if showOptionsMenu}
+            <div
+              id={`options-menu-${thread.id}`}
+              class="options-menu"
+            >
+              {#if deletable}
+                <button onclick={deleteThread}>Delete</button>
+              {/if}
+              {#if pinnable}
+                <button onclick={pinThread}>Pin</button>
+              {/if}
+            </div>
+          {/if}
+        </div>
       {/if}
     </div>
     <div class="thread-text">
@@ -299,6 +407,17 @@
     gap: 4px;
     align-items: center;
     margin-bottom: 2px;
+    position: relative;
+  }
+
+  .thread-user-info {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .thread-options {
+    margin-left: auto;
   }
 
   .thread-name {
@@ -443,5 +562,45 @@
    .thread-action.bookmark.active {
      color: #1DA1F2;
    }
-  
+
+  .options-button {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 50%;
+    color: var(--secondary-color);
+  }
+
+  .options-button:hover {
+    background-color: var(--hover-overlay-color);
+  }
+
+  .options-menu {
+    position: absolute;
+    background-color: var(--primary-color);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    z-index: 10;
+    right: 32px;
+    top: -48px;
+  }
+
+  .options-menu button {
+    display: block;
+    width: 100%;
+    padding: 8px 16px;
+    background: transparent;
+    border: none;
+    text-align: left;
+    cursor: pointer;
+    border-color: var(--secondary-color);
+    color: var(--secondary-color);  
+    transition: background-color 0.2s;
+  }
+
+  .options-menu button:hover {
+    background-color: var(--light-gray-color);
+  }
 </style>

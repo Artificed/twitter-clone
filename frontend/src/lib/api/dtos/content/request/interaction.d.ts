@@ -21,3 +21,11 @@ export interface BookmarkThreadRequest {
 export interface UnbookmarkThreadRequest {
   thread_id: string;
 }
+
+export interface DeleteThreadRequest {
+  thread_id: string;
+}
+
+export interface PinThreadRequest {
+  thread_id: string;
+}

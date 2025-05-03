@@ -23,6 +23,8 @@ import type {
   UnrepostThreadRequest,
   BookmarkThreadRequest,
   UnbookmarkThreadRequest,
+  DeleteThreadRequest,
+  PinThreadRequest
 } from "../dtos/content/request/interaction.d";
 import type {
   LikeThreadResponse,
@@ -31,6 +33,8 @@ import type {
   UnrepostThreadResponse,
   BookmarkThreadResponse,
   UnbookmarkThreadResponse,
+  DeleteThreadResponse,
+  PinThreadResponse,
 } from "../dtos/content/response/interaction.d";
 
 const getThreadDisplays = async (
@@ -141,6 +145,18 @@ const unbookmarkThread = async (
   return apiClient.post<UnbookmarkThreadResponse, UnbookmarkThreadRequest>("/content/threads/unbookmark", data);
 };
 
+const deleteThread = async (
+  request: DeleteThreadRequest,
+): Promise<Response<DeleteThreadResponse>> => {
+  return apiClient.delete<DeleteThreadResponse, DeleteThreadRequest>("/content/threads", request);
+};
+
+const pinThread = async (
+  request: PinThreadRequest
+): Promise<Response<PinThreadResponse>> => {
+  return apiClient.post<PinThreadResponse, PinThreadRequest>("/content/threads/pin", request);
+};
+
 // --- User Profile Content Service Functions ---
 
 const getUserPosts = async (
@@ -179,6 +195,8 @@ const contentService = {
   unrepostThread,
   bookmarkThread,
   unbookmarkThread,
+  deleteThread,
+  pinThread,
   getUserPosts,
   getUserReplies,
   getUserLikedThreads,
