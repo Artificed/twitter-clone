@@ -120,7 +120,6 @@ message GetUserProfileResponse {
   google.protobuf.Timestamp joined_at = 8; 
   int64 following_count = 9;
   int64 followers_count = 10;
-  int64 posts_count = 11; 
 
   // --- Fields for "Other's Profile" (Viewer-Relative) ---
   optional bool is_following = 12; 

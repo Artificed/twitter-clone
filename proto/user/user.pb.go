@@ -1034,7 +1034,6 @@ type GetUserProfileResponse struct {
 	JoinedAt        *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=joined_at,json=joinedAt,proto3" json:"joined_at,omitempty"`
 	FollowingCount  int64                  `protobuf:"varint,9,opt,name=following_count,json=followingCount,proto3" json:"following_count,omitempty"`
 	FollowersCount  int64                  `protobuf:"varint,10,opt,name=followers_count,json=followersCount,proto3" json:"followers_count,omitempty"`
-	PostsCount      int64                  `protobuf:"varint,11,opt,name=posts_count,json=postsCount,proto3" json:"posts_count,omitempty"`
 	// --- Fields for "Other's Profile" (Viewer-Relative) ---
 	IsFollowing      *bool `protobuf:"varint,12,opt,name=is_following,json=isFollowing,proto3,oneof" json:"is_following,omitempty"`
 	IsBlocked        *bool `protobuf:"varint,13,opt,name=is_blocked,json=isBlocked,proto3,oneof" json:"is_blocked,omitempty"`
@@ -1147,13 +1146,6 @@ func (x *GetUserProfileResponse) GetFollowingCount() int64 {
 func (x *GetUserProfileResponse) GetFollowersCount() int64 {
 	if x != nil {
 		return x.FollowersCount
-	}
-	return 0
-}
-
-func (x *GetUserProfileResponse) GetPostsCount() int64 {
-	if x != nil {
-		return x.PostsCount
 	}
 	return 0
 }
@@ -1313,7 +1305,7 @@ const file_proto_user_user_proto_rawDesc = "" +
 	"\x0fsuggested_users\x18\x01 \x03(\v2\x13.user.SuggestedUserR\x0esuggestedUsers\"e\n" +
 	"\x15GetUserProfileRequest\x12&\n" +
 	"\x0fprofile_user_id\x18\x01 \x01(\tR\rprofileUserId\x12$\n" +
-	"\x0eviewer_user_id\x18\x02 \x01(\tR\fviewerUserId\"\xe7\a\n" +
+	"\x0eviewer_user_id\x18\x02 \x01(\tR\fviewerUserId\"\xc6\a\n" +
 	"\x16GetUserProfileResponse\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1a\n" +
@@ -1326,9 +1318,7 @@ const file_proto_user_user_proto_rawDesc = "" +
 	"\tjoined_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\bjoinedAt\x12'\n" +
 	"\x0ffollowing_count\x18\t \x01(\x03R\x0efollowingCount\x12'\n" +
 	"\x0ffollowers_count\x18\n" +
-	" \x01(\x03R\x0efollowersCount\x12\x1f\n" +
-	"\vposts_count\x18\v \x01(\x03R\n" +
-	"postsCount\x12&\n" +
+	" \x01(\x03R\x0efollowersCount\x12&\n" +
 	"\fis_following\x18\f \x01(\bH\x00R\visFollowing\x88\x01\x01\x12\"\n" +
 	"\n" +
 	"is_blocked\x18\r \x01(\bH\x01R\tisBlocked\x88\x01\x01\x121\n" +
