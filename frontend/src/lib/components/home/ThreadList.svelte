@@ -3,6 +3,11 @@
   import type { ThreadDisplay } from "../../api/dtos/content/response/thread-display";
   import ThreadItem from "./ThreadItem.svelte";
   import LoadingSkeleton from "./LoadingSkeleton.svelte";
+  import { JwtUtil } from "$lib/utils/jwt";
+
+  const currentUserId : string = JwtUtil.getUserId(localStorage.getItem('access_token'))
+  const isInProfilePage = window.location.pathname.includes('/profile');
+
 
   let {
     threads,
@@ -18,7 +23,7 @@
     loadMore: () => Promise<void>;
     emptyMessage: { title: string; description: string };
     initialLoad?: boolean;
-  } = $props();
+    pinnable?: boolean;  } = $props();
 
   const showInitialLoad = $derived(initialLoad);
   const showEmptyState = $derived(
@@ -102,7 +107,11 @@
     </div>
   {:else}
     {#each threads as thread (thread.id)}
-      <ThreadItem {thread} />
+      <ThreadItem 
+        thread={thread} 
+        deletable={thread.user.id === currentUserId} 
+        pinnable={isInProfilePage} 
+      />
     {/each}
 
     {#if loading}

@@ -5,8 +5,11 @@
   import { toastStore } from "$lib/stores/toastStore";
   import ThreadList from "$lib/components/home/ThreadList.svelte";
   import LoadingSkeleton from "$lib/components/home/LoadingSkeleton.svelte";
+    import { JwtUtil } from "$lib/utils/jwt";
 
   let { userId }: { userId: string } = $props();
+  
+  let currentUserID = $state<string | null>(null);
 
   let posts = $state<ThreadDisplay[]>([]);
   let isLoading = $state(true);
@@ -15,8 +18,14 @@
   $effect(() => {
     if (userId) {
       loadUserPosts();
+      getCurrentUserID();
     }
   });
+  
+  async function getCurrentUserID() {
+    const token = localStorage.getItem("access_token");
+    currentUserID = JwtUtil.getUserId(token);  
+  }
 
   async function loadUserPosts() {
     if (!userId) return;
@@ -26,8 +35,7 @@
 
     try {
       const response = await contentService.getUserPosts(userId);
-      // Simulate loading time if needed
-      // await new Promise(r => setTimeout(r, 500));
+      await new Promise(r => setTimeout(r, 200));
 
       if (response.statusCode >= 200 && response.statusCode < 300 && response.payload) {
         posts = response.payload.threads || [];

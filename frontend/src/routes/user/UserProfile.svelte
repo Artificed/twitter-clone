@@ -10,7 +10,8 @@
   import UserProfileLikes from "$lib/components/user/UserProfileLikes.svelte";
   import UserProfileMedia from "$lib/components/user/UserProfileMedia.svelte";
 
-  const props = $props();
+  // Get all props in a single destructuring assignment
+  let { userId = "" } = $props();
 
   let userProfile = $state<GetUserProfileResponse | null>(null);
   let isLoading = $state(true);
@@ -19,31 +20,45 @@
   let showProfilePictureModal = $state(false);
   let showEditProfileModal = $state(false); 
   let profilePicturePreviewUrl = $state<string | null>(null);
+  
+  let currentUserId = $state<string | null>(null);
+  
+  let isOwnProfile = $derived(Boolean(currentUserId && currentUserId === userId));
 
   onMount(async () => {
     const status = await authService.checkAuthStatus();
     if (status.isAuthenticated == false) {
       authService.logout();
     }
+
+    try {
+      const userData = localStorage.getItem('user_data');
+      if (userData) {
+        const parsedData = JSON.parse(userData);
+        currentUserId = parsedData.id;
+      }
+    } catch (e) {
+      console.error("Error getting current user ID:", e);
+    }
+    
+    if (userId) {
+      loadUserProfile();
+    }
   });
 
   $effect(() => {
-    if (props.userId) {
+    if (userId) {
       loadUserProfile();
     }
   });
 
   async function loadUserProfile() {
-    if (!props.userId) return;
+    if (!userId) return;
     isLoading = true;
     errorLoading = null;
-    // Keep existing profile while loading to avoid flicker if modal was open
-    // userProfile = null;
 
     try {
-      const response = await userService.getUserProfile({ user_id: props.userId });
-      // Remove artificial delay unless needed for testing
-      // await new Promise(r => setTimeout(r, 500));
+      const response = await userService.getUserProfile({ user_id: userId });
 
       if (response.statusCode >= 200 && response.statusCode < 300 && response.payload) {
         userProfile = response.payload;
@@ -207,13 +222,13 @@
 
     <div class="tab-content">
       {#if activeTab === 'posts'}
-        <UserProfilePosts userId={props.userId} />
+        <UserProfilePosts userId={userId} />
       {:else if activeTab === 'replies'}
-         <UserProfileReplies userId={props.userId} />
+         <UserProfileReplies userId={userId} />
       {:else if activeTab === 'likes'}
-         <UserProfileLikes userId={props.userId} />
+         <UserProfileLikes userId={userId} />
       {:else if activeTab === 'media'}
-         <UserProfileMedia userId={props.userId} />
+         <UserProfileMedia userId={userId} />
       {/if}
     </div>
 

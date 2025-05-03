@@ -21,6 +21,11 @@ export class JwtUtil {
     }
   }
 
+  static getUserId(token: string): string {
+    const payload = this.decode(token);
+    return payload.sub
+  }
+
   static isTokenExpired(token: string): boolean {
     const payload = this.decode(token);
     if (!payload || !payload.exp) return true;
