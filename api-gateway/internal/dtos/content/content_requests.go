@@ -117,3 +117,24 @@ type BookmarkThreadRequest struct {
 type UnbookmarkThreadRequest struct {
 	ThreadID string `json:"thread_id" binding:"required,uuid"`
 }
+
+// --- User Profile Content Requests ---
+
+type GetUserPostsRequest struct {
+	TargetUserID     string `uri:"user_id" binding:"required,uuid"` // From path parameter
+	RequestingUserID string // Set internally from middleware/context
+}
+
+type GetUserRepliesRequest struct {
+	TargetUserID     string `uri:"user_id" binding:"required,uuid"` // From path parameter
+	RequestingUserID string // Set internally from middleware/context
+}
+
+type GetUserLikedThreadsRequest struct {
+	TargetUserID     string `uri:"user_id" binding:"required,uuid"` // From path parameter
+	RequestingUserID string // Set internally from middleware/context
+}
+
+type GetUserThreadsWithMediaRequest struct {
+	TargetUserID string `uri:"user_id" binding:"required,uuid"` // From path parameter
+}

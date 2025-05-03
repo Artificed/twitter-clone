@@ -27,15 +27,15 @@ func NewContentHandler(contentClient content.Client) *ContentHandler {
 
 // GetThreadDisplays godoc
 // @Summary Get thread displays
-// @Description Get a paginated list of thread displays
+// @Description Retrieves a paginated list of threads, including advertisements.
 // @Tags content
 // @Accept json
 // @Produce json
-// @Param page query int true "Page number"
-// @Param limit query int true "Page size"
+// @Param page query int false "Page number" default(1)
+// @Param limit query int false "Items per page" default(5)
 // @Success 200 {object} contentdto.GetThreadDisplaysResponse
-// @Failure 400 {object} map[string]string "error": "Invalid request"
 // @Failure 500 {object} map[string]string "error": "Internal server error"
+// @Security BearerAuth
 // @Router /content/threads [get]
 func (h *ContentHandler) GetThreadDisplays(c *gin.Context) {
 	pageStr := c.DefaultQuery("page", "1")
@@ -148,13 +148,14 @@ func (h *ContentHandler) GetThreadDisplays(c *gin.Context) {
 }
 
 // GetCategories godoc
-// @Summary Get all thread categories
-// @Description Get a list of all available thread categories
+// @Summary Get all categories
+// @Description Retrieves a list of all available content categories.
 // @Tags content
 // @Accept json
 // @Produce json
 // @Success 200 {object} contentdto.GetCategoriesResponse
 // @Failure 500 {object} map[string]string "error": "Internal server error"
+// @Security BearerAuth
 // @Router /content/categories [get]
 func (h *ContentHandler) GetCategories(c *gin.Context) {
 	grpcReq := &pb.GetCategoriesRequest{}
@@ -180,21 +181,15 @@ func (h *ContentHandler) GetCategories(c *gin.Context) {
 
 // CreateThread godoc
 // @Summary Create a new thread
-// @Description Creates a new thread with optional media, categories, and poll. User ID is extracted from the auth token. Handles media uploads via multipart/form-data.
+// @Description Creates a new thread, potentially with media, poll, categories, etc.
 // @Tags content
-// @Accept mpfd
+// @Accept json
 // @Produce json
-// @Param content formData string true "Thread content"
-// @Param reply_permission formData string true "Reply permission (Everyone, Following, Verified)"
-// @Param medias formData file false "Media files (up to 4)"
-// @Param scheduled_post_time formData string false "Scheduled post time (ISO 8601 format: YYYY-MM-DDTHH:MM:SSZ)"
-// @Param community_id formData string false "Community ID (UUID)"
-// @Param category_ids formData string false "JSON array of category IDs (e.g., [\"uuid1\", \"uuid2\"])"
-// @Param poll formData string false "JSON object for the poll (see PollInputDTO structure)"
+// @Param thread body contentdto.CreateThreadRequest true "Thread creation payload"
 // @Success 201 {object} contentdto.CreateThreadResponse
-// @Failure 400 {object} map[string]string "error": "Invalid request body or parameters"
-// @Failure 401 {object} map[string]string "error": "Unauthorized"
+// @Failure 400 {object} map[string]string "error": "Invalid input"
 // @Failure 500 {object} map[string]string "error": "Internal server error"
+// @Security BearerAuth
 // @Router /content/create-thread [post]
 func (h *ContentHandler) CreateThread(c *gin.Context) {
 	// Use the custom parser for multipart form data
@@ -279,14 +274,14 @@ func (h *ContentHandler) CreateThread(c *gin.Context) {
 
 // GetTrendingHashtags godoc
 // @Summary Get trending hashtags
-// @Description Get a list of trending hashtags based on thread usage count.
+// @Description Retrieves a list of currently trending hashtags based on usage.
 // @Tags content
 // @Accept json
 // @Produce json
-// @Param limit query int false "Maximum number of hashtags to return (default: 5)"
+// @Param limit query int false "Maximum number of hashtags to return" default(5)
 // @Success 200 {object} contentdto.GetTrendingHashtagsResponse
-// @Failure 400 {object} map[string]string "error": "Invalid limit parameter"
 // @Failure 500 {object} map[string]string "error": "Internal server error"
+// @Security BearerAuth
 // @Router /content/trending-hashtags [get]
 func (h *ContentHandler) GetTrendingHashtags(c *gin.Context) {
 	limitStr := c.Query("limit")
@@ -340,15 +335,15 @@ func (h *ContentHandler) GetTrendingHashtags(c *gin.Context) {
 
 // LikeThread godoc
 // @Summary Like a thread
-// @Description Marks a thread as liked by the authenticated user.
+// @Description Marks a thread as liked by the current user.
 // @Tags content, interaction
 // @Accept json
 // @Produce json
-// @Param thread body contentdto.LikeThreadRequest true "Thread ID to like"
-// @Success 200 {object} contentdto.InteractionResponse "message": "Thread liked successfully"
-// @Failure 400 {object} map[string]string "error": "Invalid request body or thread ID"
-// @Failure 401 {object} map[string]string "error": "Unauthorized"
+// @Param like body contentdto.LikeThreadRequest true "Like request payload"
+// @Success 200 {object} map[string]string "message": "Thread liked successfully"
+// @Failure 400 {object} map[string]string "error": "Invalid input"
 // @Failure 500 {object} map[string]string "error": "Internal server error"
+// @Security BearerAuth
 // @Router /content/threads/like [post]
 func (h *ContentHandler) LikeThread(c *gin.Context) {
 	var req contentdto.LikeThreadRequest
@@ -385,15 +380,15 @@ func (h *ContentHandler) LikeThread(c *gin.Context) {
 
 // UnlikeThread godoc
 // @Summary Unlike a thread
-// @Description Removes the like from a thread for the authenticated user.
+// @Description Removes the like mark from a thread for the current user.
 // @Tags content, interaction
 // @Accept json
 // @Produce json
-// @Param thread body contentdto.UnlikeThreadRequest true "Thread ID to unlike"
-// @Success 200 {object} contentdto.InteractionResponse "message": "Thread unliked successfully"
-// @Failure 400 {object} map[string]string "error": "Invalid request body or thread ID"
-// @Failure 401 {object} map[string]string "error": "Unauthorized"
+// @Param unlike body contentdto.UnlikeThreadRequest true "Unlike request payload"
+// @Success 200 {object} map[string]string "message": "Thread unliked successfully"
+// @Failure 400 {object} map[string]string "error": "Invalid input"
 // @Failure 500 {object} map[string]string "error": "Internal server error"
+// @Security BearerAuth
 // @Router /content/threads/unlike [post]
 func (h *ContentHandler) UnlikeThread(c *gin.Context) {
 	var req contentdto.UnlikeThreadRequest
@@ -430,15 +425,15 @@ func (h *ContentHandler) UnlikeThread(c *gin.Context) {
 
 // RepostThread godoc
 // @Summary Repost a thread
-// @Description Marks a thread as reposted by the authenticated user.
+// @Description Marks a thread as reposted by the current user.
 // @Tags content, interaction
 // @Accept json
 // @Produce json
-// @Param thread body contentdto.RepostThreadRequest true "Thread ID to repost"
-// @Success 200 {object} contentdto.InteractionResponse "message": "Thread reposted successfully"
-// @Failure 400 {object} map[string]string "error": "Invalid request body or thread ID"
-// @Failure 401 {object} map[string]string "error": "Unauthorized"
+// @Param repost body contentdto.RepostThreadRequest true "Repost request payload"
+// @Success 200 {object} map[string]string "message": "Thread reposted successfully"
+// @Failure 400 {object} map[string]string "error": "Invalid input"
 // @Failure 500 {object} map[string]string "error": "Internal server error"
+// @Security BearerAuth
 // @Router /content/threads/repost [post]
 func (h *ContentHandler) RepostThread(c *gin.Context) {
 	var req contentdto.RepostThreadRequest
@@ -475,15 +470,15 @@ func (h *ContentHandler) RepostThread(c *gin.Context) {
 
 // UnrepostThread godoc
 // @Summary Unrepost a thread
-// @Description Removes the repost from a thread for the authenticated user.
+// @Description Removes the repost mark from a thread for the current user.
 // @Tags content, interaction
 // @Accept json
 // @Produce json
-// @Param thread body contentdto.UnrepostThreadRequest true "Thread ID to unrepost"
-// @Success 200 {object} contentdto.InteractionResponse "message": "Thread unreposted successfully"
-// @Failure 400 {object} map[string]string "error": "Invalid request body or thread ID"
-// @Failure 401 {object} map[string]string "error": "Unauthorized"
+// @Param unrepost body contentdto.UnrepostThreadRequest true "Unrepost request payload"
+// @Success 200 {object} map[string]string "message": "Thread unreposted successfully"
+// @Failure 400 {object} map[string]string "error": "Invalid input"
 // @Failure 500 {object} map[string]string "error": "Internal server error"
+// @Security BearerAuth
 // @Router /content/threads/unrepost [post]
 func (h *ContentHandler) UnrepostThread(c *gin.Context) {
 	var req contentdto.UnrepostThreadRequest
@@ -520,15 +515,15 @@ func (h *ContentHandler) UnrepostThread(c *gin.Context) {
 
 // BookmarkThread godoc
 // @Summary Bookmark a thread
-// @Description Adds a thread to the authenticated user's bookmarks.
+// @Description Adds a thread to the current user's bookmarks.
 // @Tags content, interaction
 // @Accept json
 // @Produce json
-// @Param thread body contentdto.BookmarkThreadRequest true "Thread ID to bookmark"
-// @Success 200 {object} contentdto.InteractionResponse "message": "Thread bookmarked successfully"
-// @Failure 400 {object} map[string]string "error": "Invalid request body or thread ID"
-// @Failure 401 {object} map[string]string "error": "Unauthorized"
+// @Param bookmark body contentdto.BookmarkThreadRequest true "Bookmark request payload"
+// @Success 200 {object} map[string]string "message": "Thread bookmarked successfully"
+// @Failure 400 {object} map[string]string "error": "Invalid input"
 // @Failure 500 {object} map[string]string "error": "Internal server error"
+// @Security BearerAuth
 // @Router /content/threads/bookmark [post]
 func (h *ContentHandler) BookmarkThread(c *gin.Context) {
 	var req contentdto.BookmarkThreadRequest
@@ -565,15 +560,15 @@ func (h *ContentHandler) BookmarkThread(c *gin.Context) {
 
 // UnbookmarkThread godoc
 // @Summary Unbookmark a thread
-// @Description Removes a thread from the authenticated user's bookmarks.
+// @Description Removes a thread from the current user's bookmarks.
 // @Tags content, interaction
 // @Accept json
 // @Produce json
-// @Param thread body contentdto.UnbookmarkThreadRequest true "Thread ID to unbookmark"
-// @Success 200 {object} contentdto.InteractionResponse "message": "Thread unbookmarked successfully"
-// @Failure 400 {object} map[string]string "error": "Invalid request body or thread ID"
-// @Failure 401 {object} map[string]string "error": "Unauthorized"
+// @Param unbookmark body contentdto.UnbookmarkThreadRequest true "Unbookmark request payload"
+// @Success 200 {object} map[string]string "message": "Thread unbookmarked successfully"
+// @Failure 400 {object} map[string]string "error": "Invalid input"
 // @Failure 500 {object} map[string]string "error": "Internal server error"
+// @Security BearerAuth
 // @Router /content/threads/unbookmark [post]
 func (h *ContentHandler) UnbookmarkThread(c *gin.Context) {
 	var req contentdto.UnbookmarkThreadRequest
@@ -610,16 +605,16 @@ func (h *ContentHandler) UnbookmarkThread(c *gin.Context) {
 
 // GetThreadDetails godoc
 // @Summary Get thread details
-// @Description Get the details of a specific thread, including its replies.
+// @Description Retrieves details for a specific thread, including its replies.
 // @Tags content
 // @Accept json
 // @Produce json
 // @Param thread_id path string true "Thread ID (UUID)"
 // @Success 200 {object} contentdto.GetThreadDetailsResponse
 // @Failure 400 {object} map[string]string "error": "Invalid thread ID format"
-// @Failure 401 {object} map[string]string "error": "Unauthorized" // If requesting_user_id is needed and not found
 // @Failure 404 {object} map[string]string "error": "Thread not found"
 // @Failure 500 {object} map[string]string "error": "Internal server error"
+// @Security BearerAuth
 // @Router /content/threads/{thread_id} [get]
 func (h *ContentHandler) GetThreadDetails(c *gin.Context) {
 	thread_id := c.Param("thread_id")
@@ -745,4 +740,214 @@ func convertProtoToThreadDisplayDTO(t *pb.ThreadDisplay) (*contentdto.ThreadDisp
 		Categories:         t.Categories,
 	}
 	return threadDTO, nil
+}
+
+// --- User Profile Content Handlers ---
+
+// GetUserPosts godoc
+// @Summary Get a user's posts
+// @Description Get all top-level posts created by a specific user.
+// @Tags content, user-profile
+// @Accept json
+// @Produce json
+// @Param user_id path string true "Target User ID (UUID)"
+// @Success 200 {object} contentdto.GetUserPostsResponse
+// @Failure 400 {object} map[string]string "error": "Invalid user ID format"
+// @Failure 500 {object} map[string]string "error": "Internal server error"
+// @Security BearerAuth
+// @Router /users/{user_id}/posts [get]
+func (h *ContentHandler) GetUserPosts(c *gin.Context) {
+	targetUserID := c.Param("user_id")
+	if targetUserID == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Target user ID is required"})
+		return
+	}
+
+	requestingUserID := ""
+	if userID, exists := c.Get("user_id"); exists {
+		if userIDStr, ok := userID.(string); ok {
+			requestingUserID = userIDStr
+		}
+	}
+
+	grpcReq := &pb.GetUserPostsRequest{
+		TargetUserId:     targetUserID,
+		RequestingUserId: requestingUserID,
+	}
+
+	resp, err := h.contentClient.GetUserPosts(c.Request.Context(), grpcReq)
+	if err != nil {
+		log.Printf("gRPC GetUserPosts failed: %v", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch user posts: " + err.Error()})
+		return
+	}
+
+	var threadsDTO []contentdto.ThreadDisplay
+	for _, threadProto := range resp.Threads {
+		threadDTO, err := convertProtoToThreadDisplayDTO(threadProto)
+		if err != nil {
+			log.Printf("Error converting user post proto to DTO: %v", err)
+			continue // Skip problematic thread
+		}
+		threadsDTO = append(threadsDTO, *threadDTO)
+	}
+
+	httpResp := contentdto.GetUserPostsResponse{
+		Threads: threadsDTO,
+	}
+	c.JSON(http.StatusOK, httpResp)
+}
+
+// GetUserReplies godoc
+// @Summary Get a user's replies
+// @Description Get all replies created by a specific user.
+// @Tags content, user-profile
+// @Accept json
+// @Produce json
+// @Param user_id path string true "Target User ID (UUID)"
+// @Success 200 {object} contentdto.GetUserRepliesResponse
+// @Failure 400 {object} map[string]string "error": "Invalid user ID format"
+// @Failure 500 {object} map[string]string "error": "Internal server error"
+// @Security BearerAuth
+// @Router /users/{user_id}/replies [get]
+func (h *ContentHandler) GetUserReplies(c *gin.Context) {
+	targetUserID := c.Param("user_id")
+	if targetUserID == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Target user ID is required"})
+		return
+	}
+
+	requestingUserID := ""
+	if userID, exists := c.Get("user_id"); exists {
+		if userIDStr, ok := userID.(string); ok {
+			requestingUserID = userIDStr
+		}
+	}
+
+	grpcReq := &pb.GetUserRepliesRequest{
+		TargetUserId:     targetUserID,
+		RequestingUserId: requestingUserID,
+	}
+
+	resp, err := h.contentClient.GetUserReplies(c.Request.Context(), grpcReq)
+	if err != nil {
+		log.Printf("gRPC GetUserReplies failed: %v", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch user replies: " + err.Error()})
+		return
+	}
+
+	var repliesDTO []contentdto.ThreadDisplay
+	for _, replyProto := range resp.Threads {
+		replyDTO, err := convertProtoToThreadDisplayDTO(replyProto)
+		if err != nil {
+			log.Printf("Error converting user reply proto to DTO: %v", err)
+			continue // Skip problematic reply
+		}
+		repliesDTO = append(repliesDTO, *replyDTO)
+	}
+
+	httpResp := contentdto.GetUserRepliesResponse{
+		Threads: repliesDTO,
+	}
+	c.JSON(http.StatusOK, httpResp)
+}
+
+// GetUserLikedThreads godoc
+// @Summary Get threads liked by a user
+// @Description Get all threads liked by a specific user.
+// @Tags content, user-profile
+// @Accept json
+// @Produce json
+// @Param user_id path string true "Target User ID (UUID)"
+// @Success 200 {object} contentdto.GetUserLikedThreadsResponse
+// @Failure 400 {object} map[string]string "error": "Invalid user ID format"
+// @Failure 500 {object} map[string]string "error": "Internal server error"
+// @Security BearerAuth
+// @Router /users/{user_id}/likes [get]
+func (h *ContentHandler) GetUserLikedThreads(c *gin.Context) {
+	targetUserID := c.Param("user_id")
+	if targetUserID == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Target user ID is required"})
+		return
+	}
+
+	requestingUserID := ""
+	if userID, exists := c.Get("user_id"); exists {
+		if userIDStr, ok := userID.(string); ok {
+			requestingUserID = userIDStr
+		}
+	}
+
+	grpcReq := &pb.GetUserLikedThreadsRequest{
+		TargetUserId:     targetUserID,
+		RequestingUserId: requestingUserID,
+	}
+
+	resp, err := h.contentClient.GetUserLikedThreads(c.Request.Context(), grpcReq)
+	if err != nil {
+		log.Printf("gRPC GetUserLikedThreads failed: %v", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch user liked threads: " + err.Error()})
+		return
+	}
+
+	var likedThreadsDTO []contentdto.ThreadDisplay
+	for _, threadProto := range resp.Threads {
+		threadDTO, err := convertProtoToThreadDisplayDTO(threadProto)
+		if err != nil {
+			log.Printf("Error converting liked thread proto to DTO: %v", err)
+			continue // Skip problematic thread
+		}
+		likedThreadsDTO = append(likedThreadsDTO, *threadDTO)
+	}
+
+	httpResp := contentdto.GetUserLikedThreadsResponse{
+		Threads: likedThreadsDTO,
+	}
+	c.JSON(http.StatusOK, httpResp)
+}
+
+// GetUserThreadsWithMedia godoc
+// @Summary Get user's threads with media
+// @Description Get a list of media items from threads created by a specific user.
+// @Tags content, user-profile
+// @Accept json
+// @Produce json
+// @Param user_id path string true "Target User ID (UUID)"
+// @Success 200 {object} contentdto.GetUserThreadsWithMediaResponse
+// @Failure 400 {object} map[string]string "error": "Invalid user ID format"
+// @Failure 500 {object} map[string]string "error": "Internal server error"
+// @Security BearerAuth
+// @Router /users/{user_id}/media [get]
+func (h *ContentHandler) GetUserThreadsWithMedia(c *gin.Context) {
+	targetUserID := c.Param("user_id")
+	if targetUserID == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Target user ID is required"})
+		return
+	}
+
+	grpcReq := &pb.GetUserThreadsWithMediaRequest{
+		TargetUserId: targetUserID,
+	}
+
+	resp, err := h.contentClient.GetUserThreadsWithMedia(c.Request.Context(), grpcReq)
+	if err != nil {
+		log.Printf("gRPC GetUserThreadsWithMedia failed: %v", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch user threads with media: " + err.Error()})
+		return
+	}
+
+	var mediaItemsDTO []contentdto.UserThreadMediaItemDTO
+	for _, itemProto := range resp.Items {
+		mediaItemsDTO = append(mediaItemsDTO, contentdto.UserThreadMediaItemDTO{
+			ThreadID:  itemProto.ThreadId,
+			UserID:    itemProto.UserId,
+			MediaType: itemProto.MediaType,
+			MediaURL:  itemProto.MediaUrl,
+		})
+	}
+
+	httpResp := contentdto.GetUserThreadsWithMediaResponse{
+		Items: mediaItemsDTO,
+	}
+	c.JSON(http.StatusOK, httpResp)
 }

@@ -19,4 +19,9 @@ type Client interface {
 	UnrepostThread(ctx context.Context, req *pb.UnrepostThreadRequest) (*pb.UnrepostThreadResponse, error)
 	BookmarkThread(ctx context.Context, req *pb.BookmarkThreadRequest) (*pb.BookmarkThreadResponse, error)
 	UnbookmarkThread(ctx context.Context, req *pb.UnbookmarkThreadRequest) (*pb.UnbookmarkThreadResponse, error)
+
+	GetUserPosts(ctx context.Context, req *pb.GetUserPostsRequest) (*pb.GetUserPostsResponse, error)
+	GetUserReplies(ctx context.Context, req *pb.GetUserRepliesRequest) (*pb.GetUserRepliesResponse, error)
+	GetUserLikedThreads(ctx context.Context, req *pb.GetUserLikedThreadsRequest) (*pb.GetUserLikedThreadsResponse, error)
+	GetUserThreadsWithMedia(ctx context.Context, req *pb.GetUserThreadsWithMediaRequest) (*pb.GetUserThreadsWithMediaResponse, error)
 }

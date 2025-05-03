@@ -123,3 +123,39 @@ func (c *grpcClient) UnbookmarkThread(ctx context.Context, req *pb.UnbookmarkThr
 	}
 	return res, nil
 }
+
+func (c *grpcClient) GetUserPosts(ctx context.Context, req *pb.GetUserPostsRequest) (*pb.GetUserPostsResponse, error) {
+	res, err := c.contentServiceClient.GetUserPosts(ctx, req)
+	if err != nil {
+		c.logger.Error("gRPC Client: GetUserPosts failed", zap.Error(err), zap.String("targetUserID", req.TargetUserId))
+		return nil, err
+	}
+	return res, nil
+}
+
+func (c *grpcClient) GetUserReplies(ctx context.Context, req *pb.GetUserRepliesRequest) (*pb.GetUserRepliesResponse, error) {
+	res, err := c.contentServiceClient.GetUserReplies(ctx, req)
+	if err != nil {
+		c.logger.Error("gRPC Client: GetUserReplies failed", zap.Error(err), zap.String("targetUserID", req.TargetUserId))
+		return nil, err
+	}
+	return res, nil
+}
+
+func (c *grpcClient) GetUserLikedThreads(ctx context.Context, req *pb.GetUserLikedThreadsRequest) (*pb.GetUserLikedThreadsResponse, error) {
+	res, err := c.contentServiceClient.GetUserLikedThreads(ctx, req)
+	if err != nil {
+		c.logger.Error("gRPC Client: GetUserLikedThreads failed", zap.Error(err), zap.String("targetUserID", req.TargetUserId))
+		return nil, err
+	}
+	return res, nil
+}
+
+func (c *grpcClient) GetUserThreadsWithMedia(ctx context.Context, req *pb.GetUserThreadsWithMediaRequest) (*pb.GetUserThreadsWithMediaResponse, error) {
+	res, err := c.contentServiceClient.GetUserThreadsWithMedia(ctx, req)
+	if err != nil {
+		c.logger.Error("gRPC Client: GetUserThreadsWithMedia failed", zap.Error(err), zap.String("targetUserID", req.TargetUserId))
+		return nil, err
+	}
+	return res, nil
+}

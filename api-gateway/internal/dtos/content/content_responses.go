@@ -115,3 +115,28 @@ type BookmarkThreadResponse struct {
 type UnbookmarkThreadResponse struct {
 	Message string `json:"message,omitempty"`
 }
+
+// --- User Profile Content Responses ---
+
+type GetUserPostsResponse struct {
+    Threads []ThreadDisplay `json:"threads"`
+}
+
+type GetUserRepliesResponse struct {
+    Threads []ThreadDisplay `json:"threads"`
+}
+
+type GetUserLikedThreadsResponse struct {
+    Threads []ThreadDisplay `json:"threads"`
+}
+
+type UserThreadMediaItemDTO struct {
+    ThreadID  string `json:"threadId"`
+    UserID    string `json:"userId"`
+    MediaType string `json:"mediaType"`
+    MediaURL  string `json:"mediaUrl"`
+}
+
+type GetUserThreadsWithMediaResponse struct {
+    Items []UserThreadMediaItemDTO `json:"items"`
+}
