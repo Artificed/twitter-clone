@@ -241,6 +241,7 @@ func (h *ContentHandler) CreateThread(c *gin.Context) {
 		CategoryIds:     req.CategoryIDs,
 		CommunityId:     req.CommunityID,
 		Medias:          uploadedMedia,
+		ParentThreadId:  &req.ParentThreadID,
 	}
 
 	if req.ScheduledPostTime != nil {

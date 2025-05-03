@@ -45,6 +45,7 @@ type CreateThreadRequest struct {
 	ScheduledPostTimeString string `form:"scheduled_post_time"`
 	CategoryIDsString       string `form:"category_ids"`
 	PollString              string `form:"poll"`
+	ParentThreadID          string `form:"parent_thread_id"`
 }
 
 func ParseCreateThreadRequest(c *gin.Context) (*CreateThreadRequest, error) {
@@ -90,7 +91,7 @@ type GetTrendingHashtagsRequest struct {
 
 type GetThreadDetailsRequest struct {
 	ThreadID         string `uri:"thread_id" binding:"required,uuid"`
-	RequestingUserID string 
+	RequestingUserID string
 }
 
 type LikeThreadRequest struct {
