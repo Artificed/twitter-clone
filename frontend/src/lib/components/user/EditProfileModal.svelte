@@ -1,20 +1,29 @@
 <script lang="ts">
-  import { onMount } from "svelte";
   import type { GetUserProfileResponse } from "$lib/api/dtos/user/response/profile";
   import userService from "$lib/api/services/user-service";
+  import type { UpdateUserRequest } from "$lib/api/dtos/user/request/update";
   import { toastStore } from "$lib/stores/toastStore";
+
+  function formatDate(date: Date | null | undefined): string {
+    if (!date) return "";
+    const d = date instanceof Date ? date : new Date(date);
+    const year = d.getFullYear();
+    const month = (d.getMonth() + 1).toString().padStart(2, '0');
+    const day = d.getDate().toString().padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
 
   const { userProfile, close }: { userProfile: GetUserProfileResponse, close: () => void } = $props();
 
   let name = $state(userProfile.name);
   let username = $state(userProfile.username);
-  let email = $state(userProfile.email);
+  let email = $state(userProfile.email ?? ""); 
   let password = $state("");
   let confirmPassword = $state("");
-  let gender = $state(userProfile.gender);
+  let gender = $state(userProfile.gender ?? ""); 
   let profilePicture = $state<File | null>(null);
   let banner = $state<File | null>(null);
-  let dob = $state(userProfile.joined_at.split('T')[0]);
+  let dob = $state(formatDate(new Date(userProfile.date_of_birth)));
 
   let profilePicturePreview = $state<string | null>(userProfile.profile_image_url);
   let bannerPreview = $state<string | null>(userProfile.banner_image_url);
@@ -121,33 +130,35 @@
 
     isLoading = true;
     try {
-      const formData = new FormData();
-      formData.append("name", name);
-      formData.append("username", username);
-      formData.append("email", email);
-      if (password) {
-        formData.append("password", password);
-        formData.append("confirm_password", confirmPassword);
-      }
-      formData.append("gender", gender);
-      formData.append("date_of_birth", dob);
+      const updateData: UpdateUserRequest = {
+        name: name !== userProfile.name ? name : undefined,
+        username: username !== userProfile.username ? username : undefined,
+        email: email !== userProfile.email ? email : undefined,
+        password: password ? password : undefined, 
+        gender: gender !== userProfile.gender ? (gender as "male" | "female") : "male",
+        date_of_birth: dob !== formatDate(new Date(userProfile.date_of_birth)) ? dob : undefined,
+        profile_image: profilePicture, 
+        banner_image: banner, 
+      };
 
-      if (profilePicture) {
-        formData.append("profile_image", profilePicture);
-      }
-      if (banner) {
-        formData.append("banner_image", banner);
+      Object.keys(updateData).forEach(key => {
+        if (updateData[key as keyof UpdateUserRequest] === undefined) {
+          delete updateData[key as keyof UpdateUserRequest];
+        }
+      });
+
+      if (Object.keys(updateData).length === 0 && !profilePicture && !banner) {
+          toastStore.show("No Changes", "No changes were detected to update.", "info");
+          isLoading = false;
+          return;
       }
 
-      console.log("Simulating profile update with data:", Object.fromEntries(formData.entries()));
-      await new Promise(r => setTimeout(r, 1000));
-      const response = { statusCode: 200, payload: { message: "Profile updated successfully!" } };
+      const response = await userService.updateUser(updateData);
 
-      if (response.statusCode >= 200 && response.statusCode < 300) {
+      if (response.statusCode >= 200 && response.statusCode < 300 && response.payload) {
         toastStore.show("Success", "Profile updated successfully!", "success");
-        close();
       } else {
-        formError = "Failed to update profile (Simulated Error).";
+        formError = response.error || "Failed to update profile.";
         toastStore.show("Error", formError, "error");
       }
     } catch (e: unknown) {
