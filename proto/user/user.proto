@@ -136,6 +136,25 @@ message GetUserProfileResponse {
   bool is_private = 21; 
 }
 
+message UpdateUserRequest {
+  string id = 1; 
+  optional string name = 2;
+  optional string username = 3;
+  optional string email = 4;
+  optional string bio = 5;
+  optional string profile_image_url = 6;
+  optional string banner_image_url = 7;
+  optional google.protobuf.Timestamp date_of_birth = 8;
+  optional string gender = 9;
+  optional bool is_private = 10;
+  optional bool subscribed_to_newsletter = 11; 
+  optional string password = 12;
+}
+
+message UpdateUserResponse {
+  GetUserProfileResponse user = 1;
+}
+
 service UserService {
   rpc RegisterUser(RegisterUserRequest) returns (RegisterUserResponse);
   rpc FindUserByUsername(FindUserByUsernameRequest) returns (FindUserByUsernameResponse);
@@ -143,5 +162,6 @@ service UserService {
   rpc FindUserByEmail(FindUserByEmailRequest) returns (FindUserByEmailResponse);
   rpc GetAllUsers(GetAllUsersRequest) returns (GetAllUsersResponse);
   rpc GetSuggestedUsers(GetSuggestedUsersRequest) returns (GetSuggestedUsersResponse);
-  rpc GetUserProfile(GetUserProfileRequest) returns (GetUserProfileResponse); // New RPC
+  rpc GetUserProfile(GetUserProfileRequest) returns (GetUserProfileResponse);
+  rpc UpdateUser(UpdateUserRequest) returns (UpdateUserResponse); 
 }
