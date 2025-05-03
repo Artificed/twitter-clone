@@ -4,7 +4,11 @@
   import type { GetUserProfileResponse } from "$lib/api/dtos/user/response/profile";
   import { toastStore } from "$lib/stores/toastStore";
   import authService from "$lib/api/services/auth-service";
-    import EditProfileModal from "$lib/components/user/EditProfileModal.svelte";
+  import EditProfileModal from "$lib/components/user/EditProfileModal.svelte";
+  import UserProfilePosts from "$lib/components/user/UserProfilePosts.svelte";
+  import UserProfileReplies from "$lib/components/user/UserProfileReplies.svelte";
+  import UserProfileLikes from "$lib/components/user/UserProfileLikes.svelte";
+  import UserProfileMedia from "$lib/components/user/UserProfileMedia.svelte";
 
   const props = $props();
 
@@ -14,6 +18,7 @@
   let activeTab = $state<'posts' | 'replies' | 'likes' | 'media'>('posts');
   let showProfilePictureModal = $state(false);
   let showEditProfileModal = $state(false); 
+  let profilePicturePreviewUrl = $state<string | null>(null);
 
   onMount(async () => {
     const status = await authService.checkAuthStatus();
@@ -106,6 +111,23 @@
         }
     }
   }
+
+  function switchTab(tab: "posts" | "replies" | "likes" | "media") {
+    activeTab = tab;
+    // Potentially trigger data loading for the new tab if not already loaded
+    // (Currently, each component loads its data on mount/effect)
+  }
+
+  function openProfilePictureModal() {
+    profilePicturePreviewUrl = userProfile?.profile_image_url ?? null;
+    showProfilePictureModal = true;
+  }
+
+  function closeProfilePictureModal() {
+    showProfilePictureModal = false;
+    profilePicturePreviewUrl = null;
+  }
+
 </script>
 
 <svelte:window on:keydown={handleKeydown}/>
@@ -118,7 +140,7 @@
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 {#if showProfilePictureModal}
   <div class="modal-overlay profile-picture-overlay" onclick={closeProfilePicturePreview}>
-    <div class="modal-content profile-picture-content" onclick={(e) => e.stopPropagation()}>
+    <div class="modal-content profile-picture-content" onclick={(e) => {e.stopPropagation()}}>
       <button class="modal-close-button" onclick={closeProfilePicturePreview}>&times;</button>
       {#if userProfile?.profile_image_url}
         <img src={userProfile.profile_image_url} alt={`${userProfile.username}'s profile picture`} class="preview-image" />
@@ -185,13 +207,13 @@
 
     <div class="tab-content">
       {#if activeTab === 'posts'}
-        <div class="tab-pane">Posts content goes here (Not Implemented)</div>
+        <UserProfilePosts userId={props.userId} />
       {:else if activeTab === 'replies'}
-        <div class="tab-pane">Replies content goes here (Not Implemented)</div>
+         <UserProfileReplies userId={props.userId} />
       {:else if activeTab === 'likes'}
-        <div class="tab-pane">Likes content goes here (Not Implemented)</div>
+         <UserProfileLikes userId={props.userId} />
       {:else if activeTab === 'media'}
-        <div class="tab-pane">Media content goes here (Not Implemented)</div>
+         <UserProfileMedia userId={props.userId} />
       {/if}
     </div>
 
@@ -202,6 +224,24 @@
     </div>
   {/if}
 </div>
+
+<!-- Profile Picture Modal -->
+{#if showProfilePictureModal}
+  <!-- svelte-ignore a11y_click_events_have_key_events -->
+  <!-- svelte-ignore a11y_no_static_element_interactions -->
+  <div class="modal-overlay profile-picture-overlay" onclick={closeProfilePictureModal}>
+    <!-- svelte-ignore a11y_click_events_have_key_events -->
+    <!-- svelte-ignore a11y_no_static_element_interactions -->
+    <div class="modal-content profile-picture-content" onclick={(e) => {e.stopPropagation()}}>
+       <button class="modal-close-button" onclick={closeProfilePictureModal}>&times;</button>
+       {#if profilePicturePreviewUrl}
+         <img src={profilePicturePreviewUrl} alt="Profile preview" class="preview-image"/>
+       {:else}
+         <p>No profile picture available.</p>
+       {/if}
+    </div>
+  </div>
+{/if}
 
 <style>
   .profile-container {
@@ -215,6 +255,7 @@
     min-height: 100vh;
     display: flex;
     flex-direction: column;
+    padding-bottom: 50px; /* Add padding to prevent content overlap */
   }
 
   .loading-indicator,
@@ -369,11 +410,17 @@
   .user-stats strong {
      color: var(--text-color);
      font-weight: bold;
+     display: block;
+     font-size: 1.1rem;
   }
 
   .profile-tabs {
     display: flex;
     border-bottom: 1px solid var(--gray-color);
+    position: sticky; /* Make tabs sticky */
+    top: 0; /* Stick to the top of the viewport or parent scroll container */
+    background-color: var(--bg-color); /* Ensure background covers content when sticky */
+    z-index: 10; /* Keep tabs above scrolling content */
   }
 
   .profile-tabs button {
@@ -386,19 +433,25 @@
     cursor: pointer;
     position: relative;
     transition: color var(--fast-transition-speed);
+    padding: 15px 0;
+    font-size: 1rem;
+    font-weight: 600;
   }
 
   .light-font {
     font-weight: 100;
+    color: var(--gray-color);
   }
 
   .profile-tabs button:hover {
     background-color: var(--light-gray-muted-color);
     color: var(--text-color);
+    background-color: var(--hover-overlay-color); /* Use a subtle hover effect */
   }
 
   .profile-tabs button.active {
     color: var(--text-color);
+    font-weight: 700;
   }
 
   .profile-tabs button.active::after {
@@ -410,16 +463,26 @@
     height: 4px;
     background-color: var(--secondary-color);
     border-radius: 2px;
+    background-color: var(--primary-accent-color); /* Use accent color for indicator */
   }
 
-  .tab-pane {
+  /* .tab-pane {
      padding: 24px 16px;
      text-align: center;
      color: var(--dark-gray-color);
-  }
+     width: 100%;
+  } */
 
   .modal-overlay.profile-picture-overlay {
     z-index: 10001;
+    background-color: rgba(0, 0, 0, 0.7); /* Darker overlay */
+    display: flex; /* Use flexbox for centering */
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1000;
   }
   .modal-content.profile-picture-content {
      max-width: 90vw;
@@ -427,6 +490,11 @@
      overflow: auto;
      padding: 20px;
      z-index: 10002;
+     padding: 15px;
+     display: flex; /* Use flex for internal alignment */
+     flex-direction: column;
+     align-items: center; /* Center content horizontally */
+     justify-content: center; /* Center content vertically */
   }
 
   .modal-overlay {
@@ -460,9 +528,26 @@
     cursor: pointer;
     line-height: 1;
     padding: 0 5px;
+    position: absolute; /* Position relative to modal-content */
+    top: 10px;
+    right: 10px;
+    background: rgba(0, 0, 0, 0.3); /* Semi-transparent background */
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem; /* Adjusted size */
+    color: white; /* White cross */
+    cursor: pointer;
+    line-height: 1;
+    padding: 0;
   }
   .modal-close-button:hover {
     color: var(--text-color);
+    background: rgba(0, 0, 0, 0.5);
+    color: var(--light-gray-color);
   }
 
   .preview-image {
@@ -471,5 +556,7 @@
     max-height: 80vh;
     object-fit: contain;
     margin: auto;
+    max-height: calc(90vh - 60px); /* Adjust max height considering padding/button */
+    border-radius: 4px; /* Optional: slightly rounded corners */
   }
 </style>

@@ -146,25 +146,25 @@ const unbookmarkThread = async (
 const getUserPosts = async (
   userId: string,
 ): Promise<Response<GetUserPostsResponse>> => {
-  return apiClient.get<GetUserPostsResponse>(`/content/users/${userId}/posts`);
+  return apiClient.get<GetUserPostsResponse>(`/users/${userId}/posts`);
 };
 
 const getUserReplies = async (
   userId: string,
 ): Promise<Response<GetUserRepliesResponse>> => {
-  return apiClient.get<GetUserRepliesResponse>(`/content/users/${userId}/replies`);
+  return apiClient.get<GetUserRepliesResponse>(`/users/${userId}/replies`);
 };
 
 const getUserLikedThreads = async (
   userId: string,
 ): Promise<Response<GetUserLikedThreadsResponse>> => {
-  return apiClient.get<GetUserLikedThreadsResponse>(`/content/users/${userId}/likes`);
+  return apiClient.get<GetUserLikedThreadsResponse>(`/users/${userId}/likes`);
 };
 
 const getUserThreadsWithMedia = async (
   userId: string,
 ): Promise<Response<GetUserThreadsWithMediaResponse>> => {
-  return apiClient.get<GetUserThreadsWithMediaResponse>(`/content/users/${userId}/media`);
+  return apiClient.get<GetUserThreadsWithMediaResponse>(`/users/${userId}/media`);
 };
 
 const contentService = {
