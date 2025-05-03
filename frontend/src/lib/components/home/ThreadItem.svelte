@@ -23,7 +23,8 @@
   let repostCount = $state(thread.repost_count);
   let commentCount = $state(thread.comment_count);
 
-  async function toggleLike() {
+  async function toggleLike(event: MouseEvent) {
+    event.stopPropagation(); 
     const originalLikedState = hasLiked;
     const originalLikeCount = likeCount;
     const threadId = thread.id;
@@ -46,7 +47,8 @@
     }
   }
 
-  async function toggleRepost() {
+  async function toggleRepost(event: MouseEvent) {
+    event.stopPropagation(); 
     const originalRepostedState = hasReposted;
     const originalRepostCount = repostCount;
     const threadId = thread.id;
@@ -69,7 +71,8 @@
     }
   }
 
-  async function toggleBookmark() {
+  async function toggleBookmark(event: MouseEvent) {
+    event.stopPropagation(); 
     const originalBookmarkedState = hasBookmarked;
     const threadId = thread.id;
 
@@ -87,6 +90,11 @@
       toastStore.show("Failed to toggle bookmark", error, "error");
       hasBookmarked = originalBookmarkedState;
     }
+  }
+
+  function handleCommentClick(event: MouseEvent) {
+    event.stopPropagation(); 
+    console.log("Comment button clicked, propagation stopped.");
   }
 
   function redirectToThreadDetail(thread_id: string) {
@@ -169,6 +177,7 @@
       <button
         type="button"
         class="thread-action comment"
+        onclick={handleCommentClick}
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -187,7 +196,7 @@
         type="button"
         class="thread-action repost"
         class:active={hasReposted}
-        onclick={toggleRepost}
+        onclick={toggleRepost} 
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -206,7 +215,7 @@
         type="button"
         class="thread-action like"
         class:active={hasLiked}
-        onclick={toggleLike}
+        onclick={toggleLike} 
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -229,7 +238,7 @@
         type="button"
         class="thread-action bookmark"
         class:active={hasBookmarked}
-        onclick={toggleBookmark}
+        onclick={toggleBookmark} 
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
