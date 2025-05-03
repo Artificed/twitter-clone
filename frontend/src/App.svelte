@@ -55,4 +55,57 @@
     box-sizing: border-box;
     font-family: "Poppins", sans-serif;
   }
+  
+  :global(:root) {
+    --border-color: rgba(47, 51, 54, 0.5);
+    --bg-color-transparent: rgba(0, 0, 0, 0.65);
+    --secondary-text-color: #71767b;
+    --hover-overlay-color: rgba(255, 255, 255, 0.03);
+    --primary-accent-color: rgb(29, 155, 240);
+    
+    --breakpoint-xs: 480px;
+    --breakpoint-sm: 640px;
+    --breakpoint-md: 768px;
+    --breakpoint-lg: 1024px;
+    --breakpoint-xl: 1280px;
+  }
+  
+  :global(img) {
+    max-width: 100%;
+    height: auto;
+  }
+  
+  :global(h1) {
+    font-size: clamp(1.5rem, 5vw, 2.5rem);
+  }
+  
+  :global(h2) {
+    font-size: clamp(1.25rem, 4vw, 2rem);
+  }
+  
+  :global(h3) {
+    font-size: clamp(1.1rem, 3vw, 1.5rem);
+  }
+  
+  :global(p, li, button, input) {
+    font-size: clamp(0.875rem, 2vw, 1rem);
+  }
+  
+  :global(.hide-on-mobile) {
+    display: initial;
+  }
+  
+  :global(.show-on-mobile) {
+    display: none;
+  }
+  
+  @media (max-width: 768px) {
+    :global(.hide-on-mobile) {
+      display: none;
+    }
+    
+    :global(.show-on-mobile) {
+      display: initial;
+    }
+  }
 </style>

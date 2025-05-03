@@ -348,8 +348,8 @@
 
   /* Collapsed sidebar styles */
   .left-sidebar.collapsed {
-    width: 68px;
-    min-width: 68px;
+    width: 88px;
+    min-width: 88px;
   }
 
   .sidebar-content {
@@ -364,7 +364,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin: 2px 0;
+    margin: 2px 0 12px;
     padding-right: 1rem;
   }
 
@@ -377,6 +377,7 @@
     border-radius: 50%;
     cursor: pointer;
     transition: background-color 0.2s;
+    margin: 5px 0;
   }
 
   .logo-container:hover {
@@ -384,8 +385,8 @@
   }
 
   .twitter-logo {
-    width: 28px;
-    height: 28px;
+    width: 30px;
+    height: 30px;
     fill: currentColor;
   }
 
@@ -424,13 +425,14 @@
   .nav-link {
     display: flex;
     align-items: center;
-    padding: 12px;
+    padding: 12px 16px;
     border-radius: 9999px;
     color: inherit;
     text-decoration: none;
     font-size: 20px;
     font-weight: 400;
     transition: background-color 0.2s;
+    height: 50px;
   }
 
   .nav-link:hover {
@@ -473,12 +475,12 @@
   }
 
   .post-button {
-    margin: 8px 0;
-    padding: 15px 0;
+    margin: 12px 0;
+    padding: 16px 0;
     width: 90%;
     border: none;
     border-radius: 9999px;
-    background-color: var(--dark-gray-color);
+    background-color: rgb(29, 155, 240);
     color: var(--primary-color);
     font-size: 17px;
     font-weight: 700;
@@ -487,6 +489,10 @@
     display: flex;
     justify-content: center;
     align-items: center;
+  }
+
+  .post-button:hover {
+    background-color: rgb(26, 140, 216);
   }
 
   .post-icon {
@@ -547,7 +553,7 @@
     background: none;
     border: none;
     padding: 12px;
-    margin: 0;
+    margin: 8px 0;
     width: 100%;
     text-align: left;
     color: inherit;

@@ -242,4 +242,35 @@
     display: flex;
     flex-direction: column;
   }
+  
+  @media (max-width: 1024px) {
+    .home-container {
+      max-width: 100%;
+      border-left: none;
+      border-right: none;
+    }
+  }
+  
+  @media (max-width: 768px) {
+    .tab-button {
+      padding: 12px 0;
+      font-size: 14px;
+    }
+    
+    .tab-button.active::after {
+      width: 40px;
+      height: 3px;
+    }
+  }
+  
+  @media (max-width: 480px) {
+    .home-container {
+      min-height: 100vh;
+    }
+    
+    .tabs {
+      position: sticky;
+      top: 0;
+    }
+  }
 </style>
