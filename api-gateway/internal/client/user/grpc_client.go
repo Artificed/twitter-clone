@@ -89,7 +89,22 @@ func (c *grpcClient) GetUserProfile(ctx context.Context, req *pb.GetUserProfileR
 		} else {
 			fmt.Printf("gRPC Client: GetUserProfile failed with non-gRPC error: %v\n", err)
 		}
-		return nil, err 
+		return nil, err
+	}
+
+	return res, nil
+}
+
+func (c *grpcClient) UpdateUser(ctx context.Context, req *pb.UpdateUserRequest) (*pb.UpdateUserResponse, error) {
+	res, err := c.userServiceClient.UpdateUser(ctx, req)
+	if err != nil {
+		st, ok := status.FromError(err)
+		if ok {
+			fmt.Printf("gRPC Client: UpdateUser failed with code %s: %v\n", st.Code(), st.Message())
+		} else {
+			fmt.Printf("gRPC Client: UpdateUser failed with non-gRPC error: %v\n", err)
+		}
+		return nil, err
 	}
 
 	return res, nil

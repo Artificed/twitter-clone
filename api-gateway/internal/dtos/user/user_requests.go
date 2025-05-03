@@ -2,6 +2,7 @@ package userdto
 
 import (
 	"encoding/json"
+	"errors"
 	"mime/multipart"
 	"time"
 
@@ -56,5 +57,49 @@ type GetSuggestedUsersRequest struct {
 }
 
 type GetUserProfileRequest struct {
-	ProfileUserID string `uri:"user_id" binding:"required,uuid"` 
+	ProfileUserID string `uri:"user_id" binding:"required,uuid"`
+}
+
+// UpdateUserRequest defines the structure for parsing the update user request form data.
+type UpdateUserRequest struct {
+	Name                   *string               `form:"name"`
+	Username               *string               `form:"username"`
+	Email                  *string               `form:"email"`
+	Password               *string               `form:"password"` // New password
+	Gender                 *string               `form:"gender"`
+	ProfileImage           *multipart.FileHeader `form:"profile_image"`
+	BannerImage            *multipart.FileHeader `form:"banner_image"`
+	DateOfBirth            *string               `form:"date_of_birth"` // String to parse date
+	Bio                    *string               `form:"bio"`
+	IsPrivate              *bool                 `form:"is_private"`
+	SubscribedToNewsletter *bool                 `form:"subscribed_to_newsletter"`
+
+	// Parsed fields (not directly from form)
+	ParsedDateOfBirth *time.Time
+}
+
+// ParseUpdateUserRequest parses the multipart form data for updating a user.
+func ParseUpdateUserRequest(c *gin.Context) (*UpdateUserRequest, error) {
+	var req UpdateUserRequest
+	if err := c.ShouldBind(&req); err != nil {
+		return nil, err
+	}
+
+	// Handle file uploads explicitly
+	profileImg, _ := c.FormFile("profile_image")
+	req.ProfileImage = profileImg
+
+	bannerImg, _ := c.FormFile("banner_image")
+	req.BannerImage = bannerImg
+
+	// Parse DateOfBirth if provided
+	if req.DateOfBirth != nil && *req.DateOfBirth != "" {
+		dob, err := time.Parse("2006-01-02", *req.DateOfBirth) // Assuming YYYY-MM-DD format
+		if err != nil {
+			return nil, errors.New("invalid date_of_birth format, please use YYYY-MM-DD")
+		}
+		req.ParsedDateOfBirth = &dob
+	}
+
+	return &req, nil
 }

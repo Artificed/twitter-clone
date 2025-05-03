@@ -5,12 +5,12 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/client/auth" // Import auth client
+	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/client/auth" 
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/client/user"
 	authdto "github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/dtos/auth"
 	userdto "github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/dtos/user"
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/utils"
-	authpb "github.com/Acad600-TPA/WEB-PL-242/proto/auth" // Import auth proto
+	authpb "github.com/Acad600-TPA/WEB-PL-242/proto/auth" 
 	userpb "github.com/Acad600-TPA/WEB-PL-242/proto/user"
 	"github.com/gin-gonic/gin"
 	"google.golang.org/grpc/codes"
@@ -20,13 +20,13 @@ import (
 
 type UserHandler struct {
 	userClient user.Client
-	authClient auth.Client // Add auth client
+	authClient auth.Client 
 }
 
 func NewUserHandler(userClient user.Client, authClient auth.Client) *UserHandler {
 	return &UserHandler{
 		userClient: userClient,
-		authClient: authClient, // Store auth client
+		authClient: authClient, 
 	}
 }
 
@@ -476,6 +476,148 @@ func (h *UserHandler) GetUserProfile(c *gin.Context) {
 	// Handle timestamp conversion for DateOfBirth (it's optional in proto)
 	if res.DateOfBirth != nil {
 		dob := res.DateOfBirth.AsTime()
+		profileResponse.DateOfBirth = &dob
+	}
+
+	c.JSON(http.StatusOK, profileResponse)
+}
+
+// UpdateUser godoc
+// @Summary Update Current User Profile
+// @Description Allows the authenticated user to update their profile information. Only provided fields will be updated.
+// @Tags users
+// @Accept multipart/form-data
+// @Produce json
+// @Security BearerAuth
+// @Param name                   formData string  false "New name (min 5 chars, letters/spaces only)"
+// @Param username               formData string  false "New username"
+// @Param email                  formData string  false "New email (valid format)"
+// @Param password               formData string  false "New password (meets complexity requirements)"
+// @Param gender                 formData string  false "New gender ('male' or 'female')"
+// @Param profile_image          formData file    false "New profile image file"
+// @Param banner_image           formData file    false "New banner image file"
+// @Param date_of_birth          formData string  false "New date of birth (YYYY-MM-DD)" format(date)
+// @Param bio                    formData string  false "New bio"
+// @Param is_private             formData boolean false "Set account privacy (true/false)"
+// @Param subscribed_to_newsletter formData boolean false "Update newsletter subscription (true/false)"
+// @Success 200 {object} userdto.GetUserProfileResponse "Successfully updated profile"
+// @Failure 400 {object} map[string]string "error": "Validation error, invalid input, or gRPC InvalidArgument"
+// @Failure 401 {object} map[string]string "error": "Unauthorized"
+// @Failure 404 {object} map[string]string "error": "User not found (should not happen for authenticated user)"
+// @Failure 409 {object} map[string]string "error": "Username or email already taken" // From gRPC AlreadyExists
+// @Failure 500 {object} map[string]string "error": "Internal server error (e.g., image upload failed)"
+// @Failure 503 {object} map[string]string "error": "User service unavailable"
+// @Router /users/me [patch]
+func (h *UserHandler) UpdateUser(c *gin.Context) {
+	// 1. Get Authenticated User ID
+	userIDRaw, exists := c.Get("user_id")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized: User ID not found in context"})
+		return
+	}
+	userID, ok := userIDRaw.(string)
+	if !ok {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal error: User ID has unexpected type"})
+		return
+	}
+
+	// 2. Parse Request Data
+	req, err := userdto.ParseUpdateUserRequest(c)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Failed to parse request: " + err.Error()})
+		return
+	}
+
+	// 3. Handle Image Uploads (if provided)
+	var profileImageUrl, bannerImageUrl *string // Use pointers to represent optionality
+
+	if req.ProfileImage != nil {
+		url, err := utils.UploadImageToSupabase(req.ProfileImage, "profiles/"+userID+"_"+req.ProfileImage.Filename) // Add user ID prefix
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to upload profile image: " + err.Error()})
+			return
+		}
+		profileImageUrl = &url
+	}
+
+	if req.BannerImage != nil {
+		url, err := utils.UploadImageToSupabase(req.BannerImage, "banners/"+userID+"_"+req.BannerImage.Filename) // Add user ID prefix
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to upload banner image: " + err.Error()})
+			return
+		}
+		bannerImageUrl = &url
+	}
+
+	// 4. Construct gRPC Request
+	grpcReq := &userpb.UpdateUserRequest{
+		Id: userID, // Update the authenticated user
+		// Assign optional fields only if they were provided in the HTTP request
+		Name:                   req.Name,
+		Username:               req.Username,
+		Email:                  req.Email,
+		Password:               req.Password, // Pass the new password if provided
+		Gender:                 req.Gender,
+		Bio:                    req.Bio,
+		ProfileImageUrl:        profileImageUrl,
+		BannerImageUrl:         bannerImageUrl,
+		IsPrivate:              req.IsPrivate,
+		SubscribedToNewsletter: req.SubscribedToNewsletter,
+	}
+
+	// Handle parsed DateOfBirth
+	if req.ParsedDateOfBirth != nil {
+		grpcReq.DateOfBirth = timestamppb.New(*req.ParsedDateOfBirth)
+	}
+
+	// 5. Call gRPC Client
+	res, err := h.userClient.UpdateUser(c.Request.Context(), grpcReq)
+	if err != nil {
+		st, ok := status.FromError(err)
+		if ok {
+			switch st.Code() {
+			case codes.InvalidArgument:
+				c.JSON(http.StatusBadRequest, gin.H{"error": st.Message()})
+			case codes.NotFound: // Should technically not happen for authenticated user update
+				c.JSON(http.StatusNotFound, gin.H{"error": "User not found"})
+			case codes.AlreadyExists: // Username or email conflict
+				c.JSON(http.StatusConflict, gin.H{"error": st.Message()})
+			case codes.Unauthenticated: // Should be caught by middleware
+				c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+			case codes.Unavailable:
+				c.JSON(http.StatusServiceUnavailable, gin.H{"error": "User service is temporarily unavailable"})
+			default:
+				fmt.Printf("UpdateUser failed with unexpected gRPC error: %v\n", err)
+				c.JSON(http.StatusInternalServerError, gin.H{"error": "An unexpected error occurred communicating with the user service"})
+			}
+		} else {
+			fmt.Printf("UpdateUser failed: %v\n", err)
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "An internal server error occurred"})
+		}
+		return
+	}
+
+	profileResponse := userdto.GetUserProfileResponse{
+		ID:              res.User.Id,
+		Name:            res.User.Name,
+		Username:        res.User.Username,
+		Bio:             res.User.Bio,
+		ProfileImageURL: res.User.ProfileImageUrl,
+		BannerImageURL:  res.User.BannerImageUrl,
+		IsVerified:      res.User.IsVerified,
+		JoinedAt:        res.User.JoinedAt.AsTime(),
+		FollowingCount:  res.User.FollowingCount,
+		FollowersCount:  res.User.FollowersCount,
+		IsPrivate:       res.User.IsPrivate,
+		PinnedThreadID:  res.User.PinnedThreadId,
+		PinnedReplyID:   res.User.PinnedReplyId,
+
+		Email:                  res.User.Email,
+		Gender:                 res.User.Gender,
+		SubscribedToNewsletter: res.User.SubscribedToNewsletter,
+	}
+	if res.User.DateOfBirth != nil {
+		dob := res.User.DateOfBirth.AsTime()
 		profileResponse.DateOfBirth = &dob
 	}
 
