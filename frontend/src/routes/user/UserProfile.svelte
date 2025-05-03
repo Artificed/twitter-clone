@@ -245,7 +245,7 @@
 
 <style>
   .profile-container {
-    max-width: 600px; /* Adjust as needed, similar to ThreadDetails */
+    max-width: 1000px;
     width: 100%;
     margin: 0 auto;
     background-color: var(--bg-color);

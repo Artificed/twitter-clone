@@ -180,4 +180,41 @@
    .error-message button:hover {
       background-color: var(--primary-accent-hover-color);
    }
+
+  /* Responsive grid styles */
+  @media (max-width: 768px) {
+    .media-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1px;
+    }
+    
+    .play-icon-overlay svg {
+      width: 36px;
+      height: 36px;
+    }
+  }
+  
+  @media (max-width: 480px) {
+    .media-grid {
+      grid-template-columns: repeat(1, 1fr);
+      gap: 1px;
+    }
+    
+    .media-item {
+      aspect-ratio: 16 / 9;
+    }
+    
+    .play-icon-overlay svg {
+      width: 32px;
+      height: 32px;
+    }
+    
+    .empty-state h2 {
+      font-size: 1.25rem;
+    }
+    
+    .empty-state p {
+      font-size: 0.9rem;
+    }
+  }
 </style>

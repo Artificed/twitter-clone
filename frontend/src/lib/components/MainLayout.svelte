@@ -36,7 +36,7 @@
 <style>
   .layout-container {
     background-color: var(--bg-color);
-    padding-inline: 5rem;
+    padding-inline: 8rem;
     display: flex;
     flex-direction: row;
     height: 100vh;
