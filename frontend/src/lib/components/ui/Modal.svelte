@@ -39,7 +39,7 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    z-index: 1000;
+    z-index: 9999;
   }
 
   .modal-content {
@@ -53,6 +53,6 @@
     max-width: 80%;
     max-height: 100%;
     overflow-y: auto;
+    z-index: 10000;
   }
 </style>
-

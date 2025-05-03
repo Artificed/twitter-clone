@@ -3,7 +3,7 @@
   import userService from "$lib/api/services/user-service";
   import type { GetUserProfileResponse } from "$lib/api/dtos/user/response/profile";
   import { toastStore } from "$lib/stores/toastStore";
-    import authService from "$lib/api/services/auth-service";
+  import authService from "$lib/api/services/auth-service";
 
   const props = $props();
 
@@ -11,6 +11,7 @@
   let isLoading = $state(true);
   let errorLoading = $state<string | null>(null);
   let activeTab = $state<'posts' | 'replies' | 'likes' | 'media'>('posts');
+  let showProfilePictureModal = $state(false);
 
   onMount(async () => {
     const status = await authService.checkAuthStatus();
@@ -76,28 +77,40 @@
   }
 
   function openProfilePicturePreview() {
-    console.log("Open profile picture preview (not implemented)");
-     toastStore.show("Info", "Profile picture preview not yet implemented.", "info");
+    if (userProfile?.profile_image_url) {
+      showProfilePictureModal = true;
+    } else {
+      toastStore.show("Info", "No profile picture available to preview.", "info");
+    }
   }
 
-  function formatDistanceToNow(date: Date): string {
-    const now = new Date();
-    const seconds = Math.round((now.getTime() - date.getTime()) / 1000);
-    const minutes = Math.round(seconds / 60);
-    const hours = Math.round(minutes / 60);
-    const days = Math.round(hours / 24);
-    const months = Math.round(days / 30.44);
-    const years = Math.round(days / 365.25); 
-
-    if (seconds < 60) return `less than a minute ago`;
-    if (minutes < 60) return `${minutes} minute${minutes > 1 ? 's' : ''} ago`;
-    if (hours < 24) return `${hours} hour${hours > 1 ? 's' : ''} ago`;
-    if (days < 30) return `${days} day${days > 1 ? 's' : ''} ago`;
-    if (months < 12) return `${months} month${months > 1 ? 's' : ''} ago`;
-    return `${years} year${years > 1 ? 's' : ''} ago`;
+  function closeProfilePicturePreview() {
+    showProfilePictureModal = false;
   }
 
+  // Add keydown handler for Escape key
+  function handleKeydown(event: KeyboardEvent) {
+    if (event.key === 'Escape' && showProfilePictureModal) {
+      closeProfilePicturePreview();
+    }
+  }
 </script>
+
+<svelte:window on:keydown={handleKeydown}/>
+<!-- svelte-ignore a11y_click_events_have_key_events -->
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+{#if showProfilePictureModal}
+  <div class="modal-overlay" onclick={closeProfilePicturePreview}>
+    <div class="modal-content">
+      <button class="modal-close-button" onclick={closeProfilePicturePreview}>&times;</button>
+      {#if userProfile?.profile_image_url}
+        <img src={userProfile.profile_image_url} alt={`${userProfile.username}'s profile picture`} class="preview-image" />
+      {:else}
+        <p>No image to display.</p>
+      {/if}
+    </div>
+  </div>
+{/if}
 
 <div class="profile-container">
   {#if isLoading}
@@ -392,4 +405,54 @@
      color: var(--dark-gray-color); 
   }
 
+  /* Add styles for the merged modal */
+  .modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(0, 0, 0, 0.7);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999; /* Keep high z-index */
+  }
+
+  .modal-content {
+    background-color: var(--bg-color, white);
+    color: var(--text-color, black);
+    padding: 20px;
+    border-radius: 8px;
+    position: relative;
+    max-width: 90vw;
+    max-height: 90vh;
+    overflow: auto;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    z-index: 10000; /* Ensure content is above overlay */
+  }
+
+   .modal-close-button {
+    position: absolute;
+    top: 5px;
+    right: 10px;
+    background: none;
+    border: none;
+    font-size: 1.8rem;
+    color: var(--dark-gray-color);
+    cursor: pointer;
+    line-height: 1;
+    padding: 0 5px;
+  }
+  .modal-close-button:hover {
+    color: var(--text-color);
+  }
+
+  .preview-image {
+    display: block;
+    max-width: 100%;
+    max-height: 80vh;
+    object-fit: contain;
+    margin: auto;
+  }
 </style>
