@@ -22,3 +22,7 @@ export interface UpdateUserResponse {
   is_blocked?: boolean | null;
   is_blocking_viewer?: boolean | null;
 }
+
+export interface UpdateUserPinnedItemResponse {
+  message: string;
+}

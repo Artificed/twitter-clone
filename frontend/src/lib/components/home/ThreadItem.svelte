@@ -12,6 +12,7 @@
   } from "../../api/dtos/content/request/interaction.d";
   import { toastStore } from "$lib/stores/toastStore";
   import { navigate } from "svelte-routing";
+    import userService from "$lib/api/services/user-service";
 
   let { 
     thread,
@@ -84,7 +85,7 @@
     showOptionsMenu = false;
     
     try {
-      await contentService.pinThread({ thread_id: thread.id });
+      await userService.updateUserPinnedItem({ item_id: thread.id });
       toastStore.show("Success", "Thread pinned to your profile", "success");
     } catch (error) {
       toastStore.show("Failed to pin thread", error, "error");

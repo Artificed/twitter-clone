@@ -11,3 +11,7 @@ export interface UpdateUserRequest {
   is_private?: boolean;
   subscribed_to_newsletter?: boolean;
 }
+
+export interface UpdateUserPinnedItemRequest {
+  item_id: string;
+}

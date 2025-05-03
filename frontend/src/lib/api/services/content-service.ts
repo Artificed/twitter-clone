@@ -152,12 +152,6 @@ const deleteThread = async (
   return apiClient.delete<DeleteThreadResponse>(url);
 };
 
-const pinThread = async (
-  request: PinThreadRequest
-): Promise<Response<PinThreadResponse>> => {
-  return apiClient.post<PinThreadResponse, PinThreadRequest>("/content/threads/pin", request);
-};
-
 // --- User Profile Content Service Functions ---
 
 const getUserPosts = async (
@@ -197,7 +191,6 @@ const contentService = {
   bookmarkThread,
   unbookmarkThread,
   deleteThread,
-  pinThread,
   getUserPosts,
   getUserReplies,
   getUserLikedThreads,

@@ -4,8 +4,8 @@ import type { GetSuggestedUsersRequest } from "../dtos/user/request/suggested";
 import type { GetSuggestedUsersResponse } from "../dtos/user/response/suggested";
 import type { GetUserProfileRequestParams } from "../dtos/user/request/profile";
 import type { GetUserProfileResponse } from "../dtos/user/response/profile";
-import type { UpdateUserRequest } from "../dtos/user/request/update";
-import type { UpdateUserResponse } from "../dtos/user/response/update";
+import type { UpdateUserRequest, UpdateUserPinnedItemRequest } from "../dtos/user/request/update";
+import type { UpdateUserResponse, UpdateUserPinnedItemResponse } from "../dtos/user/response/update";
 
 const getSuggestedUsers = async (
   params?: GetSuggestedUsersRequest,
@@ -52,10 +52,17 @@ const updateUser = async (
   return apiClient.upload<UpdateUserResponse>("/users/update-profile", formData);
 };
 
+const updateUserPinnedItem = async (
+  data: UpdateUserPinnedItemRequest,
+): Promise<Response<UpdateUserPinnedItemResponse>> => {
+  return apiClient.patch<UpdateUserPinnedItemResponse, UpdateUserPinnedItemRequest>("/users/me/pin", data);
+};
+
 const userService = {
   getSuggestedUsers,
   getUserProfile,
   updateUser,
+  updateUserPinnedItem,
 };
 
 export default userService;
