@@ -68,6 +68,9 @@ const createThread = async (
   if (data.poll) {
     formData.append("poll", data.poll); 
   }
+  if (data.parent_thread_id) { 
+    formData.append("parent_thread_id", data.parent_thread_id);
+  }
 
   if (data.medias) {
     for (let i = 0; i < data.medias.length; i++) {

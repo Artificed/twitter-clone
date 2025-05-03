@@ -30,4 +30,5 @@ export interface CreateThreadFormData {
   community_id?: string;
   category_ids?: string; 
   poll?: string;
+  parent_thread_id?: string;
 }
