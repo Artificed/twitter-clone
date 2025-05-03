@@ -65,8 +65,8 @@ type GetUserProfileResponse struct {
 	FollowersCount  int64     `json:"followers_count"`
 	IsPrivate       bool      `json:"is_private"`
 
-	PinnedThreadID         *string    `json:"pinned_thread_id"`
-	PinnedReplyID          *string    `json:"pinned_reply_id"` 
+	PinnedThreadID *string `json:"pinned_thread_id"`
+	PinnedReplyID  *string `json:"pinned_reply_id"`
 
 	// Viewer-specific fields (pointers to include presence information)
 	IsFollowing      *bool `json:"is_following"`
@@ -77,6 +77,12 @@ type GetUserProfileResponse struct {
 	// They will be null if not provided by the service (e.g., for other users).
 	Email                  *string    `json:"email"`
 	DateOfBirth            *time.Time `json:"date_of_birth"`
-	Gender                 *string    `json:"gender"` 
-	SubscribedToNewsletter *bool      `json:"subscribed_to_newsletter"` 
+	Gender                 *string    `json:"gender"`
+	SubscribedToNewsletter *bool      `json:"subscribed_to_newsletter"`
+}
+
+// UpdateUserPinnedItemResponse defines the structure for the response
+// after successfully pinning or unpinning an item.
+type UpdateUserPinnedItemResponse struct {
+	Message string `json:"message"`
 }

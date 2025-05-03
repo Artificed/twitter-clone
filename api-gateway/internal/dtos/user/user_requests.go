@@ -103,3 +103,11 @@ func ParseUpdateUserRequest(c *gin.Context) (*UpdateUserRequest, error) {
 
 	return &req, nil
 }
+
+// UpdateUserPinnedItemRequest defines the structure for the request body
+// when pinning or unpinning an item (thread or reply) to a user's profile.
+type UpdateUserPinnedItemRequest struct {
+	// ItemID is the ID of the thread or reply to pin.
+	// Send an empty string or omit the field to unpin the currently pinned item.
+	ItemID string `json:"item_id"` // Allow empty string for unpinning
+}

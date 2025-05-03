@@ -5,12 +5,12 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/client/auth" 
+	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/client/auth"
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/client/user"
 	authdto "github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/dtos/auth"
 	userdto "github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/dtos/user"
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/utils"
-	authpb "github.com/Acad600-TPA/WEB-PL-242/proto/auth" 
+	authpb "github.com/Acad600-TPA/WEB-PL-242/proto/auth"
 	userpb "github.com/Acad600-TPA/WEB-PL-242/proto/user"
 	"github.com/gin-gonic/gin"
 	"google.golang.org/grpc/codes"
@@ -20,13 +20,13 @@ import (
 
 type UserHandler struct {
 	userClient user.Client
-	authClient auth.Client 
+	authClient auth.Client
 }
 
 func NewUserHandler(userClient user.Client, authClient auth.Client) *UserHandler {
 	return &UserHandler{
 		userClient: userClient,
-		authClient: authClient, 
+		authClient: authClient,
 	}
 }
 
@@ -622,4 +622,77 @@ func (h *UserHandler) UpdateUser(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, profileResponse)
+}
+
+// UpdateUserPinnedItem godoc
+// @Summary Pin or Unpin Item for Current User
+// @Description Allows the authenticated user to pin a thread or reply to their profile, or unpin the current item.
+// @Tags users
+// @Accept json
+// @Produce json
+// @Security BearerAuth
+// @Param pinRequest body userdto.UpdateUserPinnedItemRequest true "Item ID to pin. Send empty string or omit to unpin."
+// @Success 200 {object} userdto.UpdateUserPinnedItemResponse "Successfully updated pinned item"
+// @Failure 400 {object} map[string]string "error": "Invalid request body" or "Invalid item ID format" or gRPC InvalidArgument
+// @Failure 401 {object} map[string]string "error": "Unauthorized"
+// @Failure 404 {object} map[string]string "error": "Item not found" // From gRPC NotFound
+// @Failure 500 {object} map[string]string "error": "Internal server error"
+// @Failure 503 {object} map[string]string "error": "User service unavailable"
+// @Router /users/me/pin [patch]
+func (h *UserHandler) UpdateUserPinnedItem(c *gin.Context) {
+	// 1. Get Authenticated User ID
+	userIDRaw, exists := c.Get("user_id")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized: User ID not found in context"})
+		return
+	}
+	userID, ok := userIDRaw.(string)
+	if !ok {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal error: User ID has unexpected type"})
+		return
+	}
+
+	// 2. Bind Request Body
+	var req userdto.UpdateUserPinnedItemRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request body: " + err.Error()})
+		return
+	}
+
+	// ItemID can be empty for unpinning, which is valid.
+	// The user service will handle validation if a non-empty ID is provided.
+
+	// 3. Call gRPC Client
+	err := h.userClient.UpdateUserPinnedItem(c.Request.Context(), userID, req.ItemID)
+	if err != nil {
+		st, ok := status.FromError(err)
+		if ok {
+			switch st.Code() {
+			case codes.InvalidArgument:
+				// Could be invalid user ID (unlikely here) or invalid item ID format
+				c.JSON(http.StatusBadRequest, gin.H{"error": st.Message()})
+			case codes.NotFound:
+				// Could be user not found (unlikely here) or item not found
+				c.JSON(http.StatusNotFound, gin.H{"error": st.Message()})
+			case codes.Unauthenticated: // Should be caught by middleware
+				c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+			case codes.Unavailable:
+				c.JSON(http.StatusServiceUnavailable, gin.H{"error": "User service is temporarily unavailable"})
+			default:
+				fmt.Printf("UpdateUserPinnedItem failed with unexpected gRPC error: %v\n", err)
+				c.JSON(http.StatusInternalServerError, gin.H{"error": "An unexpected error occurred communicating with the user service"})
+			}
+		} else {
+			fmt.Printf("UpdateUserPinnedItem failed: %v\n", err)
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "An internal server error occurred"})
+		}
+		return
+	}
+
+	// 4. Return Success Response
+	message := "Successfully unpinned item."
+	if req.ItemID != "" {
+		message = fmt.Sprintf("Successfully pinned item %s.", req.ItemID)
+	}
+	c.JSON(http.StatusOK, userdto.UpdateUserPinnedItemResponse{Message: message})
 }

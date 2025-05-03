@@ -109,3 +109,26 @@ func (c *grpcClient) UpdateUser(ctx context.Context, req *pb.UpdateUserRequest) 
 
 	return res, nil
 }
+
+// UpdateUserPinnedItem calls the user service to pin or unpin an item.
+func (c *grpcClient) UpdateUserPinnedItem(ctx context.Context, userID string, itemID string) error {
+	req := &pb.UpdateUserPinnedItemRequest {
+		UserId: userID,
+		ItemId: itemID, // Pass the itemID (can be empty for unpinning)
+	}
+
+	_, err := c.userServiceClient.UpdateUserPinnedItem(ctx, req)
+	if err != nil {
+		// Log or handle the error appropriately
+		st, ok := status.FromError(err)
+		if ok {
+			fmt.Printf("gRPC Client: UpdateUserPinnedItem failed with code %s: %v\n", st.Code(), st.Message())
+		} else {
+			fmt.Printf("gRPC Client: UpdateUserPinnedItem failed with non-gRPC error: %v\n", err)
+		}
+		return err // Return the original error for the handler to process
+	}
+
+	fmt.Printf("gRPC Client: Successfully called UpdateUserPinnedItem for user %s\n", userID)
+	return nil
+}

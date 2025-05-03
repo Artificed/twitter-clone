@@ -91,6 +91,8 @@ func NewRouter(userHandler *handlers.UserHandler, authHandler *handlers.AuthHand
 			userRoutes.GET("/suggested", userHandler.GetSuggestedUsers)
 			userRoutes.GET("/profile/:user_id", userHandler.GetUserProfile)
 
+			userRoutes.PATCH("/me/pin", userHandler.UpdateUserPinnedItem)
+
 			// User Content Routes (handled by ContentHandler)
 			userRoutes.GET("/:user_id/posts", contentHandler.GetUserPosts)
 			userRoutes.GET("/:user_id/replies", contentHandler.GetUserReplies)
