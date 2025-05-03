@@ -111,8 +111,8 @@ services:
     depends_on:
       user-db:
         condition: service_healthy
-      # user-service:
-      #   condition: service_healthy
+      user-service:
+        condition: service_healthy
     restart: unless-stopped
     environment:
       GRPC_PORT: ${AUTH_SERVICE_GRPC_PORT}

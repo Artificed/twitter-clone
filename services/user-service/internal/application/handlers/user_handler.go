@@ -75,9 +75,14 @@ func (s *userHandler) FindUserById(ctx context.Context, req *pb.FindUserByIdRequ
 		IsBanned:               user.IsBanned,
 		IsPrivate:              user.IsPrivate,
 		SubscribedToNewsletter: user.SubscribedToNewsletter,
-		PinnedThreadId: user.PinnedThreadID.String(),
-		PinnedReplyId: user.PinnedReplyID.String(),
 	}
+	if user.PinnedThreadID != nil {
+		pbUser.PinnedThreadId = user.PinnedThreadID.String()
+	}
+	if user.PinnedReplyID != nil {
+		pbUser.PinnedReplyId = user.PinnedReplyID.String()
+	}
+
 	if !user.DateOfBirth.IsZero() {
 		pbUser.DateOfBirth = timestamppb.New(user.DateOfBirth)
 	}
@@ -390,7 +395,7 @@ func (h *userHandler) UpdateUserPinnedItem(ctx context.Context, req *pb.UpdateUs
 	}
 	// thread_id can be empty if unpinning, handle validation in service layer if needed
 
-	err := h.userService.UpdateUserPinnedItem(ctx, req.UserId, req.ItemId) 
+	err := h.userService.UpdateUserPinnedItem(ctx, req.UserId, req.ItemId)
 	if err != nil {
 		// TODO: Add more specific error handling based on service errors (e.g., NotFound)
 		log.Printf("Error calling UpdateUserPinnedThread service: %v", err)
