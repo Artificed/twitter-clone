@@ -184,7 +184,7 @@
 
 <style>
   .home-container {
-    max-width: 600px;
+    max-width: 1000px;
     width: 100%;
     margin: 0 auto;
     background-color: var(--bg-color);

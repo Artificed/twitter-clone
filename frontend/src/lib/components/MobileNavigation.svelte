@@ -35,7 +35,7 @@
   <button 
     class="nav-button" 
     class:active={isActive('/home')} 
-    on:click={() => navigateTo('/home')}
+    onclick={() => navigateTo('/home')}
     aria-label="Home"
   >
     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -48,7 +48,7 @@
   <button 
     class="nav-button" 
     class:active={isActive('/explore')} 
-    on:click={() => navigateTo('/explore')}
+    onclick={() => navigateTo('/explore')}
     aria-label="Explore"
   >
     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -61,7 +61,7 @@
   <button 
     class="nav-button" 
     class:active={isActive('/notifications')} 
-    on:click={() => navigateTo('/notifications')}
+    onclick={() => navigateTo('/notifications')}
     aria-label="Notifications"
   >
     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -74,7 +74,7 @@
   <button 
     class="nav-button" 
     class:active={isActive('/messages')} 
-    on:click={() => navigateTo('/messages')}
+    onclick={() => navigateTo('/messages')}
     aria-label="Messages"
   >
     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -87,7 +87,7 @@
   <button 
     class="nav-button" 
     class:active={isActive('/profile')} 
-    on:click={() => navigateTo('/profile')}
+    onclick={() => navigateTo('/profile')}
     aria-label="Profile"
   >
     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -104,7 +104,6 @@
     position: fixed;
     bottom: 0;
     left: 0;
-    width: 100%;
     height: 60px;
     background-color: var(--bg-color);
     border-top: 1px solid var(--border-color);
@@ -140,11 +139,5 @@
     width: 26px;
     height: 26px;
     fill: currentColor;
-  }
-  
-  @media (max-width: 480px) {
-    .mobile-nav {
-      display: flex;
-    }
   }
 </style>

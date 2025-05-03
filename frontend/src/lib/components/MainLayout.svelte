@@ -85,7 +85,7 @@
   @media (max-width: 480px) {
     .mobile-view .main-content {
       width: 100%;
-      margin-left: 0;
+      margin-left: 54px;
       padding-bottom: 60px; 
     }
   }
