@@ -4,6 +4,7 @@
   import type { GetUserProfileResponse } from "$lib/api/dtos/user/response/profile";
   import { toastStore } from "$lib/stores/toastStore";
   import authService from "$lib/api/services/auth-service";
+    import EditProfileModal from "$lib/components/user/EditProfileModal.svelte";
 
   const props = $props();
 
@@ -12,6 +13,7 @@
   let errorLoading = $state<string | null>(null);
   let activeTab = $state<'posts' | 'replies' | 'likes' | 'media'>('posts');
   let showProfilePictureModal = $state(false);
+  let showEditProfileModal = $state(false); 
 
   onMount(async () => {
     const status = await authService.checkAuthStatus();
@@ -30,11 +32,13 @@
     if (!props.userId) return;
     isLoading = true;
     errorLoading = null;
-    userProfile = null;
+    // Keep existing profile while loading to avoid flicker if modal was open
+    // userProfile = null;
 
     try {
       const response = await userService.getUserProfile({ user_id: props.userId });
-      await new Promise(r => setTimeout(r, 500)); 
+      // Remove artificial delay unless needed for testing
+      // await new Promise(r => setTimeout(r, 500));
 
       if (response.statusCode >= 200 && response.statusCode < 300 && response.payload) {
         userProfile = response.payload;
@@ -70,10 +74,15 @@
   }
 
   function openEditProfileModal() {
-    console.log("Teste")
-    console.log(userProfile);
-    console.log("Open edit profile modal (not implemented)");
-    toastStore.show("Info", "Edit profile functionality not yet implemented.", "info");
+    if (userProfile) {
+      showEditProfileModal = true;
+    } else {
+      toastStore.show("Info", "Profile data not loaded yet.", "info");
+    }
+  }
+
+  function closeEditProfileModal() {
+    showEditProfileModal = false;
   }
 
   function openProfilePicturePreview() {
@@ -88,20 +97,28 @@
     showProfilePictureModal = false;
   }
 
-  // Add keydown handler for Escape key
   function handleKeydown(event: KeyboardEvent) {
-    if (event.key === 'Escape' && showProfilePictureModal) {
-      closeProfilePicturePreview();
+    if (event.key === 'Escape') {
+        if (showEditProfileModal) {
+            closeEditProfileModal();
+        } else if (showProfilePictureModal) {
+            closeProfilePicturePreview();
+        }
     }
   }
 </script>
 
 <svelte:window on:keydown={handleKeydown}/>
+
+{#if showEditProfileModal && userProfile}
+  <EditProfileModal userProfile={userProfile} close={closeEditProfileModal} />
+{/if}
+
 <!-- svelte-ignore a11y_click_events_have_key_events -->
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 {#if showProfilePictureModal}
-  <div class="modal-overlay" onclick={closeProfilePicturePreview}>
-    <div class="modal-content">
+  <div class="modal-overlay profile-picture-overlay" onclick={closeProfilePicturePreview}>
+    <div class="modal-content profile-picture-content" onclick={(e) => e.stopPropagation()}>
       <button class="modal-close-button" onclick={closeProfilePicturePreview}>&times;</button>
       {#if userProfile?.profile_image_url}
         <img src={userProfile.profile_image_url} alt={`${userProfile.username}'s profile picture`} class="preview-image" />
@@ -113,7 +130,7 @@
 {/if}
 
 <div class="profile-container">
-  {#if isLoading}
+  {#if isLoading && !userProfile} <!-- Show loading only if no profile data exists yet -->
     <div class="loading-indicator">Loading profile...</div>
   {:else if errorLoading}
     <div class="error-message">
@@ -263,10 +280,10 @@
   }
 
   .profile-picture-container {
-     border: 4px solid var(--bg-color); /* Creates the border effect */
+     border: 4px solid var(--bg-color);
      border-radius: 50%;
-     background-color: var(--bg-color); /* Ensures bg matches page */
-     width: 120px; /* Adjust size */
+     background-color: var(--bg-color); 
+     width: 120px;
      height: 120px;
   }
 
@@ -300,7 +317,7 @@
 
    .edit-profile-button {
       padding: 8px 16px;
-      border: 1px solid var(--dark-gray-color); 
+      border: 1px solid var(--dark-gray-color);
       background-color: transparent;
       color: var(--text-color);
       border-radius: 999px;
@@ -309,7 +326,7 @@
       transition: background-color var(--fast-transition-speed);
    }
    .edit-profile-button:hover {
-      background-color: var(--light-gray-muted-color); 
+      background-color: var(--light-gray-muted-color);
    }
 
 
@@ -326,7 +343,7 @@
 
   .user-username {
     font-size: 1rem;
-    color: var(--dark-gray-color); 
+    color: var(--dark-gray-color);
     margin-bottom: 12px;
   }
 
@@ -334,20 +351,20 @@
     font-size: 1rem;
     margin-bottom: 12px;
     color: var(--text-color);
-    white-space: pre-wrap; 
+    white-space: pre-wrap;
   }
 
   .user-joined {
     font-size: 0.9rem;
     margin-bottom: 12px;
-    color: var(--gray-color);
+    color: var (--gray-color);
   }
 
   .user-stats {
     display: flex;
     gap: 16px;
     font-size: 0.9rem;
-    color: var(--dark-gray-color); 
+    color: var(--dark-gray-color);
   }
   .user-stats strong {
      color: var(--text-color);
@@ -356,7 +373,7 @@
 
   .profile-tabs {
     display: flex;
-    border-bottom: 1px solid var(--gray-color); 
+    border-bottom: 1px solid var(--gray-color);
   }
 
   .profile-tabs button {
@@ -364,19 +381,19 @@
     padding: 16px;
     background: none;
     border: none;
-    color: var(--dark-gray-color); 
+    color: var(--dark-gray-color);
     font-weight: bold;
     cursor: pointer;
     position: relative;
     transition: color var(--fast-transition-speed);
   }
-  
+
   .light-font {
     font-weight: 100;
   }
 
   .profile-tabs button:hover {
-    background-color: var(--light-gray-muted-color); 
+    background-color: var(--light-gray-muted-color);
     color: var(--text-color);
   }
 
@@ -391,21 +408,27 @@
     left: 0;
     right: 0;
     height: 4px;
-    background-color: var(--secondary-color); 
+    background-color: var(--secondary-color);
     border-radius: 2px;
   }
-
-  /* .tab-content {
-    Styles for the area displaying content based on the active tab
-  } */
 
   .tab-pane {
      padding: 24px 16px;
      text-align: center;
-     color: var(--dark-gray-color); 
+     color: var(--dark-gray-color);
   }
 
-  /* Add styles for the merged modal */
+  .modal-overlay.profile-picture-overlay {
+    z-index: 10001;
+  }
+  .modal-content.profile-picture-content {
+     max-width: 90vw;
+     max-height: 90vh;
+     overflow: auto;
+     padding: 20px;
+     z-index: 10002;
+  }
+
   .modal-overlay {
     position: fixed;
     top: 0;
@@ -416,20 +439,14 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    z-index: 9999; /* Keep high z-index */
   }
 
   .modal-content {
     background-color: var(--bg-color, white);
     color: var(--text-color, black);
-    padding: 20px;
     border-radius: 8px;
     position: relative;
-    max-width: 90vw;
-    max-height: 90vh;
-    overflow: auto;
     box-shadow: 0 5px 15px rgba(0,0,0,0.3);
-    z-index: 10000; /* Ensure content is above overlay */
   }
 
    .modal-close-button {
