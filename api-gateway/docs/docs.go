@@ -9,7 +9,16 @@ const docTemplate = `{
     "info": {
         "description": "{{escape .Description}}",
         "title": "{{.Title}}",
-        "contact": {},
+        "termsOfService": "http://swagger.io/terms/",
+        "contact": {
+            "name": "API Support",
+            "url": "http://www.swagger.io/support",
+            "email": "support@swagger.io"
+        },
+        "license": {
+            "name": "Apache 2.0",
+            "url": "http://www.apache.org/licenses/LICENSE-2.0.html"
+        },
         "version": "{{.Version}}"
     },
     "host": "{{.Host}}",
@@ -103,7 +112,12 @@ const docTemplate = `{
         },
         "/content/categories": {
             "get": {
-                "description": "Get a list of all available thread categories",
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Retrieves a list of all available content categories.",
                 "consumes": [
                     "application/json"
                 ],
@@ -113,7 +127,7 @@ const docTemplate = `{
                 "tags": [
                     "content"
                 ],
-                "summary": "Get all thread categories",
+                "summary": "Get all categories",
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -135,9 +149,14 @@ const docTemplate = `{
         },
         "/content/create-thread": {
             "post": {
-                "description": "Creates a new thread with optional media, categories, and poll. User ID is extracted from the auth token. Handles media uploads via multipart/form-data.",
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Creates a new thread, potentially with media, poll, categories, etc.",
                 "consumes": [
-                    "multipart/form-data"
+                    "application/json"
                 ],
                 "produces": [
                     "application/json"
@@ -148,48 +167,13 @@ const docTemplate = `{
                 "summary": "Create a new thread",
                 "parameters": [
                     {
-                        "type": "string",
-                        "description": "Thread content",
-                        "name": "content",
-                        "in": "formData",
-                        "required": true
-                    },
-                    {
-                        "type": "string",
-                        "description": "Reply permission (Everyone, Following, Verified)",
-                        "name": "reply_permission",
-                        "in": "formData",
-                        "required": true
-                    },
-                    {
-                        "type": "file",
-                        "description": "Media files (up to 4)",
-                        "name": "medias",
-                        "in": "formData"
-                    },
-                    {
-                        "type": "string",
-                        "description": "Scheduled post time (ISO 8601 format: YYYY-MM-DDTHH:MM:SSZ)",
-                        "name": "scheduled_post_time",
-                        "in": "formData"
-                    },
-                    {
-                        "type": "string",
-                        "description": "Community ID (UUID)",
-                        "name": "community_id",
-                        "in": "formData"
-                    },
-                    {
-                        "type": "string",
-                        "description": "JSON array of category IDs (e.g., [\\",
-                        "name": "category_ids",
-                        "in": "formData"
-                    },
-                    {
-                        "type": "string",
-                        "description": "JSON object for the poll (see PollInputDTO structure)",
-                        "name": "poll",
-                        "in": "formData"
+                        "description": "Thread creation payload",
+                        "name": "thread",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/contentdto.CreateThreadRequest"
+                        }
                     }
                 ],
                 "responses": {
@@ -200,16 +184,7 @@ const docTemplate = `{
                         }
                     },
                     "400": {
-                        "description": "error\": \"Invalid request body or parameters",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": {
-                                "type": "string"
-                            }
-                        }
-                    },
-                    "401": {
-                        "description": "error\": \"Unauthorized",
+                        "description": "error\": \"Invalid input",
                         "schema": {
                             "type": "object",
                             "additionalProperties": {
@@ -231,7 +206,12 @@ const docTemplate = `{
         },
         "/content/threads": {
             "get": {
-                "description": "Get a paginated list of thread displays",
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Retrieves a paginated list of threads, including advertisements.",
                 "consumes": [
                     "application/json"
                 ],
@@ -245,17 +225,17 @@ const docTemplate = `{
                 "parameters": [
                     {
                         "type": "integer",
+                        "default": 1,
                         "description": "Page number",
                         "name": "page",
-                        "in": "query",
-                        "required": true
+                        "in": "query"
                     },
                     {
                         "type": "integer",
-                        "description": "Page size",
+                        "default": 5,
+                        "description": "Items per page",
                         "name": "limit",
-                        "in": "query",
-                        "required": true
+                        "in": "query"
                     }
                 ],
                 "responses": {
@@ -265,13 +245,480 @@ const docTemplate = `{
                             "$ref": "#/definitions/contentdto.GetThreadDisplaysResponse"
                         }
                     },
-                    "400": {
-                        "description": "error\": \"Invalid request",
+                    "500": {
+                        "description": "error\": \"Internal server error",
                         "schema": {
                             "type": "object",
                             "additionalProperties": {
                                 "type": "string"
                             }
+                        }
+                    }
+                }
+            }
+        },
+        "/content/threads/bookmark": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Adds a thread to the current user's bookmarks.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "content",
+                    "interaction"
+                ],
+                "summary": "Bookmark a thread",
+                "parameters": [
+                    {
+                        "description": "Bookmark request payload",
+                        "name": "bookmark",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/contentdto.BookmarkThreadRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "message\": \"Thread bookmarked successfully",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "error\": \"Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "error\": \"Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/content/threads/like": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Marks a thread as liked by the current user.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "content",
+                    "interaction"
+                ],
+                "summary": "Like a thread",
+                "parameters": [
+                    {
+                        "description": "Like request payload",
+                        "name": "like",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/contentdto.LikeThreadRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "message\": \"Thread liked successfully",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "error\": \"Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "error\": \"Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/content/threads/repost": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Marks a thread as reposted by the current user.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "content",
+                    "interaction"
+                ],
+                "summary": "Repost a thread",
+                "parameters": [
+                    {
+                        "description": "Repost request payload",
+                        "name": "repost",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/contentdto.RepostThreadRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "message\": \"Thread reposted successfully",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "error\": \"Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "error\": \"Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/content/threads/unbookmark": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Removes a thread from the current user's bookmarks.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "content",
+                    "interaction"
+                ],
+                "summary": "Unbookmark a thread",
+                "parameters": [
+                    {
+                        "description": "Unbookmark request payload",
+                        "name": "unbookmark",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/contentdto.UnbookmarkThreadRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "message\": \"Thread unbookmarked successfully",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "error\": \"Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "error\": \"Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/content/threads/unlike": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Removes the like mark from a thread for the current user.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "content",
+                    "interaction"
+                ],
+                "summary": "Unlike a thread",
+                "parameters": [
+                    {
+                        "description": "Unlike request payload",
+                        "name": "unlike",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/contentdto.UnlikeThreadRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "message\": \"Thread unliked successfully",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "error\": \"Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "error\": \"Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/content/threads/unrepost": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Removes the repost mark from a thread for the current user.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "content",
+                    "interaction"
+                ],
+                "summary": "Unrepost a thread",
+                "parameters": [
+                    {
+                        "description": "Unrepost request payload",
+                        "name": "unrepost",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/contentdto.UnrepostThreadRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "message\": \"Thread unreposted successfully",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "error\": \"Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "error\": \"Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/content/threads/{thread_id}": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Retrieves details for a specific thread, including its replies.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "content"
+                ],
+                "summary": "Get thread details",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Thread ID (UUID)",
+                        "name": "thread_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/contentdto.GetThreadDetailsResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "error\": \"Invalid thread ID format",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "error\": \"Thread not found",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "error\": \"Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/content/trending-hashtags": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Retrieves a list of currently trending hashtags based on usage.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "content"
+                ],
+                "summary": "Get trending hashtags",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "default": 5,
+                        "description": "Maximum number of hashtags to return",
+                        "name": "limit",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/contentdto.GetTrendingHashtagsResponse"
                         }
                     },
                     "500": {
@@ -790,6 +1237,515 @@ const docTemplate = `{
                         }
                     }
                 }
+            },
+            "patch": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Allows the authenticated user to update their profile information. Only provided fields will be updated.",
+                "consumes": [
+                    "multipart/form-data"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "users"
+                ],
+                "summary": "Update Current User Profile",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "New name (min 5 chars, letters/spaces only)",
+                        "name": "name",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "string",
+                        "description": "New username",
+                        "name": "username",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "string",
+                        "description": "New email (valid format)",
+                        "name": "email",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "string",
+                        "description": "New password (meets complexity requirements)",
+                        "name": "password",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "string",
+                        "description": "New gender ('male' or 'female')",
+                        "name": "gender",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "file",
+                        "description": "New profile image file",
+                        "name": "profile_image",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "file",
+                        "description": "New banner image file",
+                        "name": "banner_image",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "string",
+                        "format": "date",
+                        "description": "New date of birth (YYYY-MM-DD)",
+                        "name": "date_of_birth",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "string",
+                        "description": "New bio",
+                        "name": "bio",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "boolean",
+                        "description": "Set account privacy (true/false)",
+                        "name": "is_private",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "boolean",
+                        "description": "Update newsletter subscription (true/false)",
+                        "name": "subscribed_to_newsletter",
+                        "in": "formData"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successfully updated profile",
+                        "schema": {
+                            "$ref": "#/definitions/userdto.GetUserProfileResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "error\": \"Validation error, invalid input, or gRPC InvalidArgument",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "error\": \"Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "error\": \"User not found (should not happen for authenticated user)",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "error\": \"Username or email already taken\" // From gRPC AlreadyExists",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "error\": \"Internal server error (e.g., image upload failed)",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "error\": \"User service unavailable",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/users/suggested": {
+            "get": {
+                "description": "Retrieves a list of suggested users, typically based on follower count or other criteria.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "users"
+                ],
+                "summary": "Get Suggested Users",
+                "parameters": [
+                    {
+                        "maximum": 50,
+                        "minimum": 1,
+                        "type": "integer",
+                        "description": "Number of suggestions to return (default: 5, max: 50)",
+                        "name": "limit",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/userdto.GetSuggestedUsersResponseDTO"
+                        }
+                    },
+                    "400": {
+                        "description": "error\": \"Invalid limit parameter\" or gRPC InvalidArgument message",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "error\": \"Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "error\": \"User service unavailable",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/users/{user_id}/likes": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Get all threads liked by a specific user.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "content",
+                    "user-profile"
+                ],
+                "summary": "Get threads liked by a user",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Target User ID (UUID)",
+                        "name": "user_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/contentdto.GetUserLikedThreadsResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "error\": \"Invalid user ID format",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "error\": \"Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/users/{user_id}/media": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Get a list of media items from threads created by a specific user.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "content",
+                    "user-profile"
+                ],
+                "summary": "Get user's threads with media",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Target User ID (UUID)",
+                        "name": "user_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/contentdto.GetUserThreadsWithMediaResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "error\": \"Invalid user ID format",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "error\": \"Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/users/{user_id}/posts": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Get all top-level posts created by a specific user.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "content",
+                    "user-profile"
+                ],
+                "summary": "Get a user's posts",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Target User ID (UUID)",
+                        "name": "user_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/contentdto.GetUserPostsResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "error\": \"Invalid user ID format",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "error\": \"Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/users/{user_id}/profile": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Retrieves the profile information for a specific user, including viewer-specific context (following/blocking status).",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "users"
+                ],
+                "summary": "Get User Profile",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "The UUID of the user whose profile is being requested",
+                        "name": "user_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/userdto.GetUserProfileResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "error\": \"Invalid user ID format\" or gRPC InvalidArgument message",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "error\": \"Unauthorized\" // If viewer ID is missing",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "error\": \"User not found",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "error\": \"Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "error\": \"User service unavailable",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/users/{user_id}/replies": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Get all replies created by a specific user.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "content",
+                    "user-profile"
+                ],
+                "summary": "Get a user's replies",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Target User ID (UUID)",
+                        "name": "user_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/contentdto.GetUserRepliesResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "error\": \"Invalid user ID format",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "error\": \"Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
             }
         }
     },
@@ -922,6 +1878,17 @@ const docTemplate = `{
                 }
             }
         },
+        "contentdto.BookmarkThreadRequest": {
+            "type": "object",
+            "required": [
+                "thread_id"
+            ],
+            "properties": {
+                "thread_id": {
+                    "type": "string"
+                }
+            }
+        },
         "contentdto.CategoryDTO": {
             "type": "object",
             "properties": {
@@ -932,6 +1899,9 @@ const docTemplate = `{
                     "type": "string"
                 }
             }
+        },
+        "contentdto.CreateThreadRequest": {
+            "type": "object"
         },
         "contentdto.CreateThreadResponse": {
             "type": "object",
@@ -952,6 +1922,20 @@ const docTemplate = `{
                 }
             }
         },
+        "contentdto.GetThreadDetailsResponse": {
+            "type": "object",
+            "properties": {
+                "replies": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/contentdto.ThreadDisplay"
+                    }
+                },
+                "thread": {
+                    "$ref": "#/definitions/contentdto.ThreadDisplay"
+                }
+            }
+        },
         "contentdto.GetThreadDisplaysResponse": {
             "type": "object",
             "properties": {
@@ -966,6 +1950,61 @@ const docTemplate = `{
                 }
             }
         },
+        "contentdto.GetTrendingHashtagsResponse": {
+            "type": "object",
+            "properties": {
+                "trending_hashtags": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/contentdto.TrendingHashtagDTO"
+                    }
+                }
+            }
+        },
+        "contentdto.GetUserLikedThreadsResponse": {
+            "type": "object",
+            "properties": {
+                "threads": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/contentdto.ThreadDisplay"
+                    }
+                }
+            }
+        },
+        "contentdto.GetUserPostsResponse": {
+            "type": "object",
+            "properties": {
+                "threads": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/contentdto.ThreadDisplay"
+                    }
+                }
+            }
+        },
+        "contentdto.GetUserRepliesResponse": {
+            "type": "object",
+            "properties": {
+                "threads": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/contentdto.ThreadDisplay"
+                    }
+                }
+            }
+        },
+        "contentdto.GetUserThreadsWithMediaResponse": {
+            "type": "object",
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/contentdto.UserThreadMediaItemDTO"
+                    }
+                }
+            }
+        },
         "contentdto.Hashtag": {
             "type": "object",
             "properties": {
@@ -974,9 +2013,77 @@ const docTemplate = `{
                 }
             }
         },
+        "contentdto.LikeThreadRequest": {
+            "type": "object",
+            "required": [
+                "thread_id"
+            ],
+            "properties": {
+                "thread_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "contentdto.PollDisplay": {
+            "type": "object",
+            "properties": {
+                "ends_at": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "options": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/contentdto.PollOptionDisplay"
+                    }
+                },
+                "total_votes": {
+                    "type": "integer"
+                },
+                "user_has_voted": {
+                    "type": "boolean"
+                },
+                "user_voted_option_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "contentdto.PollOptionDisplay": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "option_text": {
+                    "type": "string"
+                },
+                "vote_count": {
+                    "type": "integer"
+                }
+            }
+        },
+        "contentdto.RepostThreadRequest": {
+            "type": "object",
+            "required": [
+                "thread_id"
+            ],
+            "properties": {
+                "thread_id": {
+                    "type": "string"
+                }
+            }
+        },
         "contentdto.ThreadDisplay": {
             "type": "object",
             "properties": {
+                "categories": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
                 "comment_count": {
                     "type": "integer"
                 },
@@ -998,6 +2105,18 @@ const docTemplate = `{
                 "is_advertisement": {
                     "type": "boolean"
                 },
+                "is_bookmarked_by_user": {
+                    "type": "boolean"
+                },
+                "is_commented_by_user": {
+                    "type": "boolean"
+                },
+                "is_liked_by_user": {
+                    "type": "boolean"
+                },
+                "is_reposted_by_user": {
+                    "type": "boolean"
+                },
                 "like_count": {
                     "type": "integer"
                 },
@@ -1006,6 +2125,9 @@ const docTemplate = `{
                     "items": {
                         "$ref": "#/definitions/contentdto.ThreadMedia"
                     }
+                },
+                "poll_data": {
+                    "$ref": "#/definitions/contentdto.PollDisplay"
                 },
                 "repost_count": {
                     "type": "integer"
@@ -1029,11 +2151,58 @@ const docTemplate = `{
                 }
             }
         },
+        "contentdto.TrendingHashtagDTO": {
+            "type": "object",
+            "properties": {
+                "text": {
+                    "type": "string"
+                },
+                "thread_count": {
+                    "type": "integer"
+                }
+            }
+        },
+        "contentdto.UnbookmarkThreadRequest": {
+            "type": "object",
+            "required": [
+                "thread_id"
+            ],
+            "properties": {
+                "thread_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "contentdto.UnlikeThreadRequest": {
+            "type": "object",
+            "required": [
+                "thread_id"
+            ],
+            "properties": {
+                "thread_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "contentdto.UnrepostThreadRequest": {
+            "type": "object",
+            "required": [
+                "thread_id"
+            ],
+            "properties": {
+                "thread_id": {
+                    "type": "string"
+                }
+            }
+        },
         "contentdto.UserSummary": {
             "type": "object",
             "properties": {
                 "id": {
                     "type": "string"
+                },
+                "is_verified": {
+                    "type": "boolean"
                 },
                 "name": {
                     "type": "string"
@@ -1042,6 +2211,23 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "username": {
+                    "type": "string"
+                }
+            }
+        },
+        "contentdto.UserThreadMediaItemDTO": {
+            "type": "object",
+            "properties": {
+                "mediaType": {
+                    "type": "string"
+                },
+                "mediaUrl": {
+                    "type": "string"
+                },
+                "threadId": {
+                    "type": "string"
+                },
+                "userId": {
                     "type": "string"
                 }
             }
@@ -1068,6 +2254,84 @@ const docTemplate = `{
                 },
                 "password": {
                     "type": "string"
+                },
+                "username": {
+                    "type": "string"
+                }
+            }
+        },
+        "userdto.GetSuggestedUsersResponseDTO": {
+            "type": "object",
+            "properties": {
+                "suggested_users": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/userdto.SuggestedUserDTO"
+                    }
+                }
+            }
+        },
+        "userdto.GetUserProfileResponse": {
+            "type": "object",
+            "properties": {
+                "banner_image_url": {
+                    "type": "string"
+                },
+                "bio": {
+                    "type": "string"
+                },
+                "date_of_birth": {
+                    "type": "string"
+                },
+                "email": {
+                    "description": "Fields typically only shown for Own Profile, but included here.\nThey will be null if not provided by the service (e.g., for other users).",
+                    "type": "string"
+                },
+                "followers_count": {
+                    "type": "integer"
+                },
+                "following_count": {
+                    "type": "integer"
+                },
+                "gender": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "is_blocked": {
+                    "type": "boolean"
+                },
+                "is_blocking_viewer": {
+                    "type": "boolean"
+                },
+                "is_following": {
+                    "description": "Viewer-specific fields (pointers to include presence information)",
+                    "type": "boolean"
+                },
+                "is_private": {
+                    "type": "boolean"
+                },
+                "is_verified": {
+                    "type": "boolean"
+                },
+                "joined_at": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "pinned_reply_id": {
+                    "type": "string"
+                },
+                "pinned_thread_id": {
+                    "type": "string"
+                },
+                "profile_image_url": {
+                    "type": "string"
+                },
+                "subscribed_to_newsletter": {
+                    "type": "boolean"
                 },
                 "username": {
                     "type": "string"
@@ -1138,6 +2402,43 @@ const docTemplate = `{
                     "type": "string"
                 }
             }
+        },
+        "userdto.SuggestedUserDTO": {
+            "type": "object",
+            "properties": {
+                "follower_count": {
+                    "type": "integer"
+                },
+                "is_verified": {
+                    "type": "boolean"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "profile_image_url": {
+                    "type": "string"
+                },
+                "user_id": {
+                    "type": "string"
+                },
+                "username": {
+                    "type": "string"
+                }
+            }
+        }
+    },
+    "securityDefinitions": {
+        "BearerAuth": {
+            "description": "Type \"Bearer\" followed by a space and the access token. Example: \"Bearer {token}\"",
+            "type": "apiKey",
+            "name": "Authorization",
+            "in": "header"
+        },
+        "RefreshTokenAuth": {
+            "description": "The refresh token.",
+            "type": "apiKey",
+            "name": "X-Refresh-Token",
+            "in": "header"
         }
     }
 }`

@@ -83,12 +83,21 @@ definitions:
       username:
         type: string
     type: object
+  contentdto.BookmarkThreadRequest:
+    properties:
+      thread_id:
+        type: string
+    required:
+    - thread_id
+    type: object
   contentdto.CategoryDTO:
     properties:
       id:
         type: string
       name:
         type: string
+    type: object
+  contentdto.CreateThreadRequest:
     type: object
   contentdto.CreateThreadResponse:
     properties:
@@ -102,6 +111,15 @@ definitions:
           $ref: '#/definitions/contentdto.CategoryDTO'
         type: array
     type: object
+  contentdto.GetThreadDetailsResponse:
+    properties:
+      replies:
+        items:
+          $ref: '#/definitions/contentdto.ThreadDisplay'
+        type: array
+      thread:
+        $ref: '#/definitions/contentdto.ThreadDisplay'
+    type: object
   contentdto.GetThreadDisplaysResponse:
     properties:
       has_more_data:
@@ -111,13 +129,92 @@ definitions:
           $ref: '#/definitions/contentdto.ThreadDisplay'
         type: array
     type: object
+  contentdto.GetTrendingHashtagsResponse:
+    properties:
+      trending_hashtags:
+        items:
+          $ref: '#/definitions/contentdto.TrendingHashtagDTO'
+        type: array
+    type: object
+  contentdto.GetUserLikedThreadsResponse:
+    properties:
+      threads:
+        items:
+          $ref: '#/definitions/contentdto.ThreadDisplay'
+        type: array
+    type: object
+  contentdto.GetUserPostsResponse:
+    properties:
+      threads:
+        items:
+          $ref: '#/definitions/contentdto.ThreadDisplay'
+        type: array
+    type: object
+  contentdto.GetUserRepliesResponse:
+    properties:
+      threads:
+        items:
+          $ref: '#/definitions/contentdto.ThreadDisplay'
+        type: array
+    type: object
+  contentdto.GetUserThreadsWithMediaResponse:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/contentdto.UserThreadMediaItemDTO'
+        type: array
+    type: object
   contentdto.Hashtag:
     properties:
       text:
         type: string
     type: object
+  contentdto.LikeThreadRequest:
+    properties:
+      thread_id:
+        type: string
+    required:
+    - thread_id
+    type: object
+  contentdto.PollDisplay:
+    properties:
+      ends_at:
+        type: string
+      id:
+        type: string
+      options:
+        items:
+          $ref: '#/definitions/contentdto.PollOptionDisplay'
+        type: array
+      total_votes:
+        type: integer
+      user_has_voted:
+        type: boolean
+      user_voted_option_id:
+        type: string
+    type: object
+  contentdto.PollOptionDisplay:
+    properties:
+      id:
+        type: string
+      option_text:
+        type: string
+      vote_count:
+        type: integer
+    type: object
+  contentdto.RepostThreadRequest:
+    properties:
+      thread_id:
+        type: string
+    required:
+    - thread_id
+    type: object
   contentdto.ThreadDisplay:
     properties:
+      categories:
+        items:
+          type: string
+        type: array
       comment_count:
         type: integer
       content:
@@ -132,12 +229,22 @@ definitions:
         type: string
       is_advertisement:
         type: boolean
+      is_bookmarked_by_user:
+        type: boolean
+      is_commented_by_user:
+        type: boolean
+      is_liked_by_user:
+        type: boolean
+      is_reposted_by_user:
+        type: boolean
       like_count:
         type: integer
       medias:
         items:
           $ref: '#/definitions/contentdto.ThreadMedia'
         type: array
+      poll_data:
+        $ref: '#/definitions/contentdto.PollDisplay'
       repost_count:
         type: integer
       user:
@@ -152,15 +259,56 @@ definitions:
       media_url:
         type: string
     type: object
+  contentdto.TrendingHashtagDTO:
+    properties:
+      text:
+        type: string
+      thread_count:
+        type: integer
+    type: object
+  contentdto.UnbookmarkThreadRequest:
+    properties:
+      thread_id:
+        type: string
+    required:
+    - thread_id
+    type: object
+  contentdto.UnlikeThreadRequest:
+    properties:
+      thread_id:
+        type: string
+    required:
+    - thread_id
+    type: object
+  contentdto.UnrepostThreadRequest:
+    properties:
+      thread_id:
+        type: string
+    required:
+    - thread_id
+    type: object
   contentdto.UserSummary:
     properties:
       id:
         type: string
+      is_verified:
+        type: boolean
       name:
         type: string
       profile_image_url:
         type: string
       username:
+        type: string
+    type: object
+  contentdto.UserThreadMediaItemDTO:
+    properties:
+      mediaType:
+        type: string
+      mediaUrl:
+        type: string
+      threadId:
+        type: string
+      userId:
         type: string
     type: object
   userdto.FindUserByIdResponse:
@@ -178,6 +326,60 @@ definitions:
         type: string
       password:
         type: string
+      username:
+        type: string
+    type: object
+  userdto.GetSuggestedUsersResponseDTO:
+    properties:
+      suggested_users:
+        items:
+          $ref: '#/definitions/userdto.SuggestedUserDTO'
+        type: array
+    type: object
+  userdto.GetUserProfileResponse:
+    properties:
+      banner_image_url:
+        type: string
+      bio:
+        type: string
+      date_of_birth:
+        type: string
+      email:
+        description: |-
+          Fields typically only shown for Own Profile, but included here.
+          They will be null if not provided by the service (e.g., for other users).
+        type: string
+      followers_count:
+        type: integer
+      following_count:
+        type: integer
+      gender:
+        type: string
+      id:
+        type: string
+      is_blocked:
+        type: boolean
+      is_blocking_viewer:
+        type: boolean
+      is_following:
+        description: Viewer-specific fields (pointers to include presence information)
+        type: boolean
+      is_private:
+        type: boolean
+      is_verified:
+        type: boolean
+      joined_at:
+        type: string
+      name:
+        type: string
+      pinned_reply_id:
+        type: string
+      pinned_thread_id:
+        type: string
+      profile_image_url:
+        type: string
+      subscribed_to_newsletter:
+        type: boolean
       username:
         type: string
     type: object
@@ -224,10 +426,32 @@ definitions:
       username:
         type: string
     type: object
+  userdto.SuggestedUserDTO:
+    properties:
+      follower_count:
+        type: integer
+      is_verified:
+        type: boolean
+      name:
+        type: string
+      profile_image_url:
+        type: string
+      user_id:
+        type: string
+      username:
+        type: string
+    type: object
 host: localhost:8080
 info:
-  contact: {}
+  contact:
+    email: support@swagger.io
+    name: API Support
+    url: http://www.swagger.io/support
   description: API Gateway for WEB-PL-242
+  license:
+    name: Apache 2.0
+    url: http://www.apache.org/licenses/LICENSE-2.0.html
+  termsOfService: http://swagger.io/terms/
   title: API Gateway
   version: "1.0"
 paths:
@@ -292,7 +516,7 @@ paths:
     get:
       consumes:
       - application/json
-      description: Get a list of all available thread categories
+      description: Retrieves a list of all available content categories.
       produces:
       - application/json
       responses:
@@ -306,46 +530,24 @@ paths:
             additionalProperties:
               type: string
             type: object
-      summary: Get all thread categories
+      security:
+      - BearerAuth: []
+      summary: Get all categories
       tags:
       - content
   /content/create-thread:
     post:
       consumes:
-      - multipart/form-data
-      description: Creates a new thread with optional media, categories, and poll.
-        User ID is extracted from the auth token. Handles media uploads via multipart/form-data.
+      - application/json
+      description: Creates a new thread, potentially with media, poll, categories,
+        etc.
       parameters:
-      - description: Thread content
-        in: formData
-        name: content
+      - description: Thread creation payload
+        in: body
+        name: thread
         required: true
-        type: string
-      - description: Reply permission (Everyone, Following, Verified)
-        in: formData
-        name: reply_permission
-        required: true
-        type: string
-      - description: Media files (up to 4)
-        in: formData
-        name: medias
-        type: file
-      - description: 'Scheduled post time (ISO 8601 format: YYYY-MM-DDTHH:MM:SSZ)'
-        in: formData
-        name: scheduled_post_time
-        type: string
-      - description: Community ID (UUID)
-        in: formData
-        name: community_id
-        type: string
-      - description: JSON array of category IDs (e.g., [\
-        in: formData
-        name: category_ids
-        type: string
-      - description: JSON object for the poll (see PollInputDTO structure)
-        in: formData
-        name: poll
-        type: string
+        schema:
+          $ref: '#/definitions/contentdto.CreateThreadRequest'
       produces:
       - application/json
       responses:
@@ -354,13 +556,7 @@ paths:
           schema:
             $ref: '#/definitions/contentdto.CreateThreadResponse'
         "400":
-          description: 'error": "Invalid request body or parameters'
-          schema:
-            additionalProperties:
-              type: string
-            type: object
-        "401":
-          description: 'error": "Unauthorized'
+          description: 'error": "Invalid input'
           schema:
             additionalProperties:
               type: string
@@ -371,6 +567,8 @@ paths:
             additionalProperties:
               type: string
             type: object
+      security:
+      - BearerAuth: []
       summary: Create a new thread
       tags:
       - content
@@ -378,17 +576,17 @@ paths:
     get:
       consumes:
       - application/json
-      description: Get a paginated list of thread displays
+      description: Retrieves a paginated list of threads, including advertisements.
       parameters:
-      - description: Page number
+      - default: 1
+        description: Page number
         in: query
         name: page
-        required: true
         type: integer
-      - description: Page size
+      - default: 5
+        description: Items per page
         in: query
         name: limit
-        required: true
         type: integer
       produces:
       - application/json
@@ -397,8 +595,43 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/contentdto.GetThreadDisplaysResponse'
+        "500":
+          description: 'error": "Internal server error'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get thread displays
+      tags:
+      - content
+  /content/threads/{thread_id}:
+    get:
+      consumes:
+      - application/json
+      description: Retrieves details for a specific thread, including its replies.
+      parameters:
+      - description: Thread ID (UUID)
+        in: path
+        name: thread_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/contentdto.GetThreadDetailsResponse'
         "400":
-          description: 'error": "Invalid request'
+          description: 'error": "Invalid thread ID format'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: 'error": "Thread not found'
           schema:
             additionalProperties:
               type: string
@@ -409,7 +642,272 @@ paths:
             additionalProperties:
               type: string
             type: object
-      summary: Get thread displays
+      security:
+      - BearerAuth: []
+      summary: Get thread details
+      tags:
+      - content
+  /content/threads/bookmark:
+    post:
+      consumes:
+      - application/json
+      description: Adds a thread to the current user's bookmarks.
+      parameters:
+      - description: Bookmark request payload
+        in: body
+        name: bookmark
+        required: true
+        schema:
+          $ref: '#/definitions/contentdto.BookmarkThreadRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 'message": "Thread bookmarked successfully'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: 'error": "Invalid input'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 'error": "Internal server error'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Bookmark a thread
+      tags:
+      - content
+      - interaction
+  /content/threads/like:
+    post:
+      consumes:
+      - application/json
+      description: Marks a thread as liked by the current user.
+      parameters:
+      - description: Like request payload
+        in: body
+        name: like
+        required: true
+        schema:
+          $ref: '#/definitions/contentdto.LikeThreadRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 'message": "Thread liked successfully'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: 'error": "Invalid input'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 'error": "Internal server error'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Like a thread
+      tags:
+      - content
+      - interaction
+  /content/threads/repost:
+    post:
+      consumes:
+      - application/json
+      description: Marks a thread as reposted by the current user.
+      parameters:
+      - description: Repost request payload
+        in: body
+        name: repost
+        required: true
+        schema:
+          $ref: '#/definitions/contentdto.RepostThreadRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 'message": "Thread reposted successfully'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: 'error": "Invalid input'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 'error": "Internal server error'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Repost a thread
+      tags:
+      - content
+      - interaction
+  /content/threads/unbookmark:
+    post:
+      consumes:
+      - application/json
+      description: Removes a thread from the current user's bookmarks.
+      parameters:
+      - description: Unbookmark request payload
+        in: body
+        name: unbookmark
+        required: true
+        schema:
+          $ref: '#/definitions/contentdto.UnbookmarkThreadRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 'message": "Thread unbookmarked successfully'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: 'error": "Invalid input'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 'error": "Internal server error'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Unbookmark a thread
+      tags:
+      - content
+      - interaction
+  /content/threads/unlike:
+    post:
+      consumes:
+      - application/json
+      description: Removes the like mark from a thread for the current user.
+      parameters:
+      - description: Unlike request payload
+        in: body
+        name: unlike
+        required: true
+        schema:
+          $ref: '#/definitions/contentdto.UnlikeThreadRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 'message": "Thread unliked successfully'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: 'error": "Invalid input'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 'error": "Internal server error'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Unlike a thread
+      tags:
+      - content
+      - interaction
+  /content/threads/unrepost:
+    post:
+      consumes:
+      - application/json
+      description: Removes the repost mark from a thread for the current user.
+      parameters:
+      - description: Unrepost request payload
+        in: body
+        name: unrepost
+        required: true
+        schema:
+          $ref: '#/definitions/contentdto.UnrepostThreadRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 'message": "Thread unreposted successfully'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: 'error": "Invalid input'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 'error": "Internal server error'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Unrepost a thread
+      tags:
+      - content
+      - interaction
+  /content/trending-hashtags:
+    get:
+      consumes:
+      - application/json
+      description: Retrieves a list of currently trending hashtags based on usage.
+      parameters:
+      - default: 5
+        description: Maximum number of hashtags to return
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/contentdto.GetTrendingHashtagsResponse'
+        "500":
+          description: 'error": "Internal server error'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get trending hashtags
       tags:
       - content
   /find-user-by-id/{id}:
@@ -717,6 +1215,202 @@ paths:
       summary: Register a new user
       tags:
       - users
+  /users/{user_id}/likes:
+    get:
+      consumes:
+      - application/json
+      description: Get all threads liked by a specific user.
+      parameters:
+      - description: Target User ID (UUID)
+        in: path
+        name: user_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/contentdto.GetUserLikedThreadsResponse'
+        "400":
+          description: 'error": "Invalid user ID format'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 'error": "Internal server error'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get threads liked by a user
+      tags:
+      - content
+      - user-profile
+  /users/{user_id}/media:
+    get:
+      consumes:
+      - application/json
+      description: Get a list of media items from threads created by a specific user.
+      parameters:
+      - description: Target User ID (UUID)
+        in: path
+        name: user_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/contentdto.GetUserThreadsWithMediaResponse'
+        "400":
+          description: 'error": "Invalid user ID format'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 'error": "Internal server error'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get user's threads with media
+      tags:
+      - content
+      - user-profile
+  /users/{user_id}/posts:
+    get:
+      consumes:
+      - application/json
+      description: Get all top-level posts created by a specific user.
+      parameters:
+      - description: Target User ID (UUID)
+        in: path
+        name: user_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/contentdto.GetUserPostsResponse'
+        "400":
+          description: 'error": "Invalid user ID format'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 'error": "Internal server error'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get a user's posts
+      tags:
+      - content
+      - user-profile
+  /users/{user_id}/profile:
+    get:
+      description: Retrieves the profile information for a specific user, including
+        viewer-specific context (following/blocking status).
+      parameters:
+      - description: The UUID of the user whose profile is being requested
+        in: path
+        name: user_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/userdto.GetUserProfileResponse'
+        "400":
+          description: 'error": "Invalid user ID format" or gRPC InvalidArgument message'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: 'error": "Unauthorized" // If viewer ID is missing'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: 'error": "User not found'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 'error": "Internal server error'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "503":
+          description: 'error": "User service unavailable'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get User Profile
+      tags:
+      - users
+  /users/{user_id}/replies:
+    get:
+      consumes:
+      - application/json
+      description: Get all replies created by a specific user.
+      parameters:
+      - description: Target User ID (UUID)
+        in: path
+        name: user_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/contentdto.GetUserRepliesResponse'
+        "400":
+          description: 'error": "Invalid user ID format'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 'error": "Internal server error'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get a user's replies
+      tags:
+      - content
+      - user-profile
   /users/me:
     get:
       description: Retrieves the profile information for the currently authenticated
@@ -751,7 +1445,159 @@ paths:
       summary: Get Current User Profile
       tags:
       - users
+    patch:
+      consumes:
+      - multipart/form-data
+      description: Allows the authenticated user to update their profile information.
+        Only provided fields will be updated.
+      parameters:
+      - description: New name (min 5 chars, letters/spaces only)
+        in: formData
+        name: name
+        type: string
+      - description: New username
+        in: formData
+        name: username
+        type: string
+      - description: New email (valid format)
+        in: formData
+        name: email
+        type: string
+      - description: New password (meets complexity requirements)
+        in: formData
+        name: password
+        type: string
+      - description: New gender ('male' or 'female')
+        in: formData
+        name: gender
+        type: string
+      - description: New profile image file
+        in: formData
+        name: profile_image
+        type: file
+      - description: New banner image file
+        in: formData
+        name: banner_image
+        type: file
+      - description: New date of birth (YYYY-MM-DD)
+        format: date
+        in: formData
+        name: date_of_birth
+        type: string
+      - description: New bio
+        in: formData
+        name: bio
+        type: string
+      - description: Set account privacy (true/false)
+        in: formData
+        name: is_private
+        type: boolean
+      - description: Update newsletter subscription (true/false)
+        in: formData
+        name: subscribed_to_newsletter
+        type: boolean
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Successfully updated profile
+          schema:
+            $ref: '#/definitions/userdto.GetUserProfileResponse'
+        "400":
+          description: 'error": "Validation error, invalid input, or gRPC InvalidArgument'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: 'error": "Unauthorized'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: 'error": "User not found (should not happen for authenticated
+            user)'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "409":
+          description: 'error": "Username or email already taken" // From gRPC AlreadyExists'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 'error": "Internal server error (e.g., image upload failed)'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "503":
+          description: 'error": "User service unavailable'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Update Current User Profile
+      tags:
+      - users
+  /users/suggested:
+    get:
+      description: Retrieves a list of suggested users, typically based on follower
+        count or other criteria.
+      parameters:
+      - description: 'Number of suggestions to return (default: 5, max: 50)'
+        in: query
+        maximum: 50
+        minimum: 1
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/userdto.GetSuggestedUsersResponseDTO'
+        "400":
+          description: 'error": "Invalid limit parameter" or gRPC InvalidArgument
+            message'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 'error": "Internal server error'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "503":
+          description: 'error": "User service unavailable'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get Suggested Users
+      tags:
+      - users
 schemes:
 - http
 - https
+securityDefinitions:
+  BearerAuth:
+    description: 'Type "Bearer" followed by a space and the access token. Example:
+      "Bearer {token}"'
+    in: header
+    name: Authorization
+    type: apiKey
+  RefreshTokenAuth:
+    description: The refresh token.
+    in: header
+    name: X-Refresh-Token
+    type: apiKey
 swagger: "2.0"
