@@ -1,6 +1,13 @@
 import apiClient from "../client/api-client";
 import type { GetThreadDisplaysRequest } from "../dtos/content/request/thread-display";
-import type { GetThreadDisplaysResponse, GetThreadDetailsResponse } from "../dtos/content/response/thread-display.d"; // Added GetThreadDetailsResponse
+import type {
+  GetThreadDisplaysResponse,
+  GetThreadDetailsResponse,
+  GetUserPostsResponse, 
+  GetUserRepliesResponse,
+  GetUserLikedThreadsResponse, 
+  GetUserThreadsWithMediaResponse, 
+} from "../dtos/content/response/thread-display.d";
 import type { GetCategoriesResponse } from "../dtos/content/response/get-categories";
 import type Response from "../client/response";
 
@@ -9,7 +16,6 @@ import type { CreateThreadResponse } from "../dtos/content/response/create-threa
 import { GetTrendingHashtagsRequest } from "../dtos/content/request/trending-hashtags";
 import { GetTrendingHashtagsResponse } from "../dtos/content/response/trending-hashtags";
 
-// Import Interaction DTOs
 import type {
   LikeThreadRequest,
   UnlikeThreadRequest,
@@ -135,6 +141,32 @@ const unbookmarkThread = async (
   return apiClient.post<UnbookmarkThreadResponse, UnbookmarkThreadRequest>("/content/threads/unbookmark", data);
 };
 
+// --- User Profile Content Service Functions ---
+
+const getUserPosts = async (
+  userId: string,
+): Promise<Response<GetUserPostsResponse>> => {
+  return apiClient.get<GetUserPostsResponse>(`/content/users/${userId}/posts`);
+};
+
+const getUserReplies = async (
+  userId: string,
+): Promise<Response<GetUserRepliesResponse>> => {
+  return apiClient.get<GetUserRepliesResponse>(`/content/users/${userId}/replies`);
+};
+
+const getUserLikedThreads = async (
+  userId: string,
+): Promise<Response<GetUserLikedThreadsResponse>> => {
+  return apiClient.get<GetUserLikedThreadsResponse>(`/content/users/${userId}/likes`);
+};
+
+const getUserThreadsWithMedia = async (
+  userId: string,
+): Promise<Response<GetUserThreadsWithMediaResponse>> => {
+  return apiClient.get<GetUserThreadsWithMediaResponse>(`/content/users/${userId}/media`);
+};
+
 const contentService = {
   getThreadDisplays,
   getThreadDetails,
@@ -147,6 +179,10 @@ const contentService = {
   unrepostThread,
   bookmarkThread,
   unbookmarkThread,
+  getUserPosts,
+  getUserReplies,
+  getUserLikedThreads,
+  getUserThreadsWithMedia,
 };
 
 export default contentService;

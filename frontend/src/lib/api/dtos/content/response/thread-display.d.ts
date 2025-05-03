@@ -60,4 +60,27 @@ export interface GetThreadDetailsResponse {
   replies: ThreadDisplay[];
 }
 
+export interface GetUserPostsResponse {
+  threads: ThreadDisplay[];
+}
+
+export interface GetUserRepliesResponse {
+  threads: ThreadDisplay[];
+}
+
+export interface GetUserLikedThreadsResponse {
+  threads: ThreadDisplay[];
+}
+
+export interface UserThreadMediaItem {
+  threadId: string;
+  userId: string;
+  mediaType: string;
+  mediaUrl: string;
+}
+
+export interface GetUserThreadsWithMediaResponse {
+  items: UserThreadMediaItem[];
+}
+
 export {};
