@@ -192,6 +192,49 @@ message UnbookmarkThreadRequest {
 
 message UnbookmarkThreadResponse {}
 
+message GetUserPostsRequest {
+  string target_user_id = 1;
+  string requesting_user_id = 2; 
+}
+
+message GetUserPostsResponse {
+  repeated ThreadDisplay threads = 1;
+}
+
+message GetUserRepliesRequest {
+  string target_user_id = 1;
+  string requesting_user_id = 2; 
+}
+
+message GetUserRepliesResponse {
+  repeated ThreadDisplay threads = 1;
+}
+
+message GetUserLikedThreadsRequest {
+  string target_user_id = 1;
+  string requesting_user_id = 2;
+}
+
+message GetUserLikedThreadsResponse {
+  repeated ThreadDisplay threads = 1;
+}
+
+// --- Get User Threads With Media Messages ---
+message UserThreadMediaItem {
+  string thread_id = 1;
+  string user_id = 2;
+  string media_type = 3;
+  string media_url = 4;
+}
+
+message GetUserThreadsWithMediaRequest {
+  string target_user_id = 1;
+}
+
+message GetUserThreadsWithMediaResponse {
+  repeated UserThreadMediaItem items = 1;
+}
+
 service ContentService {
   rpc GetThreadDisplays(GetThreadDisplaysRequest) returns (GetThreadDisplaysResponse);
   rpc GetCategories(GetCategoriesRequest) returns (GetCategoriesResponse);
@@ -205,4 +248,9 @@ service ContentService {
   rpc UnrepostThread(UnrepostThreadRequest) returns (UnrepostThreadResponse);
   rpc BookmarkThread(BookmarkThreadRequest) returns (BookmarkThreadResponse);
   rpc UnbookmarkThread(UnbookmarkThreadRequest) returns (UnbookmarkThreadResponse);
+
+  rpc GetUserPosts(GetUserPostsRequest) returns (GetUserPostsResponse);
+  rpc GetUserReplies(GetUserRepliesRequest) returns (GetUserRepliesResponse);
+  rpc GetUserLikedThreads(GetUserLikedThreadsRequest) returns (GetUserLikedThreadsResponse);
+  rpc GetUserThreadsWithMedia(GetUserThreadsWithMediaRequest) returns (GetUserThreadsWithMediaResponse);
 }

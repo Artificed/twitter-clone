@@ -19,17 +19,21 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	ContentService_GetThreadDisplays_FullMethodName   = "/content.ContentService/GetThreadDisplays"
-	ContentService_GetCategories_FullMethodName       = "/content.ContentService/GetCategories"
-	ContentService_CreateThread_FullMethodName        = "/content.ContentService/CreateThread"
-	ContentService_GetTrendingHashtags_FullMethodName = "/content.ContentService/GetTrendingHashtags"
-	ContentService_GetThreadDetails_FullMethodName    = "/content.ContentService/GetThreadDetails"
-	ContentService_LikeThread_FullMethodName          = "/content.ContentService/LikeThread"
-	ContentService_UnlikeThread_FullMethodName        = "/content.ContentService/UnlikeThread"
-	ContentService_RepostThread_FullMethodName        = "/content.ContentService/RepostThread"
-	ContentService_UnrepostThread_FullMethodName      = "/content.ContentService/UnrepostThread"
-	ContentService_BookmarkThread_FullMethodName      = "/content.ContentService/BookmarkThread"
-	ContentService_UnbookmarkThread_FullMethodName    = "/content.ContentService/UnbookmarkThread"
+	ContentService_GetThreadDisplays_FullMethodName       = "/content.ContentService/GetThreadDisplays"
+	ContentService_GetCategories_FullMethodName           = "/content.ContentService/GetCategories"
+	ContentService_CreateThread_FullMethodName            = "/content.ContentService/CreateThread"
+	ContentService_GetTrendingHashtags_FullMethodName     = "/content.ContentService/GetTrendingHashtags"
+	ContentService_GetThreadDetails_FullMethodName        = "/content.ContentService/GetThreadDetails"
+	ContentService_LikeThread_FullMethodName              = "/content.ContentService/LikeThread"
+	ContentService_UnlikeThread_FullMethodName            = "/content.ContentService/UnlikeThread"
+	ContentService_RepostThread_FullMethodName            = "/content.ContentService/RepostThread"
+	ContentService_UnrepostThread_FullMethodName          = "/content.ContentService/UnrepostThread"
+	ContentService_BookmarkThread_FullMethodName          = "/content.ContentService/BookmarkThread"
+	ContentService_UnbookmarkThread_FullMethodName        = "/content.ContentService/UnbookmarkThread"
+	ContentService_GetUserPosts_FullMethodName            = "/content.ContentService/GetUserPosts"
+	ContentService_GetUserReplies_FullMethodName          = "/content.ContentService/GetUserReplies"
+	ContentService_GetUserLikedThreads_FullMethodName     = "/content.ContentService/GetUserLikedThreads"
+	ContentService_GetUserThreadsWithMedia_FullMethodName = "/content.ContentService/GetUserThreadsWithMedia"
 )
 
 // ContentServiceClient is the client API for ContentService service.
@@ -47,6 +51,10 @@ type ContentServiceClient interface {
 	UnrepostThread(ctx context.Context, in *UnrepostThreadRequest, opts ...grpc.CallOption) (*UnrepostThreadResponse, error)
 	BookmarkThread(ctx context.Context, in *BookmarkThreadRequest, opts ...grpc.CallOption) (*BookmarkThreadResponse, error)
 	UnbookmarkThread(ctx context.Context, in *UnbookmarkThreadRequest, opts ...grpc.CallOption) (*UnbookmarkThreadResponse, error)
+	GetUserPosts(ctx context.Context, in *GetUserPostsRequest, opts ...grpc.CallOption) (*GetUserPostsResponse, error)
+	GetUserReplies(ctx context.Context, in *GetUserRepliesRequest, opts ...grpc.CallOption) (*GetUserRepliesResponse, error)
+	GetUserLikedThreads(ctx context.Context, in *GetUserLikedThreadsRequest, opts ...grpc.CallOption) (*GetUserLikedThreadsResponse, error)
+	GetUserThreadsWithMedia(ctx context.Context, in *GetUserThreadsWithMediaRequest, opts ...grpc.CallOption) (*GetUserThreadsWithMediaResponse, error)
 }
 
 type contentServiceClient struct {
@@ -167,6 +175,46 @@ func (c *contentServiceClient) UnbookmarkThread(ctx context.Context, in *Unbookm
 	return out, nil
 }
 
+func (c *contentServiceClient) GetUserPosts(ctx context.Context, in *GetUserPostsRequest, opts ...grpc.CallOption) (*GetUserPostsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetUserPostsResponse)
+	err := c.cc.Invoke(ctx, ContentService_GetUserPosts_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *contentServiceClient) GetUserReplies(ctx context.Context, in *GetUserRepliesRequest, opts ...grpc.CallOption) (*GetUserRepliesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetUserRepliesResponse)
+	err := c.cc.Invoke(ctx, ContentService_GetUserReplies_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *contentServiceClient) GetUserLikedThreads(ctx context.Context, in *GetUserLikedThreadsRequest, opts ...grpc.CallOption) (*GetUserLikedThreadsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetUserLikedThreadsResponse)
+	err := c.cc.Invoke(ctx, ContentService_GetUserLikedThreads_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *contentServiceClient) GetUserThreadsWithMedia(ctx context.Context, in *GetUserThreadsWithMediaRequest, opts ...grpc.CallOption) (*GetUserThreadsWithMediaResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetUserThreadsWithMediaResponse)
+	err := c.cc.Invoke(ctx, ContentService_GetUserThreadsWithMedia_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // ContentServiceServer is the server API for ContentService service.
 // All implementations must embed UnimplementedContentServiceServer
 // for forward compatibility.
@@ -182,6 +230,10 @@ type ContentServiceServer interface {
 	UnrepostThread(context.Context, *UnrepostThreadRequest) (*UnrepostThreadResponse, error)
 	BookmarkThread(context.Context, *BookmarkThreadRequest) (*BookmarkThreadResponse, error)
 	UnbookmarkThread(context.Context, *UnbookmarkThreadRequest) (*UnbookmarkThreadResponse, error)
+	GetUserPosts(context.Context, *GetUserPostsRequest) (*GetUserPostsResponse, error)
+	GetUserReplies(context.Context, *GetUserRepliesRequest) (*GetUserRepliesResponse, error)
+	GetUserLikedThreads(context.Context, *GetUserLikedThreadsRequest) (*GetUserLikedThreadsResponse, error)
+	GetUserThreadsWithMedia(context.Context, *GetUserThreadsWithMediaRequest) (*GetUserThreadsWithMediaResponse, error)
 	mustEmbedUnimplementedContentServiceServer()
 }
 
@@ -224,6 +276,18 @@ func (UnimplementedContentServiceServer) BookmarkThread(context.Context, *Bookma
 }
 func (UnimplementedContentServiceServer) UnbookmarkThread(context.Context, *UnbookmarkThreadRequest) (*UnbookmarkThreadResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method UnbookmarkThread not implemented")
+}
+func (UnimplementedContentServiceServer) GetUserPosts(context.Context, *GetUserPostsRequest) (*GetUserPostsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetUserPosts not implemented")
+}
+func (UnimplementedContentServiceServer) GetUserReplies(context.Context, *GetUserRepliesRequest) (*GetUserRepliesResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetUserReplies not implemented")
+}
+func (UnimplementedContentServiceServer) GetUserLikedThreads(context.Context, *GetUserLikedThreadsRequest) (*GetUserLikedThreadsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetUserLikedThreads not implemented")
+}
+func (UnimplementedContentServiceServer) GetUserThreadsWithMedia(context.Context, *GetUserThreadsWithMediaRequest) (*GetUserThreadsWithMediaResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetUserThreadsWithMedia not implemented")
 }
 func (UnimplementedContentServiceServer) mustEmbedUnimplementedContentServiceServer() {}
 func (UnimplementedContentServiceServer) testEmbeddedByValue()                        {}
@@ -444,6 +508,78 @@ func _ContentService_UnbookmarkThread_Handler(srv interface{}, ctx context.Conte
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ContentService_GetUserPosts_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetUserPostsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ContentServiceServer).GetUserPosts(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ContentService_GetUserPosts_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ContentServiceServer).GetUserPosts(ctx, req.(*GetUserPostsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ContentService_GetUserReplies_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetUserRepliesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ContentServiceServer).GetUserReplies(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ContentService_GetUserReplies_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ContentServiceServer).GetUserReplies(ctx, req.(*GetUserRepliesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ContentService_GetUserLikedThreads_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetUserLikedThreadsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ContentServiceServer).GetUserLikedThreads(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ContentService_GetUserLikedThreads_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ContentServiceServer).GetUserLikedThreads(ctx, req.(*GetUserLikedThreadsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ContentService_GetUserThreadsWithMedia_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetUserThreadsWithMediaRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ContentServiceServer).GetUserThreadsWithMedia(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ContentService_GetUserThreadsWithMedia_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ContentServiceServer).GetUserThreadsWithMedia(ctx, req.(*GetUserThreadsWithMediaRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // ContentService_ServiceDesc is the grpc.ServiceDesc for ContentService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -494,6 +630,22 @@ var ContentService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "UnbookmarkThread",
 			Handler:    _ContentService_UnbookmarkThread_Handler,
+		},
+		{
+			MethodName: "GetUserPosts",
+			Handler:    _ContentService_GetUserPosts_Handler,
+		},
+		{
+			MethodName: "GetUserReplies",
+			Handler:    _ContentService_GetUserReplies_Handler,
+		},
+		{
+			MethodName: "GetUserLikedThreads",
+			Handler:    _ContentService_GetUserLikedThreads_Handler,
+		},
+		{
+			MethodName: "GetUserThreadsWithMedia",
+			Handler:    _ContentService_GetUserThreadsWithMedia_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
