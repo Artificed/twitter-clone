@@ -8,9 +8,6 @@ import (
 )
 
 type UserService interface {
-	FindUserByUsername(username string) (*models.User, error)
-	FindUserById(id string) (*models.User, error)
-	FindUserByEmail(email string) (*models.User, error)
 	RegisterUser(
 		name string,
 		username string,
@@ -23,8 +20,11 @@ type UserService interface {
 		subscribedToNewsletter bool,
 		verificationCode string,
 	) (*models.User, error)
+	FindUserByUsername(username string) (*models.User, error)
+	FindUserById(id string) (*models.User, error)
+	FindUserByEmail(email string) (*models.User, error)
 	GetAllUsers() ([]*models.User, error)
-
 	GetOwnProfile(userID string) (*userProto.GetUserProfileResponse, error)
 	GetOtherUserProfile(profileUserID, viewerUserID string) (*userProto.GetUserProfileResponse, error)
+	UpdateUser(userUpdate *models.User, newPassword *string) (*models.User, error)
 }

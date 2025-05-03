@@ -14,16 +14,16 @@ import (
 )
 
 type userRepositoryCache struct {
-	userRepository repositories.UserRepository 
+	userRepository repositories.UserRepository
 	redis          *redis.Client
-	logger         *zap.Logger 
+	logger         *zap.Logger
 }
 
 func NewUserRepositoryCache(userRepository repositories.UserRepository, redis *redis.Client) repositories.UserRepository {
 	return &userRepositoryCache{
 		userRepository: userRepository,
 		redis:          redis,
-		logger:         logging.GetLogger().Named("UserRepositoryCache"), 
+		logger:         logging.GetLogger().Named("UserRepositoryCache"),
 	}
 }
 
@@ -196,4 +196,57 @@ func (c *userRepositoryCache) GetAllUsers() ([]*models.User, error) {
 		c.redis.Set(ctx, cacheKey, data, 1*time.Hour) // Shorter expiry for potentially large/volatile list
 	}
 	return users, nil
+}
+
+func (c *userRepositoryCache) UpdateUser(user *models.User) (*models.User, error) {
+	updatedUser, err := c.userRepository.UpdateUser(user)
+	if err != nil {
+		c.logger.Error("Error updating user in underlying repository", zap.Error(err), zap.String("userID", user.ID.String()))
+		return nil, err
+	}
+
+	// Invalidate cache entries after successful update
+	ctx := context.Background()
+	cacheKeyID := fmt.Sprintf("user:id:%s", updatedUser.ID)
+	cacheKeyUsername := fmt.Sprintf("user:username:%s", updatedUser.Username)
+	cacheKeyEmail := fmt.Sprintf("user:email:%s", updatedUser.Email)
+	cacheKeyAll := "users:all"
+
+	// Invalidate individual user caches and the 'all users' cache
+	keysToInvalidate := []string{cacheKeyID, cacheKeyUsername, cacheKeyEmail, cacheKeyAll}
+	deletedCount, delErr := c.redis.Del(ctx, keysToInvalidate...).Result()
+	if delErr != nil {
+		c.logger.Error("Failed to invalidate user cache entries after update",
+			zap.Error(delErr),
+			zap.Strings("keys", keysToInvalidate))
+		// Log the error but don't fail the operation
+	} else {
+		c.logger.Debug("Invalidated user cache entries after update",
+			zap.Int64("deletedCount", deletedCount),
+			zap.String("userID", updatedUser.ID.String()))
+	}
+
+	// Re-cache the updated user immediately
+	data, marshalErr := json.Marshal(updatedUser)
+	if marshalErr != nil {
+		c.logger.Error("Failed to marshal updated user for caching", zap.Error(marshalErr), zap.String("userID", updatedUser.ID.String()))
+	} else {
+		expiration := 24 * time.Hour
+		// Set cache for ID, Username, and Email
+		setErrID := c.redis.Set(ctx, cacheKeyID, data, expiration).Err()
+		setErrUsername := c.redis.Set(ctx, cacheKeyUsername, data, expiration).Err()
+		setErrEmail := c.redis.Set(ctx, cacheKeyEmail, data, expiration).Err()
+
+		if setErrID != nil || setErrUsername != nil || setErrEmail != nil {
+			c.logger.Error("Failed to re-cache updated user",
+				zap.Error(setErrID),
+				zap.Error(setErrUsername),
+				zap.Error(setErrEmail),
+				zap.String("userID", updatedUser.ID.String()))
+		} else {
+			c.logger.Debug("Re-cached updated user", zap.String("userID", updatedUser.ID.String()))
+		}
+	}
+
+	return updatedUser, nil
 }

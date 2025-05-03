@@ -497,3 +497,145 @@ func (s *UserService) GetOtherUserProfile(profileUserID, viewerUserID string) (*
 	logger.Debug("Successfully assembled GetOtherUserProfile response", zap.String("profileUserID", profileUserID), zap.String("viewerUserID", viewerUserID))
 	return response, nil
 }
+
+// UpdateUser updates user information based on the provided userUpdate model.
+// If newPassword is not nil, it validates and updates the user's password.
+func (s *UserService) UpdateUser(userUpdate *models.User, newPassword *string) (*models.User, error) {
+	logger := logging.GetLogger()
+	logger.Debug("UpdateUser service called", zap.String("userID", userUpdate.ID.String()))
+
+	// Fetch the existing user to ensure it exists and to compare fields
+	existingUser, err := s.userRepository.FindUserById(userUpdate.ID.String())
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			logger.Error("Attempted to update non-existent user", zap.String("userID", userUpdate.ID.String()))
+			return nil, status.Errorf(codes.NotFound, "User with ID %s not found", userUpdate.ID.String())
+		}
+		logger.Error("Failed to find user for update", zap.String("userID", userUpdate.ID.String()), zap.Error(err))
+		return nil, status.Errorf(codes.Internal, "Failed to retrieve user data for update")
+	}
+
+	// --- Validation and Field Updates ---
+
+	// Validate and update Name
+	if userUpdate.Name != "" && userUpdate.Name != existingUser.Name {
+		nameRegex := regexp.MustCompile(`^[A-Za-z ]{5,}$`)
+		if !nameRegex.MatchString(userUpdate.Name) {
+			logger.Debug("Name validation failed during update")
+			return nil, status.Errorf(codes.InvalidArgument, "name must be at least 5 characters and contain only letters and spaces")
+		}
+		existingUser.Name = userUpdate.Name
+		logger.Debug("Updating Name", zap.String("userID", existingUser.ID.String()))
+	}
+
+	// Validate and update Username
+	if userUpdate.Username != "" && userUpdate.Username != existingUser.Username {
+		otherUser, findErr := s.userRepository.FindUserByUsername(userUpdate.Username)
+		if findErr == nil && otherUser != nil && otherUser.ID != existingUser.ID {
+			logger.Debug("Username already taken during update")
+			return nil, status.Errorf(codes.AlreadyExists, "username already taken")
+		} else if findErr != nil && !errors.Is(findErr, gorm.ErrRecordNotFound) {
+			logger.Error("Error checking username during update", zap.Error(findErr))
+			return nil, status.Errorf(codes.Internal, "failed to check username availability")
+		}
+		existingUser.Username = userUpdate.Username
+		logger.Debug("Updating Username", zap.String("userID", existingUser.ID.String()))
+	}
+
+	// Validate and update Email
+	if userUpdate.Email != "" && userUpdate.Email != existingUser.Email {
+		if err := ValidateEmail(userUpdate.Email); err != nil {
+			logger.Debug("Email validation failed during update")
+			// Use the specific error message from ValidateEmail
+			return nil, status.Errorf(codes.InvalidArgument, "invalid email format: %v", err)
+		}
+		otherUser, findErr := s.userRepository.FindUserByEmail(userUpdate.Email)
+		if findErr == nil && otherUser != nil && otherUser.ID != existingUser.ID {
+			logger.Debug("Email already registered during update")
+			return nil, status.Errorf(codes.AlreadyExists, "email already registered")
+		} else if findErr != nil && !errors.Is(findErr, gorm.ErrRecordNotFound) {
+			logger.Error("Error checking email during update", zap.Error(findErr))
+			return nil, status.Errorf(codes.Internal, "failed to check email availability")
+		}
+		// Note: Changing email might require re-verification in a real-world scenario.
+		// Consider adding a flag like `EmailVerified = false` and triggering a verification flow.
+		existingUser.Email = userUpdate.Email
+		logger.Debug("Updating Email", zap.String("userID", existingUser.ID.String()))
+	}
+
+	// Validate and update Password (if provided via newPassword argument)
+	if newPassword != nil {
+		plainPassword := *newPassword
+		if err := validatePassword(plainPassword); err != nil {
+			logger.Debug("Password validation failed during update", zap.Error(err))
+			return nil, status.Errorf(codes.InvalidArgument, "invalid password: %v", err)
+		}
+		encryptedPassword, err := bcrypt.GenerateFromPassword([]byte(plainPassword), bcrypt.DefaultCost)
+		if err != nil {
+			logger.Error("Password encryption failed during update", zap.Error(err))
+			return nil, status.Errorf(codes.Internal, "failed to process password")
+		}
+		existingUser.PasswordHash = string(encryptedPassword)
+		logger.Debug("Updating Password", zap.String("userID", existingUser.ID.String()))
+	}
+
+	// Validate and update Gender
+	if userUpdate.Gender != "" && userUpdate.Gender != existingUser.Gender {
+		if userUpdate.Gender != "male" && userUpdate.Gender != "female" {
+			logger.Debug("Gender validation failed during update")
+			return nil, status.Errorf(codes.InvalidArgument, "gender must be either male or female")
+		}
+		existingUser.Gender = userUpdate.Gender
+		logger.Debug("Updating Gender", zap.String("userID", existingUser.ID.String()))
+	}
+
+	// Validate and update Date of Birth
+	// Check if userUpdate.DateOfBirth is not the zero value and different from existing
+	if !userUpdate.DateOfBirth.IsZero() && !userUpdate.DateOfBirth.Equal(existingUser.DateOfBirth) {
+		age := calculateAge(userUpdate.DateOfBirth)
+		if age < 13 {
+			logger.Debug("User is under 13 years old during update")
+			return nil, status.Errorf(codes.InvalidArgument, "user must be at least 13 years old")
+		}
+		existingUser.DateOfBirth = userUpdate.DateOfBirth
+		logger.Debug("Updating DateOfBirth", zap.String("userID", existingUser.ID.String()))
+	}
+
+	// Update Profile Image URL
+	if userUpdate.ProfileImage != "" && userUpdate.ProfileImage != existingUser.ProfileImage {
+		existingUser.ProfileImage = userUpdate.ProfileImage
+		logger.Debug("Updating ProfileImage", zap.String("userID", existingUser.ID.String()))
+	}
+
+	// Update Banner Image URL
+	if userUpdate.BannerImage != "" && userUpdate.BannerImage != existingUser.BannerImage {
+		existingUser.BannerImage = userUpdate.BannerImage
+		logger.Debug("Updating BannerImage", zap.String("userID", existingUser.ID.String()))
+	}
+
+	// Update other fields (Bio, IsPrivate, SubscribedToNewsletter)
+	if userUpdate.Bio != existingUser.Bio { // Simple comparison, allows setting empty bio
+		existingUser.Bio = userUpdate.Bio
+		logger.Debug("Updating Bio", zap.String("userID", existingUser.ID.String()))
+	}
+	if userUpdate.IsPrivate != existingUser.IsPrivate {
+		existingUser.IsPrivate = userUpdate.IsPrivate
+		logger.Debug("Updating IsPrivate", zap.String("userID", existingUser.ID.String()))
+	}
+	if userUpdate.SubscribedToNewsletter != existingUser.SubscribedToNewsletter {
+		existingUser.SubscribedToNewsletter = userUpdate.SubscribedToNewsletter
+		logger.Debug("Updating SubscribedToNewsletter", zap.String("userID", existingUser.ID.String()))
+	}
+
+	// --- End Validation and Field Updates ---
+
+	// Persist changes using the updated existingUser model
+	updatedUser, err := s.userRepository.UpdateUser(existingUser)
+	if err != nil {
+		logger.Error("Failed to update user in repository", zap.String("userID", existingUser.ID.String()), zap.Error(err))
+		return nil, status.Errorf(codes.Internal, "Failed to save user updates")
+	}
+
+	logger.Info("User updated successfully", zap.String("userID", updatedUser.ID.String()))
+	return updatedUser, nil
+}

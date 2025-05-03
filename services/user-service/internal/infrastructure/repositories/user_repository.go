@@ -77,3 +77,15 @@ func (r *userRepository) GetAllUsers() ([]*models.User, error) {
 
 	return users, nil
 }
+
+func (r *userRepository) UpdateUser(user *models.User) (*models.User, error) {
+	logger := logging.GetLogger()
+	logger.Debug("userRepository.UpdateUser called", zap.Any("inputUser", user))
+	result := r.db.Save(user)
+	if result.Error != nil {
+		logger.Error("userRepository.UpdateUser failed", zap.Error(result.Error))
+		return nil, result.Error
+	}
+	logger.Debug("userRepository.UpdateUser succeeded", zap.Any("updatedUser", user))
+	return user, nil
+}

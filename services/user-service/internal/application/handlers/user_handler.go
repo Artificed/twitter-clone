@@ -5,9 +5,11 @@ import (
 	"time"
 
 	pb "github.com/Acad600-TPA/WEB-PL-242/proto/user"
+	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/models" // Import models
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/services"
-	logging "github.com/Acad600-TPA/WEB-PL-242/services/user-service/pkg/logging" 
-	"go.uber.org/zap"                                                         
+	logging "github.com/Acad600-TPA/WEB-PL-242/services/user-service/pkg/logging"
+	"github.com/google/uuid" // Import uuid
+	"go.uber.org/zap"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/timestamppb"
@@ -295,4 +297,85 @@ func (h *userHandler) GetUserProfile(ctx context.Context, req *pb.GetUserProfile
 	}
 	logger.Debug("GetUserProfile handler: Successfully retrieved other user profile", zap.String("profileUserID", profileUserID), zap.String("viewerUserID", viewerUserID))
 	return response, nil
+}
+
+func (h *userHandler) UpdateUser(ctx context.Context, req *pb.UpdateUserRequest) (*pb.UpdateUserResponse, error) {
+	logger := logging.GetLogger()
+	logger.Debug("UpdateUser gRPC handler called", zap.String("userID", req.GetId()))
+
+	userID, err := uuid.Parse(req.GetId())
+	if err != nil {
+		logger.Error("Invalid UUID format for user ID", zap.String("userID", req.GetId()), zap.Error(err))
+		return nil, status.Errorf(codes.InvalidArgument, "Invalid user ID format: %v", err)
+	}
+
+	userUpdate := &models.User{
+		ID: userID,
+	}
+	var newPassword *string 
+
+	if req.Name != nil {
+		userUpdate.Name = *req.Name
+	}
+	if req.Username != nil {
+		userUpdate.Username = *req.Username
+	}
+	if req.Email != nil {
+		userUpdate.Email = *req.Email
+	}
+	if req.Bio != nil {
+		userUpdate.Bio = *req.Bio
+	}
+	if req.ProfileImageUrl != nil {
+		userUpdate.ProfileImage = *req.ProfileImageUrl
+	}
+	if req.BannerImageUrl != nil {
+		userUpdate.BannerImage = *req.BannerImageUrl
+	}
+	if req.DateOfBirth != nil {
+		if req.DateOfBirth.IsValid() {
+			userUpdate.DateOfBirth = req.DateOfBirth.AsTime()
+		} else {
+			logger.Warn("Received invalid timestamp for DateOfBirth during update", zap.String("userID", req.GetId()))
+			// Optionally return an error or just ignore
+			// return nil, status.Errorf(codes.InvalidArgument, "Invalid DateOfBirth timestamp")
+		}
+	}
+	if req.Gender != nil {
+		userUpdate.Gender = *req.Gender
+	}
+	if req.IsPrivate != nil {
+		userUpdate.IsPrivate = *req.IsPrivate
+	}
+	if req.SubscribedToNewsletter != nil {
+		userUpdate.SubscribedToNewsletter = *req.SubscribedToNewsletter
+	}
+	if req.Password != nil {
+		if *req.Password == "" {
+			return nil, status.Errorf(codes.InvalidArgument, "Password cannot be empty if provided for update")
+		}
+		newPassword = req.Password 
+	}
+
+	updatedUser, err := h.userService.UpdateUser(userUpdate, newPassword)
+	if err != nil {
+		logger.Error("Failed to update user via service", zap.String("userID", req.GetId()), zap.Error(err))
+		if st, ok := status.FromError(err); ok {
+			return nil, status.Errorf(st.Code(), "Failed to update user: %v", st.Message()) 
+		}
+		return nil, status.Errorf(codes.Internal, "Failed to update user: %v", err)
+	}
+
+	profileResp, err := h.userService.GetOwnProfile(updatedUser.ID.String())
+	if err != nil {
+		logger.Error("Failed to fetch updated user profile after update", zap.String("userID", updatedUser.ID.String()), zap.Error(err))
+		return nil, status.Errorf(codes.Internal, "User updated, but failed to retrieve updated profile data: %v", err)
+	}
+
+	updateResp := &pb.UpdateUserResponse{
+		User: profileResp, 
+	}
+
+	logger.Info("User updated successfully via gRPC", zap.String("userID", updatedUser.ID.String()))
+	return updateResp, nil
 }

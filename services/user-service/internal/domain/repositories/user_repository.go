@@ -7,5 +7,6 @@ type UserRepository interface {
 	FindUserById(id string) (*models.User, error)
 	FindUserByEmail(email string) (*models.User, error)
 	RegisterUser(user *models.User) (*models.User, error)
+	UpdateUser(user *models.User) (*models.User, error)
 	GetAllUsers() ([]*models.User, error)
 }
