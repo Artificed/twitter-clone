@@ -16,6 +16,7 @@
     loadMore,
     emptyMessage,
     initialLoad = false,
+    redirectToParent = false // Add the new prop here
   }: {
     threads: ThreadDisplay[];
     loading: boolean;
@@ -23,7 +24,9 @@
     loadMore: () => Promise<void>;
     emptyMessage: { title: string; description: string };
     initialLoad?: boolean;
-    pinnable?: boolean;  } = $props();
+    pinnable?: boolean;
+    redirectToParent?: boolean; // Define the type for the new prop
+  } = $props();
 
   const showInitialLoad = $derived(initialLoad);
   const showEmptyState = $derived(
@@ -111,6 +114,7 @@
         thread={thread} 
         deletable={thread.user.id === currentUserId} 
         pinnable={isInProfilePage} 
+        redirectToParent={redirectToParent} 
       />
     {/each}
 

@@ -127,17 +127,6 @@
     }
   }
 
-  function switchTab(tab: "posts" | "replies" | "likes" | "media") {
-    activeTab = tab;
-    // Potentially trigger data loading for the new tab if not already loaded
-    // (Currently, each component loads its data on mount/effect)
-  }
-
-  function openProfilePictureModal() {
-    profilePicturePreviewUrl = userProfile?.profile_image_url ?? null;
-    showProfilePictureModal = true;
-  }
-
   function closeProfilePictureModal() {
     showProfilePictureModal = false;
     profilePicturePreviewUrl = null;

@@ -12,16 +12,18 @@
   } from "../../api/dtos/content/request/interaction.d";
   import { toastStore } from "$lib/stores/toastStore";
   import { navigate } from "svelte-routing";
-    import userService from "$lib/api/services/user-service";
+  import userService from "$lib/api/services/user-service";
 
   let { 
     thread,
     deletable = false,
-    pinnable = false 
+    pinnable = false,
+    redirectToParent = false 
   }: { 
     thread: ThreadDisplay,
     deletable?: boolean,
-    pinnable?: boolean 
+    pinnable?: boolean,
+    redirectToParent?: boolean
   } = $props();
 
   let hasLiked = $state(thread.is_liked_by_user || false);
@@ -161,8 +163,12 @@
     }
   }
 
-  function redirectToThreadDetail(thread_id: string) {
-    navigate(`/thread/${thread_id}`);
+  function redirectToThreadDetail(currentThread: ThreadDisplay) {
+    if (redirectToParent && currentThread.parent_thread_id) {
+      navigate(`/thread/${currentThread.parent_thread_id}`);
+    } else {
+      navigate(`/thread/${currentThread.id}`);
+    }
   }
 
   const redirectToProfilePage = async (e: MouseEvent, user_id: string) => {
@@ -174,7 +180,13 @@
 <!-- svelte-ignore a11y_click_events_have_key_events -->
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <!-- TODO: Redirect to thread detail page -->
-<div onclick={() => redirectToThreadDetail(thread.id)} class="thread {thread.is_advertisement ? "ad-thread" : ""}">
+<div onclick={() => redirectToThreadDetail(thread)} class="thread {thread.is_advertisement ? "ad-thread" : ""}">
+  {#if thread.is_pinned}
+    <div class="pinned-indicator">
+      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="pin-icon"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+      <span>Pinned</span>
+    </div>
+  {/if}
   <div class="thread-avatar" onclick={(e) => redirectToProfilePage(e, thread.user.id)}>
     <img src={thread.user.profile_image_url} alt={thread.user.name} />
   </div>
@@ -370,6 +382,8 @@
     border-bottom: 1px solid var(--gray-color);
     transition: background-color 0.2s;
     cursor: pointer;
+    position: relative; 
+    padding-top: 30px; 
   }
 
   .thread:hover {
@@ -378,6 +392,22 @@
 
   .ad-thread {
     background-color: var(--ad-bg-color);
+  }
+
+  .pinned-indicator {
+    position: absolute;
+    top: 8px;
+    left: 52px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--secondary-text-color);
+  }
+
+  .pin-icon {
+    stroke: var(--secondary-text-color);
   }
 
   .thread-avatar {

@@ -68,6 +68,7 @@
       loadMore={loadMoreReplies}
       emptyMessage={repliesEmptyMessage}
       initialLoad={false}
+      redirectToParent={true}
     />
   {/if}
 </div>

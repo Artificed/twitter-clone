@@ -48,6 +48,8 @@ export interface ThreadDisplay {
   is_reposted_by_user: boolean;
   is_commented_by_user: boolean;
   categories: string[];
+  parent_thread_id?: string; 
+  is_pinned: boolean;        
 }
 
 export interface GetThreadDisplaysResponse {
