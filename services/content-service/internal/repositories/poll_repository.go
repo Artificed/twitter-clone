@@ -1,6 +1,8 @@
 package repositories
 
 import (
+	"errors"
+
 	"github.com/Acad600-TPA/WEB-PL-242/services/content-service/internal/models"
 	"github.com/google/uuid"
 	"gorm.io/gorm"
@@ -59,4 +61,20 @@ func (r *PollRepository) Update(poll *models.Poll) (*models.Poll, error) {
 func (r *PollRepository) Delete(id uuid.UUID) error {
 	// Consider deleting associated options and votes as well, or use DB constraints
 	return r.db.Delete(&models.Poll{}, "id = ?", id).Error
+}
+
+func (r *PollRepository) DeleteByThreadID(threadID uuid.UUID) error {
+	// Find the poll associated with the thread first
+	var poll models.Poll
+	err := r.db.Where("thread_id = ?", threadID).Select("id").First(&poll).Error
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			// No poll associated with this thread, nothing to delete
+			return nil
+		}
+		// Other error finding the poll
+		return err
+	}
+	// If a poll exists, delete it (assuming cascade delete handles options/votes, or handle them explicitly before this)
+	return r.db.Delete(&models.Poll{}, "id = ?", poll.ID).Error
 }

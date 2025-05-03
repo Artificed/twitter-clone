@@ -635,3 +635,153 @@ func (s *ContentService) GetUserThreadsWithMedia(ctx context.Context, targetUser
 	logger.Info("GetUserThreadsWithMedia finished successfully", zap.String("targetUserId", targetUserIDStr), zap.Int("mediaCount", len(results)))
 	return results, nil
 }
+
+func (s *ContentService) DeleteThread(ctx context.Context, threadIDStr string, userIDStr string) error {
+	logger := logging.GetLogger()
+	logger.Info("DeleteThread service called", zap.String("threadId", threadIDStr), zap.String("userId", userIDStr))
+
+	threadUUID, err := uuid.Parse(threadIDStr)
+	if err != nil {
+		logger.Error("Invalid thread ID format", zap.String("threadId", threadIDStr), zap.Error(err))
+		return fmt.Errorf("invalid thread ID format: %w", err)
+	}
+
+	userUUID, err := uuid.Parse(userIDStr)
+	if err != nil {
+		logger.Error("Invalid user ID format", zap.String("userId", userIDStr), zap.Error(err))
+		return fmt.Errorf("invalid user ID format: %w", err)
+	}
+
+	// 1. Fetch the thread to verify ownership
+	thread, err := s.threadRepo.FindByID(threadUUID)
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			logger.Warn("Thread not found for deletion", zap.String("threadId", threadIDStr))
+			return fmt.Errorf("thread not found")
+		}
+		logger.Error("Failed to fetch thread for deletion check", zap.String("threadId", threadIDStr), zap.Error(err))
+		return fmt.Errorf("failed to fetch thread: %w", err)
+	}
+
+	// 2. Check if the requesting user owns the thread
+	if thread.UserID != userUUID {
+		logger.Warn("User attempted to delete a thread they don't own", zap.String("threadId", threadIDStr), zap.String("requestingUserId", userIDStr), zap.String("ownerUserId", thread.UserID.String()))
+		return fmt.Errorf("user does not have permission to delete this thread") // Return a permission error
+	}
+
+	// 3. Start transaction
+	// Use the DB instance from one of the repositories (they should all share the same underlying DB pool)
+	// Use the new DB() method to get the gorm.DB instance
+	tx := s.threadRepo.DB().Begin()
+	if tx.Error != nil {
+		logger.Error("Failed to begin transaction for thread deletion", zap.String("threadId", threadIDStr), zap.Error(tx.Error))
+		return fmt.Errorf("failed to start transaction: %w", tx.Error)
+	}
+
+	// Defer rollback in case of panic or error
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+			panic(r) // Re-panic after rollback
+		} else if err != nil {
+			tx.Rollback()
+		}
+	}()
+
+	// 4. Delete associated data within the transaction
+	// Note: Order might matter depending on foreign key constraints.
+	// Deleting dependent entities first is generally safer.
+
+	// Find the poll associated with the thread to delete its votes/options first
+	poll, findPollErr := s.pollRepo.FindByThreadID(threadUUID)
+	if findPollErr != nil && !errors.Is(findPollErr, gorm.ErrRecordNotFound) {
+		err = fmt.Errorf("failed to check for poll: %w", findPollErr)
+		logger.Error("Error checking for poll during deletion", zap.String("threadId", threadIDStr), zap.Error(err))
+		return err // Rollback will be triggered by defer
+	} else if poll != nil {
+		// Delete Poll Votes
+		if err = s.pollVoteRepo.DeleteByPollID(poll.ID); err != nil {
+			err = fmt.Errorf("failed to delete poll votes: %w", err)
+			logger.Error("Error deleting poll votes", zap.String("pollId", poll.ID.String()), zap.Error(err))
+			return err
+		}
+		// Delete Poll Options
+		if err = s.pollOptionRepo.DeleteByPollID(poll.ID); err != nil {
+			err = fmt.Errorf("failed to delete poll options: %w", err)
+			logger.Error("Error deleting poll options", zap.String("pollId", poll.ID.String()), zap.Error(err))
+			return err
+		}
+		// Delete Poll itself
+		if err = s.pollRepo.Delete(poll.ID); err != nil { // Use Delete with the specific poll ID
+			err = fmt.Errorf("failed to delete poll: %w", err)
+			logger.Error("Error deleting poll", zap.String("pollId", poll.ID.String()), zap.Error(err))
+			return err
+		}
+	}
+
+	// Delete Likes
+	if err = s.likeRepo.DeleteByThreadID(threadUUID); err != nil {
+		err = fmt.Errorf("failed to delete likes: %w", err)
+		logger.Error("Error deleting likes", zap.String("threadId", threadIDStr), zap.Error(err))
+		return err
+	}
+
+	// Delete Reposts
+	if err = s.repostRepo.DeleteByThreadID(threadUUID); err != nil {
+		err = fmt.Errorf("failed to delete reposts: %w", err)
+		logger.Error("Error deleting reposts", zap.String("threadId", threadIDStr), zap.Error(err))
+		return err
+	}
+
+	// Delete Bookmarks
+	if err = s.bookmarkRepo.DeleteByThreadID(threadUUID); err != nil {
+		err = fmt.Errorf("failed to delete bookmarks: %w", err)
+		logger.Error("Error deleting bookmarks", zap.String("threadId", threadIDStr), zap.Error(err))
+		return err
+	}
+
+	// Delete Thread Media
+	if err = s.mediaRepo.DeleteByThreadID(threadUUID); err != nil {
+		err = fmt.Errorf("failed to delete thread media: %w", err)
+		logger.Error("Error deleting thread media", zap.String("threadId", threadIDStr), zap.Error(err))
+		return err
+	}
+
+	// Delete Thread Hashtag Mappings
+	if err = s.threadHashtagRepo.DeleteByThreadID(threadUUID); err != nil {
+		err = fmt.Errorf("failed to delete thread hashtag mappings: %w", err)
+		logger.Error("Error deleting thread hashtag mappings", zap.String("threadId", threadIDStr), zap.Error(err))
+		return err
+	}
+
+	// Delete Thread Category Mappings
+	if err = s.categoryMappingRepo.DeleteByThreadID(threadUUID); err != nil {
+		err = fmt.Errorf("failed to delete thread category mappings: %w", err)
+		logger.Error("Error deleting thread category mappings", zap.String("threadId", threadIDStr), zap.Error(err))
+		return err
+	}
+
+	// Delete Replies (Threads where this thread is the parent)
+	if err = s.threadRepo.DeleteRepliesByParentID(threadUUID); err != nil {
+		err = fmt.Errorf("failed to delete replies: %w", err)
+		logger.Error("Error deleting replies", zap.String("parentThreadId", threadIDStr), zap.Error(err))
+		return err
+	}
+
+	// Delete the main thread itself
+	if err = s.threadRepo.Delete(threadUUID); err != nil {
+		err = fmt.Errorf("failed to delete main thread: %w", err)
+		logger.Error("Error deleting main thread", zap.String("threadId", threadIDStr), zap.Error(err))
+		return err
+	}
+
+	// 5. Commit transaction
+	if err = tx.Commit().Error; err != nil {
+		logger.Error("Failed to commit transaction for thread deletion", zap.String("threadId", threadIDStr), zap.Error(err))
+		// Rollback is handled by defer, but we still return the commit error
+		return fmt.Errorf("failed to commit transaction: %w", err)
+	}
+
+	logger.Info("Thread deleted successfully", zap.String("threadId", threadIDStr))
+	return nil // Success
+}

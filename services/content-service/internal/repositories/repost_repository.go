@@ -57,6 +57,11 @@ func (r *RepostRepository) DeleteByUserAndThread(userID, threadID uuid.UUID) err
 	return r.db.Where("user_id = ? AND thread_id = ?", userID, threadID).Delete(&models.Repost{}).Error
 }
 
+// Add this method
+func (r *RepostRepository) DeleteByThreadID(threadID uuid.UUID) error {
+	return r.db.Where("thread_id = ?", threadID).Delete(&models.Repost{}).Error
+}
+
 func (r *RepostRepository) CountByThreadID(threadID uuid.UUID) (int64, error) {
 	var count int64
 	err := r.db.Model(&models.Repost{}).Where("thread_id = ?", threadID).Count(&count).Error

@@ -16,6 +16,7 @@ type IPollVoteRepository interface {
 	DeleteByUserAndPoll(userID, pollID uuid.UUID) error
 	CountByOptionID(optionID uuid.UUID) (int64, error)
 	CountByPollID(pollID uuid.UUID) (int64, error)
+	DeleteByPollID(pollID uuid.UUID) error
 }
 
 type PollVoteRepository struct {
@@ -79,4 +80,8 @@ func (r *PollVoteRepository) CountByPollID(pollID uuid.UUID) (int64, error) {
 	var count int64
 	err := r.db.Model(&models.PollVote{}).Where("poll_id = ?", pollID).Count(&count).Error
 	return count, err
+}
+
+func (r *PollVoteRepository) DeleteByPollID(pollID uuid.UUID) error {
+	return r.db.Where("poll_id = ?", pollID).Delete(&models.PollVote{}).Error
 }

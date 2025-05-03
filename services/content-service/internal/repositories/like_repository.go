@@ -57,6 +57,10 @@ func (r *LikeRepository) DeleteByUserAndThread(userID, threadID uuid.UUID) error
 	return r.db.Where("user_id = ? AND thread_id = ?", userID, threadID).Delete(&models.Like{}).Error
 }
 
+func (r *LikeRepository) DeleteByThreadID(threadID uuid.UUID) error {
+	return r.db.Where("thread_id = ?", threadID).Delete(&models.Like{}).Error
+}
+
 func (r *LikeRepository) CountByThreadID(threadID uuid.UUID) (int64, error) {
 	var count int64
 	err := r.db.Model(&models.Like{}).Where("thread_id = ?", threadID).Count(&count).Error

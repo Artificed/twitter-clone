@@ -14,6 +14,10 @@ type ThreadRepository struct {
 	db *gorm.DB
 }
 
+func (r *ThreadRepository) DB() *gorm.DB {
+	return r.db
+}
+
 func NewThreadRepository(db *gorm.DB) *ThreadRepository {
 	return &ThreadRepository{db: db}
 }
@@ -273,6 +277,14 @@ func (r *ThreadRepository) HasUserRepliedToThread(userID, parentThreadID uuid.UU
 		return false, err
 	}
 	return count > 0, nil
+}
+
+// Add this method
+func (r *ThreadRepository) DeleteRepliesByParentID(parentThreadID uuid.UUID) error {
+	// This will delete all threads that have the specified parentThreadID
+	// Note: This does not handle nested replies recursively. If replies can have replies,
+	// a more complex recursive deletion or a different strategy might be needed.
+	return r.db.Where("parent_thread_id = ?", parentThreadID).Delete(&models.Thread{}).Error
 }
 
 // FindThreadsWithMediaByUserID retrieves a list of media items associated with a user's top-level threads.

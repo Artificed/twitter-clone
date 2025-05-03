@@ -57,6 +57,11 @@ func (r *BookmarkRepository) DeleteByUserAndThread(userID, threadID uuid.UUID) e
 	return r.db.Where("user_id = ? AND thread_id = ?", userID, threadID).Delete(&models.Bookmark{}).Error
 }
 
+// Add this method
+func (r *BookmarkRepository) DeleteByThreadID(threadID uuid.UUID) error {
+	return r.db.Where("thread_id = ?", threadID).Delete(&models.Bookmark{}).Error
+}
+
 func (r *BookmarkRepository) CountByThreadID(threadID uuid.UUID) (int64, error) {
 	var count int64
 	err := r.db.Model(&models.Bookmark{}).Where("thread_id = ?", threadID).Count(&count).Error
