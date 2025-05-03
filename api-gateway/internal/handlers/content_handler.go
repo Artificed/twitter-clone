@@ -621,11 +621,7 @@ func (h *ContentHandler) UnbookmarkThread(c *gin.Context) {
 // @Failure 500 {object} map[string]string "error": "Internal server error"
 // @Router /content/threads/{thread_id} [get]
 func (h *ContentHandler) GetThreadDetails(c *gin.Context) {
-	var req contentdto.GetThreadDetailsRequest
-	if err := c.ShouldBindUri(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid thread ID format: " + err.Error()})
-		return
-	}
+	thread_id := c.Param("thread_id")
 
 	requestingUserID := ""
 	if userID, exists := c.Get("user_id"); exists {
@@ -635,14 +631,14 @@ func (h *ContentHandler) GetThreadDetails(c *gin.Context) {
 	}
 
 	grpcReq := &pb.GetThreadDetailsRequest{
-		ThreadId:         req.ThreadID,
+		ThreadId:         thread_id,
 		RequestingUserId: requestingUserID,
 	}
 
 	resp, err := h.contentClient.GetThreadDetails(c.Request.Context(), grpcReq)
 	if err != nil {
 		log.Printf("gRPC GetThreadDetails failed: %v", err)
-		if err.Error() == "rpc error: code = NotFound desc = thread not found" { 
+		if err.Error() == "rpc error: code = NotFound desc = thread not found" {
 			c.JSON(http.StatusNotFound, gin.H{"error": "Thread not found"})
 		} else {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch thread details: " + err.Error()})

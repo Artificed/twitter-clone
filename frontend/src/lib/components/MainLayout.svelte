@@ -1,8 +1,6 @@
 <script>
-  import Home from "../../routes/home/Home.svelte";
   import LeftSidebar from "./LeftSidebar.svelte";
   import RightSidebar from "./RightSidebar.svelte";
-  import ThreadDetails from "../../routes/thread/ThreadDetails.svelte"; 
 </script>
 
 <div class="layout-container">

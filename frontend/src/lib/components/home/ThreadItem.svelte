@@ -10,7 +10,8 @@
     BookmarkThreadRequest,
     UnbookmarkThreadRequest,
   } from "../../api/dtos/content/request/interaction.d";
-    import { toastStore } from "$lib/stores/toastStore";
+  import { toastStore } from "$lib/stores/toastStore";
+  import { navigate } from "svelte-routing";
 
   let { thread }: { thread: ThreadDisplay } = $props();
 
@@ -88,13 +89,15 @@
     }
   }
 
-  async function getThreadDetailData(thread_id: string) {
-    const data = await contentService.getThreadDetails(thread_id); 
-    console.log(data)
+  function redirectToThreadDetail(thread_id: string) {
+    navigate(`/thread/${thread_id}`);
   }
 </script>
 
-<div onclick={() => getThreadDetailData(thread.id)} class="thread {thread.is_advertisement ? "ad-thread" : ""}">
+<!-- svelte-ignore a11y_click_events_have_key_events -->
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<!-- TODO: Redirect to thread detail page -->
+<div onclick={() => redirectToThreadDetail(thread.id)} class="thread {thread.is_advertisement ? "ad-thread" : ""}">
   <div class="thread-avatar">
     <img src={thread.user.profile_image_url} alt={thread.user.name} />
   </div>

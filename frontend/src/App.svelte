@@ -34,7 +34,7 @@
 
   <Route path="/thread/:id" let:params>
     <MainLayout>
-      <ThreadDetails threadId={params.id} />
+      <ThreadDetails threadId={decodeURIComponent(params.id)} />
     </MainLayout>
   </Route>
 
