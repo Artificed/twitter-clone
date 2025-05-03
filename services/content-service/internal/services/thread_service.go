@@ -308,7 +308,7 @@ func (s *ThreadService) CreateThread(ctx context.Context, request *requests.Crea
 		ScheduledPostTime: request.ScheduledPostTime,
 	}
 
-	if (request.ParentThreadID != "") {
+	if request.ParentThreadID != "" {
 		parsedUuid, err := uuid.Parse(request.ParentThreadID)
 		if err != nil {
 			return nil, fmt.Errorf("invalid parent thread ID format: %w", err)
@@ -355,4 +355,28 @@ func (s *ThreadService) CreateThread(ctx context.Context, request *requests.Crea
 	}
 
 	return response, nil
+}
+
+// IsItemReply checks if a given item ID corresponds to a reply (i.e., has a parent thread).
+func (s *ThreadService) IsItemReply(ctx context.Context, itemIDStr string) (bool, error) {
+	itemID, err := uuid.Parse(itemIDStr)
+	if err != nil {
+		return false, fmt.Errorf("invalid item ID format: %w", err)
+	}
+
+	// Fetch the thread/item using the repository
+	item, err := s.threadRepo.FindByID(itemID)
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			// Consider returning a specific error type or message that the handler can check
+			return false, fmt.Errorf("item not found")
+		}
+		// Handle other potential database errors
+		return false, fmt.Errorf("failed to fetch item details: %w", err)
+	}
+
+	// Check if the ParentThreadID field is set
+	isReply := item.ParentThreadID != nil
+
+	return isReply, nil
 }

@@ -562,3 +562,31 @@ func (h *ContentGRPCHandler) GetUserThreadsWithMedia(ctx context.Context, req *p
 	h.logger.Info("Successfully processed GetUserThreadsWithMedia request", zap.String("targetUserID", req.TargetUserId), zap.Int("mediaCount", len(pbItems)))
 	return grpcResp, nil
 }
+
+// IsItemReply handles the gRPC request to check if an item is a reply.
+func (h *ContentGRPCHandler) IsItemReply(ctx context.Context, req *pb.IsItemReplyRequest) (*pb.IsItemReplyResponse, error) {
+	h.logger.Info("Received IsItemReply request", zap.String("itemID", req.ItemId))
+
+	if req.ItemId == "" {
+		h.logger.Warn("IsItemReply request missing item ID")
+		return nil, status.Error(codes.InvalidArgument, "item_id is required")
+	}
+
+	// Assuming ThreadService has the IsItemReply method
+	isReply, err := h.threadService.IsItemReply(ctx, req.ItemId)
+	if err != nil {
+		h.logger.Error("Error calling IsItemReply service", zap.Error(err), zap.String("itemID", req.ItemId))
+		// Handle specific errors like NotFound
+		if err.Error() == "item not found" { // Or use errors.Is if the service returns a specific error type
+			return nil, status.Errorf(codes.NotFound, "item with ID %s not found", req.ItemId)
+		}
+		return nil, status.Errorf(codes.Internal, "failed to check if item is reply: %v", err)
+	}
+
+	grpcResp := &pb.IsItemReplyResponse{
+		IsReply: isReply,
+	}
+
+	h.logger.Info("Successfully processed IsItemReply request", zap.String("itemID", req.ItemId), zap.Bool("isReply", isReply))
+	return grpcResp, nil
+}
