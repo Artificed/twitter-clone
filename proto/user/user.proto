@@ -102,6 +102,41 @@ message GetSuggestedUsersResponse {
   repeated SuggestedUser suggested_users = 1;
 }
 
+// --- User Profile Messages ---
+
+message GetUserProfileRequest {
+  string profile_user_id = 1; 
+  string viewer_user_id = 2; 
+}
+
+message GetUserProfileResponse {
+  string id = 1;
+  string name = 2;
+  string username = 3;
+  string bio = 4;
+  string profile_image_url = 5;
+  string banner_image_url = 6;
+  bool is_verified = 7;
+  google.protobuf.Timestamp joined_at = 8; 
+  int64 following_count = 9;
+  int64 followers_count = 10;
+  int64 posts_count = 11; 
+
+  // --- Fields for "Other's Profile" (Viewer-Relative) ---
+  optional bool is_following = 12; 
+  optional bool is_blocked = 13; 
+  optional bool is_blocking_viewer = 14; 
+
+  // --- Fields for "Own Profile" ---
+  optional string email = 15;
+  optional google.protobuf.Timestamp date_of_birth = 16;
+  optional string gender = 17;
+  optional string pinned_thread_id = 18;
+  optional string pinned_reply_id = 19;
+  optional bool subscribed_to_newsletter = 20; 
+  bool is_private = 21; 
+}
+
 service UserService {
   rpc RegisterUser(RegisterUserRequest) returns (RegisterUserResponse);
   rpc FindUserByUsername(FindUserByUsernameRequest) returns (FindUserByUsernameResponse);
@@ -109,4 +144,5 @@ service UserService {
   rpc FindUserByEmail(FindUserByEmailRequest) returns (FindUserByEmailResponse);
   rpc GetAllUsers(GetAllUsersRequest) returns (GetAllUsersResponse);
   rpc GetSuggestedUsers(GetSuggestedUsersRequest) returns (GetSuggestedUsersResponse);
+  rpc GetUserProfile(GetUserProfileRequest) returns (GetUserProfileResponse); // New RPC
 }
