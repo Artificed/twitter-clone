@@ -90,7 +90,7 @@ func (r *ThreadRepository) FindReplies(parentThreadID uuid.UUID, page, limit int
 		return nil, err
 	}
 
-	err = query.Order("created_at ASC").
+	err = query.Order("created_at DESC").
 		Offset(offset).
 		Limit(limit).
 		Find(&replies).Error

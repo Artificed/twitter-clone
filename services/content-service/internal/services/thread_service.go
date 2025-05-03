@@ -297,20 +297,23 @@ func (s *ThreadService) CreateThread(ctx context.Context, request *requests.Crea
 		communityID = &parsedCommunityID
 	}
 
-	parsedUuid, err := uuid.Parse(request.ParentThreadID)
-	if err != nil {
-		return nil, fmt.Errorf("invalid parent thread ID format: %w", err)
-	}	
-
 	threadToCreate := &models.Thread{
 		UserID:            userID,
 		CommunityID:       communityID,
-		ParentThreadID:    &parsedUuid,
+		ParentThreadID:    nil,
 		ParentReplyID:     nil,
 		Content:           request.Content,
 		ReplyPermission:   replyPermission,
 		IsAdvertisement:   user.IsAdmin,
 		ScheduledPostTime: request.ScheduledPostTime,
+	}
+
+	if (request.ParentThreadID != "") {
+		parsedUuid, err := uuid.Parse(request.ParentThreadID)
+		if err != nil {
+			return nil, fmt.Errorf("invalid parent thread ID format: %w", err)
+		}
+		threadToCreate.ParentThreadID = &parsedUuid
 	}
 
 	now := time.Now()
