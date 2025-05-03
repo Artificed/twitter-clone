@@ -70,7 +70,7 @@ func SeedUsers(db *gorm.DB, numUsers int) error {
 			IsVerified:             rand.Intn(2) == 0,
 			IsActive:               true,
 			IsBanned:               false,
-			IsPrivate:              rand.Intn(5) == 0,
+			IsPrivate:              rand.Intn(2) == 0,
 			CreatedAt:              randomTimePastYear(),
 			UpdatedAt:              time.Now(),
 			SubscribedToNewsletter: rand.Intn(2) == 0,
