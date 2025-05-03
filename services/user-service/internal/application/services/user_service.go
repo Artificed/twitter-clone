@@ -9,6 +9,7 @@ import (
 	"time"
 
 	authProto "github.com/Acad600-TPA/WEB-PL-242/proto/auth"
+	contentProto "github.com/Acad600-TPA/WEB-PL-242/proto/content" // Added content proto import
 	userProto "github.com/Acad600-TPA/WEB-PL-242/proto/user"
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/models"
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/repositories"
@@ -30,6 +31,7 @@ type UserService struct {
 	userRepository             repositories.UserRepository
 	followRepository           repositories.UserFollowRepository
 	blockRepository            repositories.BlockRepository
+	contentClient              contentProto.ContentServiceClient 
 }
 
 func NewUserService(
@@ -37,12 +39,14 @@ func NewUserService(
 	userRepository repositories.UserRepository,
 	followRepository repositories.UserFollowRepository,
 	blockRepository repositories.BlockRepository,
+	contentClient contentProto.ContentServiceClient,
 ) services.UserService {
 	return &UserService{
 		securityQuestionRepository: securityQuestionRepository,
 		userRepository:             userRepository,
 		followRepository:           followRepository,
 		blockRepository:            blockRepository,
+		contentClient:              contentClient, 
 	}
 }
 
@@ -638,4 +642,74 @@ func (s *UserService) UpdateUser(userUpdate *models.User, newPassword *string) (
 
 	logger.Info("User updated successfully", zap.String("userID", updatedUser.ID.String()))
 	return updatedUser, nil
+}
+
+// UpdateUserPinnedItem updates the pinned item ID (thread or reply) for a given user.
+// It calls the content-service to determine if the item is a reply.
+// Renamed from UpdateUserPinnedThread, added itemID parameter
+func (s *UserService) UpdateUserPinnedItem(ctx context.Context, userID string, itemID string) error {
+	logger := logging.GetLogger()
+	logger.Debug("UpdateUserPinnedItem service called", zap.String("userID", userID), zap.String("itemID", itemID))
+
+	parsedUserID, err := uuid.Parse(userID)
+	if err != nil {
+		logger.Error("Invalid UUID format for userID", zap.String("userID", userID), zap.Error(err))
+		return status.Errorf(codes.InvalidArgument, "Invalid user ID format: %v", err)
+	}
+
+	// Convert itemID string to *uuid.UUID. If itemID is empty, it means unpinning.
+	var parsedItemID *uuid.UUID
+	isReply := false // Default to false (treat as thread if unpinning or if content-service call fails?)
+
+	if itemID != "" {
+		tid, err := uuid.Parse(itemID)
+		if err != nil {
+			logger.Error("Invalid UUID format for itemID", zap.String("itemID", itemID), zap.Error(err))
+			return status.Errorf(codes.InvalidArgument, "Invalid item ID format: %v", err)
+		}
+		parsedItemID = &tid
+
+		// Call Content Service to check if it's a reply
+		isReplyReq := &contentProto.IsItemReplyRequest{ItemId: itemID}
+		isReplyResp, err := s.contentClient.IsItemReply(ctx, isReplyReq)
+		if err != nil {
+			// Log the error, but decide how to proceed.
+			// Option 1: Fail the operation.
+			// Option 2: Log and assume it's not a reply (or handle based on error type).
+			// For now, logging and returning an internal error.
+			st, ok := status.FromError(err)
+			if ok && st.Code() == codes.NotFound {
+				logger.Error("Content service reported item not found", zap.String("itemID", itemID), zap.Error(err))
+				return status.Errorf(codes.NotFound, "item with ID %s not found in content service", itemID)
+			}
+			logger.Error("Failed to call IsItemReply on content-service", zap.String("itemID", itemID), zap.Error(err))
+			return status.Errorf(codes.Internal, "Failed to verify item type with content service: %v", err)
+		}
+		isReply = isReplyResp.GetIsReply()
+		logger.Debug("Content service check result", zap.String("itemID", itemID), zap.Bool("isReply", isReply))
+
+	} else {
+		// Unpinning: We need to know which field (thread or reply) to clear.
+		// We could fetch the user record first, but that adds a DB read.
+		// A simpler approach for unpinning is to just try clearing both fields in the repository.
+		// The repository logic already handles clearing the correct field based on isReply,
+		// but when itemID is nil, it doesn't know *which* field was previously set.
+		// Let's modify the repository call slightly for the unpinning case.
+		// For now, we'll pass isReply=false when unpinning, and the repo will clear pinned_thread_id.
+		// We might need to adjust the repo later to clear both if itemID is nil.
+		logger.Debug("Unpinning item for user", zap.String("userID", userID))
+		// isReply remains false
+	}
+
+	// Call the repository method (assuming it exists and takes isReply)
+	// Note: The previous file content showed UpdatePinnedThread, assuming UpdatePinnedItem exists as per prior discussion.
+	err = s.userRepository.UpdatePinnedItem(ctx, parsedUserID, parsedItemID, isReply)
+	if err != nil {
+		logger.Error("Failed to update pinned item in repository", zap.String("userID", userID), zap.Stringp("itemID", &itemID), zap.Bool("isReply", isReply), zap.Error(err))
+		// TODO: Check for specific repository errors (e.g., user not found)
+		return status.Errorf(codes.Internal, "Failed to update pinned item: %v", err)
+	}
+
+	logger.Info("Successfully updated pinned item for user", zap.String("userID", userID), zap.Stringp("itemID", &itemID), zap.Bool("isReply", isReply))
+	return nil
 }

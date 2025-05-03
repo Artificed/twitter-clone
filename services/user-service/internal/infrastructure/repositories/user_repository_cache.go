@@ -9,6 +9,7 @@ import (
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/models"
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/repositories"
 	logging "github.com/Acad600-TPA/WEB-PL-242/services/user-service/pkg/logging"
+	"github.com/google/uuid"
 	"github.com/redis/go-redis/v9"
 	"go.uber.org/zap"
 )
@@ -249,4 +250,52 @@ func (c *userRepositoryCache) UpdateUser(user *models.User) (*models.User, error
 	}
 
 	return updatedUser, nil
+}
+
+// UpdatePinnedItem calls the underlying repository and invalidates relevant caches.
+// Renamed from UpdatePinnedThread, added isReply parameter
+func (c *userRepositoryCache) UpdatePinnedItem(ctx context.Context, userID uuid.UUID, itemID *uuid.UUID, isReply bool) error {
+	// Call the actual repository method first, passing the isReply flag
+	err := c.userRepository.UpdatePinnedItem(ctx, userID, itemID, isReply)
+	if err != nil {
+		c.logger.Error("Error updating pinned item in underlying repository", zap.Error(err), zap.String("userID", userID.String()), zap.Bool("isReply", isReply))
+		return err // Return the error from the repository
+	}
+
+	// If the update was successful, invalidate the cache for this user.
+	// We need the user's username and email to invalidate all keys.
+	// Fetch the user data (potentially from cache first, then DB if needed) to get username/email.
+	// Using FindUserById which already has caching logic.
+	user, findErr := c.FindUserById(userID.String()) // Use the cached FindUserById
+	if findErr != nil {
+		c.logger.Error("Failed to find user data for cache invalidation after updating pinned item",
+			zap.Error(findErr),
+			zap.String("userID", userID.String()))
+		// Don't return an error here, the primary operation succeeded. Just log.
+		return nil
+	}
+
+	// Invalidate cache entries
+	cacheKeyID := fmt.Sprintf("user:id:%s", userID.String())
+	cacheKeyUsername := fmt.Sprintf("user:username:%s", user.Username)
+	cacheKeyEmail := fmt.Sprintf("user:email:%s", user.Email)
+	cacheKeyAll := "users:all" // Invalidate the list cache as well
+
+	keysToInvalidate := []string{cacheKeyID, cacheKeyUsername, cacheKeyEmail, cacheKeyAll}
+	deletedCount, delErr := c.redis.Del(context.Background(), keysToInvalidate...).Result() // Use a background context for cache ops
+	if delErr != nil {
+		c.logger.Error("Failed to invalidate user cache entries after updating pinned item",
+			zap.Error(delErr),
+			zap.Strings("keys", keysToInvalidate))
+		// Log the error but don't fail the operation
+	} else {
+		c.logger.Debug("Invalidated user cache entries after updating pinned item",
+			zap.Int64("deletedCount", deletedCount),
+			zap.String("userID", userID.String()))
+	}
+
+	// Optionally: Re-cache the updated user data immediately.
+	// However, for a simple field update like pinned item IDs, invalidation is often sufficient.
+
+	return nil // Return nil because the repository update was successful
 }

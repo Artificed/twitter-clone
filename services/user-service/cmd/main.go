@@ -14,6 +14,7 @@ import (
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/application/handlers"
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/application/services"
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/infrastructure/cache"
+	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/infrastructure/client" 
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/infrastructure/db"
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/infrastructure/repositories"
 
@@ -59,6 +60,20 @@ func main() {
 	log.Println("Fetching redis instance...")
 	redis := cache.GetRedisClient()
 
+	// Initialize Content Service Client
+	log.Println("Initializing Content Service Client...")
+	contentClient, contentConn, err := client.NewContentServiceClient()
+	if err != nil {
+		log.Fatalf("CRITICAL: Failed to connect to content service: %v", err)
+	}
+	defer func() {
+		log.Println("Closing content service connection")
+		if err := contentConn.Close(); err != nil {
+			log.Printf("WARNING: Error closing content service connection: %v", err)
+		}
+	}()
+	log.Println("Successfully connected to content service")
+
 	log.Println("Initializing repositories and services...")
 	securityQuestionRepository := repositories.NewSecurityQuestionRepository(dbConn)
 	securityQuestionRepositoryCache := repositories.NewSecurityQuestionRepositoryCache(&securityQuestionRepository, redis)
@@ -68,12 +83,22 @@ func main() {
 	userRepositoryCache := repositories.NewUserRepositoryCache(userRepository, redis)
 
 	userFollowRepository := repositories.NewUserFollowRepository(dbConn)
-	userFollowService := services.NewUserFollowService(userRepositoryCache, userFollowRepository)
+	// userFollowService := services.NewUserFollowService(userRepositoryCache, userFollowRepository) // Moved userFollowService init after userService
 
 	blockRepository := repositories.NewBlockRepository(dbConn)
 	blockRepositoryCache := repositories.NewBlockRepositoryCache(blockRepository, redis)
 
-	userService := services.NewUserService(securityQuestionRepositoryCache, userRepositoryCache, userFollowRepository, blockRepositoryCache)
+	// Initialize UserService with all dependencies, including contentClient
+	userService := services.NewUserService(
+		securityQuestionRepositoryCache,
+		userRepositoryCache,
+		userFollowRepository,
+		blockRepositoryCache,
+		contentClient, // Pass the content client here
+	)
+
+	// Initialize UserFollowService (if it depends on UserService, otherwise keep original position)
+	userFollowService := services.NewUserFollowService(userRepositoryCache, userFollowRepository)
 
 	log.Println("Initializing gRPC handlers...")
 	userGrpcHandler := handlers.NewUserHandler(securityQuestionService, userService, userFollowService)

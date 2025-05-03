@@ -3,6 +3,8 @@ package services
 import (
 	"time"
 
+	"context"
+
 	userProto "github.com/Acad600-TPA/WEB-PL-242/proto/user"
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/models"
 )
@@ -27,4 +29,5 @@ type UserService interface {
 	GetOwnProfile(userID string) (*userProto.GetUserProfileResponse, error)
 	GetOtherUserProfile(profileUserID, viewerUserID string) (*userProto.GetUserProfileResponse, error)
 	UpdateUser(userUpdate *models.User, newPassword *string) (*models.User, error)
+	UpdateUserPinnedItem(ctx context.Context, userID string, threadID string) error
 }

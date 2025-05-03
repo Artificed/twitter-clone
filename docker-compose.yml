@@ -18,6 +18,7 @@ services:
       REDIS_HOST: ${REDIS_HOST}
       REDIS_PORT: ${REDIS_PORT}
       AUTH_SERVICE_ADDRESS: ${AUTH_SERVICE_GRPC_ADDRESS}
+      CONTENT_SERVICE_ADDRESS: ${CONTENT_SERVICE_GRPC_ADDRESS}
       RABBITMQ_USERNAME: ${RABBITMQ_USERNAME}
       RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
       RABBITMQ_HOST: ${RABBITMQ_HOST}
@@ -50,10 +51,10 @@ services:
           "CMD-SHELL",
           "pg_isready -U ${USER_POSTGRES_USER} -d ${USER_POSTGRES_DB}",
         ]
-      interval: 10s 
+      interval: 10s
       timeout: 5s
       retries: 5
-      start_period: 15s 
+      start_period: 15s
 
   content-service:
     build:

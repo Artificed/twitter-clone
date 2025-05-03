@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"context"
+	"log"
 	"time"
 
 	pb "github.com/Acad600-TPA/WEB-PL-242/proto/user"
@@ -312,7 +313,7 @@ func (h *userHandler) UpdateUser(ctx context.Context, req *pb.UpdateUserRequest)
 	userUpdate := &models.User{
 		ID: userID,
 	}
-	var newPassword *string 
+	var newPassword *string
 
 	if req.Name != nil {
 		userUpdate.Name = *req.Name
@@ -354,14 +355,14 @@ func (h *userHandler) UpdateUser(ctx context.Context, req *pb.UpdateUserRequest)
 		if *req.Password == "" {
 			return nil, status.Errorf(codes.InvalidArgument, "Password cannot be empty if provided for update")
 		}
-		newPassword = req.Password 
+		newPassword = req.Password
 	}
 
 	updatedUser, err := h.userService.UpdateUser(userUpdate, newPassword)
 	if err != nil {
 		logger.Error("Failed to update user via service", zap.String("userID", req.GetId()), zap.Error(err))
 		if st, ok := status.FromError(err); ok {
-			return nil, status.Errorf(st.Code(), "Failed to update user: %v", st.Message()) 
+			return nil, status.Errorf(st.Code(), "Failed to update user: %v", st.Message())
 		}
 		return nil, status.Errorf(codes.Internal, "Failed to update user: %v", err)
 	}
@@ -373,9 +374,26 @@ func (h *userHandler) UpdateUser(ctx context.Context, req *pb.UpdateUserRequest)
 	}
 
 	updateResp := &pb.UpdateUserResponse{
-		User: profileResp, 
+		User: profileResp,
 	}
 
 	logger.Info("User updated successfully via gRPC", zap.String("userID", updatedUser.ID.String()))
 	return updateResp, nil
+}
+
+// UpdateUserPinnedThread handles the gRPC request to update a user's pinned thread.
+func (h *userHandler) UpdateUserPinnedItem(ctx context.Context, req *pb.UpdateUserPinnedItemRequest) (*pb.UpdateUserPinnedItemResponse, error) {
+	if req.UserId == "" {
+		return nil, status.Error(codes.InvalidArgument, "user_id is required")
+	}
+	// thread_id can be empty if unpinning, handle validation in service layer if needed
+
+	err := h.userService.UpdateUserPinnedItem(ctx, req.UserId, req.ItemId) 
+	if err != nil {
+		// TODO: Add more specific error handling based on service errors (e.g., NotFound)
+		log.Printf("Error calling UpdateUserPinnedThread service: %v", err)
+		return nil, status.Errorf(codes.Internal, "failed to update pinned thread: %v", err)
+	}
+
+	return &pb.UpdateUserPinnedItemResponse{}, nil
 }

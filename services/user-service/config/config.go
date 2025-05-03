@@ -16,12 +16,13 @@ type Config struct {
 	RedisHost string
 	RedisPort string
 
-	AuthServiceAddress string
+	AuthServiceAddress    string
+	ContentServiceAddress string
 
-	RabbitMQHost       string
-	RabbitMQPort       string
-	RabbitMQUsername   string
-	RabbitMQPassword   string
+	RabbitMQHost     string
+	RabbitMQPort     string
+	RabbitMQUsername string
+	RabbitMQPassword string
 }
 
 var config *Config
@@ -53,7 +54,8 @@ func GetInstance() *Config {
 		RedisHost: getEnv("REDIS_HOST"),
 		RedisPort: getEnv("REDIS_PORT"),
 
-		AuthServiceAddress: getEnv("AUTH_SERVICE_ADDRESS"),
+		AuthServiceAddress:    getEnv("AUTH_SERVICE_ADDRESS"),
+		ContentServiceAddress: getEnv("CONTENT_SERVICE_ADDRESS"),
 
 		RabbitMQHost:     getEnv("RABBITMQ_HOST"),
 		RabbitMQPort:     getEnv("RABBITMQ_PORT"),
