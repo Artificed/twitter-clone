@@ -21,26 +21,11 @@
   let showEditProfileModal = $state(false); 
   let profilePicturePreviewUrl = $state<string | null>(null);
   
-  let currentUserId = $state<string | null>(null);
-  
-  let isOwnProfile = $derived(Boolean(currentUserId && currentUserId === userId));
-
   onMount(async () => {
     const status = await authService.checkAuthStatus();
     if (status.isAuthenticated == false) {
       authService.logout();
     }
-
-    try {
-      const userData = localStorage.getItem('user_data');
-      if (userData) {
-        const parsedData = JSON.parse(userData);
-        currentUserId = parsedData.id;
-      }
-    } catch (e) {
-      console.error("Error getting current user ID:", e);
-    }
-    
     if (userId) {
       loadUserProfile();
     }
@@ -189,7 +174,23 @@
       </div>
 
       <div class="user-details">
-        <h1 class="user-name">{userProfile.name}</h1>
+        <div class="user-name-line">
+          <h1 class="user-name">{userProfile.name}</h1>
+          {#if userProfile.is_verified}
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="20" 
+              height="20"
+              viewBox="0 0 24 24"
+              class="verified-icon"
+            >
+              <path
+                fill="#1DA1F2"
+                d="M23,12L20.56,9.22L20.9,5.54L17.29,4.72L15.4,1.54L12,3L8.6,1.54L6.71,4.72L3.1,5.53L3.44,9.21L1,12L3.44,14.78L3.1,18.47L6.71,19.29L8.6,22.47L12,21L15.4,22.46L17.29,19.28L20.9,18.46L20.56,14.78L23,12M10,17L6,13L7.41,11.59L10,14.17L16.59,7.58L18,9L10,17Z"
+              />
+            </svg>
+          {/if}
+        </div>
         <p class="user-username light-font">@{userProfile.username}</p>
         {#if userProfile.bio}
           <p class="user-bio">{userProfile.bio}</p>
@@ -379,11 +380,26 @@
     padding: 16px;
   }
 
+  .user-name-line {
+    display: flex;
+    align-items: center;
+    gap: 6px; /* Adjust gap as needed */
+    margin-bottom: 4px;
+  }
+
   .user-name {
     font-size: 1.5rem;
     font-weight: bold;
-    margin: 0 0 4px 0;
+    margin: 0; /* Remove default margin */
     color: var(--text-color);
+  }
+
+  .verified-icon {
+    /* Styles copied from ThreadItem, adjust size if needed */
+    vertical-align: middle; 
+    flex-shrink: 0;
+    width: 20px; /* Slightly larger for profile */
+    height: 20px;
   }
 
   .user-username {

@@ -9,8 +9,17 @@
   import Home from "./routes/home/Home.svelte"; 
   import ThreadDetails from "./routes/thread/ThreadDetails.svelte";
   import UserProfile from "./routes/user/UserProfile.svelte"; 
+  import OtherProfile from "./routes/user/OtherProfile.svelte";
+  import { JwtUtil } from "$lib/utils/jwt";
 
   export let url = "";
+
+  const access_token = localStorage.getItem("access_token");
+  let currentUserId = "";
+
+  if (access_token != null) {
+    currentUserId = JwtUtil.getUserId(access_token);
+  }
 </script>
 
 <Router {url}>
@@ -40,8 +49,13 @@
   </Route>
 
   <Route path="/profile/:id" let:params>
+    {@const profileUserId = decodeURIComponent(params.id)}
     <MainLayout>
-      <UserProfile userId={decodeURIComponent(params.id)} /> 
+      {#if profileUserId === currentUserId}
+        <UserProfile userId={currentUserId} /> 
+      {:else}
+        <OtherProfile userId={profileUserId} />
+      {/if}
     </MainLayout>
   </Route>
 
