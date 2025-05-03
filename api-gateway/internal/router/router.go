@@ -12,6 +12,23 @@ import (
 	ginSwagger "github.com/swaggo/gin-swagger"
 )
 
+// @title API Gateway
+// @version 1.0
+// @description API Gateway for WEB-PL-242
+// @host localhost:8080
+// @BasePath /
+// @schemes http https
+
+// @securityDefinitions.apikey BearerAuth
+// @in header
+// @name Authorization
+// @description Type "Bearer" followed by a space and the access token. Example: "Bearer {token}"
+
+// @securityDefinitions.apikey RefreshTokenAuth
+// @in header
+// @name X-Refresh-Token
+// @description The refresh token. Used primarily for the /auth/refresh endpoint.
+
 func NewRouter(userHandler *handlers.UserHandler, authHandler *handlers.AuthHandler, contentHandler *handlers.ContentHandler, authClient auth.Client) *gin.Engine {
 	router := gin.Default()
 
@@ -72,6 +89,12 @@ func NewRouter(userHandler *handlers.UserHandler, authHandler *handlers.AuthHand
 			userRoutes.POST("/update-profile", userHandler.UpdateUser)
 			userRoutes.GET("/suggested", userHandler.GetSuggestedUsers)
 			userRoutes.GET("/profile/:user_id", userHandler.GetUserProfile)
+
+			// User Content Routes (handled by ContentHandler)
+			userRoutes.GET("/:user_id/posts", contentHandler.GetUserPosts)
+			userRoutes.GET("/:user_id/replies", contentHandler.GetUserReplies)
+			userRoutes.GET("/:user_id/likes", contentHandler.GetUserLikedThreads)
+			userRoutes.GET("/:user_id/media", contentHandler.GetUserThreadsWithMedia)
 		}
 	}
 

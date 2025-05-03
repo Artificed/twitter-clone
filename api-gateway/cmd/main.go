@@ -5,6 +5,25 @@
 // @BasePath    /
 // @schemes     http https
 
+// @termsOfService http://swagger.io/terms/
+
+// @contact.name API Support
+// @contact.url http://www.swagger.io/support
+// @contact.email support@swagger.io
+
+// @license.name Apache 2.0
+// @license.url http://www.apache.org/licenses/LICENSE-2.0.html
+
+// @securityDefinitions.apikey BearerAuth
+// @in header
+// @name Authorization
+// @description Type "Bearer" followed by a space and the access token. Example: "Bearer {token}"
+
+// @securityDefinitions.apikey RefreshTokenAuth
+// @in header
+// @name X-Refresh-Token
+// @description The refresh token.
+
 package main
 
 import (
@@ -14,6 +33,7 @@ import (
 	"time"
 
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/config"
+	_ "github.com/Acad600-TPA/WEB-PL-242/api-gateway/docs" // Make sure docs is imported
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/client/auth"
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/client/content"
 	userclient "github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/client/user"
