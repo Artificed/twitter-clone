@@ -11,38 +11,54 @@
   let showLogoutPopup = $state(false);
   let closeTimer: number | null = $state(null);
   let showPostModal = $state(false);
+  let isCollapsed = $state(false);
 
-  onMount(async () => {
-    isLoading = true;
-    try {
-      const response = await authService.getCurrentUserProfile();
-      if (
-        response.statusCode >= 200 &&
-        response.statusCode < 300 &&
-        response.payload
-      ) {
-        user = response.payload;
-      } else {
-        toastStore.show(
-          "Error!",
-          `Failed to get user data: ${response.error || "Unknown error"}`,
-          "error",
-        );
+  onMount(() => {
+    const loadUserProfile = async () => {
+      isLoading = true;
+      try {
+        const response = await authService.getCurrentUserProfile();
+        if (
+          response.statusCode >= 200 &&
+          response.statusCode < 300 &&
+          response.payload
+        ) {
+          user = response.payload;
+        } else {
+          toastStore.show(
+            "Error!",
+            `Failed to get user data: ${response.error || "Unknown error"}`,
+            "error",
+          );
+          user = null;
+        }
+      } catch (e: unknown) {
+        if (e instanceof Error) {
+          toastStore.show(
+            "Error!",
+            `Failed to get user data: ${e.message || "Exception occurred"}`,
+            "error",
+          );
+        }
         user = null;
+      } finally {
+        isLoading = false;
       }
-    } catch (e: unknown) {
-      if (e instanceof Error) {
-        toastStore.show(
-          "Error!",
-          `Failed to get user data: ${e.message || "Exception occurred"}`,
-          "error",
-        );
-      }
-      user = null;
-    } finally {
-      isLoading = false;
-    }
+    };
+
+    loadUserProfile();
+
+    checkScreenSize();
+    window.addEventListener('resize', checkScreenSize);
+
+    return () => {
+      window.removeEventListener('resize', checkScreenSize);
+    };
   });
+
+  function checkScreenSize() {
+    isCollapsed = window.innerWidth < 768;
+  }
 
   const logout = () => {
     authService.logout();
@@ -78,9 +94,13 @@
   const handlePopupMouseLeave = () => {
     startCloseTimer();
   };
+
+  function toggleSidebar() {
+    isCollapsed = !isCollapsed;
+  }
 </script>
 
-<aside class="left-sidebar">
+<aside class="left-sidebar" class:collapsed={isCollapsed}>
   <div class="sidebar-content">
     <div class="logo">
       <div class="logo-container">
@@ -92,13 +112,20 @@
           </g>
         </svg>
       </div>
-      <ThemeToggle />
+      <div class="theme-toggle-wrapper">
+        <ThemeToggle />
+      </div>
+      <button type="button" class="toggle-sidebar-button" onclick={toggleSidebar} aria-label="Toggle sidebar">
+        <svg viewBox="0 0 24 24" width="24" height="24">
+          <path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z" fill="currentColor"></path>
+        </svg>
+      </button>
     </div>
 
     <nav class="navigation">
       <ul>
         <li class="nav-item">
-          <a href="/home" class="nav-link">
+          <a href="/home" class="nav-link" title="Home">
             <div class="nav-icon">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <g>
@@ -112,7 +139,7 @@
           </a>
         </li>
         <li class="nav-item">
-          <a href="/explore" class="nav-link">
+          <a href="/explore" class="nav-link" title="Explore">
             <div class="nav-icon">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <g>
@@ -126,7 +153,7 @@
           </a>
         </li>
         <li class="nav-item">
-          <a href="/notifications" class="nav-link">
+          <a href="/notifications" class="nav-link" title="Notifications">
             <div class="nav-icon notification-icon">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <g>
@@ -141,7 +168,7 @@
           </a>
         </li>
         <li class="nav-item">
-          <a href="/messages" class="nav-link">
+          <a href="/messages" class="nav-link" title="Messages">
             <div class="nav-icon">
               <svg viewBox="0 24 24" aria-hidden="true">
                 <g>
@@ -155,7 +182,7 @@
           </a>
         </li>
         <li class="nav-item">
-          <a href="/bookmarks" class="nav-link">
+          <a href="/bookmarks" class="nav-link" title="Bookmarks">
             <div class="nav-icon">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <g>
@@ -169,7 +196,7 @@
           </a>
         </li>
         <li class="nav-item">
-          <a href="/communities" class="nav-link">
+          <a href="/communities" class="nav-link" title="Communities">
             <div class="nav-icon">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <g>
@@ -183,7 +210,7 @@
           </a>
         </li>
         <li class="nav-item">
-          <a href="/premium" class="nav-link">
+          <a href="/premium" class="nav-link" title="Premium">
             <div class="nav-icon">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <g>
@@ -197,7 +224,7 @@
           </a>
         </li>
         <li class="nav-item">
-          <a href="/profile" class="nav-link">
+          <a href="/profile" class="nav-link" title="Profile">
             <div class="nav-icon">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <g>
@@ -211,7 +238,7 @@
           </a>
         </li>
         <li class="nav-item">
-          <a href="/" class="nav-link">
+          <a href="/" class="nav-link" title="Settings">
             <div class="nav-icon">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <g>
@@ -232,7 +259,14 @@
       type="button"
       onclick={() => (showPostModal = true)}
     >
-      Post
+      <span class="post-text">Post</span>
+      <svg class="post-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <g>
+          <path
+            d="M23 3c-6.62-.1-10.38 2.421-13.05 6.03C7.29 12.61 6 17.331 6 22h2c0-1.007.07-2.012.19-3H12c4.1 0 7.48-3.082 7.94-7.054C22.79 10.147 23.17 6.359 23 3zm-7 8h-1.5v2H16c.63-.016 1.2-.08 1.72-.188C16.95 15.24 14.68 17 12 17H8.55c.57-2.512 1.57-4.851 3-6.78 2.16-2.912 5.29-4.911 9.45-5.187C20.95 8.079 19.9 11 16 11zM4 9V6H1V4h3V1h2v3h3v2H6v3H4z"
+          ></path>
+        </g>
+      </svg>
     </button>
 
     <CreatePost show={showPostModal} onClose={() => (showPostModal = false)} />
@@ -308,6 +342,14 @@
     border-right: 1px solid rgb(47, 51, 54);
     display: flex;
     justify-content: flex-end;
+    transition: width 0.3s ease;
+    position: relative;
+  }
+
+  /* Collapsed sidebar styles */
+  .left-sidebar.collapsed {
+    width: 68px;
+    min-width: 68px;
   }
 
   .sidebar-content {
@@ -345,6 +387,26 @@
     width: 28px;
     height: 28px;
     fill: currentColor;
+  }
+
+  .theme-toggle-wrapper {
+    display: flex;
+    align-items: center;
+    margin-right: 8px;
+  }
+
+  .toggle-sidebar-button {
+    display: none;
+    background: none;
+    border: none;
+    color: var(--text-color);
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 50%;
+  }
+
+  .toggle-sidebar-button:hover {
+    background-color: rgba(231, 233, 234, 0.1);
   }
 
   .navigation ul {
@@ -422,6 +484,16 @@
     font-weight: 700;
     cursor: pointer;
     transition: background-color 0.2s;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .post-icon {
+    display: none;
+    width: 24px;
+    height: 24px;
+    fill: currentColor;
   }
 
   .user-profile-container {
@@ -542,5 +614,126 @@
     display: flex;
     align-items: center;
     height: 64px;
+  }
+
+  @media (max-width: 1280px) {
+    .left-sidebar {
+      width: 230px;
+    }
+  }
+
+  @media (max-width: 1024px) {
+    .left-sidebar {
+      width: 88px;
+    }
+    
+    .left-sidebar span,
+    .user-info,
+    .more-options {
+      display: none;
+    }
+    
+    .nav-icon {
+      margin-right: 0;
+    }
+    
+    .post-text {
+      display: none;
+    }
+    
+    .post-icon {
+      display: block;
+    }
+    
+    .post-button {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      padding: 0;
+      margin: 8px auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sidebar-content {
+      align-items: center;
+      width: 100%;
+      padding-right: 0;
+    }
+    
+    .theme-toggle-wrapper {
+      margin-right: 0;
+    }
+    
+    .logo {
+      justify-content: center;
+      padding-right: 0;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .toggle-sidebar-button {
+      display: block;
+    }
+    
+    .left-sidebar.collapsed {
+      width: 68px;
+      position: fixed;
+      z-index: 1000;
+      height: 100vh;
+    }
+  
+    .left-sidebar:not(.collapsed) {
+      width: 230px;
+      position: fixed;
+      z-index: 1000;
+      height: 100vh;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+    }
+    
+    .left-sidebar:not(.collapsed) .nav-icon {
+      margin-right: 20px;
+    }
+    
+    .left-sidebar:not(.collapsed) span,
+    .left-sidebar:not(.collapsed) .user-info {
+      display: block;
+    }
+    
+    .left-sidebar:not(.collapsed) .post-text {
+      display: inline;
+    }
+    
+    .left-sidebar:not(.collapsed) .post-icon {
+      display: none;
+    }
+    
+    .left-sidebar:not(.collapsed) .post-button {
+      width: 90%;
+      border-radius: 9999px;
+    }
+    
+    /* Adjust positioning of theme toggle in mobile view */
+    .logo {
+      flex-wrap: wrap;
+      justify-content: space-between;
+    }
+    
+    .theme-toggle-wrapper {
+      order: 2;
+      margin-top: 10px;
+      margin-right: 0;
+    }
+    
+    .left-sidebar.collapsed .theme-toggle-wrapper {
+      display: none;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .left-sidebar.collapsed {
+      width: 60px;
+    }
   }
 </style>
