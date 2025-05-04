@@ -2,9 +2,11 @@
     import { onMount, onDestroy } from 'svelte';
     import ChatList from '../../lib/components/chat/ChatList.svelte';
     import ChatWindow from '../../lib/components/chat/ChatWindow.svelte';
+    import NewMessageModal from '../../lib/components/chat/modals/NewMessageModal.svelte';
     import { chatStore } from '../../lib/stores/chatStore';
     import { websocketStore, websocketActions } from '../../lib/stores/websocketStore';
     import { get } from 'svelte/store'; 
+    import authService from '$lib/api/services/auth-service';
 
     let activeChatId: string | null = $state(null);
     let showNewMessageModal = $state(false);
@@ -16,7 +18,12 @@
     // Keep WS subscription for potential status display
     const unsubscribeWs = websocketStore.subscribe(($wsStore) => {});
 
-    onMount(() => {
+    onMount(async () => {
+        const status = await authService.checkAuthStatus();
+        if (status.isAuthenticated == false) {
+            authService.logout();
+        }
+
         const currentChats = get(chatStore).chats;
         const wsStatus = get(websocketStore).status;
 
@@ -67,6 +74,10 @@
     </div>
     <!-- Potential third column for details could go here -->
 </div>
+
+{#if showNewMessageModal}
+    <NewMessageModal onClose={() => showNewMessageModal = false} />
+{/if}
 
 <style>
     .chat-page-container {

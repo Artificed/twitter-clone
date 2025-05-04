@@ -17,7 +17,7 @@
   let chatDetails: ChatDetails | undefined = $state(undefined);
   let messages: Message[] = $state([]);
   let isLoadingMessages = $state(false);
-  let hasMoreMessages = $state(true);
+  let hasMoreMessages = $state(true)
   let chatError: string | null = $state(null);
   let messageListElement: HTMLElement | undefined = $state();
   let shouldScrollToBottom = $state(true);
@@ -67,14 +67,12 @@
       currentUserId = JwtUtil.getUserId(token) || null;
     }
     
-    // Force refresh the connection if needed
     const wsState = get(websocketStore);
     if (wsState.status !== 'connected') {
       websocketActions.checkAndConnect();
     }
   });
 
-  // Replace reactive statement with $effect for side effects
   $effect(() => {
     if (chatId && wsStatus === 'connected') {
       const currentChatState = get(chatStore);
@@ -417,14 +415,13 @@
     flex-grow: 1;
     padding: 10px 15px;
     border: 1px solid var(--gray-color);
-    border-radius: 18px; /* Rounded input */
-    background-color: var(--light-gray-color);
+    background-color: transparent;
     color: var(--text-color);
     font-size: 15px;
     outline: none;
-    resize: none; /* If using textarea */
-    min-height: 20px; /* Ensure minimum height */
-    max-height: 100px; /* Allow some expansion */
+    resize: none;
+    min-height: 20px;
+    max-height: 100px; 
     line-height: 1.4;
   }
   .message-input:focus {

@@ -3,7 +3,7 @@
   import type { ChatDetails } from "../../models/chatModels";
   import { getChatDisplayName } from "../../models/chatModels";
   import { onDestroy, onMount, createEventDispatcher } from "svelte";
-  import { get } from "svelte/store"; // Remove 'derived' import
+  import { get } from "svelte/store"; 
   import { JwtUtil } from "../../utils/jwt";
   import { websocketStore, websocketActions } from "../../stores/websocketStore";
 
@@ -85,7 +85,7 @@
   }
 
   function handleNewMessage() {
-    dispatch('newMessage'); // Dispatch event for parent
+    dispatch('newMessage');
   }
 
   function formatTimestamp(timestamp: string | null | undefined): string {
