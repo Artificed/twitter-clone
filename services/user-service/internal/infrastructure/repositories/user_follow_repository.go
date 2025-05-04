@@ -137,3 +137,19 @@ func (r *userFollowRepository) IsFollowing(followerID, userID uuid.UUID) (bool, 
 	logger.Debug("userFollowRepository.IsFollowing check", zap.String("followerID", followerID.String()), zap.String("userID", userID.String()), zap.Bool("isFollowing", count > 0))
 	return count > 0, nil
 }
+
+func (r *userFollowRepository) FindUserFollowByUsers(followerID, followingID string) (*models.UserFollow, error) {
+	logger := logging.GetLogger()
+	var userFollow models.UserFollow
+	result := r.db.Where("follower_id = ? AND user_id = ?", followerID, followingID).First(&userFollow)
+	if result.Error != nil {
+		if result.Error == gorm.ErrRecordNotFound {
+			logger.Debug("userFollowRepository.FindUserFollowByUsers: Record not found", zap.String("followerID", followerID), zap.String("followingID", followingID))
+		} else {
+			logger.Error("userFollowRepository.FindUserFollowByUsers failed", zap.String("followerID", followerID), zap.String("followingID", followingID), zap.Error(result.Error))
+		}
+		return nil, result.Error 
+	}
+	logger.Debug("userFollowRepository.FindUserFollowByUsers succeeded", zap.String("followerID", followerID), zap.String("followingID", followingID), zap.Any("userFollow", userFollow))
+	return &userFollow, nil
+}

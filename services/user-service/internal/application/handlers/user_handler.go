@@ -21,13 +21,16 @@ type userHandler struct {
 	userService             services.UserService
 	securityQuestionService services.SecurityQuestionService
 	userFollowService       services.UserFollowService
+	blockService            services.BlockService // Added BlockService back
 }
 
-func NewUserHandler(securityQuestionService services.SecurityQuestionService, userService services.UserService, userFollowService services.UserFollowService) *userHandler {
+// Updated NewUserHandler to accept BlockService again
+func NewUserHandler(securityQuestionService services.SecurityQuestionService, userService services.UserService, userFollowService services.UserFollowService, blockService services.BlockService) *userHandler {
 	return &userHandler{
 		securityQuestionService: securityQuestionService,
 		userService:             userService,
 		userFollowService:       userFollowService,
+		blockService:            blockService, // Initialize BlockService again
 	}
 }
 
@@ -403,4 +406,77 @@ func (h *userHandler) UpdateUserPinnedItem(ctx context.Context, req *pb.UpdateUs
 	}
 
 	return &pb.UpdateUserPinnedItemResponse{}, nil
+}
+
+func (h *userHandler) ToggleFollow(ctx context.Context, req *pb.ToggleFollowRequest) (*pb.ToggleFollowResponse, error) {
+	logger := logging.GetLogger()
+	followerID := req.GetFollowerId()
+	followingID := req.GetFollowingId()
+
+	if followerID == "" || followingID == "" {
+		logger.Error("ToggleFollow handler: FollowerID and FollowingID are required")
+		return nil, status.Errorf(codes.InvalidArgument, "FollowerID and FollowingID are required")
+	}
+
+	logger.Debug("ToggleFollow handler called", zap.String("followerID", followerID), zap.String("followingID", followingID))
+
+	isNowFollowing, err := h.userFollowService.ToggleFollow(ctx, followerID, followingID)
+	if err != nil {
+		logger.Error("ToggleFollow handler: Error calling userFollowService.ToggleFollow", zap.Error(err))
+		if st, ok := status.FromError(err); ok {
+			return nil, status.Errorf(st.Code(), "Failed to toggle follow: %v", st.Message())
+		}
+		return nil, status.Errorf(codes.Internal, "Failed to toggle follow: %v", err)
+	}
+
+	logger.Info("ToggleFollow handler success", zap.String("followerID", followerID), zap.String("followingID", followingID), zap.Bool("isNowFollowing", isNowFollowing))
+	return &pb.ToggleFollowResponse{IsFollowing: isNowFollowing}, nil
+}
+
+func (h *userHandler) ToggleBlock(ctx context.Context, req *pb.ToggleBlockRequest) (*pb.ToggleBlockResponse, error) {
+	logger := logging.GetLogger()
+	blockerIDStr := req.GetBlockerId()
+	blockedUserIDStr := req.GetBlockedUserId()
+
+	if blockerIDStr == "" || blockedUserIDStr == "" {
+		logger.Error("ToggleBlock handler: BlockerID and BlockedUserID are required")
+		return nil, status.Errorf(codes.InvalidArgument, "BlockerID and BlockedUserID are required")
+	}
+
+	logger.Debug("ToggleBlock handler called", zap.String("blockerID", blockerIDStr), zap.String("blockedUserID", blockedUserIDStr))
+
+	// Parse UUIDs
+	blockerID, err := uuid.Parse(blockerIDStr)
+	if err != nil {
+		logger.Error("ToggleBlock handler: Invalid BlockerID format", zap.String("blockerID", blockerIDStr), zap.Error(err))
+		return nil, status.Errorf(codes.InvalidArgument, "Invalid BlockerID format: %v", err)
+	}
+	blockedUserID, err := uuid.Parse(blockedUserIDStr)
+	if err != nil {
+		logger.Error("ToggleBlock handler: Invalid BlockedUserID format", zap.String("blockedUserID", blockedUserIDStr), zap.Error(err))
+		return nil, status.Errorf(codes.InvalidArgument, "Invalid BlockedUserID format: %v", err)
+	}
+
+	// Call the service method
+	isNowBlocking, err := h.blockService.ToggleBlock(ctx, blockerID, blockedUserID)
+	if err != nil {
+		logger.Error("ToggleBlock handler: Error calling blockService.ToggleBlock", zap.Error(err))
+		// Check for specific service errors if needed
+		if st, ok := status.FromError(err); ok {
+			return nil, status.Errorf(st.Code(), "Failed to toggle block: %v", st.Message())
+		}
+		return nil, status.Errorf(codes.Internal, "Failed to toggle block: %v", err)
+	}
+
+	logger.Info("ToggleBlock handler success", zap.String("blockerID", blockerIDStr), zap.String("blockedUserID", blockedUserIDStr), zap.Bool("isNowBlocking", isNowBlocking))
+	return &pb.ToggleBlockResponse{IsBlocking: isNowBlocking}, nil
+}
+
+func (h *userHandler) ReportUser(ctx context.Context, req *pb.ReportUserRequest) (*pb.ReportUserResponse, error) {
+	logger := logging.GetLogger()
+	logger.Warn("ReportUser handler called but not implemented", zap.String("reporterID", req.ReporterId), zap.String("reportedUserID", req.ReportedUserId))
+	// TODO: Implement user reporting logic in the service layer
+	// For now, return an unimplemented error or a default success=false response
+	// return nil, status.Errorf(codes.Unimplemented, "ReportUser method is not implemented")
+	return &pb.ReportUserResponse{Success: false}, nil // Example: return false until implemented
 }

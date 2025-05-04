@@ -14,7 +14,7 @@ import (
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/application/handlers"
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/application/services"
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/infrastructure/cache"
-	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/infrastructure/client" 
+	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/infrastructure/client"
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/infrastructure/db"
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/infrastructure/repositories"
 
@@ -100,8 +100,11 @@ func main() {
 	// Initialize UserFollowService (if it depends on UserService, otherwise keep original position)
 	userFollowService := services.NewUserFollowService(userRepositoryCache, userFollowRepository)
 
+	// Initialize BlockService
+	blockService := services.NewBlockService(blockRepositoryCache)
+
 	log.Println("Initializing gRPC handlers...")
-	userGrpcHandler := handlers.NewUserHandler(securityQuestionService, userService, userFollowService)
+	userGrpcHandler := handlers.NewUserHandler(securityQuestionService, userService, userFollowService, blockService)
 
 	cfg := config.GetInstance()
 	log.Printf("Configuring gRPC server on port: %s", cfg.GRPCPort)
