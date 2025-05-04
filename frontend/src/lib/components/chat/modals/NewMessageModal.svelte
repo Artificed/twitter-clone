@@ -92,7 +92,7 @@
 
       websocketActions.startChat({
         participant_ids: participantIds,
-        is_group: selectedUsers.length > 2,
+        is_group: participantIds.length > 2,
         group_name: chatName
       });
 

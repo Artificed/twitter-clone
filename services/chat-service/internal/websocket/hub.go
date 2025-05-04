@@ -238,7 +238,6 @@ func (h *Hub) handleSendMessage(ctx context.Context, sender *Client, payload Sen
 
 	// --- Create and Save Message ---
 	newMessage := &dbModels.Message{
-		ID:       uuid.NewString(), 
 		ChatID:   chatIDUUID.String(),
 		SenderID: senderIDUUID.String(),
 		Content:  payload.Content,
@@ -471,10 +470,9 @@ func (h *Hub) handleStartChat(ctx context.Context, initiator *Client, payload St
 	// Create chat if it's a group or a new private chat
 	if chat == nil {
 		chatToCreate := &dbModels.Chat{
-			IsGroup: payload.IsGroup,
-			GroupName:    payload.GroupName, // Will be empty for private chats
-			// GroupImageURL: payload.GroupImageURL, // Add if implemented
-			// CreatedBy: // Could store initiator ID here if needed
+			IsGroup:   payload.IsGroup,
+			GroupName: payload.GroupName,
+			GroupImageURL: "https://nhtfogyygmdmovhpbnta.supabase.co/storage/v1/object/public/tpa-web-files/banners/default-profile.png",
 		}
 		chat, err = h.chatRepo.CreateChat(ctx, chatToCreate, payload.ParticipantIDs)
 		if err != nil {
