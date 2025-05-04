@@ -1,5 +1,5 @@
 import { writable, get } from 'svelte/store';
-import type { Chat, Message, UserSummary, NewMessagePayload, MessagesPayload, ChatCreatedPayload, UnsendMessagePayload } from './websocketStore'; // Import types from websocketStore
+import type { Chat, Message, UserSummary, NewMessagePayload, MessagesPayload, ChatCreatedPayload, UnsendMessagePayload, ChatsListPayload, ChatSummary as WsChatSummary } from './websocketStore'; // Import types from websocketStore
 
 // Define the structure for storing chat data
 interface ChatState {
@@ -9,7 +9,14 @@ interface ChatState {
     error: string | null;
 }
 
-export interface ChatDetails extends Chat {
+export interface ChatDetails {
+    id: string;
+    isGroup: boolean;
+    groupName?: string;
+    groupImageURL?: string;
+    lastMessageTimestamp?: string | null;
+    createdAt: string;
+    updatedAt: string;
     participants: Record<string, UserSummary>; // Participants by UserID
     messages: Message[];                     // Messages sorted by time
     hasMoreMessages: boolean;                // Indicator for pagination
@@ -32,6 +39,42 @@ function sortMessages(messages: Message[]): Message[] {
 }
 
 // --- Store Actions ---
+
+// Called by websocketStore when a CHATS_LIST message arrives
+function processChatList(payload: ChatsListPayload) {
+    update(state => {
+        console.log("Processing CHATS_LIST payload:", payload);
+        payload.chats.forEach(chatSummary => {
+            const chatId = chatSummary.id;
+            const existingChat = state.chats[chatId];
+
+            const participantsMap: Record<string, UserSummary> = {};
+            chatSummary.participants?.forEach(p => {
+                if (p) participantsMap[p.id] = p;
+            });
+
+            // Create or update chat details from the summary
+            state.chats[chatId] = {
+                ...(existingChat || {}), // Keep existing messages/state if any
+                id: chatSummary.id,
+                isGroup: chatSummary.isGroup,
+                groupName: chatSummary.groupName,
+                groupImageURL: chatSummary.groupImageURL,
+                lastMessageTimestamp: chatSummary.lastMessageTimestamp,
+                createdAt: chatSummary.createdAt,
+                updatedAt: chatSummary.updatedAt,
+                participants: { ...(existingChat?.participants || {}), ...participantsMap }, // Merge participants
+                // Only initialize messages/flags if it's a truly new chat entry
+                messages: existingChat?.messages || [],
+                hasMoreMessages: existingChat?.hasMoreMessages ?? true,
+                isFetchingMessages: existingChat?.isFetchingMessages ?? false,
+            };
+        });
+        state.isLoading = false; // Mark loading as complete after processing list
+        console.log("Updated chat store state:", state.chats);
+        return state;
+    });
+}
 
 // Called by websocketStore when a CHAT_CREATED message arrives
 function processChatCreated(payload: ChatCreatedPayload) {
@@ -197,6 +240,7 @@ export const chatStore = {
     setActiveChat,
     setFetchingMessages,
     // Functions called by websocketStore
+    processChatList, // Add the new function here
     processChatCreated,
     processMessagesBatch,
     processNewMessage,

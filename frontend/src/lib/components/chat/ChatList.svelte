@@ -2,7 +2,8 @@
     import { chatStore, type ChatDetails } from '../../stores/chatStore';
     import { onDestroy, onMount } from 'svelte';
     import { derived, get } from 'svelte/store';
-    import { websocketStore } from '../../stores/websocketStore'; // Import to potentially request list
+    // Remove websocketStore import if not directly used for sending messages from here
+    // import { websocketStore } from '../../stores/websocketStore';
     import { JwtUtil } from '../../utils/jwt'; // Import JwtUtil
 
     let chats: ChatDetails[] = [];
@@ -26,6 +27,7 @@
 
     const unsubscribeChats = sortedChats.subscribe((value) => {
         chats = value;
+        console.log("ChatList updated. Current chats:", chats.length);
     });
 
     onMount(() => {
@@ -35,16 +37,15 @@
             currentUserId = JwtUtil.getUserId(token);
         }
 
-        // Request the user's chat list if it's not already loaded
-        const currentChats = get(chatStore).chats;
-        const wsStatus = get(websocketStore).status;
-
-        if (Object.keys(currentChats).length === 0 && wsStatus === 'connected') {
-            console.log('ChatList: Requesting initial chat list...');
-            // TODO: Implement GET_CHATS message type in websocketStore and backend
-            // websocketStore.sendMessage('GET_CHATS', {});
-        }
-        console.log("ChatList mounted. Current chats:", chats.length);
+        // Chat list is now requested automatically by websocketStore on connect.
+        // No need to manually request it here.
+        // const currentChats = get(chatStore).chats;
+        // const wsStatus = get(websocketStore).status;
+        // if (Object.keys(currentChats).length === 0 && wsStatus === 'connected') {
+        //     console.log('ChatList: Requesting initial chat list...');
+        //     websocketStore.requestChatList(); // Use the new function
+        // }
+        console.log("ChatList mounted. Initial chat count from store:", chats.length);
     });
 
     onDestroy(() => {
@@ -63,7 +64,8 @@
         }
         // Use currentUserId to find the other participant
         const otherParticipant = Object.values(chat.participants || {}).find(p => p.id !== currentUserId);
-        return otherParticipant?.name || `Chat (${chat.id.substring(0, 6)})`;
+        // Add null check for otherParticipant
+        return otherParticipant?.name || `Chat with ${otherParticipant?.username || 'Unknown'}` || `Chat (${chat.id.substring(0, 6)})`;
     }
 
 </script>

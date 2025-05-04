@@ -7,10 +7,12 @@ const MessageTypeSendMessage = 'SEND_MESSAGE';
 const MessageTypeGetMessages = 'GET_MESSAGES';
 const MessageTypeStartChat = 'START_CHAT';
 const MessageTypeUnsendMessage = 'UNSEND_MESSAGE';
+const MessageTypeGetChats = 'GET_CHATS'; // Client -> Server: Request chat list
 const MessageTypeNewMessage = 'NEW_MESSAGE';
 const MessageTypeMessages = 'MESSAGES';
 const MessageTypeMessageUnsent = 'MESSAGE_UNSENT';
 const MessageTypeChatCreated = 'CHAT_CREATED';
+const MessageTypeChatsList = 'CHATS_LIST'; // Server -> Client: Send chat list
 const MessageTypeError = 'ERROR';
 const MessageTypeUserInfo = 'USER_INFO';
 // Add other types like USER_PRESENCE, TYPING if needed
@@ -122,20 +124,38 @@ interface UserInfoPayload {
     users: UserSummary[];
 }
 
+// Matches Go websocket.ChatSummary (used in CHATS_LIST)
+export interface ChatSummary {
+    id: string;
+    isGroup: boolean;
+    groupName?: string;
+    groupImageURL?: string;
+    lastMessageTimestamp?: string | null; // ISO 8601 date string or null
+    createdAt: string; // ISO 8601 date string
+    updatedAt: string; // ISO 8601 date string
+    participants: UserSummary[]; // Array of participants
+}
+
+export interface ChatsListPayload {
+    chats: ChatSummary[];
+}
+
 // Union type for all possible payloads
 type MessagePayload =
     | SendMessagePayload
     | GetMessagesPayload
     | UnsendMessagePayload
     | StartChatPayload
+    | GetMessagesPayload // Added GetMessagesPayload here, assuming it was missing
+    | null // Payload for GET_CHATS is null/empty
     | NewMessagePayload
     | MessagesPayload
     | MessageUnsentPayload
     | ChatCreatedPayload
+    | ChatsListPayload // Added ChatsListPayload
     | ErrorPayload
     | UserInfoPayload
-    | null // Or handle cases where payload might be empty/null if applicable
-    | Record<string, unknown>; // Fallback for unknown types, better than 'any'
+    | Record<string, unknown>; // Fallback for unknown types
 
 
 // --- Base Message Structure ---
@@ -240,6 +260,9 @@ function connectWebSocket() {
             console.log('WebSocket connection established.');
             update((state) => ({ ...state, socket: socket, status: 'connected' }));
             reconnectAttempts = 0; 
+            // --- Automatically request chat list on connection ---
+            requestChatList();
+            // --- End auto-request ---
         };
 
         socket.onmessage = (event) => {
@@ -325,6 +348,13 @@ function sendMessage<T extends MessagePayload>(type: string, payload: T) {
     }
 }
 
+// --- Add function to request chat list ---
+function requestChatList() {
+    console.log('Requesting chat list...');
+    sendMessage(MessageTypeGetChats, null); // No payload needed for GET_CHATS
+}
+// --- End function ---
+
 // Update handleIncomingMessage to call chatStore functions
 function handleIncomingMessage(message: BaseMessage) {
     console.log('Handling incoming message:', message.type, message.payload);
@@ -353,6 +383,12 @@ function handleIncomingMessage(message: BaseMessage) {
             if (message.payload && typeof message.payload === 'object' && 'isGroup' in message.payload) {
                 // Cast is safe after check
                 chatStore.processChatCreated(message.payload as ChatCreatedPayload);
+            }
+            break;
+        case MessageTypeChatsList: // Handle the list of chats
+            if (message.payload && typeof message.payload === 'object' && 'chats' in message.payload) {
+                // Cast is safe after check
+                chatStore.processChatList(message.payload as ChatsListPayload);
             }
             break;
         case MessageTypeError:
@@ -411,6 +447,7 @@ export const websocketStore = {
     requestMessages: (payload: GetMessagesPayload) => sendMessage(MessageTypeGetMessages, payload),
     startChat: (payload: StartChatPayload) => sendMessage(MessageTypeStartChat, payload),
     unsendMessage: (payload: UnsendMessagePayload) => sendMessage(MessageTypeUnsendMessage, payload),
+    requestChatList: requestChatList, // Expose the new function
     // Expose the manual check/connect function
     checkAndConnect,
 };
