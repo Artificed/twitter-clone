@@ -2,6 +2,9 @@ package models
 
 import (
 	"time"
+
+	"github.com/google/uuid"
+	"gorm.io/gorm"
 )
 
 type MediaType string
@@ -20,4 +23,11 @@ type MessageMedia struct {
 	UploadedAt time.Time `json:"uploaded_at"`
 	CreatedAt  time.Time `json:"created_at"`
 	UpdatedAt  time.Time `json:"updated_at"`
+}
+
+func (c *MessageMedia) BeforeCreate(tx *gorm.DB) (err error) {
+    if c.ID == "" {
+        c.ID = uuid.NewString()
+    }
+    return nil
 }

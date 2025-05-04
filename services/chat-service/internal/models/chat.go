@@ -2,6 +2,9 @@ package models
 
 import (
 	"time"
+
+	"github.com/google/uuid"
+	"gorm.io/gorm"
 )
 
 type Chat struct {
@@ -14,4 +17,11 @@ type Chat struct {
 	UpdatedAt     time.Time         `json:"updated_at"`
 	Participants  []ChatParticipant `gorm:"foreignKey:ChatID" json:"participants"`
 	Messages      []Message         `gorm:"foreignKey:ChatID" json:"messages"`
+}
+
+func (c *Chat) BeforeCreate(tx *gorm.DB) (err error) {
+    if c.ID == "" {
+        c.ID = uuid.NewString()
+    }
+    return nil
 }

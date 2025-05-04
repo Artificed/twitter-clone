@@ -2,6 +2,9 @@ package models
 
 import (
 	"time"
+
+	"github.com/google/uuid"
+	"gorm.io/gorm"
 )
 
 type Message struct {
@@ -13,4 +16,11 @@ type Message struct {
 	CreatedAt time.Time      `json:"created_at"`
 	UpdatedAt time.Time      `json:"updated_at"`
 	Media     []MessageMedia `gorm:"foreignKey:MessageID" json:"media"`
+}
+
+func (c *Message) BeforeCreate(tx *gorm.DB) (err error) {
+    if c.ID == "" {
+        c.ID = uuid.NewString()
+    }
+    return nil
 }
