@@ -192,7 +192,7 @@ func (s *userHandler) RegisterUser(ctx context.Context, req *pb.RegisterUserRequ
 	return &pb.RegisterUserResponse{User: pbUser}, nil
 }
 
-func (s *userHandler) GetAllUsers(ctx context.Context, req *pb.GetAllUsersRequest) (*pb.GetAllUsersResponse, error) {
+func (s *userHandler) GetAllUsers(ctx context.Context, req *pb.GetAllUsersRequest) (*pb.GetUsersSummaryResponse, error) {
 	logger := logging.GetLogger()
 	logger.Debug("GetAllUsers handler called")
 	users, err := s.userService.GetAllUsers()
@@ -201,48 +201,20 @@ func (s *userHandler) GetAllUsers(ctx context.Context, req *pb.GetAllUsersReques
 		return nil, err
 	}
 
-	var pbUsers []*pb.User
+	var pbUsers []*pb.UserSummary
 	for _, user := range users {
-		pbUser := &pb.User{
+		pbUser := &pb.UserSummary{
 			Id:                     user.ID.String(),
 			Name:                   user.Name,
 			Username:               user.Username,
-			Email:                  user.Email,
-			PasswordHash:           user.PasswordHash,
-			Gender:                 user.Gender,
 			ProfileImageUrl:        user.ProfileImage,
-			BannerImageUrl:         user.BannerImage,
-			Bio:                    user.Bio,
-			IsAdmin:                user.IsAdmin,
 			IsVerified:             user.IsVerified,
-			IsActive:               user.IsActive,
-			IsBanned:               user.IsBanned,
-			IsPrivate:              user.IsPrivate,
-			SubscribedToNewsletter: user.SubscribedToNewsletter,
-		}
-		if user.PinnedThreadID != nil {
-			pbUser.PinnedThreadId = user.PinnedThreadID.String()
-		}
-		if user.PinnedReplyID != nil {
-			pbUser.PinnedReplyId = user.PinnedReplyID.String()
-		}
-		if !user.DateOfBirth.IsZero() {
-			pbUser.DateOfBirth = timestamppb.New(user.DateOfBirth)
-		}
-		if !user.CreatedAt.IsZero() {
-			pbUser.CreatedAt = timestamppb.New(user.CreatedAt)
-		}
-		if !user.UpdatedAt.IsZero() {
-			pbUser.UpdatedAt = timestamppb.New(user.UpdatedAt)
-		}
-		if user.LastLoginAt != nil && !user.LastLoginAt.IsZero() {
-			pbUser.LastLoginAt = timestamppb.New(*user.LastLoginAt)
 		}
 		pbUsers = append(pbUsers, pbUser)
 	}
 
 	logger.Debug("GetAllUsers handler success", zap.Int("userCount", len(users)))
-	return &pb.GetAllUsersResponse{Users: pbUsers}, nil
+	return &pb.GetUsersSummaryResponse{Users: pbUsers}, nil
 }
 
 func (h *userHandler) GetSuggestedUsers(ctx context.Context, req *pb.GetSuggestedUsersRequest) (*pb.GetSuggestedUsersResponse, error) {

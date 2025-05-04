@@ -254,7 +254,7 @@ service UserService {
   rpc FindUserByUsername(FindUserByUsernameRequest) returns (FindUserByUsernameResponse);
   rpc FindUserById(FindUserByIdRequest) returns (FindUserByIdResponse);
   rpc FindUserByEmail(FindUserByEmailRequest) returns (FindUserByEmailResponse);
-  rpc GetAllUsers(GetAllUsersRequest) returns (GetAllUsersResponse);
+  rpc GetAllUsers(GetAllUsersRequest) returns (GetUsersSummaryResponse);
   rpc GetSuggestedUsers(GetSuggestedUsersRequest) returns (GetSuggestedUsersResponse);
   rpc GetUserProfile(GetUserProfileRequest) returns (GetUserProfileResponse);
   rpc UpdateUser(UpdateUserRequest) returns (UpdateUserResponse); 

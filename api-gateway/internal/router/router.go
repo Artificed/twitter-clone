@@ -89,6 +89,7 @@ func NewRouter(userHandler *handlers.UserHandler, authHandler *handlers.AuthHand
 
 		userRoutes := protected.Group("/users")
 		{
+			userRoutes.GET("/all", userHandler.GetAllUsers) 
 			userRoutes.GET("/me", userHandler.GetCurrentUserProfile)
 			userRoutes.POST("/update-profile", userHandler.UpdateUser)
 			userRoutes.GET("/suggested", userHandler.GetSuggestedUsers)

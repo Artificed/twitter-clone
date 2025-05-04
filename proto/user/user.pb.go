@@ -2248,13 +2248,13 @@ const file_proto_user_user_proto_rawDesc = "" +
 	"\n" +
 	"a_blocks_b\x18\x01 \x01(\bR\baBlocksB\x12\x1c\n" +
 	"\n" +
-	"b_blocks_a\x18\x02 \x01(\bR\bbBlocksA2\xbd\b\n" +
+	"b_blocks_a\x18\x02 \x01(\bR\bbBlocksA2\xc1\b\n" +
 	"\vUserService\x12E\n" +
 	"\fRegisterUser\x12\x19.user.RegisterUserRequest\x1a\x1a.user.RegisterUserResponse\x12W\n" +
 	"\x12FindUserByUsername\x12\x1f.user.FindUserByUsernameRequest\x1a .user.FindUserByUsernameResponse\x12E\n" +
 	"\fFindUserById\x12\x19.user.FindUserByIdRequest\x1a\x1a.user.FindUserByIdResponse\x12N\n" +
-	"\x0fFindUserByEmail\x12\x1c.user.FindUserByEmailRequest\x1a\x1d.user.FindUserByEmailResponse\x12B\n" +
-	"\vGetAllUsers\x12\x18.user.GetAllUsersRequest\x1a\x19.user.GetAllUsersResponse\x12T\n" +
+	"\x0fFindUserByEmail\x12\x1c.user.FindUserByEmailRequest\x1a\x1d.user.FindUserByEmailResponse\x12F\n" +
+	"\vGetAllUsers\x12\x18.user.GetAllUsersRequest\x1a\x1d.user.GetUsersSummaryResponse\x12T\n" +
 	"\x11GetSuggestedUsers\x12\x1e.user.GetSuggestedUsersRequest\x1a\x1f.user.GetSuggestedUsersResponse\x12K\n" +
 	"\x0eGetUserProfile\x12\x1b.user.GetUserProfileRequest\x1a\x1c.user.GetUserProfileResponse\x12?\n" +
 	"\n" +
@@ -2351,7 +2351,7 @@ var file_proto_user_user_proto_depIdxs = []int32{
 	5,  // 32: user.UserService.FindUserByUsername:output_type -> user.FindUserByUsernameResponse
 	7,  // 33: user.UserService.FindUserById:output_type -> user.FindUserByIdResponse
 	9,  // 34: user.UserService.FindUserByEmail:output_type -> user.FindUserByEmailResponse
-	11, // 35: user.UserService.GetAllUsers:output_type -> user.GetAllUsersResponse
+	29, // 35: user.UserService.GetAllUsers:output_type -> user.GetUsersSummaryResponse
 	14, // 36: user.UserService.GetSuggestedUsers:output_type -> user.GetSuggestedUsersResponse
 	16, // 37: user.UserService.GetUserProfile:output_type -> user.GetUserProfileResponse
 	18, // 38: user.UserService.UpdateUser:output_type -> user.UpdateUserResponse

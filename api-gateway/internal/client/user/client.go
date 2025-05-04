@@ -20,4 +20,6 @@ type Client interface {
 	ToggleFollow(ctx context.Context, req *pb.ToggleFollowRequest) (*pb.ToggleFollowResponse, error)
 	ToggleBlock(ctx context.Context, req *pb.ToggleBlockRequest) (*pb.ToggleBlockResponse, error)
 	ReportUser(ctx context.Context, req *pb.ReportUserRequest) (*pb.ReportUserResponse, error)
+
+	GetAllUsers(ctx context.Context, req *pb.GetAllUsersRequest) (*pb.GetUsersSummaryResponse, error)
 }

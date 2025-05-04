@@ -102,3 +102,15 @@ type ReportUserResponse struct {
 	Success bool   `json:"success"`
 	Message string `json:"message,omitempty"` // Optional message
 }
+
+type UserSummaryDTO struct {
+	UserID          string `json:"user_id"`
+	Name            string `json:"name"`
+	Username        string `json:"username"`
+	IsVerified      bool   `json:"is_verified"`
+	ProfileImageURL string `json:"profile_image_url"`
+}
+
+type GetAllUsersResponse struct {
+	Users []*UserSummaryDTO `json:"users"`
+}

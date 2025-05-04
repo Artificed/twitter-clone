@@ -943,3 +943,58 @@ func (h *UserHandler) ReportUser(c *gin.Context) {
 	}
 	c.JSON(http.StatusOK, userdto.ReportUserResponse{Success: res.Success, Message: responseMessage})
 }
+
+// GetAllUsers godoc
+// @Summary Get All Users
+// @Description Retrieves a summary list of all users in the system.
+// @Tags users
+// @Produce json
+// @Security BearerAuth
+// @Success 200 {object} userdto.GetAllUsersResponse "List of user summaries"
+// @Failure 401 {object} map[string]string "error": "Unauthorized"
+// @Failure 500 {object} map[string]string "error": "Internal server error"
+// @Failure 503 {object} map[string]string "error": "User service unavailable"
+// @Router /users/all [get]
+func (h *UserHandler) GetAllUsers(c *gin.Context) {
+	// Construct gRPC request (it's empty for GetAllUsers)
+	grpcReq := &userpb.GetAllUsersRequest{}
+
+	// Call gRPC Client
+	res, err := h.userClient.GetAllUsers(c.Request.Context(), grpcReq)
+	if err != nil {
+		st, ok := status.FromError(err)
+		if ok {
+			switch st.Code() {
+			case codes.Unauthenticated: // Should be caught by middleware
+				c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+			case codes.Unavailable:
+				c.JSON(http.StatusServiceUnavailable, gin.H{"error": "User service is temporarily unavailable"})
+			default:
+				fmt.Printf("GetAllUsers failed with unexpected gRPC error: %v\n", err)
+				c.JSON(http.StatusInternalServerError, gin.H{"error": "An unexpected error occurred communicating with the user service"})
+			}
+		} else {
+			fmt.Printf("GetAllUsers failed: %v\n", err)
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "An internal server error occurred"})
+		}
+		return
+	}
+
+	// Map gRPC response to DTO
+	usersDTO := make([]*userdto.UserSummaryDTO, 0, len(res.Users))
+	for _, userProto := range res.Users {
+		usersDTO = append(usersDTO, &userdto.UserSummaryDTO{
+			UserID:          userProto.Id,
+			Name:            userProto.Name,
+			Username:        userProto.Username,
+			IsVerified:      userProto.IsVerified,
+			ProfileImageURL: userProto.ProfileImageUrl,
+		})
+	}
+
+	responseDTO := userdto.GetAllUsersResponse{
+		Users: usersDTO,
+	}
+
+	c.JSON(http.StatusOK, responseDTO)
+}

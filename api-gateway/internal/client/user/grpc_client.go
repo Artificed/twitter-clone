@@ -179,3 +179,18 @@ func (c *grpcClient) ReportUser(ctx context.Context, req *pb.ReportUserRequest) 
 	fmt.Printf("gRPC Client: Successfully called ReportUser by %s against %s\n", req.ReporterId, req.ReportedUserId)
 	return res, nil
 }
+
+func (c *grpcClient) GetAllUsers(ctx context.Context, req *pb.GetAllUsersRequest) (*pb.GetUsersSummaryResponse, error) {
+	res, err := c.userServiceClient.GetAllUsers(ctx, req)
+	if err != nil {
+		st, ok := status.FromError(err)
+		if ok {
+			fmt.Printf("gRPC Client: GetAllUsers failed with code %s: %v\n", st.Code(), st.Message())
+		} else {
+			fmt.Printf("gRPC Client: GetAllUsers failed with non-gRPC error: %v\n", err)
+		}
+		return nil, err
+	}
+	fmt.Printf("gRPC Client: Successfully called GetAllUsers, received %d users\n", len(res.GetUsers()))
+	return res, nil
+}
