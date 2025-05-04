@@ -526,3 +526,71 @@ func (h *userHandler) ReportUser(ctx context.Context, req *pb.ReportUserRequest)
 	logger.Info("ReportUser handler success", zap.String("reporterID", reporterIDStr), zap.String("reportedUserID", reportedUserIDStr))
 	return &pb.ReportUserResponse{Success: true}, nil
 }
+
+// GetUsersSummary handles the gRPC request to get summaries for multiple users.
+func (h *userHandler) GetUsersSummary(ctx context.Context, req *pb.GetUsersSummaryRequest) (*pb.GetUsersSummaryResponse, error) {
+	logger := logging.GetLogger()
+	userIDs := req.GetUserIds()
+	logger.Debug("GetUsersSummary handler called", zap.Strings("userIDs", userIDs))
+
+	if len(userIDs) == 0 {
+		logger.Debug("GetUsersSummary handler: No user IDs provided, returning empty response.")
+		return &pb.GetUsersSummaryResponse{Users: []*pb.UserSummary{}}, nil
+	}
+
+	// Validate UUIDs (optional but good practice)
+	for _, id := range userIDs {
+		if _, err := uuid.Parse(id); err != nil {
+			logger.Error("Invalid UUID format in request", zap.String("userID", id), zap.Error(err))
+			return nil, status.Errorf(codes.InvalidArgument, "invalid user ID format provided: %s", id)
+		}
+	}
+
+	summaries, err := h.userService.GetUsersSummary(ctx, userIDs)
+	if err != nil {
+		logger.Error("GetUsersSummary handler: Error calling userService.GetUsersSummary", zap.Error(err), zap.Strings("userIDs", userIDs))
+		// Error should already be a gRPC status error from the service layer
+		return nil, err
+	}
+
+	// Convert DTOs to Protobuf messages
+	pbSummaries := make([]*pb.UserSummary, len(summaries))
+	for i, summary := range summaries {
+		pbSummaries[i] = &pb.UserSummary{
+			Id:              summary.ID.String(),
+			Name:            summary.Name,
+			Username:        summary.Username,
+			ProfileImageUrl: summary.ProfileImageURL,
+			IsVerified:      summary.IsVerified,
+		}
+	}
+
+	logger.Debug("GetUsersSummary handler success", zap.Int("count", len(pbSummaries)), zap.Strings("userIDs", userIDs))
+	return &pb.GetUsersSummaryResponse{Users: pbSummaries}, nil
+}
+
+// CheckUsersBlocked handles the gRPC request to check block status between two users.
+func (h *userHandler) CheckUsersBlocked(ctx context.Context, req *pb.CheckUsersBlockedRequest) (*pb.CheckUsersBlockedResponse, error) {
+	logger := logging.GetLogger()
+	userID_a := req.GetUserIdA()
+	userID_b := req.GetUserIdB()
+	logger.Debug("CheckUsersBlocked handler called", zap.String("userID_a", userID_a), zap.String("userID_b", userID_b))
+
+	if userID_a == "" || userID_b == "" {
+		logger.Error("CheckUsersBlocked handler: Both user IDs are required")
+		return nil, status.Errorf(codes.InvalidArgument, "both user_id_a and user_id_b are required")
+	}
+
+	aBlocksB, bBlocksA, err := h.userService.CheckUsersBlocked(ctx, userID_a, userID_b)
+	if err != nil {
+		logger.Error("CheckUsersBlocked handler: Error calling userService.CheckUsersBlocked", zap.Error(err), zap.String("userID_a", userID_a), zap.String("userID_b", userID_b))
+		// Error should already be a gRPC status error from the service layer
+		return nil, err
+	}
+
+	logger.Debug("CheckUsersBlocked handler success", zap.String("userID_a", userID_a), zap.String("userID_b", userID_b), zap.Bool("aBlocksB", aBlocksB), zap.Bool("bBlocksA", bBlocksA))
+	return &pb.CheckUsersBlockedResponse{
+		ABlocksB: aBlocksB,
+		BBlocksA: bBlocksA,
+	}, nil
+}

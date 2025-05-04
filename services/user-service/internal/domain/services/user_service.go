@@ -6,6 +6,7 @@ import (
 	"context"
 
 	userProto "github.com/Acad600-TPA/WEB-PL-242/proto/user"
+	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/application/dtos"
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/models"
 )
 
@@ -30,4 +31,8 @@ type UserService interface {
 	GetOtherUserProfile(profileUserID, viewerUserID string) (*userProto.GetUserProfileResponse, error)
 	UpdateUser(userUpdate *models.User, newPassword *string) (*models.User, error)
 	UpdateUserPinnedItem(ctx context.Context, userID string, threadID string) error
+
+	// New methods for chat service
+	GetUsersSummary(ctx context.Context, userIDs []string) ([]*dtos.UserSummary, error)
+	CheckUsersBlocked(ctx context.Context, userID_a, userID_b string) (aBlocksB bool, bBlocksA bool, err error)
 }

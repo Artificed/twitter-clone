@@ -1,6 +1,9 @@
 package dtos
 
-import "github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/models"
+import (
+	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/models"
+	"github.com/google/uuid"
+)
 
 type UserFollowDto struct {
 	UserID          string `json:"user_id"`
@@ -14,4 +17,12 @@ type UserFollowDto struct {
 type UserWithFollowerCount struct {
 	models.User
 	FollowerCount int `gorm:"column:follower_count"`
+}
+
+type UserSummary struct {
+    ID             uuid.UUID `json:"id"`
+    Name           string    `json:"name"`
+    Username       string    `json:"username"`
+    ProfileImageURL string    `json:"profile_image_url"`
+    IsVerified     bool      `json:"is_verified"`
 }

@@ -11,6 +11,7 @@ import (
 	authProto "github.com/Acad600-TPA/WEB-PL-242/proto/auth"
 	contentProto "github.com/Acad600-TPA/WEB-PL-242/proto/content" // Added content proto import
 	userProto "github.com/Acad600-TPA/WEB-PL-242/proto/user"
+	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/application/dtos"
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/models"
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/repositories"
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/services"
@@ -31,7 +32,7 @@ type UserService struct {
 	userRepository             repositories.UserRepository
 	followRepository           repositories.UserFollowRepository
 	blockRepository            repositories.BlockRepository
-	contentClient              contentProto.ContentServiceClient 
+	contentClient              contentProto.ContentServiceClient
 }
 
 func NewUserService(
@@ -46,7 +47,7 @@ func NewUserService(
 		userRepository:             userRepository,
 		followRepository:           followRepository,
 		blockRepository:            blockRepository,
-		contentClient:              contentClient, 
+		contentClient:              contentClient,
 	}
 }
 
@@ -712,4 +713,49 @@ func (s *UserService) UpdateUserPinnedItem(ctx context.Context, userID string, i
 
 	logger.Info("Successfully updated pinned item for user", zap.String("userID", userID), zap.Stringp("itemID", &itemID), zap.Bool("isReply", isReply))
 	return nil
+}
+
+// GetUsersSummary retrieves basic summaries for a list of user IDs.
+func (s *UserService) GetUsersSummary(ctx context.Context, userIDs []string) ([]*dtos.UserSummary, error) {
+	logger := logging.GetLogger()
+
+	logger.Debug("GetUsersSummary service called", zap.Strings("userIDs", userIDs))
+	if len(userIDs) == 0 {
+		return []*dtos.UserSummary{}, nil
+	}
+
+	summaries, err := s.userRepository.GetUsersSummary(ctx, userIDs)
+	if err != nil {
+		logger.Error("Failed to get user summaries from repository", zap.Error(err), zap.Strings("userIDs", userIDs))
+		return nil, status.Errorf(codes.Internal, "failed to retrieve user summaries: %v", err)
+	}
+
+	logger.Debug("Successfully retrieved user summaries", zap.Int("count", len(summaries)), zap.Strings("userIDs", userIDs))
+	return summaries, nil
+}
+
+// CheckUsersBlocked checks the block status between two users.
+func (s *UserService) CheckUsersBlocked(ctx context.Context, userID_a, userID_b string) (aBlocksB bool, bBlocksA bool, err error) {
+	logger := logging.GetLogger()
+
+	logger.Debug("CheckUsersBlocked service called", zap.String("userID_a", userID_a), zap.String("userID_b", userID_b))
+
+	// Basic validation
+	if _, err := uuid.Parse(userID_a); err != nil {
+		logger.Error("Invalid UUID format for userID_a", zap.String("userID_a", userID_a), zap.Error(err))
+		return false, false, status.Errorf(codes.InvalidArgument, "invalid format for userID_a")
+	}
+	if _, err := uuid.Parse(userID_b); err != nil {
+		logger.Error("Invalid UUID format for userID_b", zap.String("userID_b", userID_b), zap.Error(err))
+		return false, false, status.Errorf(codes.InvalidArgument, "invalid format for userID_b")
+	}
+
+	aBlocksB, bBlocksA, err = s.userRepository.CheckUsersBlocked(ctx, userID_a, userID_b)
+	if err != nil {
+		logger.Error("Failed to check block status in repository", zap.Error(err), zap.String("userID_a", userID_a), zap.String("userID_b", userID_b))
+		return false, false, status.Errorf(codes.Internal, "failed to check block status: %v", err)
+	}
+
+	logger.Debug("Successfully checked block status", zap.String("userID_a", userID_a), zap.String("userID_b", userID_b), zap.Bool("aBlocksB", aBlocksB), zap.Bool("bBlocksA", bBlocksA))
+	return aBlocksB, bBlocksA, nil
 }

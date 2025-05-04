@@ -6,8 +6,9 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/application/dtos"
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/models"
-	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/repositories"
+	domainRepos "github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/repositories" // Alias domain repositories
 	logging "github.com/Acad600-TPA/WEB-PL-242/services/user-service/pkg/logging"
 	"github.com/google/uuid"
 	"github.com/redis/go-redis/v9"
@@ -15,12 +16,13 @@ import (
 )
 
 type userRepositoryCache struct {
-	userRepository repositories.UserRepository
+	userRepository domainRepos.UserRepository // Use interface type
 	redis          *redis.Client
 	logger         *zap.Logger
 }
 
-func NewUserRepositoryCache(userRepository repositories.UserRepository, redis *redis.Client) repositories.UserRepository {
+// Ensure NewUserRepositoryCache returns the interface type
+func NewUserRepositoryCache(userRepository domainRepos.UserRepository, redis *redis.Client) domainRepos.UserRepository {
 	return &userRepositoryCache{
 		userRepository: userRepository,
 		redis:          redis,
@@ -298,4 +300,104 @@ func (c *userRepositoryCache) UpdatePinnedItem(ctx context.Context, userID uuid.
 	// However, for a simple field update like pinned item IDs, invalidation is often sufficient.
 
 	return nil // Return nil because the repository update was successful
+}
+
+// --- New Method Implementations ---
+
+// GetUsersSummary attempts to fetch summaries from cache, falling back to the DB for misses.
+func (c *userRepositoryCache) GetUsersSummary(ctx context.Context, userIDs []string) ([]*dtos.UserSummary, error) {
+	if len(userIDs) == 0 {
+		return []*dtos.UserSummary{}, nil
+	}
+
+	summaries := make(map[string]*dtos.UserSummary)
+	cacheKeys := make([]string, len(userIDs))
+	missingIDs := []string{}
+
+	// 1. Try fetching from cache
+	for i, id := range userIDs {
+		cacheKeys[i] = fmt.Sprintf("user_summary:%s", id)
+	}
+
+	cachedResults, err := c.redis.MGet(ctx, cacheKeys...).Result()
+	if err != nil && err != redis.Nil {
+		c.logger.Warn("Redis MGet error fetching user summaries, falling back to DB", zap.Error(err), zap.Strings("userIDs", userIDs))
+		// Fallback to fetching all from DB if MGet fails significantly
+		return c.userRepository.GetUsersSummary(ctx, userIDs)
+	}
+
+	// 2. Process cached results and identify misses
+	for i, result := range cachedResults {
+		userID := userIDs[i]
+		if result != nil { // Cache hit
+			var summary dtos.UserSummary
+			if err := json.Unmarshal([]byte(result.(string)), &summary); err == nil {
+				summaries[userID] = &summary
+				c.logger.Debug("Cache hit for user summary", zap.String("userID", userID))
+			} else {
+				c.logger.Warn("Failed to unmarshal cached user summary, will refetch", zap.String("userID", userID), zap.Error(err))
+				missingIDs = append(missingIDs, userID)
+			}
+		} else { // Cache miss
+			c.logger.Debug("Cache miss for user summary", zap.String("userID", userID))
+			missingIDs = append(missingIDs, userID)
+		}
+	}
+
+	// 3. Fetch missing summaries from the underlying repository
+	if len(missingIDs) > 0 {
+		c.logger.Debug("Fetching missing summaries from DB", zap.Strings("missingIDs", missingIDs))
+		dbSummaries, dbErr := c.userRepository.GetUsersSummary(ctx, missingIDs)
+		if dbErr != nil {
+			c.logger.Error("Failed to fetch missing summaries from DB", zap.Error(dbErr), zap.Strings("missingIDs", missingIDs))
+			// Return partial results from cache if possible, or the error
+			// For simplicity, return error here. Could also return partial + error indication.
+			return nil, dbErr
+		}
+
+		// 4. Add fetched summaries to results and cache them
+		pipe := c.redis.Pipeline()
+		cacheDuration := 1 * time.Hour // Cache summaries for 1 hour
+		addedToCacheCount := 0
+		for _, summary := range dbSummaries {
+			summaries[summary.ID.String()] = summary // Add to the result map
+
+			// Cache the newly fetched summary
+			data, marshalErr := json.Marshal(summary)
+			if marshalErr != nil {
+				c.logger.Error("Failed to marshal summary for caching", zap.Error(marshalErr), zap.String("userID", summary.ID.String()))
+				continue // Skip caching this one
+			}
+			cacheKey := fmt.Sprintf("user_summary:%s", summary.ID.String())
+			pipe.Set(ctx, cacheKey, data, cacheDuration)
+			addedToCacheCount++
+		}
+		if addedToCacheCount > 0 {
+			_, execErr := pipe.Exec(ctx)
+			if execErr != nil {
+				c.logger.Error("Failed to execute Redis pipeline for caching summaries", zap.Error(execErr))
+				// Log error, but don't fail the overall operation
+			} else {
+				c.logger.Debug("Cached missing summaries", zap.Int("count", addedToCacheCount))
+			}
+		}
+	}
+
+	// 5. Convert map back to slice in the original order
+	finalSummaries := make([]*dtos.UserSummary, 0, len(userIDs))
+	for _, id := range userIDs {
+		if summary, ok := summaries[id]; ok {
+			finalSummaries = append(finalSummaries, summary)
+		}
+		// If a summary is missing after DB fetch + cache attempt, it means it didn't exist in DB.
+	}
+
+	return finalSummaries, nil
+}
+
+// CheckUsersBlocked passes the call directly to the underlying repository (no caching for now).
+func (c *userRepositoryCache) CheckUsersBlocked(ctx context.Context, userID_a, userID_b string) (aBlocksB bool, bBlocksA bool, err error) {
+	// Pass through to the actual repository implementation
+	// Caching could be added later if needed (e.g., cache block:A:B -> true for 5 minutes)
+	return c.userRepository.CheckUsersBlocked(ctx, userID_a, userID_b)
 }

@@ -1784,6 +1784,279 @@ func (*UpdateUserPinnedItemResponse) Descriptor() ([]byte, []int) {
 	return file_proto_user_user_proto_rawDescGZIP(), []int{26}
 }
 
+// Basic user information for summaries
+type UserSummary struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	Id              string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Name            string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	Username        string                 `protobuf:"bytes,3,opt,name=username,proto3" json:"username,omitempty"`
+	ProfileImageUrl string                 `protobuf:"bytes,4,opt,name=profile_image_url,json=profileImageUrl,proto3" json:"profile_image_url,omitempty"`
+	IsVerified      bool                   `protobuf:"varint,5,opt,name=is_verified,json=isVerified,proto3" json:"is_verified,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *UserSummary) Reset() {
+	*x = UserSummary{}
+	mi := &file_proto_user_user_proto_msgTypes[27]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UserSummary) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UserSummary) ProtoMessage() {}
+
+func (x *UserSummary) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_user_user_proto_msgTypes[27]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UserSummary.ProtoReflect.Descriptor instead.
+func (*UserSummary) Descriptor() ([]byte, []int) {
+	return file_proto_user_user_proto_rawDescGZIP(), []int{27}
+}
+
+func (x *UserSummary) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *UserSummary) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *UserSummary) GetUsername() string {
+	if x != nil {
+		return x.Username
+	}
+	return ""
+}
+
+func (x *UserSummary) GetProfileImageUrl() string {
+	if x != nil {
+		return x.ProfileImageUrl
+	}
+	return ""
+}
+
+func (x *UserSummary) GetIsVerified() bool {
+	if x != nil {
+		return x.IsVerified
+	}
+	return false
+}
+
+// Request to get summaries for multiple users
+type GetUsersSummaryRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserIds       []string               `protobuf:"bytes,1,rep,name=user_ids,json=userIds,proto3" json:"user_ids,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetUsersSummaryRequest) Reset() {
+	*x = GetUsersSummaryRequest{}
+	mi := &file_proto_user_user_proto_msgTypes[28]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetUsersSummaryRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetUsersSummaryRequest) ProtoMessage() {}
+
+func (x *GetUsersSummaryRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_user_user_proto_msgTypes[28]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetUsersSummaryRequest.ProtoReflect.Descriptor instead.
+func (*GetUsersSummaryRequest) Descriptor() ([]byte, []int) {
+	return file_proto_user_user_proto_rawDescGZIP(), []int{28}
+}
+
+func (x *GetUsersSummaryRequest) GetUserIds() []string {
+	if x != nil {
+		return x.UserIds
+	}
+	return nil
+}
+
+// Response containing user summaries
+type GetUsersSummaryResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Users         []*UserSummary         `protobuf:"bytes,1,rep,name=users,proto3" json:"users,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetUsersSummaryResponse) Reset() {
+	*x = GetUsersSummaryResponse{}
+	mi := &file_proto_user_user_proto_msgTypes[29]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetUsersSummaryResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetUsersSummaryResponse) ProtoMessage() {}
+
+func (x *GetUsersSummaryResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_user_user_proto_msgTypes[29]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetUsersSummaryResponse.ProtoReflect.Descriptor instead.
+func (*GetUsersSummaryResponse) Descriptor() ([]byte, []int) {
+	return file_proto_user_user_proto_rawDescGZIP(), []int{29}
+}
+
+func (x *GetUsersSummaryResponse) GetUsers() []*UserSummary {
+	if x != nil {
+		return x.Users
+	}
+	return nil
+}
+
+// Request to check block status between two users
+type CheckUsersBlockedRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserIdA       string                 `protobuf:"bytes,1,opt,name=user_id_a,json=userIdA,proto3" json:"user_id_a,omitempty"` // The first user
+	UserIdB       string                 `protobuf:"bytes,2,opt,name=user_id_b,json=userIdB,proto3" json:"user_id_b,omitempty"` // The second user
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CheckUsersBlockedRequest) Reset() {
+	*x = CheckUsersBlockedRequest{}
+	mi := &file_proto_user_user_proto_msgTypes[30]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CheckUsersBlockedRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CheckUsersBlockedRequest) ProtoMessage() {}
+
+func (x *CheckUsersBlockedRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_user_user_proto_msgTypes[30]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CheckUsersBlockedRequest.ProtoReflect.Descriptor instead.
+func (*CheckUsersBlockedRequest) Descriptor() ([]byte, []int) {
+	return file_proto_user_user_proto_rawDescGZIP(), []int{30}
+}
+
+func (x *CheckUsersBlockedRequest) GetUserIdA() string {
+	if x != nil {
+		return x.UserIdA
+	}
+	return ""
+}
+
+func (x *CheckUsersBlockedRequest) GetUserIdB() string {
+	if x != nil {
+		return x.UserIdB
+	}
+	return ""
+}
+
+// Response indicating block status
+type CheckUsersBlockedResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ABlocksB      bool                   `protobuf:"varint,1,opt,name=a_blocks_b,json=aBlocksB,proto3" json:"a_blocks_b,omitempty"` // True if user_id_a blocks user_id_b
+	BBlocksA      bool                   `protobuf:"varint,2,opt,name=b_blocks_a,json=bBlocksA,proto3" json:"b_blocks_a,omitempty"` // True if user_id_b blocks user_id_a
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CheckUsersBlockedResponse) Reset() {
+	*x = CheckUsersBlockedResponse{}
+	mi := &file_proto_user_user_proto_msgTypes[31]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CheckUsersBlockedResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CheckUsersBlockedResponse) ProtoMessage() {}
+
+func (x *CheckUsersBlockedResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_user_user_proto_msgTypes[31]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CheckUsersBlockedResponse.ProtoReflect.Descriptor instead.
+func (*CheckUsersBlockedResponse) Descriptor() ([]byte, []int) {
+	return file_proto_user_user_proto_rawDescGZIP(), []int{31}
+}
+
+func (x *CheckUsersBlockedResponse) GetABlocksB() bool {
+	if x != nil {
+		return x.ABlocksB
+	}
+	return false
+}
+
+func (x *CheckUsersBlockedResponse) GetBBlocksA() bool {
+	if x != nil {
+		return x.BBlocksA
+	}
+	return false
+}
+
 var File_proto_user_user_proto protoreflect.FileDescriptor
 
 const file_proto_user_user_proto_rawDesc = "" +
@@ -1956,7 +2229,26 @@ const file_proto_user_user_proto_rawDesc = "" +
 	"\x1bUpdateUserPinnedItemRequest\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x17\n" +
 	"\aitem_id\x18\x02 \x01(\tR\x06itemId\"\x1e\n" +
-	"\x1cUpdateUserPinnedItemResponse2\x97\a\n" +
+	"\x1cUpdateUserPinnedItemResponse\"\x9a\x01\n" +
+	"\vUserSummary\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1a\n" +
+	"\busername\x18\x03 \x01(\tR\busername\x12*\n" +
+	"\x11profile_image_url\x18\x04 \x01(\tR\x0fprofileImageUrl\x12\x1f\n" +
+	"\vis_verified\x18\x05 \x01(\bR\n" +
+	"isVerified\"3\n" +
+	"\x16GetUsersSummaryRequest\x12\x19\n" +
+	"\buser_ids\x18\x01 \x03(\tR\auserIds\"B\n" +
+	"\x17GetUsersSummaryResponse\x12'\n" +
+	"\x05users\x18\x01 \x03(\v2\x11.user.UserSummaryR\x05users\"R\n" +
+	"\x18CheckUsersBlockedRequest\x12\x1a\n" +
+	"\tuser_id_a\x18\x01 \x01(\tR\auserIdA\x12\x1a\n" +
+	"\tuser_id_b\x18\x02 \x01(\tR\auserIdB\"W\n" +
+	"\x19CheckUsersBlockedResponse\x12\x1c\n" +
+	"\n" +
+	"a_blocks_b\x18\x01 \x01(\bR\baBlocksB\x12\x1c\n" +
+	"\n" +
+	"b_blocks_a\x18\x02 \x01(\bR\bbBlocksA2\xbd\b\n" +
 	"\vUserService\x12E\n" +
 	"\fRegisterUser\x12\x19.user.RegisterUserRequest\x1a\x1a.user.RegisterUserResponse\x12W\n" +
 	"\x12FindUserByUsername\x12\x1f.user.FindUserByUsernameRequest\x1a .user.FindUserByUsernameResponse\x12E\n" +
@@ -1971,7 +2263,9 @@ const file_proto_user_user_proto_rawDesc = "" +
 	"\fToggleFollow\x12\x19.user.ToggleFollowRequest\x1a\x1a.user.ToggleFollowResponse\x12?\n" +
 	"\n" +
 	"ReportUser\x12\x17.user.ReportUserRequest\x1a\x18.user.ReportUserResponse\x12B\n" +
-	"\vToggleBlock\x12\x18.user.ToggleBlockRequest\x1a\x19.user.ToggleBlockResponseB9Z7github.com/Acad600-TPA/WEB-PL-242/services/user-serviceb\x06proto3"
+	"\vToggleBlock\x12\x18.user.ToggleBlockRequest\x1a\x19.user.ToggleBlockResponse\x12N\n" +
+	"\x0fGetUsersSummary\x12\x1c.user.GetUsersSummaryRequest\x1a\x1d.user.GetUsersSummaryResponse\x12T\n" +
+	"\x11CheckUsersBlocked\x12\x1e.user.CheckUsersBlockedRequest\x1a\x1f.user.CheckUsersBlockedResponseB9Z7github.com/Acad600-TPA/WEB-PL-242/services/user-serviceb\x06proto3"
 
 var (
 	file_proto_user_user_proto_rawDescOnce sync.Once
@@ -1985,7 +2279,7 @@ func file_proto_user_user_proto_rawDescGZIP() []byte {
 	return file_proto_user_user_proto_rawDescData
 }
 
-var file_proto_user_user_proto_msgTypes = make([]protoimpl.MessageInfo, 27)
+var file_proto_user_user_proto_msgTypes = make([]protoimpl.MessageInfo, 32)
 var file_proto_user_user_proto_goTypes = []any{
 	(*User)(nil),                         // 0: user.User
 	(*SecurityQuestionData)(nil),         // 1: user.SecurityQuestionData
@@ -2014,14 +2308,19 @@ var file_proto_user_user_proto_goTypes = []any{
 	(*ToggleBlockResponse)(nil),          // 24: user.ToggleBlockResponse
 	(*UpdateUserPinnedItemRequest)(nil),  // 25: user.UpdateUserPinnedItemRequest
 	(*UpdateUserPinnedItemResponse)(nil), // 26: user.UpdateUserPinnedItemResponse
-	(*timestamppb.Timestamp)(nil),        // 27: google.protobuf.Timestamp
+	(*UserSummary)(nil),                  // 27: user.UserSummary
+	(*GetUsersSummaryRequest)(nil),       // 28: user.GetUsersSummaryRequest
+	(*GetUsersSummaryResponse)(nil),      // 29: user.GetUsersSummaryResponse
+	(*CheckUsersBlockedRequest)(nil),     // 30: user.CheckUsersBlockedRequest
+	(*CheckUsersBlockedResponse)(nil),    // 31: user.CheckUsersBlockedResponse
+	(*timestamppb.Timestamp)(nil),        // 32: google.protobuf.Timestamp
 }
 var file_proto_user_user_proto_depIdxs = []int32{
-	27, // 0: user.User.date_of_birth:type_name -> google.protobuf.Timestamp
-	27, // 1: user.User.created_at:type_name -> google.protobuf.Timestamp
-	27, // 2: user.User.updated_at:type_name -> google.protobuf.Timestamp
-	27, // 3: user.User.last_login_at:type_name -> google.protobuf.Timestamp
-	27, // 4: user.RegisterUserRequest.date_of_birth:type_name -> google.protobuf.Timestamp
+	32, // 0: user.User.date_of_birth:type_name -> google.protobuf.Timestamp
+	32, // 1: user.User.created_at:type_name -> google.protobuf.Timestamp
+	32, // 2: user.User.updated_at:type_name -> google.protobuf.Timestamp
+	32, // 3: user.User.last_login_at:type_name -> google.protobuf.Timestamp
+	32, // 4: user.RegisterUserRequest.date_of_birth:type_name -> google.protobuf.Timestamp
 	1,  // 5: user.RegisterUserRequest.security_question_data:type_name -> user.SecurityQuestionData
 	0,  // 6: user.RegisterUserResponse.user:type_name -> user.User
 	0,  // 7: user.FindUserByUsernameResponse.user:type_name -> user.User
@@ -2029,39 +2328,44 @@ var file_proto_user_user_proto_depIdxs = []int32{
 	0,  // 9: user.FindUserByEmailResponse.user:type_name -> user.User
 	0,  // 10: user.GetAllUsersResponse.users:type_name -> user.User
 	12, // 11: user.GetSuggestedUsersResponse.suggested_users:type_name -> user.SuggestedUser
-	27, // 12: user.GetUserProfileResponse.joined_at:type_name -> google.protobuf.Timestamp
-	27, // 13: user.GetUserProfileResponse.date_of_birth:type_name -> google.protobuf.Timestamp
-	27, // 14: user.UpdateUserRequest.date_of_birth:type_name -> google.protobuf.Timestamp
+	32, // 12: user.GetUserProfileResponse.joined_at:type_name -> google.protobuf.Timestamp
+	32, // 13: user.GetUserProfileResponse.date_of_birth:type_name -> google.protobuf.Timestamp
+	32, // 14: user.UpdateUserRequest.date_of_birth:type_name -> google.protobuf.Timestamp
 	16, // 15: user.UpdateUserResponse.user:type_name -> user.GetUserProfileResponse
-	2,  // 16: user.UserService.RegisterUser:input_type -> user.RegisterUserRequest
-	4,  // 17: user.UserService.FindUserByUsername:input_type -> user.FindUserByUsernameRequest
-	6,  // 18: user.UserService.FindUserById:input_type -> user.FindUserByIdRequest
-	8,  // 19: user.UserService.FindUserByEmail:input_type -> user.FindUserByEmailRequest
-	10, // 20: user.UserService.GetAllUsers:input_type -> user.GetAllUsersRequest
-	13, // 21: user.UserService.GetSuggestedUsers:input_type -> user.GetSuggestedUsersRequest
-	15, // 22: user.UserService.GetUserProfile:input_type -> user.GetUserProfileRequest
-	17, // 23: user.UserService.UpdateUser:input_type -> user.UpdateUserRequest
-	25, // 24: user.UserService.UpdateUserPinnedItem:input_type -> user.UpdateUserPinnedItemRequest
-	19, // 25: user.UserService.ToggleFollow:input_type -> user.ToggleFollowRequest
-	21, // 26: user.UserService.ReportUser:input_type -> user.ReportUserRequest
-	23, // 27: user.UserService.ToggleBlock:input_type -> user.ToggleBlockRequest
-	3,  // 28: user.UserService.RegisterUser:output_type -> user.RegisterUserResponse
-	5,  // 29: user.UserService.FindUserByUsername:output_type -> user.FindUserByUsernameResponse
-	7,  // 30: user.UserService.FindUserById:output_type -> user.FindUserByIdResponse
-	9,  // 31: user.UserService.FindUserByEmail:output_type -> user.FindUserByEmailResponse
-	11, // 32: user.UserService.GetAllUsers:output_type -> user.GetAllUsersResponse
-	14, // 33: user.UserService.GetSuggestedUsers:output_type -> user.GetSuggestedUsersResponse
-	16, // 34: user.UserService.GetUserProfile:output_type -> user.GetUserProfileResponse
-	18, // 35: user.UserService.UpdateUser:output_type -> user.UpdateUserResponse
-	26, // 36: user.UserService.UpdateUserPinnedItem:output_type -> user.UpdateUserPinnedItemResponse
-	20, // 37: user.UserService.ToggleFollow:output_type -> user.ToggleFollowResponse
-	22, // 38: user.UserService.ReportUser:output_type -> user.ReportUserResponse
-	24, // 39: user.UserService.ToggleBlock:output_type -> user.ToggleBlockResponse
-	28, // [28:40] is the sub-list for method output_type
-	16, // [16:28] is the sub-list for method input_type
-	16, // [16:16] is the sub-list for extension type_name
-	16, // [16:16] is the sub-list for extension extendee
-	0,  // [0:16] is the sub-list for field type_name
+	27, // 16: user.GetUsersSummaryResponse.users:type_name -> user.UserSummary
+	2,  // 17: user.UserService.RegisterUser:input_type -> user.RegisterUserRequest
+	4,  // 18: user.UserService.FindUserByUsername:input_type -> user.FindUserByUsernameRequest
+	6,  // 19: user.UserService.FindUserById:input_type -> user.FindUserByIdRequest
+	8,  // 20: user.UserService.FindUserByEmail:input_type -> user.FindUserByEmailRequest
+	10, // 21: user.UserService.GetAllUsers:input_type -> user.GetAllUsersRequest
+	13, // 22: user.UserService.GetSuggestedUsers:input_type -> user.GetSuggestedUsersRequest
+	15, // 23: user.UserService.GetUserProfile:input_type -> user.GetUserProfileRequest
+	17, // 24: user.UserService.UpdateUser:input_type -> user.UpdateUserRequest
+	25, // 25: user.UserService.UpdateUserPinnedItem:input_type -> user.UpdateUserPinnedItemRequest
+	19, // 26: user.UserService.ToggleFollow:input_type -> user.ToggleFollowRequest
+	21, // 27: user.UserService.ReportUser:input_type -> user.ReportUserRequest
+	23, // 28: user.UserService.ToggleBlock:input_type -> user.ToggleBlockRequest
+	28, // 29: user.UserService.GetUsersSummary:input_type -> user.GetUsersSummaryRequest
+	30, // 30: user.UserService.CheckUsersBlocked:input_type -> user.CheckUsersBlockedRequest
+	3,  // 31: user.UserService.RegisterUser:output_type -> user.RegisterUserResponse
+	5,  // 32: user.UserService.FindUserByUsername:output_type -> user.FindUserByUsernameResponse
+	7,  // 33: user.UserService.FindUserById:output_type -> user.FindUserByIdResponse
+	9,  // 34: user.UserService.FindUserByEmail:output_type -> user.FindUserByEmailResponse
+	11, // 35: user.UserService.GetAllUsers:output_type -> user.GetAllUsersResponse
+	14, // 36: user.UserService.GetSuggestedUsers:output_type -> user.GetSuggestedUsersResponse
+	16, // 37: user.UserService.GetUserProfile:output_type -> user.GetUserProfileResponse
+	18, // 38: user.UserService.UpdateUser:output_type -> user.UpdateUserResponse
+	26, // 39: user.UserService.UpdateUserPinnedItem:output_type -> user.UpdateUserPinnedItemResponse
+	20, // 40: user.UserService.ToggleFollow:output_type -> user.ToggleFollowResponse
+	22, // 41: user.UserService.ReportUser:output_type -> user.ReportUserResponse
+	24, // 42: user.UserService.ToggleBlock:output_type -> user.ToggleBlockResponse
+	29, // 43: user.UserService.GetUsersSummary:output_type -> user.GetUsersSummaryResponse
+	31, // 44: user.UserService.CheckUsersBlocked:output_type -> user.CheckUsersBlockedResponse
+	31, // [31:45] is the sub-list for method output_type
+	17, // [17:31] is the sub-list for method input_type
+	17, // [17:17] is the sub-list for extension type_name
+	17, // [17:17] is the sub-list for extension extendee
+	0,  // [0:17] is the sub-list for field type_name
 }
 
 func init() { file_proto_user_user_proto_init() }
@@ -2077,7 +2381,7 @@ func file_proto_user_user_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_user_user_proto_rawDesc), len(file_proto_user_user_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   27,
+			NumMessages:   32,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -218,6 +218,37 @@ message UpdateUserPinnedItemRequest {
 message UpdateUserPinnedItemResponse {
 }
 
+// Basic user information for summaries
+message UserSummary {
+  string id = 1;
+  string name = 2;
+  string username = 3;
+  string profile_image_url = 4;
+  bool is_verified = 5;
+}
+
+// Request to get summaries for multiple users
+message GetUsersSummaryRequest {
+  repeated string user_ids = 1;
+}
+
+// Response containing user summaries
+message GetUsersSummaryResponse {
+  repeated UserSummary users = 1;
+}
+
+// Request to check block status between two users
+message CheckUsersBlockedRequest {
+  string user_id_a = 1; // The first user
+  string user_id_b = 2; // The second user
+}
+
+// Response indicating block status
+message CheckUsersBlockedResponse {
+  bool a_blocks_b = 1; // True if user_id_a blocks user_id_b
+  bool b_blocks_a = 2; // True if user_id_b blocks user_id_a
+}
+
 service UserService {
   rpc RegisterUser(RegisterUserRequest) returns (RegisterUserResponse);
   rpc FindUserByUsername(FindUserByUsernameRequest) returns (FindUserByUsernameResponse);
@@ -232,4 +263,7 @@ service UserService {
   rpc ToggleFollow(ToggleFollowRequest) returns (ToggleFollowResponse);
   rpc ReportUser(ReportUserRequest) returns (ReportUserResponse); 
   rpc ToggleBlock(ToggleBlockRequest) returns (ToggleBlockResponse);
+
+  rpc GetUsersSummary(GetUsersSummaryRequest) returns (GetUsersSummaryResponse);
+  rpc CheckUsersBlocked(CheckUsersBlockedRequest) returns (CheckUsersBlockedResponse);
 }

@@ -2,10 +2,12 @@ package repositories
 
 import (
 	"context"
+	"errors" // Import errors package
 	"fmt"
 
+	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/application/dtos"
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/models"
-	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/repositories"
+	domainRepos "github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/repositories" // Alias domain repositories
 	logging "github.com/Acad600-TPA/WEB-PL-242/services/user-service/pkg/logging"
 	"github.com/google/uuid"
 	"go.uber.org/zap"
@@ -16,7 +18,8 @@ type userRepository struct {
 	db *gorm.DB
 }
 
-func NewUserRepository(db *gorm.DB) repositories.UserRepository {
+// Ensure NewUserRepository returns the interface type from the domain layer
+func NewUserRepository(db *gorm.DB) domainRepos.UserRepository {
 	return &userRepository{
 		db: db,
 	}
@@ -134,6 +137,63 @@ func (r *userRepository) UpdatePinnedItem(ctx context.Context, userID uuid.UUID,
 		zap.Bool("isReply", isReply),
 		zap.String("updatedColumn", columnToUpdate))
 	return nil
+}
+
+// GetUsersSummary fetches basic info for multiple users by their IDs.
+func (r *userRepository) GetUsersSummary(ctx context.Context, userIDs []string) ([]*dtos.UserSummary, error) {
+	logger := logging.GetLogger()
+	var summaries []*dtos.UserSummary
+
+	if len(userIDs) == 0 {
+		return summaries, nil // Return empty slice if no IDs provided
+	}
+
+	// Select only the required fields from the User model
+	// Use Model(&models.User{}) to specify the table
+	result := r.db.WithContext(ctx).Model(&models.User{}).
+		Select("id, name, username, profile_image as profile_image_url, is_verified").
+		Where("id IN ?", userIDs).
+		Find(&summaries) // Scan directly into the UserSummary slice
+
+	if result.Error != nil {
+		logger.Error("Failed to get user summaries from DB", zap.Error(result.Error), zap.Strings("userIDs", userIDs))
+		return nil, fmt.Errorf("failed to retrieve user summaries: %w", result.Error)
+	}
+
+	logger.Debug("Successfully retrieved user summaries", zap.Int("count", len(summaries)), zap.Strings("userIDs", userIDs))
+	return summaries, nil
+}
+
+// CheckUsersBlocked checks the block status between two users.
+func (r *userRepository) CheckUsersBlocked(ctx context.Context, userID_a, userID_b string) (aBlocksB bool, bBlocksA bool, err error) {
+	logger := logging.GetLogger()
+	var blockAtoB models.Block
+	var blockBtoA models.Block
+
+	// Check if A blocks B
+	errA := r.db.WithContext(ctx).
+		Where("blocker_id = ? AND blocked_user_id = ?", userID_a, userID_b).
+		First(&blockAtoB).Error
+
+	if errA != nil && !errors.Is(errA, gorm.ErrRecordNotFound) {
+		logger.Error("Error checking block status (A->B)", zap.Error(errA), zap.String("blocker", userID_a), zap.String("blocked", userID_b))
+		return false, false, fmt.Errorf("failed to check block status A->B: %w", errA)
+	}
+	aBlocksB = errA == nil // Found a record means A blocks B
+
+	// Check if B blocks A
+	errB := r.db.WithContext(ctx).
+		Where("blocker_id = ? AND blocked_user_id = ?", userID_b, userID_a).
+		First(&blockBtoA).Error
+
+	if errB != nil && !errors.Is(errB, gorm.ErrRecordNotFound) {
+		logger.Error("Error checking block status (B->A)", zap.Error(errB), zap.String("blocker", userID_b), zap.String("blocked", userID_a))
+		return aBlocksB, false, fmt.Errorf("failed to check block status B->A: %w", errB) // Return partial result if first check succeeded
+	}
+	bBlocksA = errB == nil // Found a record means B blocks A
+
+	logger.Debug("Checked block status", zap.String("userA", userID_a), zap.String("userB", userID_b), zap.Bool("aBlocksB", aBlocksB), zap.Bool("bBlocksA", bBlocksA))
+	return aBlocksB, bBlocksA, nil
 }
 
 // Helper function to safely convert *uuid.UUID to string for logging

@@ -31,6 +31,8 @@ const (
 	UserService_ToggleFollow_FullMethodName         = "/user.UserService/ToggleFollow"
 	UserService_ReportUser_FullMethodName           = "/user.UserService/ReportUser"
 	UserService_ToggleBlock_FullMethodName          = "/user.UserService/ToggleBlock"
+	UserService_GetUsersSummary_FullMethodName      = "/user.UserService/GetUsersSummary"
+	UserService_CheckUsersBlocked_FullMethodName    = "/user.UserService/CheckUsersBlocked"
 )
 
 // UserServiceClient is the client API for UserService service.
@@ -49,6 +51,8 @@ type UserServiceClient interface {
 	ToggleFollow(ctx context.Context, in *ToggleFollowRequest, opts ...grpc.CallOption) (*ToggleFollowResponse, error)
 	ReportUser(ctx context.Context, in *ReportUserRequest, opts ...grpc.CallOption) (*ReportUserResponse, error)
 	ToggleBlock(ctx context.Context, in *ToggleBlockRequest, opts ...grpc.CallOption) (*ToggleBlockResponse, error)
+	GetUsersSummary(ctx context.Context, in *GetUsersSummaryRequest, opts ...grpc.CallOption) (*GetUsersSummaryResponse, error)
+	CheckUsersBlocked(ctx context.Context, in *CheckUsersBlockedRequest, opts ...grpc.CallOption) (*CheckUsersBlockedResponse, error)
 }
 
 type userServiceClient struct {
@@ -179,6 +183,26 @@ func (c *userServiceClient) ToggleBlock(ctx context.Context, in *ToggleBlockRequ
 	return out, nil
 }
 
+func (c *userServiceClient) GetUsersSummary(ctx context.Context, in *GetUsersSummaryRequest, opts ...grpc.CallOption) (*GetUsersSummaryResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetUsersSummaryResponse)
+	err := c.cc.Invoke(ctx, UserService_GetUsersSummary_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *userServiceClient) CheckUsersBlocked(ctx context.Context, in *CheckUsersBlockedRequest, opts ...grpc.CallOption) (*CheckUsersBlockedResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CheckUsersBlockedResponse)
+	err := c.cc.Invoke(ctx, UserService_CheckUsersBlocked_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // UserServiceServer is the server API for UserService service.
 // All implementations must embed UnimplementedUserServiceServer
 // for forward compatibility.
@@ -195,6 +219,8 @@ type UserServiceServer interface {
 	ToggleFollow(context.Context, *ToggleFollowRequest) (*ToggleFollowResponse, error)
 	ReportUser(context.Context, *ReportUserRequest) (*ReportUserResponse, error)
 	ToggleBlock(context.Context, *ToggleBlockRequest) (*ToggleBlockResponse, error)
+	GetUsersSummary(context.Context, *GetUsersSummaryRequest) (*GetUsersSummaryResponse, error)
+	CheckUsersBlocked(context.Context, *CheckUsersBlockedRequest) (*CheckUsersBlockedResponse, error)
 	mustEmbedUnimplementedUserServiceServer()
 }
 
@@ -240,6 +266,12 @@ func (UnimplementedUserServiceServer) ReportUser(context.Context, *ReportUserReq
 }
 func (UnimplementedUserServiceServer) ToggleBlock(context.Context, *ToggleBlockRequest) (*ToggleBlockResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ToggleBlock not implemented")
+}
+func (UnimplementedUserServiceServer) GetUsersSummary(context.Context, *GetUsersSummaryRequest) (*GetUsersSummaryResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetUsersSummary not implemented")
+}
+func (UnimplementedUserServiceServer) CheckUsersBlocked(context.Context, *CheckUsersBlockedRequest) (*CheckUsersBlockedResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method CheckUsersBlocked not implemented")
 }
 func (UnimplementedUserServiceServer) mustEmbedUnimplementedUserServiceServer() {}
 func (UnimplementedUserServiceServer) testEmbeddedByValue()                     {}
@@ -478,6 +510,42 @@ func _UserService_ToggleBlock_Handler(srv interface{}, ctx context.Context, dec 
 	return interceptor(ctx, in, info, handler)
 }
 
+func _UserService_GetUsersSummary_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetUsersSummaryRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserServiceServer).GetUsersSummary(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserService_GetUsersSummary_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserServiceServer).GetUsersSummary(ctx, req.(*GetUsersSummaryRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _UserService_CheckUsersBlocked_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CheckUsersBlockedRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserServiceServer).CheckUsersBlocked(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserService_CheckUsersBlocked_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserServiceServer).CheckUsersBlocked(ctx, req.(*CheckUsersBlockedRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // UserService_ServiceDesc is the grpc.ServiceDesc for UserService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -532,6 +600,14 @@ var UserService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ToggleBlock",
 			Handler:    _UserService_ToggleBlock_Handler,
+		},
+		{
+			MethodName: "GetUsersSummary",
+			Handler:    _UserService_GetUsersSummary_Handler,
+		},
+		{
+			MethodName: "CheckUsersBlocked",
+			Handler:    _UserService_CheckUsersBlocked_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
