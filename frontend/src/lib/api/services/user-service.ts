@@ -6,6 +6,17 @@ import type { GetUserProfileRequestParams } from "../dtos/user/request/profile";
 import type { GetUserProfileResponse } from "../dtos/user/response/profile";
 import type { UpdateUserRequest, UpdateUserPinnedItemRequest } from "../dtos/user/request/update";
 import type { UpdateUserResponse, UpdateUserPinnedItemResponse } from "../dtos/user/response/update";
+import type {
+  ToggleFollowRequestParams,
+  ToggleBlockRequestParams,
+  ReportUserRequestParams,
+  ReportUserRequestBody,
+} from "../dtos/user/request/relationship";
+import type {
+  ToggleFollowResponse,
+  ToggleBlockResponse,
+  ReportUserResponse,
+} from "../dtos/user/response/relationship";
 
 const getSuggestedUsers = async (
   params?: GetSuggestedUsersRequest,
@@ -58,11 +69,42 @@ const updateUserPinnedItem = async (
   return apiClient.patch<UpdateUserPinnedItemResponse, UpdateUserPinnedItemRequest>("/users/me/pin", data);
 };
 
+const toggleFollow = async (
+  params: ToggleFollowRequestParams,
+): Promise<Response<ToggleFollowResponse>> => {
+  return apiClient.post<ToggleFollowResponse, null>(
+    `/users/${params.target_user_id}/toggle-follow`,
+    null,
+  );
+};
+
+const toggleBlock = async (
+  params: ToggleBlockRequestParams,
+): Promise<Response<ToggleBlockResponse>> => {
+  return apiClient.post<ToggleBlockResponse, null>(
+    `/users/${params.target_user_id}/toggle-block`,
+    null,
+  );
+};
+
+const reportUser = async (
+  params: ReportUserRequestParams,
+  body: ReportUserRequestBody,
+): Promise<Response<ReportUserResponse>> => {
+  return apiClient.post<ReportUserResponse, ReportUserRequestBody>(
+    `/users/${params.target_user_id}/report`,
+    body,
+  );
+};
+
 const userService = {
   getSuggestedUsers,
   getUserProfile,
   updateUser,
   updateUserPinnedItem,
+  toggleFollow, // Add new method
+  toggleBlock, // Add new method
+  reportUser, // Add new method
 };
 
 export default userService;

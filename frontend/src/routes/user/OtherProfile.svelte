@@ -21,10 +21,9 @@
   let showProfilePictureModal = $state(false);
   let profilePicturePreviewUrl = $state<string | null>(null);
 
-  // State for interaction status
   let currentUserId = $state<string | null>(null);
-  let isFollowing = $state(false); // Will be updated from API response
-  let isBlocked = $state(false);   // Will be updated from API response
+  let isFollowing = $state(false); 
+  let isBlocked = $state(false);  
 
   onMount(async () => {
     currentUserId = JwtUtil.getUserId(localStorage.getItem('access_token'));
@@ -60,18 +59,13 @@
     errorLoading = null;
 
     try {
-      // Assume API returns is_followed_by_user and is_blocked_by_user
-      // You might need to adjust the API call or response handling
       const response = await userService.getUserProfile({ user_id: userId });
       console.log(response)
 
       if (response.statusCode >= 200 && response.statusCode < 300 && response.payload) {
         userProfile = response.payload;
-        // --- Update follow/block status from payload ---
-        // TODO: Replace with actual fields from your API response if different
         isFollowing = response.payload.is_following ?? false;
         isBlocked = response.payload.is_blocked ?? false;
-        // --- End update ---
       } else {
         errorLoading = response.error || "Failed to load user profile.";
         toastStore.show("Error", errorLoading, "error");
@@ -84,64 +78,55 @@
     }
   }
 
-  // --- Follow/Unfollow Logic ---
   async function toggleFollow() {
-    if (!userProfile || isBlocked) return; // Can't follow if blocked
+    if (!userProfile || isBlocked) return; 
 
     const originalFollowState = isFollowing;
-    isFollowing = !originalFollowState; // Optimistic update
+    isFollowing = !originalFollowState; 
 
-    // try {
-    //   if (isFollowing) {
-    //     await userService.followUser({ user_id_to_follow: userId });
-    //     toastStore.show("Success", `Followed @${userProfile.username}`, "success");
-    //     if (userProfile) userProfile.followers_count++; // Optimistic count update
-    //   } else {
-    //     await userService.unfollowUser({ user_id_to_unfollow: userId });
-    //     toastStore.show("Success", `Unfollowed @${userProfile.username}`, "success");
-    //     if (userProfile) userProfile.followers_count--; // Optimistic count update
-    //   }
-    //   // Optionally reload profile to get exact counts and potentially updated private status view
-    //   // loadUserProfile();
-    // } catch (error) {
-    //   isFollowing = originalFollowState; // Revert on error
-    //   if (userProfile) { // Revert count if profile exists
-    //       userProfile.followers_count = isFollowing ? userProfile.followers_count - 1 : userProfile.followers_count + 1;
-    //   }
-    //   toastStore.show("Error", `Failed to ${originalFollowState ? 'unfollow' : 'follow'} user`, "error");
-    // }
+    try {
+      if (isFollowing) {
+        await userService.toggleFollow({ target_user_id: userId });
+        toastStore.show("Success", `Followed @${userProfile.username}`, "success");
+        if (userProfile) userProfile.followers_count++; 
+      } else {
+        await userService.toggleFollow({ target_user_id: userId });
+        toastStore.show("Success", `Unfollowed @${userProfile.username}`, "success");
+        if (userProfile) userProfile.followers_count--; 
+      }
+      loadUserProfile();
+    } catch (error) {
+      isFollowing = originalFollowState; 
+      if (userProfile) { 
+          userProfile.followers_count = isFollowing ? userProfile.followers_count - 1 : userProfile.followers_count + 1;
+      }
+      toastStore.show("Error", `Failed to ${originalFollowState ? 'unfollow' : 'follow'} user`, "error");
+    }
   }
 
-  // --- Block/Unblock Logic ---
   async function toggleBlock() {
     if (!userProfile) return;
 
     const originalBlockState = isBlocked;
 
-    // try {
-    //   if (!originalBlockState) {
-    //     if (!confirm(`Are you sure you want to block @${userProfile.username}? They will not be able to follow or message you, and you will not see notifications from them.`)) {
-    //       return;
-    //     }
-    //     await userService.blockUser({ user_id_to_block: userId });
-    //     isBlocked = true;
-    //     isFollowing = false; // Cannot follow someone you blocked
-    //     toastStore.show("Success", `Blocked @${userProfile.username}`, "success");
-    //     // Reload profile might be good here to ensure consistency
-    //     loadUserProfile();
-    //   } else {
-    //     await userService.unblockUser({ user_id_to_unblock: userId });
-    //     isBlocked = false;
-    //     toastStore.show("Success", `Unblocked @${userProfile.username}`, "success");
-    //     // Reload profile might be good here
-    //     loadUserProfile();
-    //   }
-    // } catch (error) {
-    //   toastStore.show("Error", `Failed to ${originalBlockState ? 'unblock' : 'block'} user`, "error");
-    // }
+    try {
+      if (!originalBlockState) {
+        await userService.toggleBlock({ target_user_id: userId });
+        isBlocked = true;
+        isFollowing = false; 
+        toastStore.show("Success", `Blocked @${userProfile.username}`, "success");
+        loadUserProfile();
+      } else {
+        await userService.toggleBlock({ target_user_id: userId });
+        isBlocked = false;
+        toastStore.show("Success", `Unblocked @${userProfile.username}`, "success");
+        loadUserProfile();
+      }
+    } catch (error) {
+      toastStore.show("Error", `Failed to ${originalBlockState ? 'unblock' : 'block'} user`, "error");
+    }
   }
 
-  // --- Report Logic ---
   function openReportModal() {
     if (!userProfile || isBlocked) return;
     showReportModal = true;
@@ -164,7 +149,6 @@
     // }
   }
 
-  // --- Helper Functions ---
   function formatJoinDate(dateString: string): string {
     try {
       const joinDate = new Date(dateString);
@@ -208,11 +192,12 @@
     }
   }
 
-  // --- Privacy Check ---
-  // TODO: Add is_private field to GetUserProfileResponse if it exists in your API
-  const isProfilePrivate = $derived(userProfile?.is_private ?? false);
-  // User can view content if the profile isn't private, OR if it is private AND they are following. Blocked users cannot view.
-  const canViewContent = $derived(!isBlocked && (!isProfilePrivate || isFollowing));
+  const isProfilePrivate = $derived(userProfile.is_private);
+  const canViewContent = $derived(() => {
+    if (isBlocked) return false;
+    if (!isProfilePrivate) return true;
+    return isFollowing;
+  });
 
 </script>
 
@@ -279,20 +264,17 @@
            </button>
          </div>
          <div class="profile-actions">
-            <!-- Follow/Unfollow Button -->
             <button
               class="action-button follow-button"
               class:following={isFollowing}
               onclick={toggleFollow}
               disabled={isBlocked}
             >
-              {isFollowing ? 'Following' : 'Follow'}
+              <span>{isFollowing ? 'Following' : 'Follow'}</span>
             </button>
-            <!-- Report Button -->
             <button class="action-button report-button" onclick={openReportModal} disabled={isBlocked}>
               Report
             </button>
-            <!-- Block Button -->
             <button class="action-button block-button" onclick={toggleBlock}>
               {isBlocked ? 'Unblock' : 'Block'}  
             </button>
@@ -329,21 +311,19 @@
       </div>
     </div>
 
-    <!-- Tabs and Content (conditionally render based on block/privacy) -->
     {#if !isBlocked}
       <div class="profile-tabs">
-        <button class:active={activeTab === 'posts'} onclick={() => setActiveTab('posts')} disabled={!canViewContent}>Posts</button>
-        <button class:active={activeTab === 'replies'} onclick={() => setActiveTab('replies')} disabled={!canViewContent}>Replies</button>
-        <button class:active={activeTab === 'media'} onclick={() => setActiveTab('media')} disabled={!canViewContent}>Media</button>
+        <button class:active={activeTab === 'posts'} onclick={() => setActiveTab('posts')} disabled={!canViewContent()}>Posts</button>
+        <button class:active={activeTab === 'replies'} onclick={() => setActiveTab('replies')} disabled={!canViewContent()}>Replies</button>
+        <button class:active={activeTab === 'media'} onclick={() => setActiveTab('media')} disabled={!canViewContent()}>Media</button>
       </div>
 
       <div class="tab-content">
-        {#if !canViewContent && isProfilePrivate}
+        {#if !canViewContent() && isProfilePrivate}
           <div class="private-profile-message">
             <h2>This account is private</h2>
             <p>Only approved followers can see @{userProfile.username}'s posts and other activity.</p>
             {#if !isFollowing}
-              <!-- Show follow button again here if needed, or rely on the header button -->
                <button
                  class="action-button follow-button"
                  onclick={toggleFollow}
@@ -352,24 +332,16 @@
                </button>
             {/if}
           </div>
-        {:else if canViewContent}
+        {:else if canViewContent()}
            {#if activeTab === 'posts'}
              <UserProfilePosts userId={userId} />
            {:else if activeTab === 'replies'}
-             <!-- Pass redirectToParent to ensure replies link back to the original thread -->
              <UserProfileReplies userId={userId} />
            {:else if activeTab === 'media'}
              <UserProfileMedia userId={userId} />
            {/if}
-        {:else if isBlocked}
-           <!-- Content is hidden due to block, message shown above -->
-        {:else}
-           <!-- Fallback for unexpected state, shouldn't normally be reached -->
-           <div class="loading-indicator">Loading content...</div>
-        {/if}
+        {/if} 
       </div>
-    {:else}
-       <!-- Content area is hidden when blocked, block message is shown in header area -->
     {/if}
 
   {:else}
@@ -381,7 +353,6 @@
 </div>
 
 <style>
-  /* Base styles similar to UserProfile.svelte */
   .profile-container {
     max-width: 1000px;
     width: 100%;
@@ -429,7 +400,7 @@
 
   .profile-header {
     border-bottom: 1px solid var(--gray-color);
-    position: relative; /* Needed for blocked overlay */
+    position: relative;
   }
 
   .profile-header.is-blocked::after {
@@ -439,9 +410,9 @@
     left: 0;
     right: 0;
     bottom: 0;
-    background-color: rgba(0, 0, 0, 0.1); /* Slight dimming */
-    z-index: 2; /* Above content but below buttons */
-    pointer-events: none; /* Allow clicks through to buttons */
+    background-color: rgba(0, 0, 0, 0.1);
+    z-index: 2; 
+    pointer-events: none; 
   }
 
   .blocked-message {
@@ -452,7 +423,7 @@
     border-radius: 4px;
     margin: 16px;
     text-align: center;
-    z-index: 3; /* Above dimming */
+    z-index: 3; 
     position: relative;
   }
   .unblock-button {
@@ -493,7 +464,7 @@
      padding: 0 16px;
      margin-top: -60px;
      position: relative;
-     z-index: 3; /* Above banner and dimming */
+     z-index: 3; 
   }
 
   .profile-picture-container {
@@ -534,8 +505,8 @@
    .profile-actions {
       display: flex;
       gap: 8px;
-      position: relative; /* Ensure buttons are clickable over dimming */
-      z-index: 4; /* Above dimming */
+      position: relative; 
+      z-index: 4; 
    }
 
    .action-button {
@@ -547,7 +518,7 @@
       cursor: pointer;
       font-weight: bold;
       transition: background-color var(--fast-transition-speed);
-      white-space: nowrap; /* Prevent wrapping */
+      white-space: nowrap;
    }
    .action-button:disabled {
        opacity: 0.5;
@@ -567,36 +538,23 @@
       border-color: var(--primary-accent-color);
    }
    .follow-button.following:hover {
-      background-color: var(--primary-accent-hover-color);
-   }
-   /* Add hover style for unfollow state */
-   .follow-button.following:hover {
-      background-color: var(--error-color); /* Red background on hover */
+      background-color: var(--error-color);
       border-color: var(--error-color);
       color: white;
    }
    .follow-button.following:hover::before {
-      content: 'Unfollow'; /* Change text on hover */
+      content: 'Unfollow';
       display: inline-block;
    }
-   .follow-button.following span {
-      display: none; /* Hide original text on hover */
-   }
-   .follow-button.following:not(:hover)::before {
-      content: 'Following'; /* Original text */
-      display: inline-block;
+   .follow-button.following:hover span {
+      display: none;
    }
 
-
-   .report-button, .block-button {
-      /* Add specific styles if needed */
-   }
    .block-button:not(:disabled):hover {
-       background-color: rgba(255, 0, 0, 0.1); /* Subtle red hover for block */
+       background-color: rgba(255, 0, 0, 0.1); 
        border-color: var(--error-color);
        color: var(--error-color);
    }
-
 
   .user-details {
     padding: 16px;
@@ -605,14 +563,14 @@
   .user-name-line {
     display: flex;
     align-items: center;
-    gap: 6px; /* Adjust gap as needed */
+    gap: 6px;
     margin-bottom: 4px;
   }
 
   .user-name {
     font-size: 1.5rem;
     font-weight: bold;
-    margin: 0; /* Remove default margin */
+    margin: 0;
     color: var(--text-color);
   }
 
@@ -625,7 +583,7 @@
 
   .user-username {
     font-size: 1rem;
-    color: var(--dark-gray-color);
+    color: var (--dark-gray-color);
     margin-bottom: 12px;
   }
 
@@ -651,13 +609,12 @@
   .user-stats strong {
      color: var(--text-color);
      font-weight: bold;
-     /* display: block; */ /* Removed to keep Following/Followers inline */
      font-size: 1.1rem;
-     margin-right: 4px; /* Space between count and label */
+     margin-right: 4px;
   }
-  .user-stats span { /* Target the outer span containing count+label */
+  .user-stats span {
       display: flex;
-      align-items: baseline; /* Align count and label nicely */
+      align-items: baseline; 
   }
 
   .profile-tabs {
@@ -714,10 +671,6 @@
     color: var(--gray-color);
   }
 
-  .tab-content {
-      /* Styles for the area holding the tab's component */
-  }
-
   .private-profile-message {
       padding: 48px 16px;
       text-align: center;
@@ -735,12 +688,10 @@
       margin-bottom: 16px;
   }
   .private-profile-message .follow-button {
-      /* Reuse follow button styles or define specific ones */
       margin-top: 16px;
   }
 
 
-  /* Modal Styles (copied from UserProfile, ensure consistency) */
   .modal-overlay.profile-picture-overlay {
     z-index: 10001;
     background-color: rgba(0, 0, 0, 0.7);
@@ -762,7 +713,7 @@
      flex-direction: column;
      align-items: center;
      justify-content: center;
-     background-color: var(--bg-color, white); /* Ensure modal bg matches theme */
+     background-color: var(--bg-color, white); 
      color: var(--text-color, black);
      border-radius: 8px;
      position: relative;
@@ -786,7 +737,7 @@
     cursor: pointer;
     line-height: 1;
     padding: 0;
-    z-index: 10003; /* Above image */
+    z-index: 10003;
   }
   .modal-close-button:hover {
     background: rgba(0, 0, 0, 0.5);
@@ -795,7 +746,7 @@
   .preview-image {
     display: block;
     max-width: 100%;
-    max-height: calc(90vh - 60px); /* Adjust max height considering padding/button */
+    max-height: calc(90vh - 60px); 
     object-fit: contain;
     margin: auto;
     border-radius: 4px;
