@@ -19,121 +19,117 @@ const MessageTypeUserInfo = 'USER_INFO';
 
 // --- Payload Interface Definitions ---
 
-// Matches Go models.Message (simplified)
-export interface Message {
-    id: string;
-    chatId: string;
-    senderId: string;
-    content?: string; // Optional if media exists
-    // media?: any[]; // Define media structure if used
-    createdAt: string; // ISO 8601 date string
-    updatedAt: string; // ISO 8601 date string
-    deletedAt?: string | null; // ISO 8601 date string or null
-}
-
-// Matches Go models.Chat (simplified)
-export interface Chat {
-    id: string;
-    isGroup: boolean;
-    groupName?: string;
-    groupImageURL?: string;
-    lastMessageTimestamp?: string | null; // ISO 8601 date string or null
-    createdAt: string; // ISO 8601 date string
-    updatedAt: string; // ISO 8601 date string
-}
-
-// Matches Go websocket.UserSummary
+// Matches Go user.UserSummary (snake_case)
 export interface UserSummary {
     id: string;
     name: string;
     username: string;
-    profileImageUrl: string;
-    isVerified: boolean;
+    profile_image_url: string;
+    is_verified: boolean;
 }
 
-// Client -> Server Payloads
+// Matches Go models.Message (snake_case)
+export interface Message {
+    id: string;
+    chat_id: string;
+    sender_id: string;
+    content?: string;
+    created_at: string;
+    updated_at: string;
+    deleted_at?: string | null;
+}
+
+// Matches Go models.Chat (snake_case)
+export interface Chat {
+    id: string;
+    is_group: boolean;
+    group_name?: string;
+    group_image_url?: string;
+    last_message_timestamp?: string | null;
+    created_at: string;
+    updated_at: string;
+}
+
+// Client -> Server Payloads (snake_case)
 export interface SendMessagePayload {
-    chatId: string;
+    chat_id: string;
     content: string;
-    clientMessageId?: string;
+    client_message_id?: string;
 }
 
 export interface GetMessagesPayload {
-    chatId: string;
-    before?: string; // ISO 8601 date string
+    chat_id: string;
+    before?: string;
     limit?: number;
 }
 
 export interface UnsendMessagePayload {
-    messageId: string;
-    chatId: string;
+    message_id: string;
+    chat_id: string;
 }
 
 export interface StartChatPayload {
-    participantIds: string[];
-    isGroup?: boolean;
-    groupName?: string;
-    // groupImageUrl?: string;
+    participant_ids: string[];
+    is_group?: boolean;
+    group_name?: string;
 }
 
-// Server -> Client Payloads
+// Server -> Client Payloads (snake_case)
 export interface NewMessagePayload {
-    // Embeds Message fields directly in Go, mimic here
     id: string;
-    chatId: string;
-    senderId: string;
+    chat_id: string;
+    sender_id: string;
     content?: string;
-    createdAt: string;
-    updatedAt: string;
-    deletedAt?: string | null;
-    sender?: UserSummary; // Added sender info
+    created_at: string;
+    updated_at: string;
+    deleted_at?: string | null;
+    sender?: UserSummary;
 }
 
 export interface MessagesPayload {
-    chatId: string;
+    chat_id: string;
     messages: NewMessagePayload[];
-    hasMore: boolean;
+    has_more: boolean;
 }
 
 export interface MessageUnsentPayload {
-    messageId: string;
-    chatId: string;
-    userId: string; // User who unsent
+    message_id: string;
+    chat_id: string;
+    user_id: string;
 }
 
 export interface ChatCreatedPayload {
-    // Embeds Chat fields directly in Go, mimic here
     id: string;
-    isGroup: boolean;
-    groupName?: string;
-    groupImageURL?: string;
-    lastMessageTimestamp?: string | null;
-    createdAt: string;
-    updatedAt: string;
-    participants?: UserSummary[]; // Added participant info
+    is_group: boolean;
+    group_name?: string;
+    group_image_url?: string;
+    last_message_timestamp?: string | null;
+    created_at: string;
+    updated_at: string;
+    participants?: UserSummary[];
 }
 
 export interface ErrorPayload {
     code?: number;
     message: string;
-    refType?: string; // Original message type causing error
+    ref_type?: string;
 }
 
 interface UserInfoPayload {
-    chatId: string;
+    chat_id: string;
     users: UserSummary[];
 }
 
-// Matches Go websocket.ChatSummary (used in CHATS_LIST)
+// Matches Go websocket.ChatSummary (snake_case)
 export interface ChatSummary {
     id: string;
-    isGroup: boolean;
-    groupName?: string;
-    groupImageURL?: string;
-    lastMessageTimestamp?: string | null; // ISO 8601 date string or null
-    createdAt: string; // ISO 8601 date string
-    updatedAt: string; // ISO 8601 date string
-    participants: UserSummary[]; // Array of participants
+    is_group: boolean;
+    group_name?: string;
+    group_image_url?: string;
+    last_message_timestamp?: string | null;
+    created_at: string;
+    updated_at: string;
+    participants: UserSummary[];
 }
 
 export interface ChatsListPayload {
@@ -209,7 +205,7 @@ function connectWebSocket() {
     // Check if running in a browser environment
     if (typeof window === 'undefined') return;
 
-    const currentState = get(websocketStore);
+    const currentState = get(websocketStoreObject);
     if (currentState.socket && currentState.status === 'connected') {
         console.log('WebSocket already connected.');
         return;
@@ -261,7 +257,7 @@ function connectWebSocket() {
             update((state) => ({ ...state, socket: socket, status: 'connected' }));
             reconnectAttempts = 0; 
             // --- Automatically request chat list on connection ---
-            requestChatList();
+            _requestChatListInternal(); // Use internal function
             // --- End auto-request ---
         };
 
@@ -283,7 +279,7 @@ function connectWebSocket() {
 
         socket.onclose = (event) => {
             console.log(`WebSocket connection closed: Code=${event.code}, Reason=${event.reason}`);
-            const currentStateBeforeClose = get(websocketStore); // Get state before update
+            const currentStateBeforeClose = get(websocketStoreObject); // Get state before update
 
             // Only update state if this is the currently active socket closing
             if (currentStateBeforeClose.socket === socket) {
@@ -313,8 +309,8 @@ function connectWebSocket() {
     }
 }
 
-function disconnectWebSocket() {
-    const currentState = get(websocketStore);
+function disconnectWebSocketInternal() { // Rename internal function
+    const currentState = get(websocketStoreObject); // Use exported store object
     if (currentState.socket) {
         console.log('Closing WebSocket connection intentionally.');
         reconnectAttempts = MAX_RECONNECT_ATTEMPTS; // Prevent reconnection attempts
@@ -324,8 +320,8 @@ function disconnectWebSocket() {
 }
 
 // Update sendMessage to accept the specific payload types
-function sendMessage<T extends MessagePayload>(type: string, payload: T) {
-    const currentState = get(websocketStore);
+function _sendMessageInternal<T extends MessagePayload>(type: string, payload: T) {
+    const currentState = get(websocketStoreObject); // Use exported store object
     if (currentState.socket && currentState.status === 'connected') {
         try {
             // Construct the message object - type checking happens here
@@ -337,7 +333,7 @@ function sendMessage<T extends MessagePayload>(type: string, payload: T) {
             // If sending GET_MESSAGES, mark the chat as fetching
             if (type === MessageTypeGetMessages) {
                 const getMessagesPayload = payload as GetMessagesPayload;
-                chatStore.setFetchingMessages(getMessagesPayload.chatId, true);
+                chatStore.setFetchingMessages(getMessagesPayload.chat_id, true);
             }
 
         } catch (error) {
@@ -348,12 +344,11 @@ function sendMessage<T extends MessagePayload>(type: string, payload: T) {
     }
 }
 
-// --- Add function to request chat list ---
-function requestChatList() {
-    console.log('Requesting chat list...');
-    sendMessage(MessageTypeGetChats, null); // No payload needed for GET_CHATS
+// Internal function to request chat list
+function _requestChatListInternal() {
+    console.log('Requesting chat list (internal)...');
+    _sendMessageInternal(MessageTypeGetChats, null); // No payload needed for GET_CHATS
 }
-// --- End function ---
 
 // Update handleIncomingMessage to call chatStore functions
 function handleIncomingMessage(message: BaseMessage) {
@@ -362,7 +357,7 @@ function handleIncomingMessage(message: BaseMessage) {
     // Use type guards based on message.type to safely access payload properties
     switch (message.type) {
         case MessageTypeNewMessage:
-            if (message.payload && typeof message.payload === 'object' && 'chatId' in message.payload) {
+            if (message.payload && typeof message.payload === 'object' && 'chat_id' in message.payload) {
                 // Cast is safe after check
                 chatStore.processNewMessage(message.payload as NewMessagePayload);
             }
@@ -374,13 +369,13 @@ function handleIncomingMessage(message: BaseMessage) {
             }
             break;
         case MessageTypeMessageUnsent:
-            if (message.payload && typeof message.payload === 'object' && 'messageId' in message.payload) {
+            if (message.payload && typeof message.payload === 'object' && 'message_id' in message.payload) {
                 // Cast is safe after check
                 chatStore.processMessageUnsent(message.payload as MessageUnsentPayload);
             }
             break;
         case MessageTypeChatCreated:
-            if (message.payload && typeof message.payload === 'object' && 'isGroup' in message.payload) {
+            if (message.payload && typeof message.payload === 'object' && 'is_group' in message.payload) {
                 // Cast is safe after check
                 chatStore.processChatCreated(message.payload as ChatCreatedPayload);
             }
@@ -394,22 +389,22 @@ function handleIncomingMessage(message: BaseMessage) {
         case MessageTypeError:
              if (message.payload && typeof message.payload === 'object' && 'message' in message.payload) {
                 const payload = message.payload as ErrorPayload;
-                console.error('Received error from WebSocket:', payload.message, 'Code:', payload.code, 'RefType:', payload.refType);
+                console.error('Received error from WebSocket:', payload.message, 'Code:', payload.code, 'RefType:', payload.ref_type);
                 // TODO: Update chatStore or a dedicated error store with this error
                 // Example: chatStore.setError(payload.message);
                 // If the error relates to fetching messages, mark fetching as false
-                if (payload.refType === MessageTypeGetMessages && 'chatId' in payload) {
-                    // Need chatId in error payload to know which chat failed
-                    // chatStore.setFetchingMessages(payload.chatId, false);
+                if (payload.ref_type === MessageTypeGetMessages && 'chat_id' in payload) {
+                    // Need chat_id in error payload to know which chat failed
+                    // chatStore.setFetchingMessages(payload.chat_id, false);
                 }
             }
             break;
         case MessageTypeUserInfo:
              if (message.payload && typeof message.payload === 'object' && 'users' in message.payload) {
                 const payload = message.payload as UserInfoPayload;
-                console.log('Received user info for chat:', payload.chatId, payload.users.length);
+                console.log('Received user info for chat:', payload.chat_id, payload.users.length);
                 // TODO: Update user info store/cache or potentially update participants in chatStore
-                // chatStore.updateParticipants(payload.chatId, payload.users); // Example if function exists
+                // chatStore.updateParticipants(payload.chat_id, payload.users); // Example if function exists
             }
             break;
         // Add cases for other message types (USER_PRESENCE, TYPING, etc.)
@@ -420,37 +415,59 @@ function handleIncomingMessage(message: BaseMessage) {
 
 // --- Manual Connection Trigger ---
 // Call this function after successful login or when auth state might have changed positively
-function checkAndConnect() {
+function checkAndConnectInternal() { // Rename internal function
     if (typeof window !== 'undefined') {
-        const currentState = get(websocketStore);
+        const currentState = get(websocketStoreObject); // Use exported store object
         if (isAuthenticated() && currentState.status === 'disconnected') {
             console.log('Auth state valid, attempting WebSocket connection...');
             reconnectAttempts = 0; // Reset attempts when manually triggered
-            connectWebSocket();
+            connectWebSocket(); // Call the internal connect function
         } else if (!isAuthenticated() && currentState.status !== 'disconnected') {
             console.log('Auth state invalid, ensuring WebSocket is disconnected...');
-            disconnectWebSocket();
+            disconnectWebSocketInternal(); // Call the internal disconnect function
         }
     }
 }
-// --- End Manual Connection Trigger ---
 
-
-// Export the store and actions
-export const websocketStore = {
+// Export the store instance itself
+const websocketStoreObject = {
     subscribe,
-    connect: connectWebSocket, // Keep direct connect available if needed
-    disconnect: disconnectWebSocket,
-    sendMessage,
-    // Expose specific message sending functions
-    sendChatMessage: (payload: SendMessagePayload) => sendMessage(MessageTypeSendMessage, payload),
-    requestMessages: (payload: GetMessagesPayload) => sendMessage(MessageTypeGetMessages, payload),
-    startChat: (payload: StartChatPayload) => sendMessage(MessageTypeStartChat, payload),
-    unsendMessage: (payload: UnsendMessagePayload) => sendMessage(MessageTypeUnsendMessage, payload),
-    requestChatList: requestChatList, // Expose the new function
-    // Expose the manual check/connect function
-    checkAndConnect,
+    // Expose status if needed:
+    // status: derived(websocketStore, $s => $s.status),
 };
+
+// Export actions separately for components to call
+const websocketActions = {
+    connect: connectWebSocket, // Consider if this should be exposed or only triggered by checkAndConnect
+    disconnect: disconnectWebSocketInternal,
+    checkAndConnect: checkAndConnectInternal,
+
+    // Specific message sending actions:
+    sendChatMessage: (payload: SendMessagePayload) => {
+        _sendMessageInternal(MessageTypeSendMessage, payload);
+    },
+    requestMessages: (payload: GetMessagesPayload) => {
+        _sendMessageInternal(MessageTypeGetMessages, payload);
+    },
+    unsendMessage: (payload: UnsendMessagePayload) => {
+        _sendMessageInternal(MessageTypeUnsendMessage, payload);
+    },
+    startChat: (payload: StartChatPayload) => {
+        _sendMessageInternal(MessageTypeStartChat, payload);
+    },
+    requestChatList: () => { // Expose chat list request
+         _requestChatListInternal();
+    },
+    // Add other actions as needed, e.g., sendTypingIndicator
+};
+
+// Default export (optional, depends on usage preference)
+// export default websocketStore;
+
+// Named exports are generally clearer
+export { websocketStoreObject as websocketStore, websocketActions };
+
+export type { WebSocketStatus }; // Export status enum if needed elsewhere
 
 // --- Optional: Listen for storage changes ---
 if (typeof window !== 'undefined') {
@@ -459,12 +476,12 @@ if (typeof window !== 'undefined') {
         if (event.key === 'access_token' || event.key === 'refresh_token') {
             console.log('Storage event detected for auth token, re-checking WebSocket connection status.');
             // Give a slight delay for potential redirects or other actions
-            setTimeout(checkAndConnect, 500);
+            setTimeout(checkAndConnectInternal, 500);
         }
     });
 
     // Initial check on load
     // Use setTimeout to ensure localStorage is definitely available and other scripts might have run
-    setTimeout(checkAndConnect, 100);
+    setTimeout(checkAndConnectInternal, 100);
 }
 // --- End Optional Listener ---

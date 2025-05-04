@@ -1,250 +1,309 @@
 import { writable, get } from 'svelte/store';
-import type { Chat, Message, UserSummary, NewMessagePayload, MessagesPayload, ChatCreatedPayload, UnsendMessagePayload, ChatsListPayload, ChatSummary as WsChatSummary } from './websocketStore'; // Import types from websocketStore
+import type { 
+  NewMessagePayload, 
+  MessagesPayload, 
+  ChatCreatedPayload, 
+  UnsendMessagePayload, 
+  ChatsListPayload 
+} from './websocketStore';
+import { websocketActions } from './websocketStore';
+import type { ChatState, ChatDetails, Message } from '../models/chatModels';
+import { sortMessages } from '../models/chatModels';
 
-// Define the structure for storing chat data
-interface ChatState {
-    chats: Record<string, ChatDetails>; // Store chats by their ID
-    activeChatId: string | null;       // ID of the currently viewed chat
-    isLoading: boolean;
-    error: string | null;
-}
-
-export interface ChatDetails {
-    id: string;
-    isGroup: boolean;
-    groupName?: string;
-    groupImageURL?: string;
-    lastMessageTimestamp?: string | null;
-    createdAt: string;
-    updatedAt: string;
-    participants: Record<string, UserSummary>; // Participants by UserID
-    messages: Message[];                     // Messages sorted by time
-    hasMoreMessages: boolean;                // Indicator for pagination
-    isFetchingMessages: boolean;
-}
-
+// Initialize with empty state
 const initialState: ChatState = {
     chats: {},
-    activeChatId: null,
-    isLoading: false,
+    active_chat_id: null,
+    is_loading: false,
     error: null,
 };
 
 const { subscribe, update, set } = writable<ChatState>(initialState);
 
-// --- Helper Functions ---
-
-function sortMessages(messages: Message[]): Message[] {
-    return messages.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
+/**
+ * Transform backend message to frontend format
+ * Handles inconsistent field casing from backend
+ */
+function normalizeMessage(msg: any): Message {
+    // Convert any field casing to snake_case
+    return {
+        id: msg.id || msg.ID,
+        chat_id: msg.chat_id || msg.ChatID || msg.chatId,
+        sender_id: msg.sender_id || msg.SenderID || msg.senderId,
+        content: msg.content || msg.Content,
+        created_at: msg.created_at || msg.CreatedAt || msg.createdAt,
+        updated_at: msg.updated_at || msg.UpdatedAt || msg.updatedAt,
+        deleted_at: msg.deleted_at || msg.DeletedAt || msg.deletedAt,
+        unsent_at: msg.unsent_at || msg.UnsentAt || msg.unsentAt,
+    };
 }
 
 // --- Store Actions ---
 
-// Called by websocketStore when a CHATS_LIST message arrives
+// Process the list of chats
 function processChatList(payload: ChatsListPayload) {
     update(state => {
-        console.log("Processing CHATS_LIST payload:", payload);
+        const updatedChats = { ...state.chats };
+        let activeChatIdChanged = false;
+
+        // Update chats with the received chat list
         payload.chats.forEach(chatSummary => {
             const chatId = chatSummary.id;
-            const existingChat = state.chats[chatId];
+            const existingChat = updatedChats[chatId];
 
-            const participantsMap: Record<string, UserSummary> = {};
+            // Convert participants array to Record for easier access
+            const participantsMap: Record<string, any> = {};
             chatSummary.participants?.forEach(p => {
                 if (p) participantsMap[p.id] = p;
             });
 
-            // Create or update chat details from the summary
-            state.chats[chatId] = {
-                ...(existingChat || {}), // Keep existing messages/state if any
+            // Create or update chat details
+            updatedChats[chatId] = {
+                ...(existingChat || {}),
                 id: chatSummary.id,
-                isGroup: chatSummary.isGroup,
-                groupName: chatSummary.groupName,
-                groupImageURL: chatSummary.groupImageURL,
-                lastMessageTimestamp: chatSummary.lastMessageTimestamp,
-                createdAt: chatSummary.createdAt,
-                updatedAt: chatSummary.updatedAt,
-                participants: { ...(existingChat?.participants || {}), ...participantsMap }, // Merge participants
-                // Only initialize messages/flags if it's a truly new chat entry
+                is_group: chatSummary.is_group || chatSummary.is_group,
+                group_name: chatSummary.group_name || chatSummary.group_name,
+                group_image_url: chatSummary.group_image_url || chatSummary.group_image_url,
+                last_message_timestamp: chatSummary.last_message_timestamp || chatSummary.last_message_timestamp,
+                created_at: chatSummary.created_at || chatSummary.created_at,
+                updated_at: chatSummary.updated_at || chatSummary.updated_at,
+                participants: { ...(existingChat?.participants || {}), ...participantsMap },
                 messages: existingChat?.messages || [],
-                hasMoreMessages: existingChat?.hasMoreMessages ?? true,
-                isFetchingMessages: existingChat?.isFetchingMessages ?? false,
+                has_more_messages: existingChat?.has_more_messages ?? true,
+                is_fetching_messages: existingChat?.is_fetching_messages ?? false,
             };
+
+            // Auto-select the first chat if none is selected
+            if (!state.active_chat_id && !activeChatIdChanged) {
+                state.active_chat_id = chatId;
+                activeChatIdChanged = true;
+            }
         });
-        state.isLoading = false; // Mark loading as complete after processing list
-        console.log("Updated chat store state:", state.chats);
-        return state;
+
+        return { 
+            ...state, 
+            chats: updatedChats, 
+            is_loading: false 
+        };
     });
 }
 
-// Called by websocketStore when a CHAT_CREATED message arrives
+// Process a newly created chat
 function processChatCreated(payload: ChatCreatedPayload) {
     update(state => {
         const chatId = payload.id;
         const existingChat = state.chats[chatId];
+        const updatedChats = { ...state.chats };
 
-        const participantsMap: Record<string, UserSummary> = {};
+        // Convert participants array to Record
+        const participantsMap: Record<string, any> = {};
         payload.participants?.forEach(p => {
             if (p) participantsMap[p.id] = p;
         });
 
-        // Create or update chat details
-        state.chats[chatId] = {
-            ...(existingChat || {}), // Keep existing messages if any
+        // Create or update the chat
+        updatedChats[chatId] = {
+            ...(existingChat || {}),
             id: payload.id,
-            isGroup: payload.isGroup,
-            groupName: payload.groupName,
-            groupImageURL: payload.groupImageURL,
-            lastMessageTimestamp: payload.lastMessageTimestamp,
-            createdAt: payload.createdAt,
-            updatedAt: payload.updatedAt,
-            participants: { ...(existingChat?.participants || {}), ...participantsMap }, // Merge participants
-            messages: existingChat?.messages || [], // Keep existing messages
-            hasMoreMessages: existingChat?.hasMoreMessages ?? true, // Assume more unless told otherwise
-            isFetchingMessages: existingChat?.isFetchingMessages ?? false,
+            is_group: payload.is_group || payload.is_group,
+            group_name: payload.group_name || payload.group_name,
+            group_image_url: payload.group_image_url || payload.group_image_url,
+            last_message_timestamp: payload.last_message_timestamp || payload.last_message_timestamp,
+            created_at: payload.created_at || payload.created_at,
+            updated_at: payload.updated_at || payload.updated_at,
+            participants: { ...(existingChat?.participants || {}), ...participantsMap },
+            messages: existingChat?.messages || [],
+            has_more_messages: existingChat?.has_more_messages ?? true,
+            is_fetching_messages: existingChat?.is_fetching_messages ?? false,
         };
 
-        // Maybe set as active chat if it's the first one or based on context?
-        // if (!state.activeChatId) {
-        //     state.activeChatId = chatId;
-        // }
-
-        return state;
+        // Automatically select the newly created chat
+        return { 
+            ...state, 
+            chats: updatedChats,
+            active_chat_id: chatId 
+        };
     });
 }
 
-// Called by websocketStore when a MESSAGES payload arrives
+// Process a batch of messages
 function processMessagesBatch(payload: MessagesPayload) {
     update(state => {
-        const chatId = payload.chatId;
+        const chatId = payload.chat_id;
         const chat = state.chats[chatId];
+        
         if (!chat) {
             console.warn(`Received messages for unknown chat ID: ${chatId}`);
-            // Optionally request chat info here if needed
+            // Request the chat list to get this chat
+            setTimeout(() => websocketActions.requestChatList(), 0);
             return state;
         }
 
-        // Add sender info to messages and convert to Message type
-        const newMessages: Message[] = payload.messages.map(msgPayload => ({
-            id: msgPayload.id,
-            chatId: msgPayload.chatId,
-            senderId: msgPayload.senderId,
-            content: msgPayload.content,
-            createdAt: msgPayload.createdAt,
-            updatedAt: msgPayload.updatedAt,
-            deletedAt: msgPayload.deletedAt,
-            // Add sender info if available
-            // sender: msgPayload.sender // Or store sender info separately if preferred
-        }));
+        // Transform messages from payload to our Message format
+        const newMessages: Message[] = (payload.messages || []).map(msgPayload => {
+            // Handle both camelCase and PascalCase field names from backend
+            return normalizeMessage(msgPayload);
+        });
 
-        // Add sender summaries to participants map if not already there
-        payload.messages.forEach(msgPayload => {
-            if (msgPayload.sender && !chat.participants[msgPayload.senderId]) {
-                chat.participants[msgPayload.senderId] = msgPayload.sender;
+        // Update participants with sender info
+        const updatedParticipants = { ...chat.participants };
+        (payload.messages || []).forEach(msgPayload => {
+            const senderId = msgPayload.sender_id || msgPayload.sender_id || msgPayload.sender_id;
+            if (msgPayload.sender && senderId && !updatedParticipants[senderId]) {
+                updatedParticipants[senderId] = msgPayload.sender;
             }
         });
 
-        // Merge new messages with existing ones, avoiding duplicates
+        // Merge messages avoiding duplicates
         const messageMap = new Map(chat.messages.map(m => [m.id, m]));
         newMessages.forEach(m => messageMap.set(m.id, m));
 
-        chat.messages = sortMessages(Array.from(messageMap.values()));
-        chat.hasMoreMessages = payload.hasMore;
-        chat.isFetchingMessages = false; // Mark fetching as complete
+        // Sort messages by timestamp
+        const updatedMessages = sortMessages(Array.from(messageMap.values()));
 
-        return state;
+        // Create updated chat
+        const updatedChat = {
+            ...chat,
+            messages: updatedMessages,
+            participants: updatedParticipants,
+            has_more_messages: payload.has_more,
+            is_fetching_messages: false,
+        };
+
+        return {
+            ...state,
+            chats: {
+                ...state.chats,
+                [chatId]: updatedChat,
+            },
+        };
     });
 }
 
-// Called by websocketStore when a NEW_MESSAGE payload arrives
+// Process a new message
 function processNewMessage(payload: NewMessagePayload) {
     update(state => {
-        const chatId = payload.chatId;
+        // Handle both camelCase and snake_case field names
+        const chatId = payload.chat_id || payload.chat_id || payload.chat_id;
         const chat = state.chats[chatId];
+        
+        // If chat doesn't exist, request chat list
         if (!chat) {
-            console.warn(`Received new message for unknown chat ID: ${chatId}`);
-            // Optionally request chat info here
+            setTimeout(() => websocketActions.requestChatList(), 0);
             return state;
         }
 
-        // Add sender info if available and not present
-        if (payload.sender && !chat.participants[payload.senderId]) {
-            chat.participants[payload.senderId] = payload.sender;
+        // Update participants if new sender
+        const updatedParticipants = { ...chat.participants };
+        const senderId = payload.sender_id || payload.sender_id || payload.sender_id;
+        if (payload.sender && senderId && !updatedParticipants[senderId]) {
+            updatedParticipants[senderId] = payload.sender;
         }
 
-        // Convert to Message type
-        const newMessage: Message = {
-            id: payload.id,
-            chatId: payload.chatId,
-            senderId: payload.senderId,
-            content: payload.content,
-            createdAt: payload.createdAt,
-            updatedAt: payload.updatedAt,
-            deletedAt: payload.deletedAt,
+        // Create message from payload with normalized fields
+        const newMessage = normalizeMessage(payload);
+
+        // Check if message already exists
+        const messageExists = chat.messages.some(m => m.id === newMessage.id);
+        
+        // Only add if it doesn't exist already
+        const updatedMessages = messageExists 
+            ? chat.messages 
+            : sortMessages([...chat.messages, newMessage]);
+
+        // Create updated chat
+        const updatedChat = {
+            ...chat,
+            messages: updatedMessages,
+            participants: updatedParticipants,
+            last_message_timestamp: !messageExists ? newMessage.created_at : chat.last_message_timestamp,
         };
 
-        // Add message if not already present
-        if (!chat.messages.some(m => m.id === newMessage.id)) {
-            chat.messages = sortMessages([...chat.messages, newMessage]);
-            // Update last message timestamp on the chat itself
-            chat.lastMessageTimestamp = newMessage.createdAt;
-        }
-
-        return state;
+        return {
+            ...state,
+            chats: {
+                ...state.chats,
+                [chatId]: updatedChat,
+            },
+        };
     });
 }
 
-// Called by websocketStore when a MESSAGE_UNSENT payload arrives
+// Process an unsent message
 function processMessageUnsent(payload: UnsendMessagePayload) {
-     update(state => {
-        const chat = state.chats[payload.chatId];
-        if (chat) {
-            // Find the message and mark it as deleted or remove it
-            // Option 1: Mark as deleted (keeps placeholder)
-            // chat.messages = chat.messages.map(m =>
-            //     m.id === payload.messageId ? { ...m, content: undefined, deletedAt: new Date().toISOString() } : m
-            // );
-            // Option 2: Remove completely
-            chat.messages = chat.messages.filter(m => m.id !== payload.messageId);
+    update(state => {
+        const chatId = payload.chat_id || payload.chat_id;
+        const chat = state.chats[chatId];
+        if (!chat) return state;
+
+        // Update the message that was unsent
+        const updatedMessages = chat.messages.map(m => 
+            m.id === (payload.message_id || payload.message_id)
+                ? { ...m, deleted_at: new Date().toISOString(), unsent_at: new Date().toISOString() } 
+                : m
+        );
+
+        // Only update if messages changed
+        if (JSON.stringify(updatedMessages) === JSON.stringify(chat.messages)) {
+            return state;
         }
-        return state;
+
+        // Create updated chat
+        const updatedChat = {
+            ...chat,
+            messages: updatedMessages,
+        };
+
+        return {
+            ...state,
+            chats: {
+                ...state.chats,
+                [chatId]: updatedChat,
+            },
+        };
     });
 }
 
-// Action to set the currently active chat
+// Set active chat
 function setActiveChat(chatId: string | null) {
     update(state => {
-        state.activeChatId = chatId;
-        // Potentially trigger loading messages for the new active chat here
-        // if (chatId && state.chats[chatId]?.messages.length === 0) {
-        //     // Need access to websocketStore.requestMessages here or dispatch an event
-        // }
-        return state;
+        if (state.active_chat_id === chatId) return state;
+        
+        return { ...state, active_chat_id: chatId };
     });
 }
 
-// Action to indicate message fetching is in progress
+// Set fetching messages flag
 function setFetchingMessages(chatId: string, isFetching: boolean) {
-     update(state => {
+    update(state => {
         const chat = state.chats[chatId];
-        if (chat) {
-            chat.isFetchingMessages = isFetching;
-        }
-        return state;
+        if (!chat || chat.is_fetching_messages === isFetching) return state;
+        
+        const updatedChat = { ...chat, is_fetching_messages: isFetching };
+        return {
+            ...state,
+            chats: {
+                ...state.chats,
+                [chatId]: updatedChat,
+            },
+        };
     });
 }
 
+// Clear all chats (e.g., on logout)
+function clearChats() {
+    set(initialState);
+}
 
+// Export the store and its actions
 export const chatStore = {
     subscribe,
-    set, // Allow external setting if needed, e.g., for initialization
     setActiveChat,
     setFetchingMessages,
-    // Functions called by websocketStore
-    processChatList, // Add the new function here
+    processChatList,
     processChatCreated,
     processMessagesBatch,
     processNewMessage,
     processMessageUnsent,
+    clearChats
 };
-
-export {}

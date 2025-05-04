@@ -1,62 +1,72 @@
 <script lang="ts">
-    import { onMount, onDestroy } from 'svelte';
+    import { onMount, onDestroy, afterUpdate } from 'svelte';
     import ChatList from '../../lib/components/chat/ChatList.svelte';
     import ChatWindow from '../../lib/components/chat/ChatWindow.svelte';
     import { chatStore } from '../../lib/stores/chatStore';
-    import { websocketStore } from '../../lib/stores/websocketStore';
+    import { websocketStore, websocketActions } from '../../lib/stores/websocketStore';
     import { get } from 'svelte/store'; 
 
     let activeChatId: string | null = null;
 
     const unsubscribe = chatStore.subscribe(($chatStore) => {
-        activeChatId = $chatStore.activeChatId;
+        activeChatId = $chatStore.active_chat_id;
     });
+
+    const unsubscribeWs = websocketStore.subscribe(($wsStore) => {});
 
     onMount(() => {
         const currentChats = get(chatStore).chats;
         const wsStatus = get(websocketStore).status;
 
         if (Object.keys(currentChats).length === 0 && wsStatus === 'connected') {
-            console.log('ChatPage: Requesting initial chat list...');
-        } else if (wsStatus !== 'connected') {
-             console.warn('ChatPage: WebSocket not connected, cannot request chat list.');
+            websocketActions.requestChatList();
         }
     });
 
+    afterUpdate(() => {});
+
     onDestroy(() => {
         unsubscribe();
+        unsubscribeWs();
     });
-
 </script>
 
-<div class="chat-page-layout">
-    <div class="chat-list-panel">
-        <ChatList />
-    </div>
-    <div class="chat-window-panel">
-        <!-- Pass activeChatId to ChatWindow -->
-        <ChatWindow chatId={activeChatId} />
+<div class="chat-page-container">
+    <div class="chat-content">
+        <div class="chat-list-panel">
+            <ChatList />
+        </div>
+        <div class="chat-window-panel">
+            <ChatWindow chatId={activeChatId} />
+        </div>
     </div>
 </div>
 
 <style>
-    .chat-page-layout {
+    .chat-page-container {
         display: flex;
+        flex-direction: column;
         height: calc(100vh - 60px);
         width: 100%;
         overflow: hidden; 
     }
 
+    .chat-content {
+        display: flex;
+        flex: 1;
+        overflow: hidden;
+        height: 100%; 
+    }
+
     .chat-list-panel {
-        flex: 0 0 300px; 
+        width: 300px; 
         height: 100%;
         overflow-y: auto;
     }
 
     .chat-window-panel {
-        flex: 1 1 auto;
+        flex: 1;
         height: 100%;
-        display: flex; 
-        flex-direction: column;
+        overflow: hidden;
     }
 </style>

@@ -1,131 +1,135 @@
 <script lang="ts">
-    // Use relative paths for imports
-    import type { Message, UserSummary } from '$lib/stores/websocketStore';
-    import { chatStore } from '../../stores/chatStore'; // Corrected path
-    import { onDestroy } from 'svelte';
-    import { derived } from 'svelte/store';
+  import type { Message } from '$lib/models/chatModels';
+  import { formatMessageTime } from '$lib/models/chatModels';
+  import { chatStore } from '../../stores/chatStore';
+  import { onDestroy } from 'svelte';
+  import { derived } from 'svelte/store';
 
-    export let message: Message;
-    export let currentUserId: string; // Pass the logged-in user's ID
+  export let message: Message;
+  export let currentUserId: string;
 
-    let sender: UserSummary | undefined = undefined;
+  // Derive sender info from the chatStore using message's chatId
+  const senderStore = derived(chatStore, ($chatStore) => {
+    const chat = $chatStore.chats[message.chat_id];
+    return chat?.participants?.[message.sender_id];
+  });
 
-    // Derive sender info from the chatStore based on message.senderId
-    const senderStore = derived(chatStore, ($chatStore) => {
-        const activeChatId = $chatStore.activeChatId;
-        if (!activeChatId) return undefined;
-        const chat = $chatStore.chats[activeChatId];
-        // Ensure participants object exists before accessing
-        return chat?.participants?.[message.senderId];
-    });
+  let sender = undefined;
+  let isOwnMessage = false;
+  let formattedTime = '';
+  
+  const unsubscribe = senderStore.subscribe((value) => {
+    sender = value;
+  });
 
-    const unsubscribe = senderStore.subscribe((value) => {
-        sender = value;
-    });
+  $: {
+    // Update reactive variables when message changes
+    isOwnMessage = message.sender_id === currentUserId;
+    formattedTime = formatMessageTime(message.created_at);
+  }
 
-    onDestroy(unsubscribe);
-
-    $: isOwnMessage = message.senderId === currentUserId;
-
-    function formatTimestamp(isoString: string): string {
-        if (!isoString) return '';
-        try {
-            const date = new Date(isoString);
-            // Basic formatting, consider using a date formatting library like date-fns
-            return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        } catch (e) {
-            console.error('Error formatting timestamp:', e);
-            return 'Invalid Date';
-        }
-    }
+  onDestroy(unsubscribe);
 </script>
 
 <div class="message-item" class:own-message={isOwnMessage}>
-    {#if !isOwnMessage && sender}
-        <div class="sender-info">
-            <img src={sender.profileImageUrl} alt={sender.name} class="avatar" />
-            <span class="sender-name">{sender.name} (@{sender.username})</span>
-        </div>
-    {/if}
-    <div class="message-bubble">
-        {#if message.content}
-            <p class="message-content">{message.content}</p>
-        {:else if message.deletedAt}
-            <p class="message-content deleted"><i>Message unsent</i></p>
-        {:else}
-            <p class="message-content deleted"><i>Media message (not supported yet)</i></p>
-        {/if}
-        <span class="timestamp">{formatTimestamp(message.createdAt)}</span>
+  {#if !isOwnMessage && sender}
+    <div class="sender-info">
+      <img 
+        src={sender.profileImageUrl || '/default-avatar.png'} 
+        alt={sender.name || 'User'} 
+        class="avatar"
+      />
+      <span class="sender-name">{sender.name || sender.username || 'Unknown User'}</span>
     </div>
+  {/if}
+  
+  <div class="message-bubble">
+    {#if message.content && !message.deleted_at && !message.unsent_at}
+      <p class="message-content">{message.content}</p>
+    {:else if message.deleted_at || message.unsent_at}
+      <p class="message-content deleted"><i>Message was unsent</i></p>
+    {:else}
+      <p class="message-content empty"><i>Empty message</i></p>
+    {/if}
+    <span class="timestamp">{formattedTime}</span>
+  </div>
 </div>
 
 <style>
-    .message-item {
-        display: flex;
-        flex-direction: column;
-        margin-bottom: 10px;
-        max-width: 70%;
-        align-self: flex-start; /* Default alignment */
-    }
+  .message-item {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 10px;
+    max-width: 70%;
+    align-self: flex-start;
+  }
 
-    .message-item.own-message {
-        align-self: flex-end; /* Align own messages to the right */
-    }
+  .message-item.own-message {
+    align-self: flex-end;
+  }
 
-    .sender-info {
-        display: flex;
-        align-items: center;
-        margin-bottom: 4px;
-        font-size: 0.8em;
-        color: #555;
-    }
+  .sender-info {
+    display: flex;
+    align-items: center;
+    margin-bottom: 4px;
+    font-size: 0.8em;
+    color: #555;
+  }
 
-    .avatar {
-        width: 20px;
-        height: 20px;
-        border-radius: 50%;
-        margin-right: 5px;
-    }
+  .avatar {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    margin-right: 5px;
+  }
 
-    .sender-name {
-        font-weight: bold;
-    }
+  .sender-name {
+    font-weight: bold;
+  }
 
-    .message-bubble {
-        background-color: #e0e0e0; /* Default bubble color */
-        border-radius: 15px;
-        padding: 8px 12px;
-        word-wrap: break-word;
-        position: relative; /* For timestamp positioning */
-    }
+  .message-bubble {
+    background-color: #e0e0e0;
+    border-radius: 15px;
+    padding: 8px 12px;
+    word-wrap: break-word;
+    position: relative;
+  }
 
-    .message-item.own-message .message-bubble {
-        background-color: #007bff; /* Color for own messages */
-        color: white;
-    }
+  .message-item.own-message .message-bubble {
+    background-color: #007bff;
+    color: white;
+  }
 
-    .message-content {
-        margin: 0;
-        margin-bottom: 15px; /* Space for timestamp */
-    }
-    .message-content.deleted {
-        color: #888;
-        font-style: italic;
-    }
-    .message-item.own-message .message-content.deleted {
-        color: #eee;
-    }
+  .message-content {
+    margin: 0;
+    margin-bottom: 15px;
+    white-space: pre-wrap;
+  }
+  
+  .message-content.deleted {
+    color: #888;
+    font-style: italic;
+  }
+  
+  .message-content.empty {
+    color: #888;
+    font-style: italic;
+  }
+  
+  .message-item.own-message .message-content.deleted,
+  .message-item.own-message .message-content.empty {
+    color: #eee;
+  }
 
+  .timestamp {
+    font-size: 0.7em;
+    color: #777;
+    position: absolute;
+    bottom: 4px;
+    right: 10px;
+  }
 
-    .timestamp {
-        font-size: 0.7em;
-        color: #777;
-        position: absolute;
-        bottom: 4px;
-        right: 10px;
-    }
-
-    .message-item.own-message .timestamp {
-        color: #eee;
-    }
+  .message-item.own-message .timestamp {
+    color: #eee;
+  }
 </style>
