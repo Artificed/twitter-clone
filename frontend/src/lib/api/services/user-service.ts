@@ -17,6 +17,11 @@ import type {
   ToggleBlockResponse,
   ReportUserResponse,
 } from "../dtos/user/response/relationship";
+import { GetAllUsersResponse } from "../dtos/user/response/summary";
+
+const getAllUsers = async (): Promise<Response<GetAllUsersResponse>> => {
+  return apiClient.get<GetAllUsersResponse>("/users/all");
+}
 
 const getSuggestedUsers = async (
   params?: GetSuggestedUsersRequest,
@@ -98,13 +103,14 @@ const reportUser = async (
 };
 
 const userService = {
+  getAllUsers,
   getSuggestedUsers,
   getUserProfile,
   updateUser,
   updateUserPinnedItem,
-  toggleFollow, // Add new method
-  toggleBlock, // Add new method
-  reportUser, // Add new method
+  toggleFollow, 
+  toggleBlock, 
+  reportUser, 
 };
 
 export default userService;
