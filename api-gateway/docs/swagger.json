@@ -683,6 +683,86 @@
                         }
                     }
                 }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Deletes a thread and all associated data (likes, reposts, replies, etc.) if the requesting user is the owner.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "content"
+                ],
+                "summary": "Delete a thread",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Thread ID (UUID) to delete",
+                        "name": "thread_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "message\": \"Thread deleted successfully",
+                        "schema": {
+                            "$ref": "#/definitions/contentdto.DeleteThreadResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "error\": \"Invalid thread ID format",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "error\": \"User ID not found in context",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "error\": \"User does not have permission to delete this thread",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "error\": \"Thread not found",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "error\": \"Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
             }
         },
         "/content/trending-hashtags": {
@@ -1386,6 +1466,90 @@
                 }
             }
         },
+        "/users/me/pin": {
+            "patch": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Allows the authenticated user to pin a thread or reply to their profile, or unpin the current item.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "users"
+                ],
+                "summary": "Pin or Unpin Item for Current User",
+                "parameters": [
+                    {
+                        "description": "Item ID to pin. Send empty string or omit to unpin.",
+                        "name": "pinRequest",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/userdto.UpdateUserPinnedItemRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successfully updated pinned item",
+                        "schema": {
+                            "$ref": "#/definitions/userdto.UpdateUserPinnedItemResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "error\": \"Invalid request body\" or \"Invalid item ID format\" or gRPC InvalidArgument",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "error\": \"Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "error\": \"Item not found\" // From gRPC NotFound",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "error\": \"Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "error\": \"User service unavailable",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/users/suggested": {
             "get": {
                 "description": "Retrieves a list of suggested users, typically based on follower count or other criteria.",
@@ -1415,6 +1579,258 @@
                     },
                     "400": {
                         "description": "error\": \"Invalid limit parameter\" or gRPC InvalidArgument message",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "error\": \"Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "error\": \"User service unavailable",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/users/{target_user_id}/report": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Submits a report against the target user by the currently authenticated user.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "users",
+                    "moderation"
+                ],
+                "summary": "Report a User",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "The UUID of the user to report",
+                        "name": "target_user_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Reason for reporting",
+                        "name": "reportRequest",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/userdto.ReportUserRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Indicates if the report was submitted successfully (actual processing is asynchronous)",
+                        "schema": {
+                            "$ref": "#/definitions/userdto.ReportUserResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "error\": \"Invalid target user ID format\", \"Invalid request body\", or gRPC InvalidArgument",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "error\": \"Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "error\": \"Target user not found\" // From gRPC NotFound",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "error\": \"Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "error\": \"User service unavailable",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/users/{target_user_id}/toggle-block": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Blocks or unblocks the target user for the currently authenticated user.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "users",
+                    "relationships"
+                ],
+                "summary": "Toggle Block Status",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "The UUID of the user to block or unblock",
+                        "name": "target_user_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Returns the current block state after the toggle",
+                        "schema": {
+                            "$ref": "#/definitions/userdto.ToggleBlockResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "error\": \"Invalid target user ID format\" or gRPC InvalidArgument",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "error\": \"Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "error\": \"Target user not found\" // From gRPC NotFound",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "error\": \"Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "error\": \"User service unavailable",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/users/{target_user_id}/toggle-follow": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Follows or unfollows the target user for the currently authenticated user.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "users",
+                    "relationships"
+                ],
+                "summary": "Toggle Follow Status",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "The UUID of the user to follow or unfollow",
+                        "name": "target_user_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Returns the current follow state after the toggle",
+                        "schema": {
+                            "$ref": "#/definitions/userdto.ToggleFollowResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "error\": \"Invalid target user ID format\" or gRPC InvalidArgument",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "error\": \"Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "error\": \"Target user not found\" // From gRPC NotFound",
                         "schema": {
                             "type": "object",
                             "additionalProperties": {
@@ -1909,6 +2325,14 @@
                 }
             }
         },
+        "contentdto.DeleteThreadResponse": {
+            "type": "object",
+            "properties": {
+                "message": {
+                    "type": "string"
+                }
+            }
+        },
         "contentdto.GetCategoriesResponse": {
             "type": "object",
             "properties": {
@@ -2112,6 +2536,9 @@
                 "is_liked_by_user": {
                     "type": "boolean"
                 },
+                "is_pinned": {
+                    "type": "boolean"
+                },
                 "is_reposted_by_user": {
                     "type": "boolean"
                 },
@@ -2123,6 +2550,9 @@
                     "items": {
                         "$ref": "#/definitions/contentdto.ThreadMedia"
                     }
+                },
+                "parent_thread_id": {
+                    "type": "string"
                 },
                 "poll_data": {
                     "$ref": "#/definitions/contentdto.PollDisplay"
@@ -2401,6 +2831,29 @@
                 }
             }
         },
+        "userdto.ReportUserRequest": {
+            "type": "object",
+            "required": [
+                "reason"
+            ],
+            "properties": {
+                "reason": {
+                    "type": "string"
+                }
+            }
+        },
+        "userdto.ReportUserResponse": {
+            "type": "object",
+            "properties": {
+                "message": {
+                    "description": "Optional message",
+                    "type": "string"
+                },
+                "success": {
+                    "type": "boolean"
+                }
+            }
+        },
         "userdto.SuggestedUserDTO": {
             "type": "object",
             "properties": {
@@ -2420,6 +2873,39 @@
                     "type": "string"
                 },
                 "username": {
+                    "type": "string"
+                }
+            }
+        },
+        "userdto.ToggleBlockResponse": {
+            "type": "object",
+            "properties": {
+                "is_blocking": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "userdto.ToggleFollowResponse": {
+            "type": "object",
+            "properties": {
+                "is_following": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "userdto.UpdateUserPinnedItemRequest": {
+            "type": "object",
+            "properties": {
+                "item_id": {
+                    "description": "ItemID is the ID of the thread or reply to pin.\nSend an empty string or omit the field to unpin the currently pinned item.",
+                    "type": "string"
+                }
+            }
+        },
+        "userdto.UpdateUserPinnedItemResponse": {
+            "type": "object",
+            "properties": {
+                "message": {
                     "type": "string"
                 }
             }
