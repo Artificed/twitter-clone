@@ -1,11 +1,15 @@
 package websocket
 
-import "go.uber.org/zap"
+import (
+	userClient "github.com/Acad600-TPA/WEB-PL-242/services/chat-service/internal/client/user" // Import user client
+	"github.com/Acad600-TPA/WEB-PL-242/services/chat-service/pkg/logging"
+	"go.uber.org/zap"
+)
 
 // Hub maintains the set of active clients and broadcasts messages to the
 // clients.
 type Hub struct {
-	// Registered clients. Maps client pointer to boolean.
+	// Registered clients. Maps client pointer to boolean (true).
 	clients map[*Client]bool
 
 	// Inbound messages from the clients.
@@ -17,16 +21,24 @@ type Hub struct {
 	// Unregister requests from clients.
 	Unregister chan *Client // Exported
 
+	// Logger instance
 	logger *zap.Logger
+
+	// User Service Client
+	userClient userClient.Client // Add this field
 }
 
-func NewHub(logger *zap.Logger) *Hub {
+// NewHub creates a new Hub instance.
+// Modify to accept userClient.Client
+func NewHub(usrClient userClient.Client) *Hub {
+	logger := logging.GetLogger().Named("WebSocketHub") // Get logger instance
 	return &Hub{
 		Broadcast:  make(chan []byte),  // Use exported name
 		Register:   make(chan *Client), // Use exported name
 		Unregister: make(chan *Client), // Use exported name
 		clients:    make(map[*Client]bool),
 		logger:     logger,
+		userClient: usrClient, // Store the client
 	}
 }
 
