@@ -155,6 +155,60 @@ message UpdateUserResponse {
   GetUserProfileResponse user = 1;
 }
 
+// --- Follow Messages ---
+message ToggleFollowRequest {
+  string follower_id = 1; // User initiating the action
+  string following_id = 2; // User being followed/unfollowed
+}
+
+message ToggleFollowResponse {
+  bool is_following = 1; // The state after the toggle (true if now following)
+}
+
+// --- Report Messages ---
+message ReportUserRequest {
+  string reporter_id = 1;
+  string reported_user_id = 2;
+  string reason = 3;
+}
+
+message ReportUserResponse {
+  bool success = 1;
+}
+
+// --- Block Messages ---
+message ToggleBlockRequest {
+  string blocker_id = 1; // User initiating the action
+  string blocked_user_id = 2; // User being blocked/unblocked
+}
+
+message ToggleBlockResponse {
+  bool is_blocking = 1; // The state after the toggle (true if now blocking)
+}
+
+// --- Relationship Status Check Messages (Optional, could be part of GetUserProfile) ---
+// message IsFollowingRequest {
+//   string viewer_id = 1;
+//   string profile_user_id = 2;
+// }
+// message IsFollowingResponse {
+//   bool is_following = 1;
+// }
+// message IsBlockingRequest { // Checks if viewer is blocking profile user
+//   string viewer_id = 1;
+//   string profile_user_id = 2;
+// }
+// message IsBlockingResponse {
+//   bool is_blocking = 1;
+// }
+// message IsBlockedByRequest { // Checks if profile user is blocking viewer
+//   string viewer_id = 1;
+//   string profile_user_id = 2;
+// }
+// message IsBlockedByResponse {
+//   bool is_blocked_by = 1;
+// }
+
 // --- Update Pinned Item ---
 message UpdateUserPinnedItemRequest {
   string user_id = 1;
@@ -174,4 +228,8 @@ service UserService {
   rpc GetUserProfile(GetUserProfileRequest) returns (GetUserProfileResponse);
   rpc UpdateUser(UpdateUserRequest) returns (UpdateUserResponse); 
   rpc UpdateUserPinnedItem(UpdateUserPinnedItemRequest) returns (UpdateUserPinnedItemResponse);
+
+  rpc ToggleFollow(ToggleFollowRequest) returns (ToggleFollowResponse);
+  rpc ReportUser(ReportUserRequest) returns (ReportUserResponse); 
+  rpc ToggleBlock(ToggleBlockRequest) returns (ToggleBlockResponse);
 }

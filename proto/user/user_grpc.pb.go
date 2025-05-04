@@ -28,6 +28,9 @@ const (
 	UserService_GetUserProfile_FullMethodName       = "/user.UserService/GetUserProfile"
 	UserService_UpdateUser_FullMethodName           = "/user.UserService/UpdateUser"
 	UserService_UpdateUserPinnedItem_FullMethodName = "/user.UserService/UpdateUserPinnedItem"
+	UserService_ToggleFollow_FullMethodName         = "/user.UserService/ToggleFollow"
+	UserService_ReportUser_FullMethodName           = "/user.UserService/ReportUser"
+	UserService_ToggleBlock_FullMethodName          = "/user.UserService/ToggleBlock"
 )
 
 // UserServiceClient is the client API for UserService service.
@@ -43,6 +46,9 @@ type UserServiceClient interface {
 	GetUserProfile(ctx context.Context, in *GetUserProfileRequest, opts ...grpc.CallOption) (*GetUserProfileResponse, error)
 	UpdateUser(ctx context.Context, in *UpdateUserRequest, opts ...grpc.CallOption) (*UpdateUserResponse, error)
 	UpdateUserPinnedItem(ctx context.Context, in *UpdateUserPinnedItemRequest, opts ...grpc.CallOption) (*UpdateUserPinnedItemResponse, error)
+	ToggleFollow(ctx context.Context, in *ToggleFollowRequest, opts ...grpc.CallOption) (*ToggleFollowResponse, error)
+	ReportUser(ctx context.Context, in *ReportUserRequest, opts ...grpc.CallOption) (*ReportUserResponse, error)
+	ToggleBlock(ctx context.Context, in *ToggleBlockRequest, opts ...grpc.CallOption) (*ToggleBlockResponse, error)
 }
 
 type userServiceClient struct {
@@ -143,6 +149,36 @@ func (c *userServiceClient) UpdateUserPinnedItem(ctx context.Context, in *Update
 	return out, nil
 }
 
+func (c *userServiceClient) ToggleFollow(ctx context.Context, in *ToggleFollowRequest, opts ...grpc.CallOption) (*ToggleFollowResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ToggleFollowResponse)
+	err := c.cc.Invoke(ctx, UserService_ToggleFollow_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *userServiceClient) ReportUser(ctx context.Context, in *ReportUserRequest, opts ...grpc.CallOption) (*ReportUserResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ReportUserResponse)
+	err := c.cc.Invoke(ctx, UserService_ReportUser_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *userServiceClient) ToggleBlock(ctx context.Context, in *ToggleBlockRequest, opts ...grpc.CallOption) (*ToggleBlockResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ToggleBlockResponse)
+	err := c.cc.Invoke(ctx, UserService_ToggleBlock_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // UserServiceServer is the server API for UserService service.
 // All implementations must embed UnimplementedUserServiceServer
 // for forward compatibility.
@@ -156,6 +192,9 @@ type UserServiceServer interface {
 	GetUserProfile(context.Context, *GetUserProfileRequest) (*GetUserProfileResponse, error)
 	UpdateUser(context.Context, *UpdateUserRequest) (*UpdateUserResponse, error)
 	UpdateUserPinnedItem(context.Context, *UpdateUserPinnedItemRequest) (*UpdateUserPinnedItemResponse, error)
+	ToggleFollow(context.Context, *ToggleFollowRequest) (*ToggleFollowResponse, error)
+	ReportUser(context.Context, *ReportUserRequest) (*ReportUserResponse, error)
+	ToggleBlock(context.Context, *ToggleBlockRequest) (*ToggleBlockResponse, error)
 	mustEmbedUnimplementedUserServiceServer()
 }
 
@@ -192,6 +231,15 @@ func (UnimplementedUserServiceServer) UpdateUser(context.Context, *UpdateUserReq
 }
 func (UnimplementedUserServiceServer) UpdateUserPinnedItem(context.Context, *UpdateUserPinnedItemRequest) (*UpdateUserPinnedItemResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method UpdateUserPinnedItem not implemented")
+}
+func (UnimplementedUserServiceServer) ToggleFollow(context.Context, *ToggleFollowRequest) (*ToggleFollowResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ToggleFollow not implemented")
+}
+func (UnimplementedUserServiceServer) ReportUser(context.Context, *ReportUserRequest) (*ReportUserResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ReportUser not implemented")
+}
+func (UnimplementedUserServiceServer) ToggleBlock(context.Context, *ToggleBlockRequest) (*ToggleBlockResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ToggleBlock not implemented")
 }
 func (UnimplementedUserServiceServer) mustEmbedUnimplementedUserServiceServer() {}
 func (UnimplementedUserServiceServer) testEmbeddedByValue()                     {}
@@ -376,6 +424,60 @@ func _UserService_UpdateUserPinnedItem_Handler(srv interface{}, ctx context.Cont
 	return interceptor(ctx, in, info, handler)
 }
 
+func _UserService_ToggleFollow_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ToggleFollowRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserServiceServer).ToggleFollow(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserService_ToggleFollow_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserServiceServer).ToggleFollow(ctx, req.(*ToggleFollowRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _UserService_ReportUser_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ReportUserRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserServiceServer).ReportUser(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserService_ReportUser_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserServiceServer).ReportUser(ctx, req.(*ReportUserRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _UserService_ToggleBlock_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ToggleBlockRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserServiceServer).ToggleBlock(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserService_ToggleBlock_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserServiceServer).ToggleBlock(ctx, req.(*ToggleBlockRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // UserService_ServiceDesc is the grpc.ServiceDesc for UserService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -418,6 +520,18 @@ var UserService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "UpdateUserPinnedItem",
 			Handler:    _UserService_UpdateUserPinnedItem_Handler,
+		},
+		{
+			MethodName: "ToggleFollow",
+			Handler:    _UserService_ToggleFollow_Handler,
+		},
+		{
+			MethodName: "ReportUser",
+			Handler:    _UserService_ReportUser_Handler,
+		},
+		{
+			MethodName: "ToggleBlock",
+			Handler:    _UserService_ToggleBlock_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
