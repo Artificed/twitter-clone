@@ -696,3 +696,250 @@ func (h *UserHandler) UpdateUserPinnedItem(c *gin.Context) {
 	}
 	c.JSON(http.StatusOK, userdto.UpdateUserPinnedItemResponse{Message: message})
 }
+
+// ToggleFollow godoc
+// @Summary Toggle Follow Status
+// @Description Follows or unfollows the target user for the currently authenticated user.
+// @Tags users, relationships
+// @Produce json
+// @Param target_user_id path string true "The UUID of the user to follow or unfollow"
+// @Security BearerAuth
+// @Success 200 {object} userdto.ToggleFollowResponse "Returns the current follow state after the toggle"
+// @Failure 400 {object} map[string]string "error": "Invalid target user ID format" or gRPC InvalidArgument
+// @Failure 401 {object} map[string]string "error": "Unauthorized"
+// @Failure 404 {object} map[string]string "error": "Target user not found" // From gRPC NotFound
+// @Failure 500 {object} map[string]string "error": "Internal server error"
+// @Failure 503 {object} map[string]string "error": "User service unavailable"
+// @Router /users/{target_user_id}/toggle-follow [post]
+func (h *UserHandler) ToggleFollow(c *gin.Context) {
+	// 1. Get Authenticated User ID (Follower)
+	followerIDRaw, exists := c.Get("user_id")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized: User ID not found in context"})
+		return
+	}
+	followerID, ok := followerIDRaw.(string)
+	if !ok {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal error: User ID has unexpected type"})
+		return
+	}
+
+	// 2. Get Target User ID (Following)
+	followingID := c.Param("target_user_id")
+	if followingID == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Target user ID path parameter is required"})
+		return
+	}
+
+	// Prevent self-follow
+	if followerID == followingID {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Cannot follow yourself"})
+		return
+	}
+
+	// 3. Construct gRPC Request
+	grpcReq := &userpb.ToggleFollowRequest{
+		FollowerId:  followerID,
+		FollowingId: followingID,
+	}
+
+	// 4. Call gRPC Client
+	res, err := h.userClient.ToggleFollow(c.Request.Context(), grpcReq)
+	if err != nil {
+		st, ok := status.FromError(err)
+		if ok {
+			switch st.Code() {
+			case codes.InvalidArgument:
+				c.JSON(http.StatusBadRequest, gin.H{"error": st.Message()})
+			case codes.NotFound:
+				// Could be follower or following user not found
+				c.JSON(http.StatusNotFound, gin.H{"error": st.Message()})
+			case codes.Unauthenticated: // Should be caught by middleware
+				c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+			case codes.Unavailable:
+				c.JSON(http.StatusServiceUnavailable, gin.H{"error": "User service is temporarily unavailable"})
+			default:
+				fmt.Printf("ToggleFollow failed with unexpected gRPC error: %v\n", err)
+				c.JSON(http.StatusInternalServerError, gin.H{"error": "An unexpected error occurred communicating with the user service"})
+			}
+		} else {
+			fmt.Printf("ToggleFollow failed: %v\n", err)
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "An internal server error occurred"})
+		}
+		return
+	}
+
+	// 5. Return Success Response
+	c.JSON(http.StatusOK, userdto.ToggleFollowResponse{IsFollowing: res.IsFollowing})
+}
+
+// ToggleBlock godoc
+// @Summary Toggle Block Status
+// @Description Blocks or unblocks the target user for the currently authenticated user.
+// @Tags users, relationships
+// @Produce json
+// @Param target_user_id path string true "The UUID of the user to block or unblock"
+// @Security BearerAuth
+// @Success 200 {object} userdto.ToggleBlockResponse "Returns the current block state after the toggle"
+// @Failure 400 {object} map[string]string "error": "Invalid target user ID format" or gRPC InvalidArgument
+// @Failure 401 {object} map[string]string "error": "Unauthorized"
+// @Failure 404 {object} map[string]string "error": "Target user not found" // From gRPC NotFound
+// @Failure 500 {object} map[string]string "error": "Internal server error"
+// @Failure 503 {object} map[string]string "error": "User service unavailable"
+// @Router /users/{target_user_id}/toggle-block [post]
+func (h *UserHandler) ToggleBlock(c *gin.Context) {
+	// 1. Get Authenticated User ID (Blocker)
+	blockerIDRaw, exists := c.Get("user_id")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized: User ID not found in context"})
+		return
+	}
+	blockerID, ok := blockerIDRaw.(string)
+	if !ok {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal error: User ID has unexpected type"})
+		return
+	}
+
+	// 2. Get Target User ID (Blocked)
+	blockedUserID := c.Param("target_user_id")
+	if blockedUserID == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Target user ID path parameter is required"})
+		return
+	}
+
+	// Prevent self-block
+	if blockerID == blockedUserID {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Cannot block yourself"})
+		return
+	}
+
+	// 3. Construct gRPC Request
+	grpcReq := &userpb.ToggleBlockRequest{
+		BlockerId:     blockerID,
+		BlockedUserId: blockedUserID,
+	}
+
+	// 4. Call gRPC Client
+	res, err := h.userClient.ToggleBlock(c.Request.Context(), grpcReq)
+	if err != nil {
+		st, ok := status.FromError(err)
+		if ok {
+			switch st.Code() {
+			case codes.InvalidArgument:
+				c.JSON(http.StatusBadRequest, gin.H{"error": st.Message()})
+			case codes.NotFound:
+				// Could be blocker or blocked user not found
+				c.JSON(http.StatusNotFound, gin.H{"error": st.Message()})
+			case codes.Unauthenticated: // Should be caught by middleware
+				c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+			case codes.Unavailable:
+				c.JSON(http.StatusServiceUnavailable, gin.H{"error": "User service is temporarily unavailable"})
+			default:
+				fmt.Printf("ToggleBlock failed with unexpected gRPC error: %v\n", err)
+				c.JSON(http.StatusInternalServerError, gin.H{"error": "An unexpected error occurred communicating with the user service"})
+			}
+		} else {
+			fmt.Printf("ToggleBlock failed: %v\n", err)
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "An internal server error occurred"})
+		}
+		return
+	}
+
+	// 5. Return Success Response
+	c.JSON(http.StatusOK, userdto.ToggleBlockResponse{IsBlocking: res.IsBlocking})
+}
+
+// ReportUser godoc
+// @Summary Report a User
+// @Description Submits a report against the target user by the currently authenticated user.
+// @Tags users, moderation
+// @Accept json
+// @Produce json
+// @Param target_user_id path string true "The UUID of the user to report"
+// @Param reportRequest body userdto.ReportUserRequest true "Reason for reporting"
+// @Security BearerAuth
+// @Success 200 {object} userdto.ReportUserResponse "Indicates if the report was submitted successfully (actual processing is asynchronous)"
+// @Failure 400 {object} map[string]string "error": "Invalid target user ID format", "Invalid request body", or gRPC InvalidArgument
+// @Failure 401 {object} map[string]string "error": "Unauthorized"
+// @Failure 404 {object} map[string]string "error": "Target user not found" // From gRPC NotFound
+// @Failure 500 {object} map[string]string "error": "Internal server error"
+// @Failure 503 {object} map[string]string "error": "User service unavailable"
+// @Router /users/{target_user_id}/report [post]
+func (h *UserHandler) ReportUser(c *gin.Context) {
+	// 1. Get Authenticated User ID (Reporter)
+	reporterIDRaw, exists := c.Get("user_id")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized: User ID not found in context"})
+		return
+	}
+	reporterID, ok := reporterIDRaw.(string)
+	if !ok {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal error: User ID has unexpected type"})
+		return
+	}
+
+	// 2. Get Target User ID (Reported)
+	reportedUserID := c.Param("target_user_id")
+	if reportedUserID == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Target user ID path parameter is required"})
+		return
+	}
+
+	// Prevent self-report
+	if reporterID == reportedUserID {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Cannot report yourself"})
+		return
+	}
+
+	// 3. Bind Request Body
+	var req userdto.ReportUserRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request body: " + err.Error()})
+		return
+	}
+
+	// 4. Construct gRPC Request
+	grpcReq := &userpb.ReportUserRequest{
+		ReporterId:     reporterID,
+		ReportedUserId: reportedUserID,
+		Reason:         req.Reason,
+	}
+
+	// 5. Call gRPC Client
+	res, err := h.userClient.ReportUser(c.Request.Context(), grpcReq)
+	if err != nil {
+		st, ok := status.FromError(err)
+		if ok {
+			switch st.Code() {
+			case codes.InvalidArgument:
+				c.JSON(http.StatusBadRequest, gin.H{"error": st.Message()})
+			case codes.NotFound:
+				// Could be reporter or reported user not found
+				c.JSON(http.StatusNotFound, gin.H{"error": st.Message()})
+			case codes.Unauthenticated: // Should be caught by middleware
+				c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+			case codes.Unavailable:
+				c.JSON(http.StatusServiceUnavailable, gin.H{"error": "User service is temporarily unavailable"})
+			case codes.Unimplemented: // If the service hasn't implemented it yet
+				c.JSON(http.StatusNotImplemented, gin.H{"error": "Report functionality is not yet available"})
+			default:
+				fmt.Printf("ReportUser failed with unexpected gRPC error: %v\n", err)
+				c.JSON(http.StatusInternalServerError, gin.H{"error": "An unexpected error occurred communicating with the user service"})
+			}
+		} else {
+			fmt.Printf("ReportUser failed: %v\n", err)
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "An internal server error occurred"})
+		}
+		return
+	}
+
+	// 6. Return Success Response
+	// Note: The gRPC response 'success' might indicate submission, not final processing.
+	responseMessage := "Report submitted successfully."
+	if !res.Success {
+		// This case might occur if the service explicitly returns success=false for some reason
+		// (e.g., duplicate report within a time window, though that might be an AlreadyExists error).
+		responseMessage = "Report submission failed or was rejected by the service."
+	}
+	c.JSON(http.StatusOK, userdto.ReportUserResponse{Success: res.Success, Message: responseMessage})
+}

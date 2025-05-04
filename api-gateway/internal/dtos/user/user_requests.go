@@ -111,3 +111,14 @@ type UpdateUserPinnedItemRequest struct {
 	// Send an empty string or omit the field to unpin the currently pinned item.
 	ItemID string `json:"item_id"` // Allow empty string for unpinning
 }
+
+// ToggleFollowRequest - No body needed, IDs typically come from Auth Context and URI param.
+// type ToggleFollowRequest struct {}
+
+// ToggleBlockRequest - No body needed, IDs typically come from Auth Context and URI param.
+// type ToggleBlockRequest struct {}
+
+// ReportUserRequest defines the structure for the request body when reporting a user.
+type ReportUserRequest struct {
+	Reason string `json:"reason" binding:"required"`
+}

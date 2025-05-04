@@ -98,6 +98,11 @@ func NewRouter(userHandler *handlers.UserHandler, authHandler *handlers.AuthHand
 			userRoutes.GET("/:user_id/replies", contentHandler.GetUserReplies)
 			userRoutes.GET("/:user_id/likes", contentHandler.GetUserLikedThreads)
 			userRoutes.GET("/:user_id/media", contentHandler.GetUserThreadsWithMedia)
+
+			// Relationship & Moderation Routes
+			userRoutes.POST("/:target_user_id/toggle-follow", userHandler.ToggleFollow)
+			userRoutes.POST("/:target_user_id/toggle-block", userHandler.ToggleBlock)
+			userRoutes.POST("/:target_user_id/report", userHandler.ReportUser)
 		}
 	}
 

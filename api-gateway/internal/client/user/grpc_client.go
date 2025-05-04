@@ -112,7 +112,7 @@ func (c *grpcClient) UpdateUser(ctx context.Context, req *pb.UpdateUserRequest) 
 
 // UpdateUserPinnedItem calls the user service to pin or unpin an item.
 func (c *grpcClient) UpdateUserPinnedItem(ctx context.Context, userID string, itemID string) error {
-	req := &pb.UpdateUserPinnedItemRequest {
+	req := &pb.UpdateUserPinnedItemRequest{
 		UserId: userID,
 		ItemId: itemID, // Pass the itemID (can be empty for unpinning)
 	}
@@ -131,4 +131,52 @@ func (c *grpcClient) UpdateUserPinnedItem(ctx context.Context, userID string, it
 
 	fmt.Printf("gRPC Client: Successfully called UpdateUserPinnedItem for user %s\n", userID)
 	return nil
+}
+
+// ToggleFollow calls the user service to toggle the follow status.
+func (c *grpcClient) ToggleFollow(ctx context.Context, req *pb.ToggleFollowRequest) (*pb.ToggleFollowResponse, error) {
+	res, err := c.userServiceClient.ToggleFollow(ctx, req)
+	if err != nil {
+		st, ok := status.FromError(err)
+		if ok {
+			fmt.Printf("gRPC Client: ToggleFollow failed with code %s: %v\n", st.Code(), st.Message())
+		} else {
+			fmt.Printf("gRPC Client: ToggleFollow failed with non-gRPC error: %v\n", err)
+		}
+		return nil, err
+	}
+	fmt.Printf("gRPC Client: Successfully called ToggleFollow for follower %s, following %s\n", req.FollowerId, req.FollowingId)
+	return res, nil
+}
+
+// ToggleBlock calls the user service to toggle the block status.
+func (c *grpcClient) ToggleBlock(ctx context.Context, req *pb.ToggleBlockRequest) (*pb.ToggleBlockResponse, error) {
+	res, err := c.userServiceClient.ToggleBlock(ctx, req)
+	if err != nil {
+		st, ok := status.FromError(err)
+		if ok {
+			fmt.Printf("gRPC Client: ToggleBlock failed with code %s: %v\n", st.Code(), st.Message())
+		} else {
+			fmt.Printf("gRPC Client: ToggleBlock failed with non-gRPC error: %v\n", err)
+		}
+		return nil, err
+	}
+	fmt.Printf("gRPC Client: Successfully called ToggleBlock for blocker %s, blocked %s\n", req.BlockerId, req.BlockedUserId)
+	return res, nil
+}
+
+// ReportUser calls the user service to report a user.
+func (c *grpcClient) ReportUser(ctx context.Context, req *pb.ReportUserRequest) (*pb.ReportUserResponse, error) {
+	res, err := c.userServiceClient.ReportUser(ctx, req)
+	if err != nil {
+		st, ok := status.FromError(err)
+		if ok {
+			fmt.Printf("gRPC Client: ReportUser failed with code %s: %v\n", st.Code(), st.Message())
+		} else {
+			fmt.Printf("gRPC Client: ReportUser failed with non-gRPC error: %v\n", err)
+		}
+		return nil, err
+	}
+	fmt.Printf("gRPC Client: Successfully called ReportUser by %s against %s\n", req.ReporterId, req.ReportedUserId)
+	return res, nil
 }

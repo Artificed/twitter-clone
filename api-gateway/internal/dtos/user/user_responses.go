@@ -86,3 +86,19 @@ type GetUserProfileResponse struct {
 type UpdateUserPinnedItemResponse struct {
 	Message string `json:"message"`
 }
+
+// ToggleFollowResponse defines the structure for the response after toggling follow status.
+type ToggleFollowResponse struct {
+	IsFollowing bool `json:"is_following"`
+}
+
+// ToggleBlockResponse defines the structure for the response after toggling block status.
+type ToggleBlockResponse struct {
+	IsBlocking bool `json:"is_blocking"`
+}
+
+// ReportUserResponse defines the structure for the response after reporting a user.
+type ReportUserResponse struct {
+	Success bool   `json:"success"`
+	Message string `json:"message,omitempty"` // Optional message
+}
