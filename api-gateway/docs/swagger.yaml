@@ -338,6 +338,13 @@ definitions:
       username:
         type: string
     type: object
+  userdto.GetAllUsersResponse:
+    properties:
+      users:
+        items:
+          $ref: '#/definitions/userdto.UserSummaryDTO'
+        type: array
+    type: object
   userdto.GetSuggestedUsersResponseDTO:
     properties:
       suggested_users:
@@ -486,6 +493,19 @@ definitions:
   userdto.UpdateUserPinnedItemResponse:
     properties:
       message:
+        type: string
+    type: object
+  userdto.UserSummaryDTO:
+    properties:
+      is_verified:
+        type: boolean
+      name:
+        type: string
+      profile_image_url:
+        type: string
+      user_id:
+        type: string
+      username:
         type: string
     type: object
 host: localhost:8080
@@ -1680,6 +1700,39 @@ paths:
       tags:
       - content
       - user-profile
+  /users/all:
+    get:
+      description: Retrieves a summary list of all users in the system.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: List of user summaries
+          schema:
+            $ref: '#/definitions/userdto.GetAllUsersResponse'
+        "401":
+          description: 'error": "Unauthorized'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 'error": "Internal server error'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "503":
+          description: 'error": "User service unavailable'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get All Users
+      tags:
+      - users
   /users/me:
     get:
       description: Retrieves the profile information for the currently authenticated
