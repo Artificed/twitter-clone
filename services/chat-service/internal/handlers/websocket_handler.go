@@ -14,7 +14,7 @@ func ServeWs(hub *websocket.Hub, w http.ResponseWriter, r *http.Request) {
 	logger := logging.GetLogger() // Get logger instance
 
 	// --- Read UserID from header ---
-	userID := r.Header.Get("X-User-Id")
+	userID := r.Header.Get("X-User-ID")
 	if userID == "" {
 		// This should ideally not happen if the API Gateway is configured correctly
 		logger.Error("WebSocket connection attempt missing X-User-ID header")
