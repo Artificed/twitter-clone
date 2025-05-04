@@ -8,6 +8,7 @@ import (
 	// "github.com/Acad600-TPA/WEB-PL-242/services/chat-service/internal/db"
 	"github.com/Acad600-TPA/WEB-PL-242/services/chat-service/config"
 	userClient "github.com/Acad600-TPA/WEB-PL-242/services/chat-service/internal/client/user"
+	"github.com/Acad600-TPA/WEB-PL-242/services/chat-service/internal/db"
 	"github.com/Acad600-TPA/WEB-PL-242/services/chat-service/internal/handlers"  // Import handlers
 	"github.com/Acad600-TPA/WEB-PL-242/services/chat-service/internal/websocket" // Import websocket
 	"github.com/Acad600-TPA/WEB-PL-242/services/chat-service/pkg/logging"
@@ -19,15 +20,12 @@ func main() {
 	defer logger.Sync()
 
 	conf := config.GetInstance()
-	// logger.Info("Listening on port", zap.String("port", conf.GRPCPort)) // Keep gRPC port info if needed, but we'll add HTTP port
 
-	// logger.Info("Attempting database migration...")
-	// db.Migrate()
-	// logger.Info("Migration attempted.")
+	logger.Info("Attempting database migration...")
+	db.Migrate()
+	logger.Info("Migration attempted.")
 
 	// Initialize and run the WebSocket Hub
-
-	
 	usrClient, err := userClient.NewClient(conf.UserServiceAddress)
     if err != nil {
         logger.Fatal("Failed to connect to User Service", zap.Error(err), zap.String("address", conf.UserServiceAddress))
