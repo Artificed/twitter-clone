@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount, onDestroy, afterUpdate } from "svelte";
+  import { onMount, onDestroy } from "svelte";
   import { chatStore } from "../../stores/chatStore";
   import type { ChatDetails, Message } from "../../models/chatModels";
   import { getChatDisplayName, sortMessages } from "../../models/chatModels";
@@ -7,21 +7,25 @@
   import MessageItem from "./MessageItem.svelte";
   import { derived, get } from "svelte/store";
   import { JwtUtil } from "../../utils/jwt";
+  import { createEventDispatcher } from "svelte";
 
-  // Prop for the active chat ID
-  export let chatId: string | null = null;
+  // Use $props() for component properties in Runes mode
+  let { chatId = null } = $props<{ chatId: string | null }>();
 
-  let currentUserId: string | null = null;
-  let newMessageContent: string = "";
-  let chatDetails: ChatDetails | undefined = undefined;
-  let messages: Message[] = [];
-  let isLoadingMessages = false;
-  let hasMoreMessages = true;
-  let chatError: string | null = null;
-  let messageListElement: HTMLElement;
-  let shouldScrollToBottom = true;
-  let previousMessageCount = 0;
-  let wsStatus: 'disconnected' | 'connecting' | 'connected' | 'error' = 'disconnected';
+  let currentUserId: string | null = $state(null);
+  let newMessageContent: string = $state("");
+  let chatDetails: ChatDetails | undefined = $state(undefined);
+  let messages: Message[] = $state([]);
+  let isLoadingMessages = $state(false);
+  let hasMoreMessages = $state(true);
+  let chatError: string | null = $state(null);
+  let messageListElement: HTMLElement | undefined = $state();
+  let shouldScrollToBottom = $state(true);
+  let previousMessageCount = $state(0);
+  let wsStatus: 'disconnected' | 'connecting' | 'connected' | 'error' = $state('disconnected');
+  let showChatInfo = $state(false);
+
+  const dispatch = createEventDispatcher();
 
   // Derive the specific chat details from the store
   const currentChatDetails = derived(chatStore, ($chatStore) => {
@@ -70,39 +74,43 @@
     }
   });
 
-  // Reactive statement to load initial messages when chatId becomes available or changes
-  $: if (chatId && wsStatus === 'connected') {
-    const currentChatState = get(chatStore);
-    const details = currentChatState.chats[chatId];
+  // Replace reactive statement with $effect for side effects
+  $effect(() => {
+    if (chatId && wsStatus === 'connected') {
+      const currentChatState = get(chatStore);
+      const details = currentChatState.chats[chatId];
 
-    if (
-      details &&
-      details.messages.length === 0 &&
-      details.has_more_messages &&
-      !details.is_fetching_messages
-    ) {
-      websocketActions.requestMessages({ chat_id: chatId, limit: 30 });
-      shouldScrollToBottom = true;
-    } else if (!details) {
-      websocketActions.requestChatList();
+      if (
+        details &&
+        details.messages.length === 0 &&
+        details.has_more_messages &&
+        !details.is_fetching_messages
+      ) {
+        websocketActions.requestMessages({ chat_id: chatId, limit: 30 });
+        shouldScrollToBottom = true;
+      } else if (!details) {
+        // Request chat list if the specific chat details aren't found
+        // This might happen if the chat ID is invalid or not yet loaded
+        websocketActions.requestChatList(); 
+      }
     }
-  }
+  });
 
   // Reactive statement to detect new messages and trigger scroll
-  $: {
+  $effect(() => {
     // Check if messages length increased (new message added)
     if (messages.length > previousMessageCount) {
       shouldScrollToBottom = true;
     }
     // Update previous count for next comparison
     previousMessageCount = messages.length;
-  }
+  });
 
-  afterUpdate(() => {
-    // Scroll to bottom after messages update if the flag is set
+  // Use $effect for DOM manipulations like scrolling
+  $effect(() => {
     if (shouldScrollToBottom && messageListElement) {
       scrollToBottom();
-      shouldScrollToBottom = false;
+      shouldScrollToBottom = false; // Reset the flag after scrolling
     }
   });
 
@@ -143,27 +151,45 @@
   function scrollToBottom() {
     if (messageListElement) {
       setTimeout(() => {
-        messageListElement.scrollTop = messageListElement.scrollHeight;
+        messageListElement!.scrollTop = messageListElement!.scrollHeight;
       }, 0);
     }
   }
+
+  function openChatInfo() {
+      showChatInfo = true;
+  }
+
+  function handleUnsend(event: CustomEvent<{ messageId: string }>) {
+      if (!chatId) return;
+      websocketActions.unsendMessage({ message_id: event.detail.messageId, chat_id: chatId });
+  }
+
 </script>
 
 <div class="chat-window">
   <div class="chat-header">
     {#if chatDetails}
-      <h3>{getChatDisplayName(chatDetails, currentUserId)}</h3>
-      
-      {#if wsStatus !== 'connected'}
-        <div class="connection-status {wsStatus}">
-          {wsStatus === 'connecting' ? 'Connecting...' : 
-          wsStatus === 'error' ? 'Connection Error' : 'Disconnected'}
-        </div>
-      {/if}
+      <div class="chat-header-info">
+          <!-- Add back button for mobile later -->
+          <div class="chat-avatar-header">
+              <!-- Placeholder avatar -->
+              <img src={chatDetails.group_image_url || "https://via.placeholder.com/32"} alt="Chat avatar" />
+          </div>
+          <div class="chat-header-text">
+              <h3 class="chat-title">{getChatDisplayName(chatDetails, currentUserId)}</h3>
+              <!-- Optional: Add participant count or status -->
+              <!-- <span class="chat-subtitle">{chatDetails.participants?.length} participants</span> -->
+          </div>
+      </div>
+      <button aria-label="info" class="info-button" title="Conversation info" onclick={openChatInfo}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><g><path d="M12 1.75C6.34 1.75 1.75 6.34 1.75 12S6.34 22.25 12 22.25 22.25 17.66 22.25 12 17.66 1.75 12 1.75zm-.25 14.5v-6.5h.5c.97 0 1.75.78 1.75 1.75v3c0 .97-.78 1.75-1.75 1.75h-.5zm.25-8.5c-.69 0-1.25-.56-1.25-1.25S11.31 5 12 5s1.25.56 1.25 1.25S12.69 7.75 12 7.75z"></path></g></svg>
+      </button>
     {:else if chatId}
-      <h3>Loading Chat...</h3>
-    {:else}
-      <h3>Select a Chat</h3>
+      <!-- Loading state -->
+      <div class="chat-header-info">
+          <h3 class="chat-title">Loading Chat...</h3>
+      </div>
     {/if}
   </div>
 
@@ -174,7 +200,7 @@
       {:else if hasMoreMessages && messages.length > 0}
         <button
           class="load-more-btn"
-          on:click={handleLoadMoreMessages}
+          onclick={handleLoadMoreMessages}
           disabled={isLoadingMessages}
         >
           {isLoadingMessages ? "Loading..." : "Load Older Messages"}
@@ -185,7 +211,7 @@
         <div class="messages-container">
           {#each messages as message (message.id)}
             {#if currentUserId}
-              <MessageItem {message} {currentUserId} />
+              <MessageItem {message} {currentUserId} on:unsend={handleUnsend} />
             {/if}
           {/each}
         </div>
@@ -205,16 +231,26 @@
 
   {#if chatId && currentUserId && wsStatus === 'connected'}
     <div class="message-input-area">
+        <button class="media-button" aria-label="Add Media" title="Add media">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><g><path d="M19.75 2H4.25C3.007 2 2 3.007 2 4.25v15.5C2 20.993 3.007 22 4.25 22h15.5c1.243 0 2.25-1.007 2.25-2.25V4.25C22 3.007 20.993 2 19.75 2zM4.25 3.5h15.5c.414 0 .75.336.75.75v10.67l-3.804-3.804c-.39-.39-1.024-.39-1.414 0L12 14.172l-3.11-3.11c-.39-.39-1.023-.39-1.413 0L4.25 14.282V4.25c0-.414.336-.75.75-.75zm-.75 12.518l3.61-3.61L10.5 15.8l3.89-3.89 4.36 4.36H4.25c-.414 0-.75-.336-.75-.75v-1.4zM17 8.5c-.828 0-1.5-.672-1.5-1.5s.672-1.5 1.5-1.5 1.5.672 1.5 1.5-.672 1.5-1.5 1.5z"></path></g></svg>
+        </button>
+        <button class="gif-button" aria-label="Add GIF" title="Add GIF">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><g><path d="M3.5 8.005c0-1.105.895-2 2-2h13c1.105 0 2 .895 2 2v7.99c0 1.105-.895 2-2 2h-13c-1.105 0-2-.895-2-2v-7.99zm2-.505c-.276 0-.5.224-.5.5v7.99c0 .276.224.5.5.5h13c.276 0 .5-.224.5-.5v-7.99c0-.276-.224-.5-.5-.5h-13zM6 10h2v4H6v-4zm4 0h2v4h-2v-4zm4 0h.5v1h-1v1h1v1h-1v1h1.5v-4H14z"></path></g></svg>
+        </button>
       <input
         type="text"
+        class="message-input"
         bind:value={newMessageContent}
-        placeholder="Type your message..."
-        on:keypress={(e) => e.key === "Enter" && handleSendMessage()}
+        placeholder="Start a new message"
+        onkeypress={(e) => e.key === "Enter" && handleSendMessage()}
       />
       <button 
-        on:click={handleSendMessage} 
+        class="send-button"
+        title="Send"
+        aria-label="Send"
+        onclick={handleSendMessage} 
         disabled={!newMessageContent.trim() || wsStatus !== 'connected'}>
-        Send
+          <svg viewBox="0 0 24 24" aria-hidden="true"><g><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path></g></svg>
       </button>
     </div>
   {/if}
@@ -225,10 +261,10 @@
     display: flex;
     flex-direction: column;
     height: 100%;
-    border: 1px solid #ccc;
-    border-radius: 8px;
+    border-right: 0.5px solid #ccc;
     overflow: hidden;
     background-color: #fff;
+    background-color: var(--bg-color);
   }
 
   .chat-header {
@@ -238,6 +274,15 @@
     padding: 10px 15px;
     border-bottom: 1px solid #eee;
     background-color: #f8f8f8;
+    padding: 12px 16px;
+    background-color: var(--bg-color);
+    border-bottom: 1px solid var(--gray-color);
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
   }
   
   .chat-header h3 {
@@ -246,11 +291,60 @@
     margin-right: auto;
   }
   
-  .connection-status {
-    font-size: 0.7em;
-    padding: 2px 6px;
-    border-radius: 4px;
-    margin-left: 10px;
+  .chat-header-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-grow: 1;
+      overflow: hidden;
+  }
+
+  .chat-avatar-header {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      overflow: hidden;
+      flex-shrink: 0;
+  }
+  .chat-avatar-header img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+  }
+
+  .chat-header-text {
+      overflow: hidden;
+  }
+  
+  .chat-title {
+    margin: 0;
+    font-size: 1.1rem; /* 17px */
+    font-weight: bold;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .info-button {
+      background: none;
+      border: none;
+      padding: 8px;
+      margin: -8px; /* Offset padding */
+      cursor: pointer;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-color);
+      flex-shrink: 0;
+  }
+  .info-button:hover {
+      background-color: var(--light-gray-muted-color);
+  }
+  .info-button svg {
+      width: 20px;
+      height: 20px;
+      fill: currentColor;
   }
 
   .message-list {
@@ -261,6 +355,8 @@
     flex-direction: column;
     background-color: #f9f9f9;
     min-height: 300px;
+    padding: 16px;
+    background-color: var(--bg-color);
   }
   
   .messages-container {
@@ -301,6 +397,12 @@
     padding: 10px;
     border-top: 1px solid #eee;
     background-color: #f8f8f8;
+    padding: 8px 16px;
+    border-top: 1px solid var(--gray-color);
+    background-color: var(--bg-color);
+    display: flex;
+    align-items: center;
+    gap: 8px;
   }
 
   .message-input-area input {
@@ -311,12 +413,64 @@
     margin-right: 10px;
   }
 
+  .message-input {
+    flex-grow: 1;
+    padding: 10px 15px;
+    border: 1px solid var(--gray-color);
+    border-radius: 18px; /* Rounded input */
+    background-color: var(--light-gray-color);
+    color: var(--text-color);
+    font-size: 15px;
+    outline: none;
+    resize: none; /* If using textarea */
+    min-height: 20px; /* Ensure minimum height */
+    max-height: 100px; /* Allow some expansion */
+    line-height: 1.4;
+  }
+  .message-input:focus {
+      border-color: var(--secondary-color);
+      background-color: var(--bg-color);
+  }
+
+  .media-button,
+  .gif-button,
+  .send-button {
+      background: none;
+      border: none;
+      padding: 8px;
+      cursor: pointer;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--secondary-color);
+      flex-shrink: 0;
+  }
+  .media-button:hover,
+  .gif-button:hover,
+  .send-button:hover {
+      background-color: var(--light-gray-muted-color);
+  }
+  .media-button svg,
+  .gif-button svg,
+  .send-button svg {
+      width: 20px;
+      height: 20px;
+      fill: currentColor;
+  }
+
+  .send-button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      background-color: transparent;
+  }
+
   .message-input-area button {
     padding: 8px 15px;
     border: none;
-    background-color: #007bff;
+    background-color: rgb(29 161 242);
     color: white;
-    border-radius: 5px;
+    border-radius: 10px;
     cursor: pointer;
   }
 

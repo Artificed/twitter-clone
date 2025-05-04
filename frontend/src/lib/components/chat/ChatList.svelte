@@ -2,36 +2,54 @@
   import { chatStore } from "../../stores/chatStore";
   import type { ChatDetails } from "../../models/chatModels";
   import { getChatDisplayName } from "../../models/chatModels";
-  import { onDestroy, onMount } from "svelte";
-  import { derived, get } from "svelte/store";
+  import { onDestroy, onMount, createEventDispatcher } from "svelte";
+  import { get } from "svelte/store"; // Remove 'derived' import
   import { JwtUtil } from "../../utils/jwt";
   import { websocketStore, websocketActions } from "../../stores/websocketStore";
 
-  let chats: ChatDetails[] = [];
-  let activeChatId: string | null = null;
-  let currentUserId: string | null = null;
-  let wsStatus: 'disconnected' | 'connecting' | 'connected' | 'error' = 'disconnected';
+  // Make activeChatId bindable
+  let { activeChatId = $bindable(null) } = $props<{ activeChatId: string | null }>();
 
-  // Sort chats by most recent message first
-  const sortedChats = derived(chatStore, ($chatStore) => {
-    return Object.values($chatStore.chats).sort((a, b) => {
-      const timeA = new Date(a.last_message_timestamp).getTime()
-        ? new Date(a.last_message_timestamp).getTime()
-        : 0;
-      const timeB = b.last_message_timestamp
-        ? new Date(b.last_message_timestamp).getTime()
-        : 0;
+  const dispatch = createEventDispatcher();
+
+  let chats: ChatDetails[] = $state([]);
+  let currentUserId: string | null = $state(null);
+  let wsStatus: 'disconnected' | 'connecting' | 'connected' | 'error' = $state('disconnected');
+  let searchTerm = $state('');
+
+  // Replace derived with $derived for sorted chats
+  const sortedChats = $derived(
+    // Sort chats by most recent message timestamp
+    Object.values(get(chatStore).chats).sort((a, b) => {
+      const timeA = new Date(a.last_message_timestamp || 0).getTime();
+      const timeB = new Date(b.last_message_timestamp || 0).getTime();
+      return timeB - timeA;
+    })
+  );
+
+  // Filter chats based on search term
+  const filteredChats = $derived(
+    chats.filter(chat => {
+      if (!searchTerm) return true;
+      const name = getChatDisplayName(chat, currentUserId).toLowerCase();
+      return name.includes(searchTerm.toLowerCase());
+    })
+  );
+
+  // Update the subscription approach to use the chatStore directly
+  const unsubscribeChats = chatStore.subscribe(($chatStore) => {
+    // Update activeChatId from the store if needed
+    activeChatId = $chatStore.active_chat_id;
+    
+    // Get sorted chats manually since we can't use derived in runes mode
+    chats = Object.values($chatStore.chats).sort((a, b) => {
+      const timeA = new Date(a.last_message_timestamp || 0).getTime();
+      const timeB = new Date(b.last_message_timestamp || 0).getTime();
       return timeB - timeA;
     });
   });
 
-  const unsubscribeActiveId = chatStore.subscribe(($chatStore) => {
-    activeChatId = $chatStore.active_chat_id;
-  });
-
-  const unsubscribeChats = sortedChats.subscribe((value) => {
-    chats = value;
-  });
+  // Remove the separate activeChatId subscription since it's handled in the chatStore subscription above
 
   // Monitor WebSocket connection status
   const unsubscribeWs = websocketStore.subscribe(($wsStore) => {
@@ -50,7 +68,6 @@
     }
     
     // If chats are empty but WebSocket is already connected, request chats
-    // This avoids duplicate requests from both components
     const currentWsStatus = get(websocketStore).status;
     if (chats.length === 0 && currentWsStatus === 'connected') {
       websocketActions.requestChatList();
@@ -59,24 +76,52 @@
 
   onDestroy(() => {
     unsubscribeChats();
-    unsubscribeActiveId();
     unsubscribeWs();
   });
 
   function selectChat(chatId: string) {
     chatStore.setActiveChat(chatId);
+    dispatch('chatSelected', { chatId }); // Dispatch event
   }
+
+  function handleNewMessage() {
+    dispatch('newMessage'); // Dispatch event for parent
+  }
+
+  function formatTimestamp(timestamp: string | null | undefined): string {
+      if (!timestamp) return '';
+      const date = new Date(timestamp);
+      const now = new Date();
+      const diffSeconds = Math.floor((now.getTime() - date.getTime()) / 1000);
+      const diffDays = Math.floor(diffSeconds / (60 * 60 * 24));
+
+      if (diffSeconds < 60) return `${diffSeconds}s`;
+      if (diffSeconds < 3600) return `${Math.floor(diffSeconds / 60)}m`;
+      if (diffSeconds < 86400) return `${Math.floor(diffSeconds / 3600)}h`;
+      if (diffDays < 7) return date.toLocaleDateString(undefined, { weekday: 'short' }).slice(0, 3); // e.g., Mon
+      return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); // e.g., Jan 1
+  }
+
 </script>
 
 <div class="chat-list-container">
   <div class="chat-list-header">
-    <h4>Chats</h4>
-    {#if wsStatus !== 'connected'}
-      <div class="connection-status {wsStatus}">
-        {wsStatus === 'connecting' ? 'Connecting...' : 
-         wsStatus === 'error' ? 'Connection Error' : 'Disconnected'}
+    <h4>Messages</h4>
+    <button aria-label="new-message" class="new-message-button" title="New message" onclick={handleNewMessage}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><g><path d="M19.75 3H4.25C3.01 3 2 4.01 2 5.25v13.5C2 19.99 3.01 21 4.25 21H19.75c1.24 0 2.25-1.01 2.25-2.25V5.25C22 4.01 20.99 3 19.75 3zM10 14H8v-2H6v-2h2V8h2v2h2v2h-2v2zm5.5-5H14v-2h1.5c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5z"></path></g></svg>
+    </button>
+  </div>
+
+  <div class="search-bar-container">
+      <input 
+          type="text" 
+          placeholder="Search Direct Messages" 
+          class="search-input" 
+          bind:value={searchTerm}
+      />
+      <div class="search-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><g><path d="M10.25 3.75c-3.59 0-6.5 2.91-6.5 6.5s2.91 6.5 6.5 6.5c1.795 0 3.419-.726 4.596-1.904 1.178-1.177 1.904-2.801 1.904-4.596 0-3.59-2.91-6.5-6.5-6.5zm-8.5 6.5c0-4.694 3.806-8.5 8.5-8.5s8.5 3.806 8.5 8.5c0 1.986-.682 3.815-1.824 5.262l4.781 4.781-1.414 1.414-4.781-4.781c-1.447 1.142-3.276 1.824-5.262 1.824-4.694 0-8.5-3.806-8.5-8.5z"></path></g></svg>
       </div>
-    {/if}
   </div>
   
   {#if chats.length === 0}
@@ -89,26 +134,36 @@
     </div>
   {:else}
     <ul class="chat-list">
-      {#each chats as chat (chat.id)}
-        <!-- svelte-ignore a11y_no_noninteractive_element_to_interactive_role -->
+      {#each filteredChats as chat (chat.id)}
+<!-- svelte-ignore a11y_no_noninteractive_element_to_interactive_role -->
         <li
           class="chat-list-item"
           class:active={chat.id === activeChatId}
-          on:click={() => selectChat(chat.id)}
+          onclick={() => selectChat(chat.id)}
           role="button"
           tabindex="0"
-          on:keypress={(e) => e.key === "Enter" && selectChat(chat.id)}
+          onkeypress={(e) => e.key === "Enter" && selectChat(chat.id)}
         >
+          <div class="chat-avatar">
+              <!-- Placeholder for avatar - logic needed to get correct image -->
+              <img src={chat.group_image_url || "https://via.placeholder.com/40"} alt="Chat avatar" />
+          </div>
           <div class="chat-item-content">
-            <span class="chat-name">{getChatDisplayName(chat, currentUserId)}</span>
-            {#if chat.last_message_timestamp}
-              <span class="last-message-time">
-                {new Date(chat.last_message_timestamp).toLocaleTimeString([], {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                })}
-              </span>
-            {/if}
+            <div class="chat-item-header">
+                <span class="chat-name">{getChatDisplayName(chat, currentUserId)}</span>
+                {#if chat.last_message_timestamp}
+                  <span class="last-message-time">
+                    · {formatTimestamp(chat.last_message_timestamp)}
+                  </span>
+                {/if}
+            </div>
+            <!-- <div class="last-message-preview">
+                {#if chat.last_message_content}
+                    {chat.last_message_content}
+                {:else}
+                    {chat.is_group ? 'Group chat created' : 'Chat started'}
+                {/if}
+            </div> -->
           </div>
         </li>
       {/each}
@@ -118,48 +173,159 @@
 
 <style>
   .chat-list-container {
-    border-right: 1px solid #ccc;
     height: 100%;
     display: flex;
     flex-direction: column;
     min-width: 250px;
-    background-color: #f9f9f9;
+    background-color: var(--bg-color);
+    color: var(--text-color);
   }
   
   .chat-list-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 15px;
-    border-bottom: 1px solid #eee;
-    background-color: #f1f1f1;
+    padding: 12px 16px;
+    background-color: var(--bg-color); /* Match background */
+    border-bottom: 1px solid var(--gray-color);
+    position: sticky;
+    top: 0;
+    z-index: 1;
   }
   
   .chat-list-header h4 {
     margin: 0;
-    font-size: 1.1em;
+    font-size: 1.25rem; /* Twitter uses 20px */
+    font-weight: 800;
+  }
+
+  .new-message-button {
+      background: none;
+      border: none;
+      padding: 8px;
+      margin: -8px; /* Offset padding */
+      cursor: pointer;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-color);
+  }
+  .new-message-button:hover {
+      background-color: var(--light-gray-muted-color);
+  }
+  .new-message-button svg {
+      width: 20px;
+      height: 20px;
+      fill: currentColor;
+  }
+
+  .search-bar-container {
+      position: sticky;
+      top: 57px; /* Height of header */
+      z-index: 1;
+      padding: 8px 16px;
+      background-color: var(--bg-color);
+      border-bottom: 1px solid var(--gray-color);
+      display: flex;
+      align-items: center;
+  }
+
+  .search-input {
+      flex-grow: 1;
+      padding: 10px 15px 10px 40px; /* Add padding for icon */
+      border-radius: 9999px;
+      border: 1px solid var(--gray-color);
+      background-color: transparent;
+      color: var(--text-color);
+      font-size: 15px;
+      outline: none;
+  }
+  .search-input:focus {
+      border-color: var(--secondary-color);
+      background-color: var(--bg-color);
+  }
+
+  .search-icon {
+      position: absolute;
+      left: 28px; /* Position icon inside padding */
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--dark-gray-color);
+      pointer-events: none; /* Allow clicks to pass through */
+  }
+  .search-icon svg {
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+  }
+
+  .chat-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    flex-grow: 1;
+    overflow-y: auto;
+    padding-top: 0; /* Remove padding as header/search handle it */
+  }
+
+  .chat-list-item {
+    padding: 12px 16px;
+    border-bottom: 0.5px solid var(--gray-color);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
   }
   
-  .connection-status {
-    font-size: 0.8em;
-    padding: 2px 6px;
-    border-radius: 4px;
+  .chat-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      overflow: hidden;
+      flex-shrink: 0;
   }
-  
-  .connection-status.connecting {
-    background-color: #fff6dd;
-    color: #856404;
+  .chat-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
   }
-  
-  .connection-status.disconnected {
-    background-color: #f8d7da;
-    color: #721c24;
+
+  .chat-item-content {
+    flex-grow: 1;
+    overflow: hidden; /* Prevent long names/messages from breaking layout */
   }
-  
-  .connection-status.error {
-    background-color: #f8d7da;
-    color: #721c24;
+
+  .chat-item-header {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+      margin-bottom: 2px;
   }
+
+  .chat-name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-right: 10px;
+    font-weight: bold;
+    font-size: 15px;
+  }
+
+  .last-message-time {
+    font-size: 14px;
+    color: var(--dark-gray-color);
+    white-space: nowrap;
+    margin-left: auto; /* Push time to the right if needed, but gap might suffice */
+  }
+
+  /* .last-message-preview {
+      font-size: 15px;
+      color: var(--dark-gray-color);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+  } */
 
   .loading-container {
     display: flex;
@@ -172,48 +338,6 @@
     padding: 20px;
     text-align: center;
     color: #888;
-  }
-
-  .chat-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    flex-grow: 1;
-    overflow-y: auto;
-  }
-
-  .chat-list-item {
-    padding: 12px 15px;
-    border-bottom: 1px solid #eee;
-    cursor: pointer;
-  }
-  
-  .chat-item-content {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  .chat-list-item:hover {
-    background-color: #f0f0f0;
-  }
-  
-  .chat-list-item.active {
-    background-color: #e0e0e0;
-    font-weight: bold;
-  }
-
-  .chat-name {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    margin-right: 10px;
-  }
-
-  .last-message-time {
-    font-size: 0.8em;
-    color: #666;
-    white-space: nowrap;
   }
 </style>
 
