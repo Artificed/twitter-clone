@@ -1,36 +1,38 @@
 package main
 
 import (
-	"log"
 	"os"
 	"os/signal"
 	"syscall"
 
 	"github.com/Acad600-TPA/WEB-PL-242/services/chat-service/config"
 	"github.com/Acad600-TPA/WEB-PL-242/services/chat-service/internal/db"
+	"github.com/Acad600-TPA/WEB-PL-242/services/chat-service/pkg/logging" 
+	"go.uber.org/zap"   
 )
 
 func main() {
-	log.Printf("Chat service is starting")
+	logger := logging.GetLogger()
+	defer logger.Sync()  
+
 	conf := config.GetInstance()
-	log.Printf("Listening on port %s", conf.GRPCPort)
+	logger.Info("Listening on port", zap.String("port", conf.GRPCPort)) 
 
-	log.Println("Attempting database migration...")
-	db.Migrate()
-	log.Println("Migration attempted.")
+	logger.Info("Attempting database migration...") 
+	db.Migrate()                           
+	logger.Info("Migration attempted.") 
 
-	// log.Println("Attempting database seeding...")
-	// db.Seed()
-	// log.Println("Seeding attempted.")
+	// log.Println("Attempting database seeding...") // Original comment preserved
+	// db.Seed() // Original comment preserved
+	// log.Println("Seeding attempted.") // Original comment preserved
 
-	// dbInstance := db.GetDB()
+	// dbInstance := db.GetDB() // Original comment preserved
 
-	log.Println("Chat service started successfully.")
 
 	quit := make(chan os.Signal, 1)
 	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
 	<-quit
 
-	log.Println("Shutting down chat service...")
-	log.Println("Chat service shut down gracefully.")
+	logger.Info("Shutting down chat service...")    
+	logger.Info("Chat service shut down gracefully.") 
 }
