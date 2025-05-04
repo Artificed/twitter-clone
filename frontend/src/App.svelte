@@ -60,15 +60,13 @@
     </MainLayout>
   </Route>
 
-  <!-- Add the new Chat route -->
   <Route path="/chat">
-    <MainLayout>
+    <MainLayout showRightSidebar={false} >
       <ChatPage />
     </MainLayout>
   </Route>
-  <Route path="/chat/:chatId" let:params> <!-- Optional: Route for specific chat -->
-     <MainLayout>
-       <!-- ChatPage could potentially read chatId from params -->
+  <Route path="/chat/:chatId" let:params> 
+     <MainLayout showRightSidebar={false} >
        <ChatPage />
      </MainLayout>
   </Route>

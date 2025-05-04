@@ -4,6 +4,8 @@
   import MobileNavigation from "./MobileNavigation.svelte";
   import { onMount } from "svelte";
 
+  let { showLeftSidebar = true, showRightSidebar = true } = $props();
+
   let isSmallScreen = $state(false);
   let isMobileView = $state(false);
   
@@ -23,11 +25,15 @@
 </script>
 
 <div class="layout-container" class:small-screen={isSmallScreen} class:mobile-view={isMobileView}>
-  <LeftSidebar />
+  {#if showLeftSidebar}
+    <LeftSidebar />
+  {/if}
   <main class="main-content">
     <slot></slot>
   </main>
-  <RightSidebar />
+  {#if showRightSidebar}
+    <RightSidebar />
+  {/if}
   {#if isMobileView}
     <MobileNavigation />
   {/if}
