@@ -1,6 +1,6 @@
-import authService from '$lib/api/services/auth-service';
 import { writable, get } from 'svelte/store';
 import { JwtUtil } from '$lib/utils/jwt'; // Import JwtUtil
+import { chatStore } from './chatStore'; // Import the chat store
 
 // --- Message Type Constants ---
 const MessageTypeSendMessage = 'SEND_MESSAGE';
@@ -18,7 +18,7 @@ const MessageTypeUserInfo = 'USER_INFO';
 // --- Payload Interface Definitions ---
 
 // Matches Go models.Message (simplified)
-interface Message {
+export interface Message {
     id: string;
     chatId: string;
     senderId: string;
@@ -30,7 +30,7 @@ interface Message {
 }
 
 // Matches Go models.Chat (simplified)
-interface Chat {
+export interface Chat {
     id: string;
     isGroup: boolean;
     groupName?: string;
@@ -41,7 +41,7 @@ interface Chat {
 }
 
 // Matches Go websocket.UserSummary
-interface UserSummary {
+export interface UserSummary {
     id: string;
     name: string;
     username: string;
@@ -50,24 +50,24 @@ interface UserSummary {
 }
 
 // Client -> Server Payloads
-interface SendMessagePayload {
+export interface SendMessagePayload {
     chatId: string;
     content: string;
     clientMessageId?: string;
 }
 
-interface GetMessagesPayload {
+export interface GetMessagesPayload {
     chatId: string;
     before?: string; // ISO 8601 date string
     limit?: number;
 }
 
-interface UnsendMessagePayload {
+export interface UnsendMessagePayload {
     messageId: string;
     chatId: string;
 }
 
-interface StartChatPayload {
+export interface StartChatPayload {
     participantIds: string[];
     isGroup?: boolean;
     groupName?: string;
@@ -75,7 +75,7 @@ interface StartChatPayload {
 }
 
 // Server -> Client Payloads
-interface NewMessagePayload {
+export interface NewMessagePayload {
     // Embeds Message fields directly in Go, mimic here
     id: string;
     chatId: string;
@@ -87,19 +87,19 @@ interface NewMessagePayload {
     sender?: UserSummary; // Added sender info
 }
 
-interface MessagesPayload {
+export interface MessagesPayload {
     chatId: string;
     messages: NewMessagePayload[];
     hasMore: boolean;
 }
 
-interface MessageUnsentPayload {
+export interface MessageUnsentPayload {
     messageId: string;
     chatId: string;
     userId: string; // User who unsent
 }
 
-interface ChatCreatedPayload {
+export interface ChatCreatedPayload {
     // Embeds Chat fields directly in Go, mimic here
     id: string;
     isGroup: boolean;
@@ -111,7 +111,7 @@ interface ChatCreatedPayload {
     participants?: UserSummary[]; // Added participant info
 }
 
-interface ErrorPayload {
+export interface ErrorPayload {
     code?: number;
     message: string;
     refType?: string; // Original message type causing error
@@ -290,6 +290,13 @@ function sendMessage<T extends MessagePayload>(type: string, payload: T) {
             const messageString = JSON.stringify(message);
             console.log('Sending WebSocket message:', messageString);
             currentState.socket.send(messageString);
+
+            // If sending GET_MESSAGES, mark the chat as fetching
+            if (type === MessageTypeGetMessages) {
+                const getMessagesPayload = payload as GetMessagesPayload;
+                chatStore.setFetchingMessages(getMessagesPayload.chatId, true);
+            }
+
         } catch (error) {
             console.error('Failed to stringify or send WebSocket message:', error);
         }
@@ -298,53 +305,55 @@ function sendMessage<T extends MessagePayload>(type: string, payload: T) {
     }
 }
 
-// Update handleIncomingMessage to use type guards
+// Update handleIncomingMessage to call chatStore functions
 function handleIncomingMessage(message: BaseMessage) {
     console.log('Handling incoming message:', message.type, message.payload);
 
     // Use type guards based on message.type to safely access payload properties
     switch (message.type) {
         case MessageTypeNewMessage:
-            // Type guard example (assuming payload is not null/unknown)
             if (message.payload && typeof message.payload === 'object' && 'chatId' in message.payload) {
-                const payload = message.payload as NewMessagePayload; // Cast after check
-                console.log('New message for chat:', payload.chatId, payload.content);
-                // TODO: Update chat store/UI with the new message (payload)
+                // Cast is safe after check
+                chatStore.processNewMessage(message.payload as NewMessagePayload);
             }
             break;
         case MessageTypeMessages:
              if (message.payload && typeof message.payload === 'object' && 'messages' in message.payload) {
-                const payload = message.payload as MessagesPayload;
-                console.log('Received message batch for chat:', payload.chatId, payload.messages.length);
-                // TODO: Update chat store/UI with the batch of messages (payload.messages)
+                // Cast is safe after check
+                chatStore.processMessagesBatch(message.payload as MessagesPayload);
             }
             break;
         case MessageTypeMessageUnsent:
             if (message.payload && typeof message.payload === 'object' && 'messageId' in message.payload) {
-                const payload = message.payload as MessageUnsentPayload;
-                console.log('Message unsent:', payload.messageId, 'in chat:', payload.chatId);
-                // TODO: Update chat store/UI to reflect the unsent message
+                // Cast is safe after check
+                chatStore.processMessageUnsent(message.payload as MessageUnsentPayload);
             }
             break;
         case MessageTypeChatCreated:
             if (message.payload && typeof message.payload === 'object' && 'isGroup' in message.payload) {
-                const payload = message.payload as ChatCreatedPayload;
-                console.log('Chat created/found:', payload.id, 'Participants:', payload.participants?.length);
-                // TODO: Update chat list store/UI
+                // Cast is safe after check
+                chatStore.processChatCreated(message.payload as ChatCreatedPayload);
             }
             break;
         case MessageTypeError:
              if (message.payload && typeof message.payload === 'object' && 'message' in message.payload) {
                 const payload = message.payload as ErrorPayload;
-                console.error('Received error from WebSocket:', payload.message, 'Code:', payload.code);
-                // TODO: Display error to the user
+                console.error('Received error from WebSocket:', payload.message, 'Code:', payload.code, 'RefType:', payload.refType);
+                // TODO: Update chatStore or a dedicated error store with this error
+                // Example: chatStore.setError(payload.message);
+                // If the error relates to fetching messages, mark fetching as false
+                if (payload.refType === MessageTypeGetMessages && 'chatId' in payload) {
+                    // Need chatId in error payload to know which chat failed
+                    // chatStore.setFetchingMessages(payload.chatId, false);
+                }
             }
             break;
         case MessageTypeUserInfo:
              if (message.payload && typeof message.payload === 'object' && 'users' in message.payload) {
                 const payload = message.payload as UserInfoPayload;
                 console.log('Received user info for chat:', payload.chatId, payload.users.length);
-                // TODO: Update user info store/cache
+                // TODO: Update user info store/cache or potentially update participants in chatStore
+                // chatStore.updateParticipants(payload.chatId, payload.users); // Example if function exists
             }
             break;
         // Add cases for other message types (USER_PRESENCE, TYPING, etc.)
