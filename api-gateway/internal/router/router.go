@@ -6,6 +6,7 @@ import (
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/client/auth"
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/handlers"
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/middleware"
+	auth_service "github.com/Acad600-TPA/WEB-PL-242/proto/auth"
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
 	swaggerFiles "github.com/swaggo/files"
@@ -28,7 +29,7 @@ import (
 // @in header
 // @name X-Refresh-Token
 // @description The refresh token. Used primarily for the /auth/refresh endpoint.
-func NewRouter(userHandler *handlers.UserHandler, authHandler *handlers.AuthHandler, contentHandler *handlers.ContentHandler, authClient auth.Client) *gin.Engine {
+func NewRouter(userHandler *handlers.UserHandler, authHandler *handlers.AuthHandler, contentHandler *handlers.ContentHandler, authClient auth.Client, authServiceClient auth_service.AuthServiceClient,) *gin.Engine {
 	router := gin.Default()
 
 	conf := config.GetInstance()
@@ -42,8 +43,8 @@ func NewRouter(userHandler *handlers.UserHandler, authHandler *handlers.AuthHand
 
 	router.Use(corsConfig)
 
-	// --- Instantiate Websocket Handler ---
-	websocketHandler := handlers.NewWebsocketHandler(conf) // Instantiate the handler
+	websocketHandler := handlers.NewWebsocketHandler(conf, authServiceClient)
+	router.GET("/ws/chat", websocketHandler.HandleChatConnection)
 
 	guestRoutes := router.Group("/")
 	guestRoutes.Use(middleware.AuthNotRequiredMiddleware(authClient))
@@ -66,9 +67,6 @@ func NewRouter(userHandler *handlers.UserHandler, authHandler *handlers.AuthHand
 	protected := router.Group("/")
 	protected.Use(middleware.AuthRequiredMiddleware(authClient))
 	{
-		// Use the dedicated WebsocketHandler method
-		protected.GET("/ws/chat", websocketHandler.HandleChatConnection)
-
 		contentRoutes := protected.Group("/content")
 		{
 			contentRoutes.GET("/threads", contentHandler.GetThreadDisplays)

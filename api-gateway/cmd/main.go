@@ -40,6 +40,7 @@ import (
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/handlers"
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/router"
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/pkg/logging" // Assuming you have a logger pkg
+	auth_service "github.com/Acad600-TPA/WEB-PL-242/proto/auth"
 	"go.uber.org/zap"
 
 	"google.golang.org/grpc"
@@ -77,6 +78,7 @@ func main() {
 	log.Println("Connected to Auth Service.")
 
 	authGrpcClient := auth.NewAuthGRPCClient(authConn)
+	authPbGrpcClient := auth_service.NewAuthServiceClient(authConn)
 	authHttpHandler := handlers.NewAuthHandler(authGrpcClient) 
 
 	userHttpHandler := handlers.NewUserHandler(userGrpcClient, authGrpcClient) 
@@ -95,12 +97,12 @@ func main() {
 	contentGrpcClient := content.NewContentGRPCClient(contentConn)
 	contentHttpHandler := handlers.NewContentHandler(contentGrpcClient) 
 
-
 	httpRouter := router.NewRouter(
 		userHttpHandler,
 		authHttpHandler,
 		contentHttpHandler,
 		authGrpcClient,
+		authPbGrpcClient,
 	)
 
 	serverAddr := fmt.Sprintf(":%s", cfg.GatewayHttpPort)

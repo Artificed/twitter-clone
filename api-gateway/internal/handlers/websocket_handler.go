@@ -1,100 +1,125 @@
 package handlers
 
 import (
+	"context" // Import context
 	"log"
 	"net/http"
 	"net/http/httputil"
 	"net/url"
-	"strings"
 
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/config"
+	auth_service "github.com/Acad600-TPA/WEB-PL-242/proto/auth" 
 	"github.com/gin-gonic/gin"
+	"google.golang.org/grpc/codes"  
+	"google.golang.org/grpc/status" 
 )
 
 type WebsocketHandler struct {
-	cfg *config.Config
+	chatServiceURL    *url.URL
+	authServiceClient auth_service.AuthServiceClient
 }
 
-func NewWebsocketHandler(cfg *config.Config) *WebsocketHandler {
-	return &WebsocketHandler{cfg: cfg}
+func NewWebsocketHandler(conf *config.Config, authClient auth_service.AuthServiceClient) *WebsocketHandler {
+	chatURL, err := url.Parse(conf.ChatServiceAddress)
+	if err != nil {
+		log.Fatalf("Failed to parse chat service address: %v", err)
+	}
+	return &WebsocketHandler{
+		chatServiceURL:    chatURL,
+		authServiceClient: authClient, 
+	}
 }
 
 func (h *WebsocketHandler) HandleChatConnection(c *gin.Context) {
-	userID, exists := c.Get("user_id")
-	if !exists {
-		log.Println("[WebSocket Proxy] Error: user_id not found in context. Auth middleware might not have run.")
-		c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "User not authenticated for WebSocket"})
+	log.Println("[WebSocket Handler] Received connection attempt.")
+
+	token := c.Query("access_token") 
+	refreshToken := c.Query("refresh_token") 
+
+	if token == "" {
+		log.Println("[WebSocket Handler] Error: Missing 'access_token' query parameter.")
+		c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized: Missing authentication token in query parameters."})
 		return
 	}
-	userIDStr, ok := userID.(string)
-	if !ok {
-		log.Printf("[WebSocket Proxy] Error: user_id in context is not a string: %T\n", userID)
-		c.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{"error": "Internal server error processing user ID"})
-		return
-	}
 
-	// Target URL for the chat service (e.g., "chat-service:8081")
-	target := h.cfg.ChatServiceAddress
+	// Validate the token using the auth service gRPC client
+	validateReq := &auth_service.VerifyTokenRequest{AuthToken: token, RefreshToken: refreshToken}
+	validateResp, err := h.authServiceClient.VerifyToken(context.Background(), validateReq)
 
-	// Ensure target has scheme for URL parsing, default to http for internal service
-	if !strings.HasPrefix(target, "http://") && !strings.HasPrefix(target, "https://") {
-		target = "http://" + target // Use http for internal service communication
-	}
-
-	remote, err := url.Parse(target)
 	if err != nil {
-		log.Printf("[WebSocket Proxy] Error parsing target URL '%s': %v\n", target, err)
-		c.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{"error": "Failed to configure WebSocket proxy target"})
+		log.Printf("[WebSocket Handler] Error validating token via gRPC: %v\n", err)
+		if st, ok := status.FromError(err); ok {
+			switch st.Code() {
+			case codes.Unauthenticated:
+				c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "Invalid or expired token"})
+			default:
+				c.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{"error": "Failed to validate token"})
+			}
+		} else {
+			c.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{"error": "Internal server error during token validation"})
+		}
 		return
 	}
 
-	proxy := httputil.NewSingleHostReverseProxy(remote)
+	if !validateResp.Valid {
+		log.Println("[WebSocket Handler] Token validation returned invalid.")
+		c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "Invalid or expired token"})
+		return
+	}
 
-	// Modify the request director to handle WebSocket upgrade headers and add UserID
+	// --- Use the VALIDATED User ID ---
+	validatedUserID := validateResp.UserId
+	log.Printf("[WebSocket Handler] Token validated successfully for UserID: %s\n", validatedUserID)
+
+	// --- Set Header for Downstream Proxy ---
+	// Set the X-User-Id header based on the *validated* token's user ID
+	c.Request.Header.Set("X-User-Id", validatedUserID)
+	log.Printf("[WebSocket Handler] Set 'X-User-Id' header for proxy: %s\n", validatedUserID)
+	// --- End Auth ---
+
+	// --- Create and Configure Reverse Proxy ---
+	proxy := httputil.NewSingleHostReverseProxy(h.chatServiceURL)
+
 	proxy.Director = func(req *http.Request) {
-		req.URL.Scheme = remote.Scheme // Use target scheme (http)
-		req.URL.Host = remote.Host     // Use target host (chat-service:8081)
-		req.URL.Path = "/ws"           // Target path on chat service
-		req.Host = remote.Host         // Set Host header
+		req.URL.Scheme = h.chatServiceURL.Scheme
+		req.URL.Host = h.chatServiceURL.Host
+		req.URL.Path = "/ws/chat" // Path for the chat service
 
-		// Add the authenticated User ID (now guaranteed to exist)
-		req.Header.Set("X-User-ID", userIDStr)
+		// Preserve essential headers for WebSocket upgrade
+		req.Header.Set("Host", h.chatServiceURL.Host)
+		req.Header.Set("X-Forwarded-Host", req.Header.Get("Host"))
+		req.Header.Set("X-Real-IP", c.ClientIP())
+		req.Header.Set("X-Forwarded-For", c.ClientIP())
 
-		// Required headers for WebSocket upgrade
-		if _, ok := req.Header["User-Agent"]; !ok {
-			// Explicitly disable User-Agent so it's not set to default value
-			req.Header.Set("User-Agent", "")
-		}
-		req.Header.Set("Connection", "Upgrade")
-		req.Header.Set("Upgrade", "websocket")
-		req.Header.Set("Sec-WebSocket-Version", c.Request.Header.Get("Sec-WebSocket-Version"))
-		req.Header.Set("Sec-WebSocket-Key", c.Request.Header.Get("Sec-WebSocket-Key"))
-		req.Header.Set("Sec-WebSocket-Extensions", c.Request.Header.Get("Sec-WebSocket-Extensions"))
-		req.Header.Set("Origin", c.Request.Header.Get("Origin")) // Pass origin for CheckOrigin on chat-service
+		// Ensure the X-User-Id header is present (already set above)
+		log.Printf("[WebSocket Proxy Director] Proxying request for UserID: %s, Target: %s://%s%s\n",
+			req.Header.Get("X-User-Id"), // Log the header value being proxied
+			req.URL.Scheme,
+			req.URL.Host,
+			req.URL.Path,
+		)
 
-		log.Printf("[WebSocket Proxy] Forwarding WebSocket request for user %s to %s%s\n", userIDStr, req.URL.Scheme, req.URL.Host+req.URL.Path)
+		// Remove the query parameters now that auth is done, prevent them reaching chat-service
+		req.URL.RawQuery = ""
 	}
 
-	// Modify response (optional, usually not needed for basic proxying)
-	// proxy.ModifyResponse = func(resp *http.Response) error { ... }
-
-	// Handle potential errors during proxying
 	proxy.ErrorHandler = func(rw http.ResponseWriter, req *http.Request, err error) {
-		log.Printf("[WebSocket Proxy] Error during proxying to %s: %v\n", target, err)
-		// Avoid writing JSON error if headers already sent (likely during WebSocket handshake)
+		log.Printf("[WebSocket Proxy] Error during proxying: %v\n", err)
+		// Avoid writing header again if already written (e.g., after hijack)
 		if _, ok := rw.(http.Hijacker); ok {
-			// If connection can be hijacked, assume WebSocket upgrade failed mid-way
-			// Close the connection abruptly if possible
-			conn, _, hijackErr := rw.(http.Hijacker).Hijack()
-			if hijackErr == nil {
-				conn.Close()
-			}
-			return // Don't write further response
+			log.Println("[WebSocket Proxy] Error occurred after connection hijack, cannot send standard HTTP error.")
+			return
 		}
-		// If headers not sent, return a standard gateway error
-		http.Error(rw, "Error connecting to chat service", http.StatusBadGateway)
+		// Check if headers are already written before sending error
+		// Simple check, might need refinement based on actual behavior
+		if rw.Header().Get("X-Proxy-Error-Sent") != "true" {
+			rw.Header().Set("X-Proxy-Error-Sent", "true") // Mark as sent
+			http.Error(rw, "WebSocket proxy error", http.StatusBadGateway)
+		}
 	}
 
+	// Serve the request using the proxy
+	log.Println("[WebSocket Proxy] Serving HTTP request via proxy...")
 	proxy.ServeHTTP(c.Writer, c.Request)
-	log.Printf("[WebSocket Proxy] Connection handler finished for user %s\n", userIDStr) // This might log before connection closes
+	log.Println("[WebSocket Proxy] Proxy ServeHTTP finished.")
 }
