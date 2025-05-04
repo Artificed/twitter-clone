@@ -103,6 +103,51 @@ services:
       timeout: 3s
       retries: 5
 
+  chat-service:
+    build:
+      context: .
+      dockerfile: ./services/chat-service/Dockerfile
+    container_name: chat-service
+    depends_on:
+      user-service:
+        condition: service_healthy
+      chat-db:
+        condition: service_healthy
+    restart: unless-stopped
+    environment:
+      DATABASE_HOST: chat-db
+      DATABASE_PORT: 5432
+      DATABASE_NAME: ${CHAT_POSTGRES_DB}
+      DATABASE_USER: ${CHAT_POSTGRES_USER}
+      DATABASE_PASSWORD: ${CHAT_POSTGRES_PASSWORD}
+      GRPC_PORT: ${CHAT_SERVICE_GRPC_PORT}
+      USER_SERVICE_ADDRESS: user-service:${USER_SERVICE_GRPC_PORT}
+    ports:
+      - "${CHAT_SERVICE_GRPC_PORT}:${CHAT_SERVICE_GRPC_PORT}"
+
+  chat-db:
+    image: postgres:17
+    container_name: chat-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${CHAT_POSTGRES_DB}
+      POSTGRES_USER: ${CHAT_POSTGRES_USER}
+      POSTGRES_PASSWORD: ${CHAT_POSTGRES_PASSWORD}
+      PGPORT: 5432
+    volumes:
+      - chat-db-data:/var/lib/postgresql/data
+    ports:
+      - "${CHAT_POSTGRES_PORT}:5432"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${CHAT_POSTGRES_USER} -d ${CHAT_POSTGRES_DB}",
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
   auth-service:
     build:
       context: .
@@ -230,5 +275,6 @@ services:
 volumes:
   user-db-data:
   content-db-data:
+  chat-db-data:
   rabbitmq_data:
   redis_data:

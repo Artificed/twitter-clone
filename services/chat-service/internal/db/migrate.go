@@ -4,11 +4,10 @@ import (
 	"log"
 
 	"github.com/Acad600-TPA/WEB-PL-242/services/chat-service/internal/models"
-	"gorm.io/gorm"
 )
 
-func Migrate(db *gorm.DB) {
-	err := db.AutoMigrate(
+func Migrate() {
+	err := GetDB().AutoMigrate(
 		&models.Chat{},
 		&models.ChatParticipant{},
 		&models.Message{},

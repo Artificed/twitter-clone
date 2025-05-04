@@ -43,7 +43,6 @@ func GetInstance() *Config {
 
 		GRPCPort: getEnv("GRPC_PORT"),
 
-		UserServerGRPCPort: getEnv("USER_SERVER_GRPC_PORT"),
 		UserServiceAddress: getEnv("USER_SERVICE_ADDRESS"),
 	}
 
