@@ -113,26 +113,20 @@ func (r *gormChatRepository) FindChatByID(ctx context.Context, chatID string) (*
 
 // FindChatsByUserID finds all chats a user is a participant in.
 func (r *gormChatRepository) FindChatsByUserID(ctx context.Context, userID string) ([]*models.Chat, error) {
-	var chats []*models.Chat
-	// Find chats where the user's ID exists in the ChatParticipants table associated with the chat.
-	// Order by LastMessageAt DESC to show recent chats first.
-	err := r.db.WithContext(ctx).
-		Joins("JOIN chat_participants cp ON cp.chat_id = chats.id").
-		Where("cp.user_id = ?", userID).
-		Order("chats.last_message_at DESC").
-		Preload("Participants"). // Preload participants for each chat
-		// Optionally preload the last message for each chat in the list
-		// Preload("Messages", func(db *gorm.DB) *gorm.DB {
-		// 	return db.Order("created_at DESC").Limit(1)
-		// }).
-		Find(&chats).Error
+    var chats []*models.Chat
+    err := r.db.WithContext(ctx).
+        Joins("JOIN chat_participants cp ON cp.chat_id = chats.id").
+        Where("cp.user_id = ?", userID).
+        Order("chats.last_message_at DESC NULLS LAST"). 
+        Preload("Participants"). 
+        Find(&chats).Error
 
-	if err != nil {
-		r.logger.Error("Error finding chats by user ID", zap.String("userID", userID), zap.Error(err))
-		return nil, fmt.Errorf("failed to find user's chats: %w", err)
-	}
-	r.logger.Debug("Found chats for user", zap.String("userID", userID), zap.Int("count", len(chats)))
-	return chats, nil
+    if err != nil {
+        r.logger.Error("Error finding chats by user ID", zap.String("userID", userID), zap.Error(err))
+        return nil, fmt.Errorf("failed to find user's chats: %w", err)
+    }
+    r.logger.Debug("Found chats for user", zap.String("userID", userID), zap.Int("count", len(chats)))
+    return chats, nil
 }
 
 // FindPrivateChatByParticipants finds a non-group chat containing exactly the two specified users.

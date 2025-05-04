@@ -7,28 +7,30 @@ import (
 	"github.com/Acad600-TPA/WEB-PL-242/services/chat-service/internal/models"
 )
 
+// Message types constants
 const (
 	// Client -> Server
 	MessageTypeSendMessage   = "SEND_MESSAGE"
-	MessageTypeGetMessages   = "GET_MESSAGES" 
+	MessageTypeGetMessages   = "GET_MESSAGES"
+	MessageTypeStartChat     = "START_CHAT"
 	MessageTypeUnsendMessage = "UNSEND_MESSAGE"
-	MessageTypeStartChat     = "START_CHAT" 
+	MessageTypeGetChats      = "GET_CHATS" // New: Request user's chat list
 
-	MessageTypeNewMessage    = "NEW_MESSAGE"    // A new message received in a chat
-	MessageTypeMessages      = "MESSAGES"       // A batch of older messages
-	MessageTypeMessageUnsent = "MESSAGE_UNSENT" // Confirmation that a message was unsent
-	MessageTypeChatCreated   = "CHAT_CREATED"   // Confirmation that a chat was created (or found)
-	MessageTypeError         = "ERROR"          // General error message
-	MessageTypeUserInfo      = "USER_INFO"      // Basic info about users in a chat (sent on join/request)
-	MessageTypeUserPresence  = "USER_PRESENCE"  // (Future) User online/offline status
-	MessageTypeTyping        = "TYPING"         // (Future) User typing indicator
+	// Server -> Client
+	MessageTypeNewMessage    = "NEW_MESSAGE"
+	MessageTypeMessages      = "MESSAGES"
+	MessageTypeMessageUnsent = "MESSAGE_UNSENT"
+	MessageTypeChatCreated   = "CHAT_CREATED"
+	MessageTypeError         = "ERROR"
+	MessageTypeUserInfo      = "USER_INFO"
+	MessageTypeChatsList     = "CHATS_LIST" // New: Response with user's chat list
 )
 
 // --- Base Message Structure ---
 
 type BaseMessage struct {
 	Type    string          `json:"type"`
-	Payload json.RawMessage `json:"payload"` 
+	Payload json.RawMessage `json:"payload"`
 }
 
 // --- Client -> Server Payloads ---
@@ -63,6 +65,9 @@ type StartChatPayload struct {
 	// GroupImageURL string   `json:"groupImageUrl,omitempty"` // Optional group image
 }
 
+// GetChatsPayload (Client -> Server) - Empty for now, could add pagination later
+type GetChatsPayload struct{}
+
 // --- Server -> Client Payloads ---
 
 // NewMessagePayload is the payload for broadcasting a new message.
@@ -90,6 +95,24 @@ type MessageUnsentPayload struct {
 type ChatCreatedPayload struct {
 	models.Chat                 // Embed the core DB chat model
 	Participants []*UserSummary `json:"participants,omitempty"` // Include basic participant info
+}
+
+// ChatsListPayload (Server -> Client)
+type ChatsListPayload struct {
+	Chats []ChatSummary `json:"chats"`
+}
+
+// ChatSummary represents the data sent for each chat in the list
+type ChatSummary struct {
+	ID                   string        `json:"id"`
+	IsGroup              bool          `json:"isGroup"`
+	GroupName            *string       `json:"groupName,omitempty"`
+	GroupImageURL        *string       `json:"groupImageURL,omitempty"`
+	LastMessageTimestamp *time.Time    `json:"lastMessageTimestamp,omitempty"`
+	CreatedAt            time.Time     `json:"createdAt"`
+	UpdatedAt            time.Time     `json:"updatedAt"`
+	Participants         []UserSummary `json:"participants"`
+	// LastMessageSnippet *string       `json:"lastMessageSnippet,omitempty"` // Optional: Add later
 }
 
 // ErrorPayload sends error details to the client.

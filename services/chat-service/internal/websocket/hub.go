@@ -182,6 +182,17 @@ func (h *Hub) processMessage(client *Client, messageData []byte) {
 		}
 		h.handleUnsendMessage(ctx, client, payload)
 
+	// Add case for GET_CHATS
+	case MessageTypeGetChats:
+		// Although GET_CHATS might not have a payload currently, handle it for future-proofing
+		// var payload GetChatsPayload // Assuming an empty payload struct exists or is not needed
+		// if err := json.Unmarshal(baseMsg.Payload, &payload); err != nil {
+		// 	h.logger.Error("Failed to unmarshal GET_CHATS payload", zap.Error(err), zap.String("userID", client.UserID))
+		// 	h.sendError(client, "Invalid GET_CHATS payload", 0, baseMsg.Type)
+		// 	return
+		// }
+		h.handleGetChats(ctx, client)
+
 	// Add cases for other message types (e.g., typing indicators) later
 
 	default:
@@ -562,6 +573,133 @@ func (h *Hub) handleUnsendMessage(ctx context.Context, client *Client, payload U
 	h.logger.Debug("Broadcasted MESSAGE_UNSENT", zap.String("messageID", payload.MessageID), zap.String("chatID", payload.ChatID))
 
 	// No direct confirmation needed for the sender, they receive the broadcast like everyone else.
+}
+
+// Add handler function for GetChats
+func (h *Hub) handleGetChats(ctx context.Context, client *Client) {
+	userID := client.UserID
+	h.logger.Info("Handling GET_CHATS", zap.String("userID", userID))
+
+	// 1. Call the ChatService to get the user's chat summaries
+	// NOTE: This assumes ChatService is correctly injected into the Hub.
+	// If not, you'll need to modify NewHub and the Hub struct.
+	// We also need to ensure the ChatService instance is available (e.g., h.chatService)
+	// Let's assume h.chatService exists and has the GetUserChats method.
+
+	// Check if chatService is available (replace with actual service field name if different)
+	// if h.chatService == nil { // This check depends on how ChatService is integrated
+	// 	h.logger.Error("ChatService not available in Hub", zap.String("userID", userID))
+	// 	h.sendError(client, "Internal server error: cannot process chat request", 500, MessageTypeGetChats)
+	// 	return
+	// }
+
+	// TODO: Replace h.chatService with the actual field name if different
+	// chatSummaries, err := h.chatService.GetUserChats(ctx, userID)
+	// TEMP: Using chatRepo directly for now, assuming GetUserChats is not yet on a service layer accessible here.
+	// THIS NEEDS TO BE REPLACED WITH A CALL TO THE ACTUAL CHAT SERVICE METHOD
+	// For now, let's simulate fetching from repo and user service directly (less ideal)
+
+	// --- Start Temporary/Placeholder Logic (Replace with ChatService call) ---
+	chats, err := h.chatRepo.FindChatsByUserID(ctx, userID)
+	if err != nil {
+		h.logger.Error("Failed to find chats by user ID in handleGetChats", zap.Error(err), zap.String("userID", userID))
+		h.sendError(client, "Failed to retrieve your chats", 500, MessageTypeGetChats)
+		return
+	}
+
+	chatSummaries := make([]ChatSummary, 0, len(chats))
+	allParticipantIDs := make(map[string]struct{}) // Use a map to collect unique participant IDs
+	participantsByChatID := make(map[string][]*dbModels.ChatParticipant)
+
+	for _, chat := range chats {
+		participants, err := h.chatRepo.GetChatParticipants(ctx, chat.ID)
+		if err != nil {
+			h.logger.Error("Error fetching participants for chat in handleGetChats", zap.String("chatID", chat.ID), zap.Error(err), zap.String("userID", userID))
+			participants = []*dbModels.ChatParticipant{} // Use empty list on error
+		}
+		participantsByChatID[chat.ID] = participants
+		for _, p := range participants {
+			if p.UserID != "" {
+				allParticipantIDs[p.UserID] = struct{}{}
+			}
+		}
+	}
+
+	participantIDSlice := make([]string, 0, len(allParticipantIDs))
+	for id := range allParticipantIDs {
+		participantIDSlice = append(participantIDSlice, id)
+	}
+
+	userSummariesMap := make(map[string]*UserSummary)
+	if len(participantIDSlice) > 0 {
+		// Use h.userClient (assuming it's the correct client interface)
+		fetchedSummaries, err := h.userClient.GetUsersSummary(ctx, participantIDSlice)
+		if err != nil {
+			h.logger.Error("Failed to get user summaries in handleGetChats", zap.Error(err), zap.Strings("userIDs", participantIDSlice))
+			// Proceed without summaries
+		} else {
+			for _, s := range fetchedSummaries {
+				userSummariesMap[s.Id] = &UserSummary{ // Convert from userClient.UserSummary
+					ID:              s.Id,
+					Name:            s.Name,
+					Username:        s.Username,
+					ProfileImageURL: s.ProfileImageUrl,
+					IsVerified:      s.IsVerified,
+				}
+			}
+		}
+	}
+
+	for _, chat := range chats {
+		chatParticipants := participantsByChatID[chat.ID]
+		participantSummaries := make([]UserSummary, 0, len(chatParticipants))
+		for _, p := range chatParticipants {
+			if p.UserID == "" {
+				continue
+			}
+			if summary, ok := userSummariesMap[p.UserID]; ok && summary != nil {
+				participantSummaries = append(participantSummaries, *summary)
+			}
+		}
+
+		// Helper function to get pointer to string or nil if empty
+		stringPtr := func(s string) *string {
+			if s == "" {
+				return nil
+			}
+			return &s
+		}
+
+		// Helper function to get pointer to time or nil if zero
+		timePtr := func(t time.Time) *time.Time {
+			if t.IsZero() {
+				return nil
+			}
+			return &t
+		}
+
+		summary := ChatSummary{
+			ID:                   chat.ID,
+			IsGroup:              chat.IsGroupChat,
+			GroupName:            stringPtr(chat.ChatName),  
+			GroupImageURL:        stringPtr(chat.ChatImageURL), 
+			LastMessageTimestamp: timePtr(chat.LastMessageAt),
+			CreatedAt:            chat.CreatedAt,
+			UpdatedAt:            chat.UpdatedAt,
+			Participants:         participantSummaries,
+		}
+		chatSummaries = append(chatSummaries, summary)
+	}
+	// --- End Temporary/Placeholder Logic ---
+
+	// 2. Construct the response payload
+	responsePayload := ChatsListPayload{
+		Chats: chatSummaries,
+	}
+
+	// 3. Send the response back to the requesting client
+	h.sendToClient(client, MessageTypeChatsList, responsePayload)
+	h.logger.Info("Sent CHATS_LIST to client", zap.String("userID", userID), zap.Int("chatCount", len(chatSummaries)))
 }
 
 // --- Helper Methods for Sending ---

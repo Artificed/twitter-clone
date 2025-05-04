@@ -229,8 +229,6 @@ function connectWebSocket() {
     }
     // --- End URL building ---
 
-
-    console.log(`Attempting to connect WebSocket to ${wsUrl}...`); // Log the full URL with params
     update((state) => ({ ...state, status: 'connecting', lastError: null }));
 
     try {
