@@ -137,16 +137,19 @@
   }
 
   async function submitReport(reason: string) {
-    if (!userProfile || !reason) return;
+    if (!userProfile || !reason || !userId) return; 
 
-    // try {
-    //   // TODO: Replace with your actual report API call structure
-    //   await userService.reportUser({ reported_user_id: userId, reason: reason });
-    //   toastStore.show("Report Submitted", `Your report for @${userProfile.username} has been submitted.`, "success");
-    //   closeReportModal();
-    // } catch (error) {
-    //   toastStore.show("Report Failed", `Failed to submit report. ${error instanceof Error ? error.message : ''}`, "error");
-    // }
+    const params = { target_user_id: userId };
+    const body = { reason: reason };
+
+    try {
+      await userService.reportUser(params, body);
+      toastStore.show("Report Submitted", `Your report for @${userProfile.username} has been submitted.`, "success");
+      closeReportModal();
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred.';
+      toastStore.show("Report Failed", `Failed to submit report. ${errorMessage}`, "error");
+    }
   }
 
   function formatJoinDate(dateString: string): string {

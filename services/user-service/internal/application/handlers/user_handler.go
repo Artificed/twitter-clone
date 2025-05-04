@@ -21,16 +21,24 @@ type userHandler struct {
 	userService             services.UserService
 	securityQuestionService services.SecurityQuestionService
 	userFollowService       services.UserFollowService
-	blockService            services.BlockService // Added BlockService back
+	blockService            services.BlockService
+	reportService           services.ReportService // Added ReportService
 }
 
-// Updated NewUserHandler to accept BlockService again
-func NewUserHandler(securityQuestionService services.SecurityQuestionService, userService services.UserService, userFollowService services.UserFollowService, blockService services.BlockService) *userHandler {
+// Updated NewUserHandler to accept ReportService
+func NewUserHandler(
+	securityQuestionService services.SecurityQuestionService,
+	userService services.UserService,
+	userFollowService services.UserFollowService,
+	blockService services.BlockService,
+	reportService services.ReportService, // Added ReportService parameter
+) *userHandler {
 	return &userHandler{
 		securityQuestionService: securityQuestionService,
 		userService:             userService,
 		userFollowService:       userFollowService,
-		blockService:            blockService, // Initialize BlockService again
+		blockService:            blockService,
+		reportService:           reportService, // Initialize ReportService
 	}
 }
 
@@ -474,9 +482,47 @@ func (h *userHandler) ToggleBlock(ctx context.Context, req *pb.ToggleBlockReques
 
 func (h *userHandler) ReportUser(ctx context.Context, req *pb.ReportUserRequest) (*pb.ReportUserResponse, error) {
 	logger := logging.GetLogger()
-	logger.Warn("ReportUser handler called but not implemented", zap.String("reporterID", req.ReporterId), zap.String("reportedUserID", req.ReportedUserId))
-	// TODO: Implement user reporting logic in the service layer
-	// For now, return an unimplemented error or a default success=false response
-	// return nil, status.Errorf(codes.Unimplemented, "ReportUser method is not implemented")
-	return &pb.ReportUserResponse{Success: false}, nil // Example: return false until implemented
+	reporterIDStr := req.GetReporterId()
+	reportedUserIDStr := req.GetReportedUserId()
+	reason := req.GetReason()
+
+	if reporterIDStr == "" || reportedUserIDStr == "" {
+		logger.Error("ReportUser handler: ReporterID and ReportedUserID are required")
+		return nil, status.Errorf(codes.InvalidArgument, "ReporterID and ReportedUserID are required")
+	}
+	if reason == "" {
+		logger.Error("ReportUser handler: Reason is required")
+		return nil, status.Errorf(codes.InvalidArgument, "Reason is required")
+	}
+
+	logger.Debug("ReportUser handler called",
+		zap.String("reporterID", reporterIDStr),
+		zap.String("reportedUserID", reportedUserIDStr),
+		zap.String("reason", reason))
+
+	reporterID, err := uuid.Parse(reporterIDStr)
+	if err != nil {
+		logger.Error("ReportUser handler: Invalid ReporterID format", zap.String("reporterID", reporterIDStr), zap.Error(err))
+		return nil, status.Errorf(codes.InvalidArgument, "Invalid ReporterID format: %v", err)
+	}
+	reportedUserID, err := uuid.Parse(reportedUserIDStr)
+	if err != nil {
+		logger.Error("ReportUser handler: Invalid ReportedUserID format", zap.String("reportedUserID", reportedUserIDStr), zap.Error(err))
+		return nil, status.Errorf(codes.InvalidArgument, "Invalid ReportedUserID format: %v", err)
+	}
+
+	_, err = h.reportService.CreateReport(ctx, reporterID, reportedUserID, reason)
+	if err != nil {
+		logger.Error("ReportUser handler: Error calling reportService.CreateReport", zap.Error(err))
+		if st, ok := status.FromError(err); ok {
+			return nil, status.Errorf(st.Code(), "Failed to create report: %v", st.Message())
+		}
+		if err.Error() == "cannot report yourself" {
+			return nil, status.Errorf(codes.InvalidArgument, "Cannot report yourself")
+		}
+		return nil, status.Errorf(codes.Internal, "Failed to create report: %v", err)
+	}
+
+	logger.Info("ReportUser handler success", zap.String("reporterID", reporterIDStr), zap.String("reportedUserID", reportedUserIDStr))
+	return &pb.ReportUserResponse{Success: true}, nil
 }

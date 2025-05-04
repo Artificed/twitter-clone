@@ -60,7 +60,6 @@ func main() {
 	log.Println("Fetching redis instance...")
 	redis := cache.GetRedisClient()
 
-	// Initialize Content Service Client
 	log.Println("Initializing Content Service Client...")
 	contentClient, contentConn, err := client.NewContentServiceClient()
 	if err != nil {
@@ -83,28 +82,35 @@ func main() {
 	userRepositoryCache := repositories.NewUserRepositoryCache(userRepository, redis)
 
 	userFollowRepository := repositories.NewUserFollowRepository(dbConn)
-	// userFollowService := services.NewUserFollowService(userRepositoryCache, userFollowRepository) // Moved userFollowService init after userService
 
 	blockRepository := repositories.NewBlockRepository(dbConn)
 	blockRepositoryCache := repositories.NewBlockRepositoryCache(blockRepository, redis)
 
-	// Initialize UserService with all dependencies, including contentClient
+	reportRepository := repositories.NewReportRepository(dbConn)
+	reportRepositoryCache := repositories.NewReportRepositoryCache(reportRepository, redis)
+
 	userService := services.NewUserService(
 		securityQuestionRepositoryCache,
 		userRepositoryCache,
 		userFollowRepository,
 		blockRepositoryCache,
-		contentClient, // Pass the content client here
+		contentClient, 
 	)
 
-	// Initialize UserFollowService (if it depends on UserService, otherwise keep original position)
 	userFollowService := services.NewUserFollowService(userRepositoryCache, userFollowRepository)
 
-	// Initialize BlockService
 	blockService := services.NewBlockService(blockRepositoryCache)
 
+	reportService := services.NewReportService(reportRepositoryCache)
+
 	log.Println("Initializing gRPC handlers...")
-	userGrpcHandler := handlers.NewUserHandler(securityQuestionService, userService, userFollowService, blockService)
+	userGrpcHandler := handlers.NewUserHandler(
+		securityQuestionService,
+		userService,
+		userFollowService,
+		blockService,
+		reportService, 
+	)
 
 	cfg := config.GetInstance()
 	log.Printf("Configuring gRPC server on port: %s", cfg.GRPCPort)

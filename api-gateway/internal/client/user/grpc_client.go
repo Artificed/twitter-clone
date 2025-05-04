@@ -165,7 +165,6 @@ func (c *grpcClient) ToggleBlock(ctx context.Context, req *pb.ToggleBlockRequest
 	return res, nil
 }
 
-// ReportUser calls the user service to report a user.
 func (c *grpcClient) ReportUser(ctx context.Context, req *pb.ReportUserRequest) (*pb.ReportUserResponse, error) {
 	res, err := c.userServiceClient.ReportUser(ctx, req)
 	if err != nil {
