@@ -36,33 +36,27 @@ type BaseMessage struct {
 // --- Client -> Server Payloads ---
 
 type SendMessagePayload struct {
-	ChatID  string `json:"chatId"`            // Target chat ID
-	Content string `json:"content,omitempty"` // Text content (optional if media exists)
-	// Media   []MediaUploadInfo `json:"media,omitempty"` // Info about media to be uploaded (handled separately?)
-	// For simplicity, assume media URLs are included directly or handled via separate HTTP upload first.
-	// If media is uploaded first, include URLs/IDs here.
-	ClientMessageID string `json:"clientMessageId,omitempty"` // Optional client-generated ID for tracking
+	ChatID          string `json:"chat_id"`                     // Target chat ID
+	Content         string `json:"content,omitempty"`           // Text content (optional if media exists)
+	ClientMessageID string `json:"client_message_id,omitempty"` // Optional client-generated ID for tracking
 }
 
-// GetMessagesPayload is the payload for requesting older messages.
 type GetMessagesPayload struct {
-	ChatID string     `json:"chatId"`
-	Before *time.Time `json:"before,omitempty"` // Timestamp cursor (exclusive)
-	Limit  int        `json:"limit,omitempty"`  // Default limit can be set server-side
+	ChatID string     `json:"chat_id"`            // Chat ID to fetch messages for
+	Before *time.Time `json:"before,omitempty"`   // Timestamp cursor (exclusive)
+	Limit  int        `json:"limit,omitempty"`    // Default limit can be set server-side
 }
 
-// UnsendMessagePayload is the payload for unsending a message.
 type UnsendMessagePayload struct {
-	MessageID string `json:"messageId"`
-	ChatID    string `json:"chatId"` // Include ChatID for context/validation
+	MessageID string `json:"message_id"` // Message to unsend
+	ChatID    string `json:"chat_id"`    // Include ChatID for context/validation
 }
 
-// StartChatPayload is the payload for initiating a new chat.
 type StartChatPayload struct {
-	ParticipantIDs []string `json:"participantIds"`      // List of user IDs to include
-	IsGroup        bool     `json:"isGroup,omitempty"`   // Defaults to false (private chat)
-	GroupName      string   `json:"groupName,omitempty"` // Required if isGroup is true
-	// GroupImageURL string   `json:"groupImageUrl,omitempty"` // Optional group image
+	ParticipantIDs []string `json:"participant_ids"`      // List of user IDs to include
+	IsGroup        bool     `json:"is_group,omitempty"`   // Defaults to false (private chat)
+	GroupName      string   `json:"group_name,omitempty"` // Required if isGroup is true
+	// GroupImageURL string   `json:"group_image_url,omitempty"` // Optional group image
 }
 
 // GetChatsPayload (Client -> Server) - Empty for now, could add pagination later
@@ -79,16 +73,16 @@ type NewMessagePayload struct {
 
 // MessagesPayload is the payload for sending a batch of older messages.
 type MessagesPayload struct {
-	ChatID   string              `json:"chatId"`
-	Messages []NewMessagePayload `json:"messages"` // Use NewMessagePayload to include sender info
-	HasMore  bool                `json:"hasMore"`  // Indicate if more older messages are available
+	ChatID   string              `json:"chat_id"`   // Chat ID
+	Messages []NewMessagePayload `json:"messages"`  // Use NewMessagePayload to include sender info
+	HasMore  bool                `json:"has_more"`  // Indicate if more older messages are available
 }
 
 // MessageUnsentPayload notifies clients that a message was unsent.
 type MessageUnsentPayload struct {
-	MessageID string `json:"messageId"`
-	ChatID    string `json:"chatId"`
-	UserID    string `json:"userId"` // User who unsent the message
+	MessageID string `json:"message_id"` // Unsent message ID
+	ChatID    string `json:"chat_id"`    // Chat where it was unsent
+	UserID    string `json:"user_id"`    // User who unsent the message
 }
 
 // ChatCreatedPayload confirms chat creation or provides info about an existing one.
@@ -99,43 +93,43 @@ type ChatCreatedPayload struct {
 
 // ChatsListPayload (Server -> Client)
 type ChatsListPayload struct {
-	Chats []ChatSummary `json:"chats"`
+	Chats []ChatSummary `json:"chats"` // List of chat summaries
 }
 
 // ChatSummary represents the data sent for each chat in the list
 type ChatSummary struct {
 	ID                   string        `json:"id"`
-	IsGroup              bool          `json:"isGroup"`
-	GroupName            *string       `json:"groupName,omitempty"`
-	GroupImageURL        *string       `json:"groupImageURL,omitempty"`
-	LastMessageTimestamp *time.Time    `json:"lastMessageTimestamp,omitempty"`
-	CreatedAt            time.Time     `json:"createdAt"`
-	UpdatedAt            time.Time     `json:"updatedAt"`
+	IsGroup              bool          `json:"is_group"`
+	GroupName            *string       `json:"group_name,omitempty"`
+	GroupImageURL        *string       `json:"group_image_url,omitempty"`
+	LastMessageTimestamp *time.Time    `json:"last_message_timestamp,omitempty"`
+	CreatedAt            time.Time     `json:"created_at"`
+	UpdatedAt            time.Time     `json:"updated_at"`
 	Participants         []UserSummary `json:"participants"`
-	// LastMessageSnippet *string       `json:"lastMessageSnippet,omitempty"` // Optional: Add later
+	// LastMessageSnippet *string       `json:"last_message_snippet,omitempty"` // Optional: Add later
 }
 
 // ErrorPayload sends error details to the client.
 type ErrorPayload struct {
-	Code    int    `json:"code,omitempty"` // Optional error code (e.g., HTTP status equivalent)
-	Message string `json:"message"`
-	RefType string `json:"refType,omitempty"` // Original message type that caused the error
+	Code    int    `json:"code,omitempty"`      // Optional error code (e.g., HTTP status equivalent)
+	Message string `json:"message"`             // Error message
+	RefType string `json:"ref_type,omitempty"`  // Original message type that caused the error
 }
 
 // UserSummary contains basic user info needed by the chat frontend.
 // This should match the structure returned by the user-service GetUsersSummary RPC.
 type UserSummary struct {
-	ID              string `json:"id"`
-	Name            string `json:"name"`
-	Username        string `json:"username"`
-	ProfileImageURL string `json:"profileImageUrl"`
-	IsVerified      bool   `json:"isVerified"`
+	ID              string `json:"id"`                // User ID
+	Name            string `json:"name"`              // Full name
+	Username        string `json:"username"`          // Username/handle
+	ProfileImageURL string `json:"profile_image_url"` // Avatar/profile picture
+	IsVerified      bool   `json:"is_verified"`       // Verification status
 }
 
 // UserInfoPayload sends summaries of users relevant to a chat.
 type UserInfoPayload struct {
-	ChatID string        `json:"chatId"`
-	Users  []UserSummary `json:"users"`
+	ChatID string        `json:"chat_id"` // Chat for which user info is relevant
+	Users  []UserSummary `json:"users"`   // List of users
 }
 
 // --- Helper Functions ---

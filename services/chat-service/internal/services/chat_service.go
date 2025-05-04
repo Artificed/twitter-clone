@@ -130,9 +130,9 @@ func (s *ChatService) GetUserChats(ctx context.Context, userID string) ([]websoc
 
 		summary := websocket.ChatSummary{
 			ID:                   chat.ID,
-			IsGroup:              chat.IsGroupChat, 
-			GroupName:            &chat.ChatName,
-			GroupImageURL:        &chat.ChatImageURL,
+			IsGroup:              chat.IsGroup, 
+			GroupName:            &chat.GroupName,
+			GroupImageURL:        &chat.GroupImageURL,
 			LastMessageTimestamp: &chat.LastMessageAt, 
 			CreatedAt:            chat.CreatedAt,
 			UpdatedAt:            chat.UpdatedAt,

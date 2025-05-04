@@ -42,7 +42,7 @@ func NewChatRepository() ChatRepository {
 
 // CreateChat creates a new chat and adds initial participants within a transaction.
 func (r *gormChatRepository) CreateChat(ctx context.Context, chat *models.Chat, participantIDs []string) (*models.Chat, error) {
-	r.logger.Debug("Creating chat", zap.Bool("isGroup", chat.IsGroupChat), zap.Int("participantCount", len(participantIDs)))
+	r.logger.Debug("Creating chat", zap.Bool("isGroup", chat.IsGroup), zap.Int("participantCount", len(participantIDs)))
 
 	err := r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		// 1. Create the chat record

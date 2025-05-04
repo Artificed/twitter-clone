@@ -13,11 +13,11 @@ const (
 )
 
 type MessageMedia struct {
-	ID         string    `gorm:"type:char(36);primaryKey"`
-	MessageID  string    `gorm:"type:char(36);index"`
-	MediaType  MediaType `gorm:"type:varchar(10)"` 
-	MediaURL   string    `gorm:"type:varchar(255)"`
-	UploadedAt time.Time
-	CreatedAt  time.Time
-	UpdatedAt  time.Time
+	ID         string    `gorm:"type:char(36);primaryKey" json:"id"`
+	MessageID  string    `gorm:"type:char(36);index" json:"message_id"`
+	MediaType  MediaType `gorm:"type:varchar(10)" json:"media_type"`
+	MediaURL   string    `gorm:"type:varchar(255)" json:"media_url"`
+	UploadedAt time.Time `json:"uploaded_at"`
+	CreatedAt  time.Time `json:"created_at"`
+	UpdatedAt  time.Time `json:"updated_at"`
 }

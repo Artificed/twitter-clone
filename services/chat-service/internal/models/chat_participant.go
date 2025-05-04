@@ -5,9 +5,9 @@ import (
 )
 
 type ChatParticipant struct {
-	ID        string `gorm:"type:char(36);primaryKey"`
-	ChatID    string `gorm:"type:char(36);index"`
-	UserID    string `gorm:"type:char(36);index"` 
-	CreatedAt time.Time
-	UpdatedAt time.Time
+	ID        string    `gorm:"type:char(36);primaryKey" json:"id"`
+	ChatID    string    `gorm:"type:char(36);index" json:"chat_id"`
+	UserID    string    `gorm:"type:char(36);index" json:"user_id"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
 }
