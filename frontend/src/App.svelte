@@ -10,6 +10,7 @@
   import ThreadDetails from "./routes/thread/ThreadDetails.svelte";
   import UserProfile from "./routes/user/UserProfile.svelte"; 
   import OtherProfile from "./routes/user/OtherProfile.svelte";
+  import ChatPage from "./routes/chat/ChatPage.svelte"; 
   import { JwtUtil } from "$lib/utils/jwt";
 
   export let url = "";
@@ -57,6 +58,19 @@
         <OtherProfile userId={profileUserId} />
       {/if}
     </MainLayout>
+  </Route>
+
+  <!-- Add the new Chat route -->
+  <Route path="/chat">
+    <MainLayout>
+      <ChatPage />
+    </MainLayout>
+  </Route>
+  <Route path="/chat/:chatId" let:params> <!-- Optional: Route for specific chat -->
+     <MainLayout>
+       <!-- ChatPage could potentially read chatId from params -->
+       <ChatPage />
+     </MainLayout>
   </Route>
 
   <Toast />
