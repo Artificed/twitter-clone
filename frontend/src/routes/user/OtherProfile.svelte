@@ -7,7 +7,7 @@
   import UserProfilePosts from "$lib/components/user/UserProfilePosts.svelte";
   import UserProfileReplies from "$lib/components/user/UserProfileReplies.svelte";
   import UserProfileMedia from "$lib/components/user/UserProfileMedia.svelte";
-//   import ReportUserModal from "$lib/components/user/ReportUserModal.svelte"; // Assuming this component exists or will be created
+  import ReportUserModal from "$lib/components/user/ReportUserModal.svelte"; 
   import { JwtUtil } from "$lib/utils/jwt";
   import { navigate } from "svelte-routing";
 
@@ -202,13 +202,13 @@
 </script>
 
 <!-- Report Modal -->
-<!-- {#if showReportModal && userProfile}
+{#if showReportModal && userProfile}
   <ReportUserModal
     username={userProfile.username}
     close={closeReportModal}
     submit={submitReport}
   />
-{/if} -->
+{/if}
 
 <!-- Profile Picture Modal -->
 <!-- svelte-ignore a11y_click_events_have_key_events -->
