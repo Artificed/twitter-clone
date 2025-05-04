@@ -95,13 +95,11 @@ func main() {
 	contentGrpcClient := content.NewContentGRPCClient(contentConn)
 	contentHttpHandler := handlers.NewContentHandler(contentGrpcClient) 
 
-	websocketHandler := handlers.NewWebsocketHandler(cfg) 
 
 	httpRouter := router.NewRouter(
 		userHttpHandler,
 		authHttpHandler,
 		contentHttpHandler,
-		websocketHandler,
 		authGrpcClient,
 	)
 

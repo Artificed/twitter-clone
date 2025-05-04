@@ -1,6 +1,11 @@
 package router
 
 import (
+	"log"               // Add log import
+	"net/http"          // Add http import
+	"net/http/httputil" // Add httputil import
+	"net/url"           // Add url import
+
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/config"
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/docs"
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/client/auth"
@@ -28,8 +33,7 @@ import (
 // @in header
 // @name X-Refresh-Token
 // @description The refresh token. Used primarily for the /auth/refresh endpoint.
-
-func NewRouter(userHandler *handlers.UserHandler, authHandler *handlers.AuthHandler, contentHandler *handlers.ContentHandler, websocketHandler *handlers.WebsocketHandler, authClient auth.Client) *gin.Engine {
+func NewRouter(userHandler *handlers.UserHandler, authHandler *handlers.AuthHandler, contentHandler *handlers.ContentHandler, authClient auth.Client) *gin.Engine {
 	router := gin.Default()
 
 	conf := config.GetInstance()
@@ -41,8 +45,49 @@ func NewRouter(userHandler *handlers.UserHandler, authHandler *handlers.AuthHand
 		AllowCredentials: true,
 	})
 
-	// Re-enable CORS
 	router.Use(corsConfig)
+
+	// --- WebSocket Proxy Setup ---
+	chatServiceURLString := "http://" + conf.ChatServiceAddress // Use http, proxy handles upgrade
+	chatServiceURL, err := url.Parse(chatServiceURLString)
+	if err != nil {
+		log.Fatalf("Failed to parse chat service URL: %v", err)
+	}
+	log.Printf("Proxying WebSocket requests to: %s", chatServiceURL.String())
+
+	proxy := httputil.NewSingleHostReverseProxy(chatServiceURL)
+
+	proxy.Director = func(req *http.Request) {
+		userID, exists := req.Context().Value("user_id").(string)
+		if !exists {
+			log.Println("Warning: userID not found in context for WebSocket proxy")
+		} else {
+			req.Header.Set("X-User-Id", userID)
+			log.Printf("Forwarding WebSocket request for user %s to %s", userID, chatServiceURL)
+		}
+
+		req.URL.Scheme = chatServiceURL.Scheme
+		req.URL.Host = chatServiceURL.Host
+		req.URL.Path = "/ws"
+		req.Host = chatServiceURL.Host 
+
+		if req.Header.Get("Connection") == "Upgrade" && req.Header.Get("Upgrade") == "websocket" {
+			log.Println("Proxying WebSocket upgrade request")
+		} else {
+			log.Println("Proxying standard HTTP request (or non-upgrade request)")
+		}
+	}
+
+	// Optional: Modify response (e.g., remove unwanted headers)
+	// proxy.ModifyResponse = func(res *http.Response) error { ... }
+
+	// Optional: Custom error handler
+	// proxy.ErrorHandler = func(rw http.ResponseWriter, req *http.Request, err error) { ... }
+
+	websocketProxyHandler := func(c *gin.Context) {
+		proxy.ServeHTTP(c.Writer, c.Request.WithContext(c.Request.Context()))
+	}
+	// --- End WebSocket Proxy Setup ---
 
 	guestRoutes := router.Group("/")
 	guestRoutes.Use(middleware.AuthNotRequiredMiddleware(authClient))
@@ -65,8 +110,7 @@ func NewRouter(userHandler *handlers.UserHandler, authHandler *handlers.AuthHand
 	protected := router.Group("/")
 	protected.Use(middleware.AuthRequiredMiddleware(authClient))
 	{
-		// Move WebSocket route back INSIDE the protected group
-		protected.GET("/ws/chat", websocketHandler.HandleChatConnection)
+		protected.GET("/ws/chat", websocketProxyHandler)
 
 		contentRoutes := protected.Group("/content")
 		{
