@@ -9,7 +9,7 @@ interface ChatState {
     error: string | null;
 }
 
-interface ChatDetails extends Chat {
+export interface ChatDetails extends Chat {
     participants: Record<string, UserSummary>; // Participants by UserID
     messages: Message[];                     // Messages sorted by time
     hasMoreMessages: boolean;                // Indicator for pagination
