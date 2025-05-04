@@ -13,23 +13,24 @@ import (
 func ServeWs(hub *websocket.Hub, w http.ResponseWriter, r *http.Request) {
 	logger := logging.GetLogger() // Get logger instance
 
-	// Here you would typically authenticate the user (e.g., via JWT in headers/query params)
-	// and get their UserID before upgrading the connection.
-	// For now, we'll skip authentication for simplicity.
-	// Example: userID, err := authenticateUser(r)
-	// if err != nil {
-	//     http.Error(w, "Unauthorized", http.StatusUnauthorized)
-	//     logger.Warn("WebSocket connection attempt failed authentication", zap.Error(err))
-	// 	   return
-	// }
+	// --- Read UserID from header ---
+	userID := r.Header.Get("X-User-ID")
+	if userID == "" {
+		// This should ideally not happen if the API Gateway is configured correctly
+		logger.Error("WebSocket connection attempt missing X-User-ID header")
+		http.Error(w, "Unauthorized: Missing user identification", http.StatusUnauthorized)
+		return
+	}
+	// --- End Read UserID ---
 
 	// Use the exported Upgrader
 	conn, err := websocket.Upgrader.Upgrade(w, r, nil)
 	if err != nil {
-		logger.Error("Failed to upgrade connection", zap.Error(err))
+		logger.Error("Failed to upgrade connection", zap.String("userID", userID), zap.Error(err))
 		return
 	}
-	logger.Info("WebSocket connection upgraded", zap.String("remoteAddr", conn.RemoteAddr().String()))
+	// Include UserID in logs
+	logger.Info("WebSocket connection upgraded", zap.String("remoteAddr", conn.RemoteAddr().String()), zap.String("userID", userID))
 
 	// Use exported fields when creating the client
 	client := &websocket.Client{
@@ -37,7 +38,7 @@ func ServeWs(hub *websocket.Hub, w http.ResponseWriter, r *http.Request) {
 		Conn:   conn,
 		Send:   make(chan []byte, 256), // Buffered channel
 		Logger: logger,
-		// UserID: userID, // Assign the authenticated UserID here
+		UserID: userID, // Assign the authenticated UserID here
 	}
 	// Use exported Hub field to access the register channel
 	client.Hub.Register <- client

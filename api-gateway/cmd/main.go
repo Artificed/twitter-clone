@@ -39,13 +39,16 @@ import (
 	userclient "github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/client/user"
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/handlers"
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/router"
+	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/pkg/logging" // Assuming you have a logger pkg
+	"go.uber.org/zap"
 
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 )
 
 func main() {
-	log.Println("Starting API Gateway...")
+	logger := logging.GetLogger() // Initialize logger
+	defer logger.Sync()
 
 	cfg := config.GetInstance()
 
@@ -55,7 +58,7 @@ func main() {
 		grpc.WithTransportCredentials(insecure.NewCredentials()),
 	)
 	if err != nil {
-		log.Fatalf("CRITICAL: Failed to connect to user service: %v", err)
+		logger.Fatal("Failed to connect to user service", zap.Error(err))
 	}
 	defer userConn.Close()
 	log.Println("Connected to User Service.")
@@ -68,15 +71,15 @@ func main() {
 		grpc.WithTransportCredentials(insecure.NewCredentials()),
 	)
 	if err != nil {
-		log.Fatalf("CRITICAL: Failed to connect to auth service: %v", err)
+		logger.Fatal("Failed to connect to auth service", zap.Error(err))
 	}
 	defer authConn.Close()
 	log.Println("Connected to Auth Service.")
 
 	authGrpcClient := auth.NewAuthGRPCClient(authConn)
-	authHttpHandler := handlers.NewAuthHandler(authGrpcClient)
+	authHttpHandler := handlers.NewAuthHandler(authGrpcClient) 
 
-	userHttpHandler := handlers.NewUserHandler(userGrpcClient, authGrpcClient)
+	userHttpHandler := handlers.NewUserHandler(userGrpcClient, authGrpcClient) 
 
 	log.Printf("Attempting to connect to Content Service at %s", cfg.ContentServiceAddress)
 	contentConn, err := grpc.NewClient(
@@ -84,23 +87,26 @@ func main() {
 		grpc.WithTransportCredentials(insecure.NewCredentials()),
 	)
 	if err != nil {
-		log.Fatalf("CRITICAL: Failed to connect to content service: %v", err)
+		logger.Fatal("Failed to connect to content service", zap.Error(err))
 	}
 	defer contentConn.Close()
 	log.Println("Connected to Content Service.")
 
 	contentGrpcClient := content.NewContentGRPCClient(contentConn)
-	contentHttpHandler := handlers.NewContentHandler(contentGrpcClient)
+	contentHttpHandler := handlers.NewContentHandler(contentGrpcClient) 
+
+	websocketHandler := handlers.NewWebsocketHandler(cfg) 
 
 	httpRouter := router.NewRouter(
 		userHttpHandler,
 		authHttpHandler,
 		contentHttpHandler,
+		websocketHandler,
 		authGrpcClient,
 	)
 
 	serverAddr := fmt.Sprintf(":%s", cfg.GatewayHttpPort)
-	log.Printf("API Gateway listening on %s", serverAddr)
+	logger.Info("API Gateway started", zap.String("port", cfg.GatewayHttpPort))
 
 	httpServer := &http.Server{
 		Addr:         serverAddr,
@@ -111,7 +117,7 @@ func main() {
 	}
 
 	if err := httpServer.ListenAndServe(); err != nil && err != http.ErrServerClosed {
-		log.Fatalf("CRITICAL: Could not listen on %s: %v\n", serverAddr, err)
+		logger.Fatal("Failed to run API Gateway", zap.Error(err))
 	}
 
 	log.Println("API Gateway shut down.")

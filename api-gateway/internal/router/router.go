@@ -29,7 +29,7 @@ import (
 // @name X-Refresh-Token
 // @description The refresh token. Used primarily for the /auth/refresh endpoint.
 
-func NewRouter(userHandler *handlers.UserHandler, authHandler *handlers.AuthHandler, contentHandler *handlers.ContentHandler, authClient auth.Client) *gin.Engine {
+func NewRouter(userHandler *handlers.UserHandler, authHandler *handlers.AuthHandler, contentHandler *handlers.ContentHandler, websocketHandler *handlers.WebsocketHandler, authClient auth.Client) *gin.Engine {
 	router := gin.Default()
 
 	conf := config.GetInstance()
@@ -41,6 +41,7 @@ func NewRouter(userHandler *handlers.UserHandler, authHandler *handlers.AuthHand
 		AllowCredentials: true,
 	})
 
+	// Re-enable CORS
 	router.Use(corsConfig)
 
 	guestRoutes := router.Group("/")
@@ -64,6 +65,9 @@ func NewRouter(userHandler *handlers.UserHandler, authHandler *handlers.AuthHand
 	protected := router.Group("/")
 	protected.Use(middleware.AuthRequiredMiddleware(authClient))
 	{
+		// Move WebSocket route back INSIDE the protected group
+		protected.GET("/ws/chat", websocketHandler.HandleChatConnection)
+
 		contentRoutes := protected.Group("/content")
 		{
 			contentRoutes.GET("/threads", contentHandler.GetThreadDisplays)
