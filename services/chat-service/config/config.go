@@ -1,0 +1,51 @@
+package config
+
+import (
+	"os"
+)
+
+type Config struct {
+	PostgresUsername string
+	PostgresPassword string
+	PostgresHost     string
+	PostgresPort     string
+	PostgresDB       string
+
+	GRPCPort string
+
+	UserServerGRPCPort string
+	UserServiceAddress string
+}
+
+var config *Config
+
+func getEnv(key string) string {
+	env := os.Getenv(key)
+
+	if env == "" {
+		panic(key + " is not set!")
+	}
+
+	return env
+}
+
+func GetInstance() *Config {
+	if config != nil {
+		return config
+	}
+
+	config = &Config{
+		PostgresUsername: getEnv("DATABASE_USER"),
+		PostgresPassword: getEnv("DATABASE_PASSWORD"),
+		PostgresHost:     getEnv("DATABASE_HOST"),
+		PostgresPort:     getEnv("DATABASE_PORT"),
+		PostgresDB:       getEnv("DATABASE_NAME"),
+
+		GRPCPort: getEnv("GRPC_PORT"),
+
+		UserServerGRPCPort: getEnv("USER_SERVER_GRPC_PORT"),
+		UserServiceAddress: getEnv("USER_SERVICE_ADDRESS"),
+	}
+
+	return config
+}
