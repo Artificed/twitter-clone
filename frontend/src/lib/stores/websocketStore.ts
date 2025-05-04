@@ -209,17 +209,39 @@ function connectWebSocket() {
         return;
     }
 
-    console.log(`Attempting to connect WebSocket to ${WEBSOCKET_URL}...`);
+    const accessToken = localStorage.getItem('access_token');
+    const refreshToken = localStorage.getItem('refresh_token');
+
+    // --- Build URL with Query Parameters ---
+    let wsUrl = WEBSOCKET_URL; // e.g., 'ws://localhost:8080/ws/chat'
+    const params = new URLSearchParams();
+    if (accessToken) {
+        params.append('access_token', accessToken);
+    }
+    if (refreshToken) {
+        params.append('refresh_token', refreshToken);
+    }
+
+    // Only append query string if there are parameters
+    const queryString = params.toString();
+    if (queryString) {
+        wsUrl += `?${queryString}`;
+    }
+    // --- End URL building ---
+
+
+    console.log(`Attempting to connect WebSocket to ${wsUrl}...`); // Log the full URL with params
     update((state) => ({ ...state, status: 'connecting', lastError: null }));
 
     try {
-        const socket = new WebSocket(WEBSOCKET_URL);
+        // --- Use the constructed wsUrl ---
+        const socket = new WebSocket(wsUrl);
+        // --- End URL usage change ---
 
         socket.onopen = () => {
             console.log('WebSocket connection established.');
             update((state) => ({ ...state, socket: socket, status: 'connected' }));
-            reconnectAttempts = 0; // Reset reconnect attempts on successful connection
-            // Maybe send a ping or initial message if required by backend
+            reconnectAttempts = 0; 
         };
 
         socket.onmessage = (event) => {
