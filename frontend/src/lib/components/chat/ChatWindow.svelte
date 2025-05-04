@@ -1,6 +1,7 @@
 <script lang="ts">
     import { onMount, onDestroy, afterUpdate } from 'svelte';
-    import { ChatDetails, chatStore } from '../../stores/chatStore';
+    import { chatStore } from '../../stores/chatStore';
+    import type { ChatDetails } from '../../stores/chatStore';
     import { websocketStore } from '../../stores/websocketStore';
     import type { Message } from '../../stores/websocketStore';
     import MessageItem from './MessageItem.svelte';

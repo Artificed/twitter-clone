@@ -43,7 +43,7 @@
 <div class="message-item" class:own-message={isOwnMessage}>
     {#if !isOwnMessage && sender}
         <div class="sender-info">
-            <!-- <img src={sender.profileImageUrl || '/default-avatar.png'} alt={sender.name} class="avatar" /> -->
+            <img src={sender.profileImageUrl} alt={sender.name} class="avatar" />
             <span class="sender-name">{sender.name} (@{sender.username})</span>
         </div>
     {/if}
