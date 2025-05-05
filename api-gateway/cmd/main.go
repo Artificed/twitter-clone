@@ -40,7 +40,7 @@ import (
 	userclient "github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/client/user"
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/handlers"
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/router"
-	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/pkg/logging" 
+	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/pkg/logging"
 	auth_service "github.com/Acad600-TPA/WEB-PL-242/proto/auth"
 	"go.uber.org/zap"
 
@@ -49,7 +49,7 @@ import (
 )
 
 func main() {
-	logger := logging.GetLogger() 
+	logger := logging.GetLogger()
 	defer logger.Sync()
 
 	cfg := config.GetInstance()
@@ -80,9 +80,9 @@ func main() {
 
 	authGrpcClient := auth.NewAuthGRPCClient(authConn)
 	authPbGrpcClient := auth_service.NewAuthServiceClient(authConn)
-	authHttpHandler := handlers.NewAuthHandler(authGrpcClient) 
+	authHttpHandler := handlers.NewAuthHandler(authGrpcClient)
 
-	userHttpHandler := handlers.NewUserHandler(userGrpcClient, authGrpcClient) 
+	userHttpHandler := handlers.NewUserHandler(userGrpcClient, authGrpcClient)
 
 	log.Printf("Attempting to connect to Content Service at %s", cfg.ContentServiceAddress)
 	contentConn, err := grpc.NewClient(
@@ -96,21 +96,22 @@ func main() {
 	log.Println("Connected to Content Service.")
 
 	contentGrpcClient := content.NewContentGRPCClient(contentConn)
-	contentHttpHandler := handlers.NewContentHandler(contentGrpcClient) 
-	
-	log.Printf("Attempting to connect to Chat Service at %s", cfg.ChatServiceAddress)
-    chatConn, err := grpc.NewClient(
-        cfg.ChatServiceAddress,
-        grpc.WithTransportCredentials(insecure.NewCredentials()),
-    )
-    if err != nil {
-        logger.Fatal("Failed to connect to chat service", zap.Error(err))
-    }
-    defer chatConn.Close()
-    log.Println("Connected to Chat Service.")
+	contentHttpHandler := handlers.NewContentHandler(contentGrpcClient)
 
-    chatGrpcClient := chat.NewChatGRPCClient(chatConn)
-    chatHttpHandler := handlers.NewChatHandler(chatGrpcClient)
+	log.Printf("Attempting to connect to Chat Service at %s", cfg.ChatServiceAddress)
+	chatConn, err := grpc.NewClient(
+		cfg.ChatServiceAddress,
+		grpc.WithTransportCredentials(insecure.NewCredentials()),
+	)
+	if err != nil {
+		logger.Fatal("Failed to connect to chat service", zap.Error(err))
+	}
+	defer chatConn.Close()
+	log.Println("Connected to Chat Service.")
+
+	chatGrpcClient := chat.NewChatGRPCClient(chatConn)
+	// Pass the logger to NewChatHandler
+	chatHttpHandler := handlers.NewChatHandler(cfg, chatGrpcClient, logger) // Pass cfg, client, and logger
 
 	httpRouter := router.NewRouter(
 		userHttpHandler,

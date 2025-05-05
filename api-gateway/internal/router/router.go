@@ -110,6 +110,7 @@ func NewRouter(userHandler *handlers.UserHandler, authHandler *handlers.AuthHand
 		chatRoutes := protected.Group("/chats")
 		{
 			chatRoutes.GET("/:chat_id/participants", chatHandler.GetChatParticipants)
+			chatRoutes.POST("/:chat_id/media", chatHandler.UploadMedia)
 		}
 	}
 
