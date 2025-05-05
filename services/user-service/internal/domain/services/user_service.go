@@ -6,7 +6,7 @@ import (
 	"context"
 
 	userProto "github.com/Acad600-TPA/WEB-PL-242/proto/user"
-	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/application/dtos"
+	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/application/dtos" // Ensure dtos is imported
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/models"
 )
 
@@ -35,4 +35,17 @@ type UserService interface {
 	// New methods for chat service
 	GetUsersSummary(ctx context.Context, userIDs []string) ([]*dtos.UserSummary, error)
 	CheckUsersBlocked(ctx context.Context, userID_a, userID_b string) (aBlocksB bool, bBlocksA bool, err error)
+
+	GetUserSettings(ctx context.Context, userID string) (*dtos.UserSettings, error)
+
+	// --- Specific Notification Toggle Methods ---
+	ToggleNotifyOnLike(ctx context.Context, userID string) (bool, error)
+	ToggleNotifyOnRepost(ctx context.Context, userID string) (bool, error)
+	ToggleNotifyOnFollow(ctx context.Context, userID string) (bool, error)
+	ToggleNotifyOnMention(ctx context.Context, userID string) (bool, error)
+	ToggleNotifyOnCommunity(ctx context.Context, userID string) (bool, error)
+
+	// --- Other Toggle Methods ---
+	ToggleAccountActivation(ctx context.Context, userID string) (bool, error)
+	ToggleAccountPrivacy(ctx context.Context, userID string) (bool, error)
 }

@@ -734,6 +734,39 @@ func (s *UserService) GetUsersSummary(ctx context.Context, userIDs []string) ([]
 	return summaries, nil
 }
 
+// GetUserSettings retrieves specific settings for a user.
+func (s *UserService) GetUserSettings(ctx context.Context, userID string) (*dtos.UserSettings, error) {
+	logger := logging.GetLogger()
+	logger.Debug("GetUserSettings service called", zap.String("userID", userID))
+
+	if userID == "" {
+		return nil, status.Errorf(codes.InvalidArgument, "User ID cannot be empty")
+	}
+
+	// Use FindUserById which already handles parsing UUID and not found errors
+	user, err := s.FindUserById(userID)
+	if err != nil {
+		// FindUserById already returns gRPC status errors
+		logger.Error("Failed to find user for settings", zap.String("userID", userID), zap.Error(err))
+		return nil, err
+	}
+
+	settings := &dtos.UserSettings{
+		IsPrivate:         user.IsPrivate,
+		DisplayFontSize:   user.DisplayFontSize,
+		DisplayFontColor:  user.DisplayFontColor,
+		IsActive:          user.IsActive, // Added IsActive
+		NotifyOnLike:      user.NotifyOnLike,
+		NotifyOnRepost:    user.NotifyOnRepost,
+		NotifyOnFollow:    user.NotifyOnFollow,
+		NotifyOnMention:   user.NotifyOnMention,
+		NotifyOnCommunity: user.NotifyOnCommunity,
+	}
+
+	logger.Debug("Successfully retrieved user settings", zap.String("userID", userID))
+	return settings, nil
+}
+
 // CheckUsersBlocked checks the block status between two users.
 func (s *UserService) CheckUsersBlocked(ctx context.Context, userID_a, userID_b string) (aBlocksB bool, bBlocksA bool, err error) {
 	logger := logging.GetLogger()
@@ -758,4 +791,121 @@ func (s *UserService) CheckUsersBlocked(ctx context.Context, userID_a, userID_b 
 
 	logger.Debug("Successfully checked block status", zap.String("userID_a", userID_a), zap.String("userID_b", userID_b), zap.Bool("aBlocksB", aBlocksB), zap.Bool("bBlocksA", bBlocksA))
 	return aBlocksB, bBlocksA, nil
+}
+
+// toggleSpecificNotification is a helper to reduce repetition
+func (s *UserService) toggleSpecificNotification(ctx context.Context, userID string, fieldName string, toggleFunc func(*models.User) bool) (bool, error) {
+	logger := logging.GetLogger()
+	logger.Debug("toggleSpecificNotification called", zap.String("userID", userID), zap.String("field", fieldName))
+
+	user, err := s.userRepository.FindUserById(userID)
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return false, status.Errorf(codes.NotFound, "User with ID %s not found", userID)
+		}
+		logger.Error("Failed to find user for toggling notification", zap.String("userID", userID), zap.String("field", fieldName), zap.Error(err))
+		return false, status.Errorf(codes.Internal, "Failed to retrieve user data")
+	}
+
+	newState := toggleFunc(user)
+
+	_, err = s.userRepository.UpdateUser(user)
+	if err != nil {
+		logger.Error("Failed to update user notification setting in repository", zap.String("userID", userID), zap.String("field", fieldName), zap.Error(err))
+		return false, status.Errorf(codes.Internal, "Failed to save notification setting update")
+	}
+
+	logger.Info("Successfully toggled notification setting", zap.String("userID", userID), zap.String("field", fieldName), zap.Bool("newState", newState))
+	return newState, nil
+}
+
+func (s *UserService) ToggleNotifyOnLike(ctx context.Context, userID string) (bool, error) {
+	return s.toggleSpecificNotification(ctx, userID, "NotifyOnLike", func(u *models.User) bool {
+		u.NotifyOnLike = !u.NotifyOnLike
+		return u.NotifyOnLike
+	})
+}
+
+func (s *UserService) ToggleNotifyOnRepost(ctx context.Context, userID string) (bool, error) {
+	return s.toggleSpecificNotification(ctx, userID, "NotifyOnRepost", func(u *models.User) bool {
+		u.NotifyOnRepost = !u.NotifyOnRepost
+		return u.NotifyOnRepost
+	})
+}
+
+func (s *UserService) ToggleNotifyOnFollow(ctx context.Context, userID string) (bool, error) {
+	return s.toggleSpecificNotification(ctx, userID, "NotifyOnFollow", func(u *models.User) bool {
+		u.NotifyOnFollow = !u.NotifyOnFollow
+		return u.NotifyOnFollow
+	})
+}
+
+func (s *UserService) ToggleNotifyOnMention(ctx context.Context, userID string) (bool, error) {
+	return s.toggleSpecificNotification(ctx, userID, "NotifyOnMention", func(u *models.User) bool {
+		u.NotifyOnMention = !u.NotifyOnMention
+		return u.NotifyOnMention
+	})
+}
+
+func (s *UserService) ToggleNotifyOnCommunity(ctx context.Context, userID string) (bool, error) {
+	return s.toggleSpecificNotification(ctx, userID, "NotifyOnCommunity", func(u *models.User) bool {
+		u.NotifyOnCommunity = !u.NotifyOnCommunity
+		return u.NotifyOnCommunity
+	})
+}
+
+// ToggleAccountActivation toggles the active status of a user account.
+func (s *UserService) ToggleAccountActivation(ctx context.Context, userID string) (bool, error) {
+	logger := logging.GetLogger()
+	logger.Debug("ToggleAccountActivation service called", zap.String("userID", userID))
+
+	user, err := s.userRepository.FindUserById(userID)
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return false, status.Errorf(codes.NotFound, "User with ID %s not found", userID)
+		}
+		logger.Error("Failed to find user for toggling activation", zap.String("userID", userID), zap.Error(err))
+		return false, status.Errorf(codes.Internal, "Failed to retrieve user data")
+	}
+
+	user.IsActive = !user.IsActive
+	newState := user.IsActive
+
+	_, err = s.userRepository.UpdateUser(user)
+	if err != nil {
+		logger.Error("Failed to update user activation status in repository", zap.String("userID", userID), zap.Error(err))
+		return false, status.Errorf(codes.Internal, "Failed to save account activation update")
+	}
+
+	// TODO: Consider additional actions on deactivation (e.g., invalidate sessions, notify services)
+
+	logger.Info("Successfully toggled account activation status", zap.String("userID", userID), zap.Bool("newState", newState))
+	return newState, nil
+}
+
+// ToggleAccountPrivacy toggles the privacy setting of a user account.
+func (s *UserService) ToggleAccountPrivacy(ctx context.Context, userID string) (bool, error) {
+	logger := logging.GetLogger()
+	logger.Debug("ToggleAccountPrivacy service called", zap.String("userID", userID))
+
+	user, err := s.userRepository.FindUserById(userID)
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return false, status.Errorf(codes.NotFound, "User with ID %s not found", userID)
+		}
+		logger.Error("Failed to find user for toggling privacy", zap.String("userID", userID), zap.Error(err))
+		return false, status.Errorf(codes.Internal, "Failed to retrieve user data")
+	}
+
+	user.IsPrivate = !user.IsPrivate
+	newState := user.IsPrivate
+
+	_, err = s.userRepository.UpdateUser(user)
+	if err != nil {
+		logger.Error("Failed to update user privacy setting in repository", zap.String("userID", userID), zap.Error(err))
+		return false, status.Errorf(codes.Internal, "Failed to save account privacy update")
+	}
+
+	logger.Info("Successfully toggled account privacy status", zap.String("userID", userID), zap.Bool("newState", newState))
+	return newState, nil
 }
