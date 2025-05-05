@@ -142,7 +142,6 @@
           onclick={() => selectChat(chat.id)}
           role="button"
           tabindex="0"
-          onkeypress={(e) => e.key === "Enter" && selectChat(chat.id)}
         >
           <div class="chat-avatar">
               <!-- Placeholder for avatar - logic needed to get correct image -->
@@ -221,9 +220,6 @@
   }
 
   .search-bar-container {
-      position: sticky;
-      top: 57px; /* Height of header */
-      z-index: 1;
       padding: 8px 16px;
       background-color: var(--bg-color);
       border-bottom: 1px solid var(--gray-color);
@@ -247,17 +243,17 @@
   }
 
   .search-icon {
-      position: absolute;
-      left: 28px; /* Position icon inside padding */
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--dark-gray-color);
-      pointer-events: none; /* Allow clicks to pass through */
+    position: absolute;
+    left: 28px; /* Position icon inside padding */
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--dark-gray-color);
+    pointer-events: none; /* Allow clicks to pass through */
   }
   .search-icon svg {
-      width: 18px;
-      height: 18px;
-      fill: currentColor;
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
   }
 
   .chat-list {
@@ -266,7 +262,7 @@
     margin: 0;
     flex-grow: 1;
     overflow-y: auto;
-    padding-top: 0; /* Remove padding as header/search handle it */
+    padding-top: 0; 
   }
 
   .chat-list-item {
