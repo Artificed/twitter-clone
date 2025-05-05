@@ -10,6 +10,7 @@
   import { createEventDispatcher } from "svelte";
   import AddParticipantModal from './modals/AddParticipantModal.svelte'; 
   import RemoveParticipantModal from './modals/RemoveParticipantModal.svelte';
+  import chatService from "../../api/services/chat-service"; // Ensure chatService is imported
 
   let { chatId = null } = $props<{ chatId: string | null }>();
 
@@ -28,6 +29,9 @@
   let showParticipantOptions = $state(false); 
   let showAddModal = $state(false);
   let showRemoveModal = $state(false); 
+  let fileInput: HTMLInputElement | undefined = $state();
+  let isUploading = $state(false);
+  let uploadError: string | null = $state(null);
 
   const dispatch = createEventDispatcher();
 
@@ -167,6 +171,49 @@
     showRemoveModal = true;
     showParticipantOptions = false; 
   }
+
+  function triggerFileInput() {
+    fileInput?.click();
+  }
+
+  async function handleFileSelected(event: Event) {
+    const target = event.target as HTMLInputElement;
+    const file = target.files?.[0];
+
+    if (file && chatId) {
+      isUploading = true;
+      uploadError = null;
+      shouldScrollToBottom = true; // Expect a new message (or at least UI update)
+
+      console.log("Uploading file:", file.name); // Log start
+
+      try {
+        // Use the imported chatService
+        const result = await chatService.uploadChatMedia(chatId, file);
+        console.log("Upload result:", result); // Log result
+
+        if (!result.success) {
+          uploadError = result.error || 'Failed to upload file.';
+          console.error("Upload error:", uploadError); // Log error
+        } else {
+          // Success! The websocket message should handle adding the message to the UI.
+          console.log("Upload successful, waiting for WebSocket message.");
+        }
+      } catch (err: any) {
+        console.error("Exception during upload:", err); // Log exception
+        uploadError = err.message || 'An unexpected error occurred during upload.';
+      } finally {
+        // Reset file input value to allow selecting the same file again
+        if (fileInput) {
+          fileInput.value = '';
+        }
+        isUploading = false;
+        console.log("Upload process finished."); // Log end
+      }
+    } else {
+       console.log("File selection cancelled or chatId missing.");
+    }
+  }
 </script>
 
 <div class="chat-window">
@@ -240,25 +287,35 @@
 
   {#if chatId && currentUserId && wsStatus === 'connected'}
     <div class="message-input-area">
-        <button class="media-button" aria-label="Add Media" title="Add media">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><g><path d="M19.75 2H4.25C3.007 2 2 3.007 2 4.25v15.5C2 20.993 3.007 22 4.25 22h15.5c1.243 0 2.25-1.007 2.25-2.25V4.25C22 3.007 20.993 2 19.75 2zM4.25 3.5h15.5c.414 0 .75.336.75.75v10.67l-3.804-3.804c-.39-.39-1.024-.39-1.414 0L12 14.172l-3.11-3.11c-.39-.39-1.023-.39-1.413 0L4.25 14.282V4.25c0-.414.336-.75.75-.75zm-.75 12.518l3.61-3.61L10.5 15.8l3.89-3.89 4.36 4.36H4.25c-.414 0-.75-.336-.75-.75v-1.4zM17 8.5c-.828 0-1.5-.672-1.5-1.5s.672-1.5 1.5-1.5 1.5.672 1.5 1.5-.672 1.5-1.5 1.5z"></path></g></svg>
-        </button>
-        <button class="gif-button" aria-label="Add GIF" title="Add GIF">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><g><path d="M3.5 8.005c0-1.105.895-2 2-2h13c1.105 0 2 .895 2 2v7.99c0 1.105-.895 2-2 2h-13c-1.105 0-2-.895-2-2v-7.99zm2-.505c-.276 0-.5.224-.5.5v7.99c0 .276.224.5.5.5h13c.276 0 .5-.224.5-.5v-7.99c0-.276-.224-.5-.5-.5h-13zM6 10h2v4H6v-4zm4 0h2v4h-2v-4zm4 0h.5v1h-1v1h1v1h-1v1h1.5v-4H14z"></path></g></svg>
+        <input
+          type="file"
+          accept="image/*,video/*,.gif"
+          bind:this={fileInput}
+          style="display: none;"
+          onchange={handleFileSelected}
+          disabled={isUploading}
+        />
+        <button class="media-button" aria-label="Add Media" title="Add media" onclick={triggerFileInput} disabled={isUploading}>
+            {#if isUploading}
+                <span class="loader" aria-label="Uploading"></span>
+            {:else}
+                <svg viewBox="0 0 24 24" aria-hidden="true"><g><path d="M19.75 2H4.25C3.007 2 2 3.007 2 4.25v15.5C2 20.993 3.007 22 4.25 22h15.5c1.243 0 2.25-1.007 2.25-2.25V4.25C22 3.007 20.993 2 19.75 2zM4.25 3.5h15.5c.414 0 .75.336.75.75v10.67l-3.804-3.804c-.39-.39-1.024-.39-1.414 0L12 14.172l-3.11-3.11c-.39-.39-1.023-.39-1.413 0L4.25 14.282V4.25c0-.414.336-.75.75-.75zm-.75 12.518l3.61-3.61L10.5 15.8l3.89-3.89 4.36 4.36H4.25c-.414 0-.75-.336-.75-.75v-1.4zM17 8.5c-.828 0-1.5-.672-1.5-1.5s.672-1.5 1.5-1.5 1.5.672 1.5 1.5-.672 1.5-1.5 1.5z"></path></g></svg>
+            {/if}
         </button>
       <input
         type="text"
         class="message-input"
         bind:value={newMessageContent}
-        placeholder="Start a new message"
-        onkeypress={(e) => e.key === "Enter" && handleSendMessage()}
+        placeholder={isUploading ? "Uploading media..." : "Start a new message"}
+        onkeypress={(e) => e.key === "Enter" && !isUploading && handleSendMessage()}
+        disabled={isUploading}
       />
       <button 
         class="send-button"
         title="Send"
         aria-label="Send"
         onclick={handleSendMessage} 
-        disabled={!newMessageContent.trim() || wsStatus !== 'connected'}>
+        disabled={!newMessageContent.trim() || wsStatus !== 'connected' || isUploading}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><g><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path></g></svg>
       </button>
     </div>
@@ -449,7 +506,6 @@
   }
 
   .media-button,
-  .gif-button,
   .send-button {
       background: none;
       border: none;
@@ -463,12 +519,10 @@
       flex-shrink: 0;
   }
   .media-button:hover,
-  .gif-button:hover,
   .send-button:hover {
       background-color: var(--light-gray-muted-color);
   }
   .media-button svg,
-  .gif-button svg,
   .send-button svg {
       width: 20px;
       height: 20px;
@@ -528,6 +582,31 @@
 
   .participant-options button:hover {
     opacity: 0.9;
+  }
+
+  /* Basic CSS Loader */
+  .loader {
+    border: 3px solid var(--light-gray-color); /* Light grey */
+    border-top: 3px solid var(--secondary-color); /* Blue */
+    border-radius: 50%;
+    width: 16px; /* Smaller size */
+    height: 16px;
+    animation: spin 1s linear infinite;
+    display: inline-block; /* Make it inline */
+  }
+
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+
+  .media-button:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+      background-color: transparent; /* Keep background transparent */
+  }
+  .media-button:disabled:hover {
+      background-color: transparent; /* Prevent hover effect when disabled */
   }
 </style>
 
