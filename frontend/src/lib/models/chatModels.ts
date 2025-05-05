@@ -13,10 +13,11 @@ export interface Message {
     chat_id: string;
     sender_id: string;
     content?: string;
+    unsent_at?: string | null;
     created_at: string;
     updated_at: string;
-    deleted_at?: string | null;
-    unsent_at?: string | null;
+    media?: string;
+    media_type?: string;
 }
 
 // Chat details model for storing in the chatStore

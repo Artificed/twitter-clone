@@ -38,8 +38,9 @@ function normalizeMessage(msg: any): Message {
         content: msg.content || msg.Content,
         created_at: msg.created_at || msg.CreatedAt || msg.createdAt,
         updated_at: msg.updated_at || msg.UpdatedAt || msg.updatedAt,
-        deleted_at: msg.deleted_at || msg.DeletedAt || msg.deletedAt,
         unsent_at: msg.unsent_at || msg.UnsentAt || msg.unsentAt,
+        media: msg.media || msg.MediaURL || msg.media_url, // Add media field
+        media_type: msg.media_type || msg.MediaType || msg.mediaType, // Add media_type field
     };
 }
 
@@ -144,11 +145,8 @@ function processMessagesBatch(payload: MessagesPayload) {
             return state;
         }
 
-        // Transform messages from payload to our Message format
-        const newMessages: Message[] = (payload.messages || []).map(msgPayload => {
-            // Handle both camelCase and PascalCase field names from backend
-            return normalizeMessage(msgPayload);
-        });
+        // Transform messages from payload to our Message format using normalizeMessage
+        const newMessages: Message[] = (payload.messages || []).map(msgPayload => normalizeMessage(msgPayload));
 
         // Update participants with sender info
         const updatedParticipants = { ...chat.participants };
@@ -206,7 +204,7 @@ function processNewMessage(payload: NewMessagePayload) {
         }
 
         // Create message from payload with normalized fields
-        const newMessage = normalizeMessage(payload);
+        const newMessage = normalizeMessage(payload); // Use the updated normalizeMessage
 
         // Check if message already exists
         const messageExists = chat.messages.some(m => m.id === newMessage.id);

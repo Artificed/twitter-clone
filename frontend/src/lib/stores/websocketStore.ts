@@ -44,7 +44,8 @@ export interface Message {
     unsent_at?: string | null;
     created_at: string;
     updated_at: string;
-    media?: string;    media_type?: string;
+    media?: string;
+    media_type?: string;
 }
 
 // Matches Go models.Chat (snake_case)

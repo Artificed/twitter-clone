@@ -14,7 +14,7 @@
     return chat?.participants?.[message.sender_id];
   });
 
-  let sender = undefined;
+  let sender: any = undefined; // Keep 'any' or use a proper type if defined
   let isOwnMessage = false;
   let formattedTime = "";
 
@@ -32,8 +32,9 @@
     formattedTime = formatMessageTime(message.created_at);
     const now = new Date().getTime();
     const messageTime = new Date(message.created_at).getTime();
+    // Allow unsending media messages too
     canUnsend =
-      now - messageTime < 60000 && !message.deleted_at && !message.unsent_at;
+      now - messageTime < 60000 && !message.unsent_at;
   }
 
   function handleMouseEnter() {
@@ -77,19 +78,38 @@
     {/if}
     <div
       class="message-bubble"
-      class:deleted={message.deleted_at || message.unsent_at}
+      class:deleted={message.unsent_at}
+      class:has-media={!!message.media && !message.unsent_at}
     >
-      {#if message.content && !message.deleted_at && !message.unsent_at}
-        <p class="message-content">{message.content}</p>
-      {:else if message.deleted_at || message.unsent_at}
+      {#if message.unsent_at}
         <p class="message-content deleted"><i>Message unsent</i></p>
+      {:else if message.media}
+        <div class="media-container">
+          {#if message.media_type == "Image" || message.media_type == 'GIF'}
+            <img src={message.media} alt="Chat media" class="media-image" loading="lazy" />
+          {:else if message.media_type === 'Video'}
+          <video src={message.media} controls class="media-video">
+            <track kind="captions" srclang="en" label="English" />
+          </video>
+          {:else}
+            <p class="media-unsupported"><i>Unsupported media type: {message.media_type}</i></p>
+          {/if}
+        </div>
+        {#if message.content}
+          <p class="message-content media-caption">{message.content}</p>
+        {/if}
+      {:else if message.content}
+        <!-- Text Only Message -->
+        <p class="message-content">{message.content}</p>
       {:else}
+        <!-- Empty Message (Should ideally not happen) -->
         <p class="message-content empty"><i>Empty message</i></p>
       {/if}
+
       <span class="timestamp">{formattedTime}</span>
     </div>
   </div>
-  {#if showActions && !message.deleted_at && !message.unsent_at}
+  {#if showActions && !message.unsent_at}
     <div class="message-actions">
       {#if canUnsend && isOwnMessage}
         <button
@@ -106,6 +126,7 @@
           >
         </button>
       {/if}
+      <!-- Add other actions like reply, react later -->
     </div>
   {/if}
 </div>
@@ -158,11 +179,16 @@
     background-color: var(--light-gray-color);
     color: var(--text-color);
     border-radius: 18px;
-    padding: 8px 12px;
+    padding: 0; /* Remove padding for media bubbles */
     word-wrap: break-word;
     position: relative;
     min-width: 40px;
     line-height: 1.4;
+    overflow: hidden; /* Ensure media fits */
+  }
+
+  .message-bubble:not(.has-media) {
+     padding: 8px 12px; /* Restore padding for text-only bubbles */
   }
 
   .message-item-wrapper.own-message .message-bubble {
@@ -196,6 +222,34 @@
     user-select: none;
   }
 
+  .message-bubble.has-media .timestamp {
+    position: absolute;
+    bottom: 4px;
+    right: 8px;
+    background-color: rgba(0, 0, 0, 0.4);
+    color: white;
+    padding: 1px 5px;
+    border-radius: 8px;
+    font-size: 0.65rem;
+  }
+  .message-bubble.has-media:not(:hover) .timestamp {
+     opacity: 0.7; /* Slightly hide timestamp until hover */
+  }
+
+  .message-bubble:not(.has-media) .timestamp {
+    font-size: 0.7rem;
+    color: var(--dark-gray-color);
+    display: block;
+    text-align: right;
+    margin-top: 4px;
+    user-select: none;
+    padding: 0; /* Reset padding */
+    position: static; /* Reset position */
+    background-color: transparent; /* Reset background */
+    color: inherit; /* Reset color */
+    opacity: 1; /* Reset opacity */
+  }
+
   .message-item-wrapper.own-message .timestamp {
     color: rgba(var(--primary-color-rgb), 0.7);
   }
@@ -219,10 +273,12 @@
   }
 
   .message-item-wrapper.own-message .message-actions {
-    left: -40px;
+    left: -45px; /* Move slightly further left */
+    transform: translateY(-50%);
   }
   .message-item-wrapper:not(.own-message) .message-actions {
-    right: -40px;
+    right: -45px; /* Move slightly further right */
+     transform: translateY(-50%);
   }
 
   .action-button {
@@ -250,6 +306,40 @@
   }
   .unsend-button:hover {
     color: var(--error-color);
+  }
+
+  .media-container {
+    max-width: 300px; /* Limit media width */
+    max-height: 300px; /* Limit media height */
+    display: flex; /* Center media if smaller than container */
+    justify-content: center;
+    align-items: center;
+    overflow: hidden; /* Clip if needed */
+    border-radius: 18px; /* Match bubble radius */
+    background-color: var(--light-gray-muted-color); /* Placeholder bg */
+  }
+
+  .media-image,
+  .media-video {
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: cover; /* Cover the container */
+    border-radius: 18px; /* Match bubble radius */
+  }
+
+  .media-unsupported {
+    padding: 8px 12px;
+    font-style: italic;
+    color: var(--dark-gray-color);
+    font-size: 14px;
+  }
+
+  .message-content.media-caption {
+    padding: 4px 12px 8px 12px; /* Add padding for caption */
+    margin: 0;
+    white-space: pre-wrap;
+    font-size: 15px;
   }
 </style>
 
