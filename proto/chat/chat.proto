@@ -6,6 +6,7 @@ option go_package = "github.com/Acad600-TPA/WEB-PL-242/proto/chat";
 
 service ChatService {
   rpc GetChatParticipants(GetChatParticipantsRequest) returns (GetChatParticipantsResponse);
+  rpc SendMessage(SendMessageRequest) returns (SendMessageResponse);
 }
 
 message GetChatParticipantsRequest {
@@ -22,4 +23,17 @@ message UserSummary {
   string username = 3;
   string profile_image_url = 4;
   bool is_verified = 5;
+}
+
+message SendMessageRequest {
+  string chat_id = 1;
+  string sender_id = 2;
+  string media_url = 3;
+  string media_type = 4;
+  optional string content = 5;
+}
+
+message SendMessageResponse {
+  string message_id = 1; 
+  string timestamp = 2; 
 }
