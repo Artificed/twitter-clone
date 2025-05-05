@@ -33,13 +33,14 @@ import (
 	"time"
 
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/config"
-	_ "github.com/Acad600-TPA/WEB-PL-242/api-gateway/docs" // Make sure docs is imported
+	_ "github.com/Acad600-TPA/WEB-PL-242/api-gateway/docs"
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/client/auth"
+	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/client/chat"
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/client/content"
 	userclient "github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/client/user"
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/handlers"
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/router"
-	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/pkg/logging" // Assuming you have a logger pkg
+	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/pkg/logging" 
 	auth_service "github.com/Acad600-TPA/WEB-PL-242/proto/auth"
 	"go.uber.org/zap"
 
@@ -48,7 +49,7 @@ import (
 )
 
 func main() {
-	logger := logging.GetLogger() // Initialize logger
+	logger := logging.GetLogger() 
 	defer logger.Sync()
 
 	cfg := config.GetInstance()
@@ -96,11 +97,26 @@ func main() {
 
 	contentGrpcClient := content.NewContentGRPCClient(contentConn)
 	contentHttpHandler := handlers.NewContentHandler(contentGrpcClient) 
+	
+	log.Printf("Attempting to connect to Chat Service at %s", cfg.ChatServiceAddress)
+    chatConn, err := grpc.NewClient(
+        cfg.ChatServiceAddress,
+        grpc.WithTransportCredentials(insecure.NewCredentials()),
+    )
+    if err != nil {
+        logger.Fatal("Failed to connect to chat service", zap.Error(err))
+    }
+    defer chatConn.Close()
+    log.Println("Connected to Chat Service.")
+
+    chatGrpcClient := chat.NewChatGRPCClient(chatConn)
+    chatHttpHandler := handlers.NewChatHandler(chatGrpcClient)
 
 	httpRouter := router.NewRouter(
 		userHttpHandler,
 		authHttpHandler,
 		contentHttpHandler,
+		chatHttpHandler,
 		authGrpcClient,
 		authPbGrpcClient,
 	)

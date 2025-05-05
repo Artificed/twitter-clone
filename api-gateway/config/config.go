@@ -42,7 +42,7 @@ func GetInstance() *Config {
 		UserServiceAddress:    getEnv("USER_SERVICE_GRPC_ADDRESS"),
 		AuthServiceAddress:    getEnv("AUTH_SERVICE_GRPC_ADDRESS"),
 		ContentServiceAddress: getEnv("CONTENT_SERVICE_GRPC_ADDRESS"),
-		ChatServiceAddress:    getEnv("CHAT_SERVICE_ADDRESS"),
+		ChatServiceAddress:    getEnv("CHAT_SERVICE_GRPC_ADDRESS"),
 		GatewayHttpPort:       getEnv("GATEWAY_HTTP_PORT"),
 		ApiBaseUrl:            "http://localhost:" + getEnv("GATEWAY_HTTP_PORT"),
 		SupabaseUrl:           getEnv("SUPABASE_URL"),

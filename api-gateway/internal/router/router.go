@@ -29,7 +29,7 @@ import (
 // @in header
 // @name X-Refresh-Token
 // @description The refresh token. Used primarily for the /auth/refresh endpoint.
-func NewRouter(userHandler *handlers.UserHandler, authHandler *handlers.AuthHandler, contentHandler *handlers.ContentHandler, authClient auth.Client, authServiceClient auth_service.AuthServiceClient,) *gin.Engine {
+func NewRouter(userHandler *handlers.UserHandler, authHandler *handlers.AuthHandler, contentHandler *handlers.ContentHandler, chatHandler *handlers.ChatHandler, authClient auth.Client, authServiceClient auth_service.AuthServiceClient) *gin.Engine {
 	router := gin.Default()
 
 	conf := config.GetInstance()
@@ -89,7 +89,7 @@ func NewRouter(userHandler *handlers.UserHandler, authHandler *handlers.AuthHand
 
 		userRoutes := protected.Group("/users")
 		{
-			userRoutes.GET("/all", userHandler.GetAllUsers) 
+			userRoutes.GET("/all", userHandler.GetAllUsers)
 			userRoutes.GET("/me", userHandler.GetCurrentUserProfile)
 			userRoutes.POST("/update-profile", userHandler.UpdateUser)
 			userRoutes.GET("/suggested", userHandler.GetSuggestedUsers)
@@ -97,16 +97,19 @@ func NewRouter(userHandler *handlers.UserHandler, authHandler *handlers.AuthHand
 
 			userRoutes.PATCH("/me/pin", userHandler.UpdateUserPinnedItem)
 
-			// User Content Routes (handled by ContentHandler)
 			userRoutes.GET("/:user_id/posts", contentHandler.GetUserPosts)
 			userRoutes.GET("/:user_id/replies", contentHandler.GetUserReplies)
 			userRoutes.GET("/:user_id/likes", contentHandler.GetUserLikedThreads)
 			userRoutes.GET("/:user_id/media", contentHandler.GetUserThreadsWithMedia)
 
-			// Relationship & Moderation Routes
 			userRoutes.POST("/:target_user_id/toggle-follow", userHandler.ToggleFollow)
 			userRoutes.POST("/:target_user_id/toggle-block", userHandler.ToggleBlock)
 			userRoutes.POST("/:target_user_id/report", userHandler.ReportUser)
+		}
+
+		chatRoutes := protected.Group("/chats")
+		{
+			chatRoutes.GET("/:chat_id/participants", chatHandler.GetChatParticipants)
 		}
 	}
 
