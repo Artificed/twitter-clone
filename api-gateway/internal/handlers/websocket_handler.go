@@ -8,10 +8,10 @@ import (
 	"net/url"
 
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/config"
-	auth_service "github.com/Acad600-TPA/WEB-PL-242/proto/auth" 
+	auth_service "github.com/Acad600-TPA/WEB-PL-242/proto/auth"
 	"github.com/gin-gonic/gin"
-	"google.golang.org/grpc/codes"  
-	"google.golang.org/grpc/status" 
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 )
 
 type WebsocketHandler struct {
@@ -20,21 +20,21 @@ type WebsocketHandler struct {
 }
 
 func NewWebsocketHandler(conf *config.Config, authClient auth_service.AuthServiceClient) *WebsocketHandler {
-	chatURL, err := url.Parse(conf.ChatServiceAddress)
+	chatURL, err := url.Parse(conf.ChatWebsocketAddress)
 	if err != nil {
 		log.Fatalf("Failed to parse chat service address: %v", err)
 	}
 	return &WebsocketHandler{
 		chatServiceURL:    chatURL,
-		authServiceClient: authClient, 
+		authServiceClient: authClient,
 	}
 }
 
 func (h *WebsocketHandler) HandleChatConnection(c *gin.Context) {
 	log.Println("[WebSocket Handler] Received connection attempt.")
 
-	token := c.Query("access_token") 
-	refreshToken := c.Query("refresh_token") 
+	token := c.Query("access_token")
+	refreshToken := c.Query("refresh_token")
 
 	if token == "" {
 		log.Println("[WebSocket Handler] Error: Missing 'access_token' query parameter.")
@@ -81,7 +81,7 @@ func (h *WebsocketHandler) HandleChatConnection(c *gin.Context) {
 	proxy := httputil.NewSingleHostReverseProxy(h.chatServiceURL)
 
 	proxy.Director = func(req *http.Request) {
-		req.URL.Scheme = h.chatServiceURL.Scheme
+		req.URL.Scheme = "http"
 		req.URL.Host = h.chatServiceURL.Host
 		req.URL.Path = "/ws/chat" // Path for the chat service
 
