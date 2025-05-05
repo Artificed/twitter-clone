@@ -11,7 +11,8 @@ type Config struct {
 	PostgresPort     string
 	PostgresDB       string
 
-	GRPCPort string
+	WebsocketPort string
+	GRPCPort      string
 
 	UserServerGRPCPort string
 	UserServiceAddress string
@@ -41,7 +42,8 @@ func GetInstance() *Config {
 		PostgresPort:     getEnv("DATABASE_PORT"),
 		PostgresDB:       getEnv("DATABASE_NAME"),
 
-		GRPCPort: getEnv("GRPC_PORT"),
+		WebsocketPort: getEnv("WEBSOCKET_PORT"),
+		GRPCPort:      getEnv("GRPC_PORT"),
 
 		UserServiceAddress: getEnv("USER_SERVICE_ADDRESS"),
 	}
