@@ -50,15 +50,6 @@
       </label>
     </div>
   </div>
-  
-  <div class="danger-zone">
-    <h3>Danger Zone</h3>
-    <p>These actions are irreversible. Please proceed with caution.</p>
-    
-    <button class="danger-button">
-      Delete Account Permanently
-    </button>
-  </div>
 </div>
 
 <style>
@@ -145,35 +136,6 @@
   
   input:checked + .toggle-slider:before {
     transform: translateX(24px);
-  }
-  
-  /* Danger Zone */
-  .danger-zone {
-    margin-top: 40px;
-    padding: 16px;
-    border: 1px solid var(--error-color);
-    border-radius: 8px;
-  }
-  
-  .danger-zone h3 {
-    color: var(--error-color);
-    margin-top: 0;
-  }
-  
-  .danger-button {
-    padding: 10px 16px;
-    background-color: var(--error-color);
-    color: white;
-    border: none;
-    border-radius: 999px;
-    font-weight: bold;
-    cursor: pointer;
-    margin-top: 16px;
-    transition: opacity var(--fast-transition-speed);
-  }
-  
-  .danger-button:hover {
-    opacity: 0.9;
   }
   
   @media (max-width: 768px) {

@@ -34,13 +34,13 @@
     await loadSettings();
   });
   
-  // Function to load settings
   async function loadSettings() {
     isLoading = true;
     error = null;
     
     try {
       const response = await userService.getUserSettings();
+      console.log(response)
       
       if (response.statusCode >= 200 && response.statusCode < 300 && response.payload) {
         settings = response.payload.settings;
@@ -72,11 +72,9 @@
     }
   }
   
-  // Function to handle tab changes
   function setActiveTab(tab: "security" | "display" | "account" | "blocked" | "notifications") {
     activeTab = tab;
     
-    // Load blocked users when switching to the blocked tab
     if (tab === "blocked" && blockedUsers.length === 0) {
       loadBlockedUsers();
     }
