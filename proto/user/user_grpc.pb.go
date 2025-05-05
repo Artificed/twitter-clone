@@ -19,20 +19,28 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	UserService_RegisterUser_FullMethodName         = "/user.UserService/RegisterUser"
-	UserService_FindUserByUsername_FullMethodName   = "/user.UserService/FindUserByUsername"
-	UserService_FindUserById_FullMethodName         = "/user.UserService/FindUserById"
-	UserService_FindUserByEmail_FullMethodName      = "/user.UserService/FindUserByEmail"
-	UserService_GetAllUsers_FullMethodName          = "/user.UserService/GetAllUsers"
-	UserService_GetSuggestedUsers_FullMethodName    = "/user.UserService/GetSuggestedUsers"
-	UserService_GetUserProfile_FullMethodName       = "/user.UserService/GetUserProfile"
-	UserService_UpdateUser_FullMethodName           = "/user.UserService/UpdateUser"
-	UserService_UpdateUserPinnedItem_FullMethodName = "/user.UserService/UpdateUserPinnedItem"
-	UserService_ToggleFollow_FullMethodName         = "/user.UserService/ToggleFollow"
-	UserService_ReportUser_FullMethodName           = "/user.UserService/ReportUser"
-	UserService_ToggleBlock_FullMethodName          = "/user.UserService/ToggleBlock"
-	UserService_GetUsersSummary_FullMethodName      = "/user.UserService/GetUsersSummary"
-	UserService_CheckUsersBlocked_FullMethodName    = "/user.UserService/CheckUsersBlocked"
+	UserService_RegisterUser_FullMethodName            = "/user.UserService/RegisterUser"
+	UserService_FindUserByUsername_FullMethodName      = "/user.UserService/FindUserByUsername"
+	UserService_FindUserById_FullMethodName            = "/user.UserService/FindUserById"
+	UserService_FindUserByEmail_FullMethodName         = "/user.UserService/FindUserByEmail"
+	UserService_GetAllUsers_FullMethodName             = "/user.UserService/GetAllUsers"
+	UserService_GetSuggestedUsers_FullMethodName       = "/user.UserService/GetSuggestedUsers"
+	UserService_GetUserProfile_FullMethodName          = "/user.UserService/GetUserProfile"
+	UserService_UpdateUser_FullMethodName              = "/user.UserService/UpdateUser"
+	UserService_UpdateUserPinnedItem_FullMethodName    = "/user.UserService/UpdateUserPinnedItem"
+	UserService_ToggleFollow_FullMethodName            = "/user.UserService/ToggleFollow"
+	UserService_ReportUser_FullMethodName              = "/user.UserService/ReportUser"
+	UserService_ToggleBlock_FullMethodName             = "/user.UserService/ToggleBlock"
+	UserService_GetUsersSummary_FullMethodName         = "/user.UserService/GetUsersSummary"
+	UserService_CheckUsersBlocked_FullMethodName       = "/user.UserService/CheckUsersBlocked"
+	UserService_GetUserSettings_FullMethodName         = "/user.UserService/GetUserSettings"
+	UserService_ToggleNotifyOnLike_FullMethodName      = "/user.UserService/ToggleNotifyOnLike"
+	UserService_ToggleNotifyOnRepost_FullMethodName    = "/user.UserService/ToggleNotifyOnRepost"
+	UserService_ToggleNotifyOnFollow_FullMethodName    = "/user.UserService/ToggleNotifyOnFollow"
+	UserService_ToggleNotifyOnMention_FullMethodName   = "/user.UserService/ToggleNotifyOnMention"
+	UserService_ToggleNotifyOnCommunity_FullMethodName = "/user.UserService/ToggleNotifyOnCommunity"
+	UserService_ToggleAccountActivation_FullMethodName = "/user.UserService/ToggleAccountActivation"
+	UserService_ToggleAccountPrivacy_FullMethodName    = "/user.UserService/ToggleAccountPrivacy"
 )
 
 // UserServiceClient is the client API for UserService service.
@@ -53,6 +61,16 @@ type UserServiceClient interface {
 	ToggleBlock(ctx context.Context, in *ToggleBlockRequest, opts ...grpc.CallOption) (*ToggleBlockResponse, error)
 	GetUsersSummary(ctx context.Context, in *GetUsersSummaryRequest, opts ...grpc.CallOption) (*GetUsersSummaryResponse, error)
 	CheckUsersBlocked(ctx context.Context, in *CheckUsersBlockedRequest, opts ...grpc.CallOption) (*CheckUsersBlockedResponse, error)
+	GetUserSettings(ctx context.Context, in *GetUserSettingsRequest, opts ...grpc.CallOption) (*GetUserSettingsResponse, error)
+	// --- Specific Notification Toggle RPCs ---
+	ToggleNotifyOnLike(ctx context.Context, in *ToggleNotifyOnLikeRequest, opts ...grpc.CallOption) (*ToggleNotifyOnLikeResponse, error)
+	ToggleNotifyOnRepost(ctx context.Context, in *ToggleNotifyOnRepostRequest, opts ...grpc.CallOption) (*ToggleNotifyOnRepostResponse, error)
+	ToggleNotifyOnFollow(ctx context.Context, in *ToggleNotifyOnFollowRequest, opts ...grpc.CallOption) (*ToggleNotifyOnFollowResponse, error)
+	ToggleNotifyOnMention(ctx context.Context, in *ToggleNotifyOnMentionRequest, opts ...grpc.CallOption) (*ToggleNotifyOnMentionResponse, error)
+	ToggleNotifyOnCommunity(ctx context.Context, in *ToggleNotifyOnCommunityRequest, opts ...grpc.CallOption) (*ToggleNotifyOnCommunityResponse, error)
+	// --- Other Toggle RPCs ---
+	ToggleAccountActivation(ctx context.Context, in *ToggleAccountActivationRequest, opts ...grpc.CallOption) (*ToggleAccountActivationResponse, error)
+	ToggleAccountPrivacy(ctx context.Context, in *ToggleAccountPrivacyRequest, opts ...grpc.CallOption) (*ToggleAccountPrivacyResponse, error)
 }
 
 type userServiceClient struct {
@@ -203,6 +221,86 @@ func (c *userServiceClient) CheckUsersBlocked(ctx context.Context, in *CheckUser
 	return out, nil
 }
 
+func (c *userServiceClient) GetUserSettings(ctx context.Context, in *GetUserSettingsRequest, opts ...grpc.CallOption) (*GetUserSettingsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetUserSettingsResponse)
+	err := c.cc.Invoke(ctx, UserService_GetUserSettings_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *userServiceClient) ToggleNotifyOnLike(ctx context.Context, in *ToggleNotifyOnLikeRequest, opts ...grpc.CallOption) (*ToggleNotifyOnLikeResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ToggleNotifyOnLikeResponse)
+	err := c.cc.Invoke(ctx, UserService_ToggleNotifyOnLike_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *userServiceClient) ToggleNotifyOnRepost(ctx context.Context, in *ToggleNotifyOnRepostRequest, opts ...grpc.CallOption) (*ToggleNotifyOnRepostResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ToggleNotifyOnRepostResponse)
+	err := c.cc.Invoke(ctx, UserService_ToggleNotifyOnRepost_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *userServiceClient) ToggleNotifyOnFollow(ctx context.Context, in *ToggleNotifyOnFollowRequest, opts ...grpc.CallOption) (*ToggleNotifyOnFollowResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ToggleNotifyOnFollowResponse)
+	err := c.cc.Invoke(ctx, UserService_ToggleNotifyOnFollow_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *userServiceClient) ToggleNotifyOnMention(ctx context.Context, in *ToggleNotifyOnMentionRequest, opts ...grpc.CallOption) (*ToggleNotifyOnMentionResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ToggleNotifyOnMentionResponse)
+	err := c.cc.Invoke(ctx, UserService_ToggleNotifyOnMention_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *userServiceClient) ToggleNotifyOnCommunity(ctx context.Context, in *ToggleNotifyOnCommunityRequest, opts ...grpc.CallOption) (*ToggleNotifyOnCommunityResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ToggleNotifyOnCommunityResponse)
+	err := c.cc.Invoke(ctx, UserService_ToggleNotifyOnCommunity_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *userServiceClient) ToggleAccountActivation(ctx context.Context, in *ToggleAccountActivationRequest, opts ...grpc.CallOption) (*ToggleAccountActivationResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ToggleAccountActivationResponse)
+	err := c.cc.Invoke(ctx, UserService_ToggleAccountActivation_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *userServiceClient) ToggleAccountPrivacy(ctx context.Context, in *ToggleAccountPrivacyRequest, opts ...grpc.CallOption) (*ToggleAccountPrivacyResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ToggleAccountPrivacyResponse)
+	err := c.cc.Invoke(ctx, UserService_ToggleAccountPrivacy_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // UserServiceServer is the server API for UserService service.
 // All implementations must embed UnimplementedUserServiceServer
 // for forward compatibility.
@@ -221,6 +319,16 @@ type UserServiceServer interface {
 	ToggleBlock(context.Context, *ToggleBlockRequest) (*ToggleBlockResponse, error)
 	GetUsersSummary(context.Context, *GetUsersSummaryRequest) (*GetUsersSummaryResponse, error)
 	CheckUsersBlocked(context.Context, *CheckUsersBlockedRequest) (*CheckUsersBlockedResponse, error)
+	GetUserSettings(context.Context, *GetUserSettingsRequest) (*GetUserSettingsResponse, error)
+	// --- Specific Notification Toggle RPCs ---
+	ToggleNotifyOnLike(context.Context, *ToggleNotifyOnLikeRequest) (*ToggleNotifyOnLikeResponse, error)
+	ToggleNotifyOnRepost(context.Context, *ToggleNotifyOnRepostRequest) (*ToggleNotifyOnRepostResponse, error)
+	ToggleNotifyOnFollow(context.Context, *ToggleNotifyOnFollowRequest) (*ToggleNotifyOnFollowResponse, error)
+	ToggleNotifyOnMention(context.Context, *ToggleNotifyOnMentionRequest) (*ToggleNotifyOnMentionResponse, error)
+	ToggleNotifyOnCommunity(context.Context, *ToggleNotifyOnCommunityRequest) (*ToggleNotifyOnCommunityResponse, error)
+	// --- Other Toggle RPCs ---
+	ToggleAccountActivation(context.Context, *ToggleAccountActivationRequest) (*ToggleAccountActivationResponse, error)
+	ToggleAccountPrivacy(context.Context, *ToggleAccountPrivacyRequest) (*ToggleAccountPrivacyResponse, error)
 	mustEmbedUnimplementedUserServiceServer()
 }
 
@@ -272,6 +380,30 @@ func (UnimplementedUserServiceServer) GetUsersSummary(context.Context, *GetUsers
 }
 func (UnimplementedUserServiceServer) CheckUsersBlocked(context.Context, *CheckUsersBlockedRequest) (*CheckUsersBlockedResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method CheckUsersBlocked not implemented")
+}
+func (UnimplementedUserServiceServer) GetUserSettings(context.Context, *GetUserSettingsRequest) (*GetUserSettingsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetUserSettings not implemented")
+}
+func (UnimplementedUserServiceServer) ToggleNotifyOnLike(context.Context, *ToggleNotifyOnLikeRequest) (*ToggleNotifyOnLikeResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ToggleNotifyOnLike not implemented")
+}
+func (UnimplementedUserServiceServer) ToggleNotifyOnRepost(context.Context, *ToggleNotifyOnRepostRequest) (*ToggleNotifyOnRepostResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ToggleNotifyOnRepost not implemented")
+}
+func (UnimplementedUserServiceServer) ToggleNotifyOnFollow(context.Context, *ToggleNotifyOnFollowRequest) (*ToggleNotifyOnFollowResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ToggleNotifyOnFollow not implemented")
+}
+func (UnimplementedUserServiceServer) ToggleNotifyOnMention(context.Context, *ToggleNotifyOnMentionRequest) (*ToggleNotifyOnMentionResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ToggleNotifyOnMention not implemented")
+}
+func (UnimplementedUserServiceServer) ToggleNotifyOnCommunity(context.Context, *ToggleNotifyOnCommunityRequest) (*ToggleNotifyOnCommunityResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ToggleNotifyOnCommunity not implemented")
+}
+func (UnimplementedUserServiceServer) ToggleAccountActivation(context.Context, *ToggleAccountActivationRequest) (*ToggleAccountActivationResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ToggleAccountActivation not implemented")
+}
+func (UnimplementedUserServiceServer) ToggleAccountPrivacy(context.Context, *ToggleAccountPrivacyRequest) (*ToggleAccountPrivacyResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ToggleAccountPrivacy not implemented")
 }
 func (UnimplementedUserServiceServer) mustEmbedUnimplementedUserServiceServer() {}
 func (UnimplementedUserServiceServer) testEmbeddedByValue()                     {}
@@ -546,6 +678,150 @@ func _UserService_CheckUsersBlocked_Handler(srv interface{}, ctx context.Context
 	return interceptor(ctx, in, info, handler)
 }
 
+func _UserService_GetUserSettings_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetUserSettingsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserServiceServer).GetUserSettings(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserService_GetUserSettings_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserServiceServer).GetUserSettings(ctx, req.(*GetUserSettingsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _UserService_ToggleNotifyOnLike_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ToggleNotifyOnLikeRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserServiceServer).ToggleNotifyOnLike(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserService_ToggleNotifyOnLike_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserServiceServer).ToggleNotifyOnLike(ctx, req.(*ToggleNotifyOnLikeRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _UserService_ToggleNotifyOnRepost_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ToggleNotifyOnRepostRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserServiceServer).ToggleNotifyOnRepost(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserService_ToggleNotifyOnRepost_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserServiceServer).ToggleNotifyOnRepost(ctx, req.(*ToggleNotifyOnRepostRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _UserService_ToggleNotifyOnFollow_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ToggleNotifyOnFollowRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserServiceServer).ToggleNotifyOnFollow(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserService_ToggleNotifyOnFollow_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserServiceServer).ToggleNotifyOnFollow(ctx, req.(*ToggleNotifyOnFollowRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _UserService_ToggleNotifyOnMention_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ToggleNotifyOnMentionRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserServiceServer).ToggleNotifyOnMention(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserService_ToggleNotifyOnMention_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserServiceServer).ToggleNotifyOnMention(ctx, req.(*ToggleNotifyOnMentionRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _UserService_ToggleNotifyOnCommunity_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ToggleNotifyOnCommunityRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserServiceServer).ToggleNotifyOnCommunity(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserService_ToggleNotifyOnCommunity_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserServiceServer).ToggleNotifyOnCommunity(ctx, req.(*ToggleNotifyOnCommunityRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _UserService_ToggleAccountActivation_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ToggleAccountActivationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserServiceServer).ToggleAccountActivation(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserService_ToggleAccountActivation_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserServiceServer).ToggleAccountActivation(ctx, req.(*ToggleAccountActivationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _UserService_ToggleAccountPrivacy_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ToggleAccountPrivacyRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserServiceServer).ToggleAccountPrivacy(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserService_ToggleAccountPrivacy_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserServiceServer).ToggleAccountPrivacy(ctx, req.(*ToggleAccountPrivacyRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // UserService_ServiceDesc is the grpc.ServiceDesc for UserService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -608,6 +884,38 @@ var UserService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "CheckUsersBlocked",
 			Handler:    _UserService_CheckUsersBlocked_Handler,
+		},
+		{
+			MethodName: "GetUserSettings",
+			Handler:    _UserService_GetUserSettings_Handler,
+		},
+		{
+			MethodName: "ToggleNotifyOnLike",
+			Handler:    _UserService_ToggleNotifyOnLike_Handler,
+		},
+		{
+			MethodName: "ToggleNotifyOnRepost",
+			Handler:    _UserService_ToggleNotifyOnRepost_Handler,
+		},
+		{
+			MethodName: "ToggleNotifyOnFollow",
+			Handler:    _UserService_ToggleNotifyOnFollow_Handler,
+		},
+		{
+			MethodName: "ToggleNotifyOnMention",
+			Handler:    _UserService_ToggleNotifyOnMention_Handler,
+		},
+		{
+			MethodName: "ToggleNotifyOnCommunity",
+			Handler:    _UserService_ToggleNotifyOnCommunity_Handler,
+		},
+		{
+			MethodName: "ToggleAccountActivation",
+			Handler:    _UserService_ToggleAccountActivation_Handler,
+		},
+		{
+			MethodName: "ToggleAccountPrivacy",
+			Handler:    _UserService_ToggleAccountPrivacy_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

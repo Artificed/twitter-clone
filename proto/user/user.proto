@@ -28,6 +28,38 @@ message User {
   google.protobuf.Timestamp updated_at = 19;
   google.protobuf.Timestamp last_login_at = 20;
   bool subscribed_to_newsletter = 21;
+  bool notify_on_like = 22;
+  bool notify_on_repost = 23;
+  bool notify_on_follow = 24;
+  bool notify_on_mention = 25;
+  bool notify_on_community = 26;
+  string display_font_size = 27;
+  string display_font_color = 28;
+}
+
+message UserSettings {
+  string user_id = 1; 
+
+  bool is_private = 2; 
+
+  string display_font_size = 3;
+  string display_font_color = 4;
+
+  bool is_active = 5;
+
+  bool notify_on_like = 6;
+  bool notify_on_repost = 7;
+  bool notify_on_follow = 8;
+  bool notify_on_mention = 9;
+  bool notify_on_community = 10;
+}
+
+message GetUserSettingsRequest {
+  string user_id = 1; 
+}
+
+message GetUserSettingsResponse {
+  UserSettings settings = 1;
 }
 
 message SecurityQuestionData {
@@ -249,6 +281,63 @@ message CheckUsersBlockedResponse {
   bool b_blocks_a = 2; // True if user_id_b blocks user_id_a
 }
 
+// --- Specific Notification Toggle Messages ---
+
+message ToggleNotifyOnLikeRequest {
+  string user_id = 1;
+}
+message ToggleNotifyOnLikeResponse {
+  bool is_enabled = 1;
+}
+
+message ToggleNotifyOnRepostRequest {
+  string user_id = 1;
+}
+message ToggleNotifyOnRepostResponse {
+  bool is_enabled = 1;
+}
+
+message ToggleNotifyOnFollowRequest {
+  string user_id = 1;
+}
+message ToggleNotifyOnFollowResponse {
+  bool is_enabled = 1;
+}
+
+message ToggleNotifyOnMentionRequest {
+  string user_id = 1;
+}
+message ToggleNotifyOnMentionResponse {
+  bool is_enabled = 1;
+}
+
+message ToggleNotifyOnCommunityRequest {
+  string user_id = 1;
+}
+message ToggleNotifyOnCommunityResponse {
+  bool is_enabled = 1;
+}
+
+// Request to toggle account activation status
+message ToggleAccountActivationRequest {
+  string user_id = 1;
+}
+
+// Response for toggling account activation status
+message ToggleAccountActivationResponse {
+  bool is_active = 1; // The new state of the account activation
+}
+
+// Request to toggle account privacy status
+message ToggleAccountPrivacyRequest {
+  string user_id = 1;
+}
+
+// Response for toggling account privacy status
+message ToggleAccountPrivacyResponse {
+  bool is_private = 1; // The new state of the account privacy
+}
+
 service UserService {
   rpc RegisterUser(RegisterUserRequest) returns (RegisterUserResponse);
   rpc FindUserByUsername(FindUserByUsernameRequest) returns (FindUserByUsernameResponse);
@@ -266,4 +355,16 @@ service UserService {
 
   rpc GetUsersSummary(GetUsersSummaryRequest) returns (GetUsersSummaryResponse);
   rpc CheckUsersBlocked(CheckUsersBlockedRequest) returns (CheckUsersBlockedResponse);
+  rpc GetUserSettings(GetUserSettingsRequest) returns (GetUserSettingsResponse);
+
+  // --- Specific Notification Toggle RPCs ---
+  rpc ToggleNotifyOnLike(ToggleNotifyOnLikeRequest) returns (ToggleNotifyOnLikeResponse);
+  rpc ToggleNotifyOnRepost(ToggleNotifyOnRepostRequest) returns (ToggleNotifyOnRepostResponse);
+  rpc ToggleNotifyOnFollow(ToggleNotifyOnFollowRequest) returns (ToggleNotifyOnFollowResponse);
+  rpc ToggleNotifyOnMention(ToggleNotifyOnMentionRequest) returns (ToggleNotifyOnMentionResponse);
+  rpc ToggleNotifyOnCommunity(ToggleNotifyOnCommunityRequest) returns (ToggleNotifyOnCommunityResponse);
+
+  // --- Other Toggle RPCs ---
+  rpc ToggleAccountActivation(ToggleAccountActivationRequest) returns (ToggleAccountActivationResponse);
+  rpc ToggleAccountPrivacy(ToggleAccountPrivacyRequest) returns (ToggleAccountPrivacyResponse);
 }
