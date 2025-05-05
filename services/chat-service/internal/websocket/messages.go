@@ -9,22 +9,22 @@ import (
 
 const (
 	// Client -> Server
-	MessageTypeSendMessage     = "SEND_MESSAGE"
-	MessageTypeGetMessages     = "GET_MESSAGES"
-	MessageTypeStartChat       = "START_CHAT"
-	MessageTypeUnsendMessage   = "UNSEND_MESSAGE"
-	MessageTypeGetChats        = "GET_CHATS"
-	MessageTypeDeleteChat      = "DELETE_CHAT"
+	MessageTypeSendMessage   = "SEND_MESSAGE"
+	MessageTypeGetMessages   = "GET_MESSAGES"
+	MessageTypeStartChat     = "START_CHAT"
+	MessageTypeUnsendMessage = "UNSEND_MESSAGE"
+	MessageTypeGetChats      = "GET_CHATS"
+	MessageTypeDeleteChat    = "DELETE_CHAT"
 
 	// Server -> Client
-	MessageTypeNewMessage       = "NEW_MESSAGE"
-	MessageTypeMessages         = "MESSAGES"
-	MessageTypeMessageUnsent    = "MESSAGE_UNSENT"
-	MessageTypeChatCreated      = "CHAT_CREATED"
-	MessageTypeError            = "ERROR"
-	MessageTypeUserInfo         = "USER_INFO"
-	MessageTypeChatsList        = "CHATS_LIST"
-	MessageTypeChatDeleted      = "CHAT_DELETED"
+	MessageTypeNewMessage    = "NEW_MESSAGE"
+	MessageTypeMessages      = "MESSAGES"
+	MessageTypeMessageUnsent = "MESSAGE_UNSENT"
+	MessageTypeChatCreated   = "CHAT_CREATED"
+	MessageTypeError         = "ERROR"
+	MessageTypeUserInfo      = "USER_INFO"
+	MessageTypeChatsList     = "CHATS_LIST"
+	MessageTypeChatDeleted   = "CHAT_DELETED"
 
 	MessageTypeAddParticipant     = "ADD_PARTICIPANT"
 	MessageTypeRemoveParticipant  = "REMOVE_PARTICIPANT"
@@ -109,22 +109,22 @@ type ChatSummary struct {
 }
 
 type ErrorPayload struct {
-	Code    int    `json:"code,omitempty"` 
-	Message string `json:"message"`           
-	RefType string `json:"ref_type,omitempty"` 
+	Code    int    `json:"code,omitempty"`
+	Message string `json:"message"`
+	RefType string `json:"ref_type,omitempty"`
 }
 
 type UserSummary struct {
-	ID              string `json:"id"`    
-	Name            string `json:"name"`     
-	Username        string `json:"username"`   
+	ID              string `json:"id"`
+	Name            string `json:"name"`
+	Username        string `json:"username"`
 	ProfileImageURL string `json:"profile_image_url"`
-	IsVerified      bool   `json:"is_verified"`      
+	IsVerified      bool   `json:"is_verified"`
 }
 
 type UserInfoPayload struct {
-	ChatID string        `json:"chat_id"` 
-	Users  []UserSummary `json:"users"`  
+	ChatID string        `json:"chat_id"`
+	Users  []UserSummary `json:"users"`
 }
 
 type AddParticipantPayload struct {
@@ -134,21 +134,20 @@ type AddParticipantPayload struct {
 
 type ParticipantAddedPayload struct {
 	ChatID string       `json:"chat_id"`
-	User   *UserSummary `json:"user"`  
-	Actor  *UserSummary `json:"actor"` 
+	User   *UserSummary `json:"user"`
+	Actor  *UserSummary `json:"actor"`
 }
 
 type RemoveParticipantPayload struct {
 	ChatID string `json:"chat_id"`
-	UserID string `json:"user_id"` 
+	UserID string `json:"user_id"`
 }
 
 type ParticipantRemovedPayload struct {
 	ChatID string       `json:"chat_id"`
-	UserID string       `json:"user_id"` 
-	Actor  *UserSummary `json:"actor"`  
+	UserID string       `json:"user_id"`
+	Actor  *UserSummary `json:"actor"`
 }
-
 
 func Marshal(messageType string, payload interface{}) ([]byte, error) {
 	payloadBytes, err := json.Marshal(payload)
