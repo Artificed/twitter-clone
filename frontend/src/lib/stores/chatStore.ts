@@ -5,11 +5,15 @@ import type {
   ChatCreatedPayload, 
   UnsendMessagePayload, 
   ChatsListPayload, 
-  ChatDeletedPayload, // Import ChatDeletedPayload
+  ChatDeletedPayload, 
+  ParticipantAddedPayload, 
+  ParticipantRemovedPayload,
+  UserSummary, // Import UserSummary
 } from './websocketStore';
 import { websocketActions } from './websocketStore';
 import type { ChatState, ChatDetails, Message } from '../models/chatModels';
 import { sortMessages } from '../models/chatModels';
+import { JwtUtil } from '$lib/utils/jwt'; // Import JwtUtil to get user ID
 
 // Initialize with empty state
 const initialState: ChatState = {
@@ -272,10 +276,13 @@ function processChatDeleted(payload: ChatDeletedPayload) {
             console.log(`Chat ${payload.chat_id} removed from store.`);
 
             if (state.active_chat_id === payload.chat_id) {
+                const remainingChatIds = Object.keys(updatedChats);
+                const nextActiveChatId = remainingChatIds.length > 0 ? remainingChatIds[0] : null;
+                
                 return {
                     ...state,
                     chats: updatedChats,
-                    active_chat_id: null,
+                    active_chat_id: nextActiveChatId,
                     is_loading: false,
                 };
             }
@@ -284,7 +291,111 @@ function processChatDeleted(payload: ChatDeletedPayload) {
     });
 }
 
-// Set active chat
+// Helper function to get current user ID from token
+function getCurrentUserId(): string | null {
+    if (typeof window === 'undefined') return null;
+    const token = localStorage.getItem('access_token');
+    if (!token) return null;
+    const decoded = JwtUtil.decode(token); // Corrected: use decode instead of decodeToken
+    return decoded?.sub || null; // Use 'sub' field for user ID
+}
+
+function processParticipantAdded(payload: ParticipantAddedPayload) {
+    update(state => {
+        const chatId = payload.chat_id;
+        const chat = state.chats[chatId];
+        const newUser = payload.user; // UserSummary of the added user
+
+        // If the chat doesn't exist locally for this user, refresh the chat list
+        // This typically happens for the user who was just added.
+        if (!chat) {
+            console.log(`Chat ${chatId} not found locally, requesting chat list after being added.`);
+            // Use setTimeout to avoid calling action within update loop
+            setTimeout(() => websocketActions.requestChatList(), 0);
+            return state;
+        }
+
+        // If chat exists and user details are provided, update the participant list
+        if (newUser && !chat.participants[newUser.id]) {
+            const updatedParticipants = {
+                ...chat.participants,
+                [newUser.id]: newUser,
+            };
+
+            const updatedChat = {
+                ...chat,
+                participants: updatedParticipants,
+            };
+
+            return {
+                ...state,
+                chats: {
+                    ...state.chats,
+                    [chatId]: updatedChat,
+                },
+            };
+        }
+
+        // No changes needed if user already exists or payload is incomplete
+        return state;
+    });
+}
+
+function processParticipantRemoved(payload: ParticipantRemovedPayload) {
+    update(state => {
+        const chatId = payload.chat_id;
+        const userIdToRemove = payload.user_id;
+        const currentUserId = getCurrentUserId();
+
+        // If the removed user is the current user, treat it as chat deletion
+        if (userIdToRemove === currentUserId) {
+            console.log(`Current user removed from chat ${chatId}. Removing chat from store.`);
+            const updatedChats = { ...state.chats };
+            const deleted = delete updatedChats[chatId];
+
+            if (deleted) {
+                // If the removed chat was the active one, select a new active chat
+                if (state.active_chat_id === chatId) {
+                    const remainingChatIds = Object.keys(updatedChats);
+                    const nextActiveChatId = remainingChatIds.length > 0 ? remainingChatIds[0] : null;
+                    return {
+                        ...state,
+                        chats: updatedChats,
+                        active_chat_id: nextActiveChatId,
+                    };
+                }
+                // Otherwise, just update the chats list
+                return { ...state, chats: updatedChats };
+            }
+            // If deletion failed (e.g., chat didn't exist), return current state
+            return state;
+        }
+
+        // If the removed user is someone else, update the participant list in the existing chat
+        const chat = state.chats[chatId];
+        if (!chat || !chat.participants[userIdToRemove]) {
+            // Chat doesn't exist or participant already removed, no change needed
+            return state;
+        }
+
+        const updatedParticipants = { ...chat.participants };
+        delete updatedParticipants[userIdToRemove];
+
+        const updatedChat = {
+            ...chat,
+            participants: updatedParticipants,
+        };
+
+        return {
+            ...state,
+            chats: {
+                ...state.chats,
+                [chatId]: updatedChat,
+            },
+        };
+    });
+}
+
 function setActiveChat(chatId: string | null) {
     update(state => {
         if (state.active_chat_id === chatId) return state;
@@ -293,7 +404,6 @@ function setActiveChat(chatId: string | null) {
     });
 }
 
-// Set fetching messages flag
 function setFetchingMessages(chatId: string, isFetching: boolean) {
     update(state => {
         const chat = state.chats[chatId];
@@ -310,7 +420,6 @@ function setFetchingMessages(chatId: string, isFetching: boolean) {
     });
 }
 
-// Clear all chats (e.g., on logout)
 function clearChats() {
     set(initialState);
 }
@@ -320,9 +429,10 @@ function deleteChat(chatId: string) {
     websocketActions.deleteChat({ chat_id: chatId });
 }
 
-// Export the store and its actions
 export const chatStore = {
     subscribe,
+    set,
+    update,
     setActiveChat,
     setFetchingMessages,
     processChatList,
@@ -330,7 +440,9 @@ export const chatStore = {
     processMessagesBatch,
     processNewMessage,
     processMessageUnsent,
+    processChatDeleted, 
+    processParticipantAdded, 
+    processParticipantRemoved,
     clearChats,
-    processChatDeleted,
-    deleteChat
+    deleteChat // Removed trailing comma
 };

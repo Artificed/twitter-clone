@@ -9,6 +9,8 @@ const MessageTypeStartChat = 'START_CHAT';
 const MessageTypeUnsendMessage = 'UNSEND_MESSAGE';
 const MessageTypeGetChats = 'GET_CHATS'; // Client -> Server: Request chat list
 const MessageTypeDeleteChat = 'DELETE_CHAT'; // Client -> Server: Request chat deletion
+const MessageTypeAddParticipant = 'ADD_PARTICIPANT'; // Client -> Server: Request adding participant
+const MessageTypeRemoveParticipant = 'REMOVE_PARTICIPANT'; // Client -> Server: Request removing participant
 
 const MessageTypeNewMessage = 'NEW_MESSAGE';
 const MessageTypeMessages = 'MESSAGES';
@@ -18,6 +20,8 @@ const MessageTypeChatsList = 'CHATS_LIST'; // Server -> Client: Send chat list
 const MessageTypeChatDeleted = 'CHAT_DELETED'; // Server -> Client: Notify chat deletion
 const MessageTypeError = 'ERROR';
 const MessageTypeUserInfo = 'USER_INFO';
+const MessageTypeParticipantAdded = 'PARTICIPANT_ADDED'; // Server -> Client: Notify participant added
+const MessageTypeParticipantRemoved = 'PARTICIPANT_REMOVED'; // Server -> Client: Notify participant removed
 // Add other types like USER_PRESENCE, TYPING if needed
 
 // --- Payload Interface Definitions ---
@@ -71,6 +75,18 @@ export interface DeleteChatPayload {
     chat_id: string;
 }
 
+// Client -> Server: Add Participant
+export interface AddParticipantPayload {
+    chat_id: string;
+    user_id: string;
+}
+
+// Client -> Server: Remove Participant
+export interface RemoveParticipantPayload {
+    chat_id: string;
+    user_id: string;
+}
+
 export interface UnsendMessagePayload {
     message_id: string;
     chat_id: string;
@@ -122,6 +138,18 @@ export interface ChatDeletedPayload {
     user_id: string; 
 }
 
+// Server -> Client: Participant Added
+export interface ParticipantAddedPayload {
+    chat_id: string;
+    user: UserSummary; // Details of the user added
+}
+
+// Server -> Client: Participant Removed
+export interface ParticipantRemovedPayload {
+    chat_id: string;
+    user_id: string; // ID of the user removed
+}
+
 export interface ErrorPayload {
     code?: number;
     message: string;
@@ -157,6 +185,8 @@ type MessagePayload =
     | StartChatPayload
     | GetMessagesPayload 
     | DeleteChatPayload 
+    | AddParticipantPayload // Add new payload type
+    | RemoveParticipantPayload // Add new payload type
     | null 
     | NewMessagePayload
     | MessagesPayload
@@ -164,6 +194,8 @@ type MessagePayload =
     | ChatCreatedPayload
     | ChatsListPayload
     | ChatDeletedPayload
+    | ParticipantAddedPayload // Add new payload type
+    | ParticipantRemovedPayload // Add new payload type
     | ErrorPayload
     | UserInfoPayload
     | Record<string, unknown>; 
@@ -406,6 +438,16 @@ function handleIncomingMessage(message: BaseMessage) {
                 chatStore.processChatDeleted(message.payload as ChatDeletedPayload);
             }
             break;
+        case MessageTypeParticipantAdded: // Handle participant added notification
+            if (message.payload && typeof message.payload === 'object' && 'chat_id' in message.payload && 'user' in message.payload) {
+                chatStore.processParticipantAdded(message.payload as ParticipantAddedPayload);
+            }
+            break;
+        case MessageTypeParticipantRemoved: // Handle participant removed notification
+            if (message.payload && typeof message.payload === 'object' && 'chat_id' in message.payload && 'user_id' in message.payload) {
+                chatStore.processParticipantRemoved(message.payload as ParticipantRemovedPayload);
+            }
+            break;
         case MessageTypeError:
              if (message.payload && typeof message.payload === 'object' && 'message' in message.payload) {
                 // Cast is safe after check
@@ -471,6 +513,12 @@ const websocketActions = {
     },
     deleteChat: (payload: DeleteChatPayload) => { // Action to delete a chat
         _sendMessageInternal(MessageTypeDeleteChat, payload);
+    },
+    addParticipant: (payload: AddParticipantPayload) => { // Action to add a participant
+        _sendMessageInternal(MessageTypeAddParticipant, payload);
+    },
+    removeParticipant: (payload: RemoveParticipantPayload) => { // Action to remove a participant
+        _sendMessageInternal(MessageTypeRemoveParticipant, payload);
     },
     // Add other actions as needed, e.g., sendTypingIndicator
 };

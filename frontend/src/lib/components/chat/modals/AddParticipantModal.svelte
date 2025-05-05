@@ -3,6 +3,7 @@
     import userService from '$lib/api/services/user-service';
     import chatService from '$lib/api/services/chat-service';
     import type { UserSummaryDto } from '$lib/api/dtos/user/response/summary';
+    import { websocketActions } from '$lib/stores/websocketStore';
 
     export let show: boolean;
     export let chatId: string;
@@ -49,8 +50,21 @@
         }
     }
 
-    function handleAddParticipant(userId: string) {
-        console.log(`Placeholder: Add participant ${userId} to chat ${chatId}`);
+    async function handleAddParticipant(userId: string) {
+        if (!chatId) return;
+        try {
+            websocketActions.addParticipant({ chat_id: chatId, user_id: userId });
+
+            // Optimistically update the UI
+            currentParticipantIds.add(userId);
+            currentParticipantIds = currentParticipantIds; // Trigger reactivity
+
+            console.log(`Sent request to add participant ${userId} to chat ${chatId}`);
+        } catch (err) {
+            console.error(`Failed to send add participant request for user ${userId}:`, err);
+            // Optionally show an error message to the user
+            error = `Failed to add participant. Please try again.`;
+        }
     }
 
     $: if (show && chatId) {

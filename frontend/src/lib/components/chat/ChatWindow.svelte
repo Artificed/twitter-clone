@@ -8,8 +8,9 @@
   import { derived, get } from "svelte/store";
   import { JwtUtil } from "../../utils/jwt";
   import { createEventDispatcher } from "svelte";
+  import AddParticipantModal from './modals/AddParticipantModal.svelte'; 
+  import RemoveParticipantModal from './modals/RemoveParticipantModal.svelte';
 
-  // Use $props() for component properties in Runes mode
   let { chatId = null } = $props<{ chatId: string | null }>();
 
   let currentUserId: string | null = $state(null);
@@ -24,35 +25,32 @@
   let previousMessageCount = $state(0);
   let wsStatus: 'disconnected' | 'connecting' | 'connected' | 'error' = $state('disconnected');
   let showChatInfo = $state(false);
+  let showParticipantOptions = $state(false); 
+  let showAddModal = $state(false);
+  let showRemoveModal = $state(false); 
 
   const dispatch = createEventDispatcher();
 
-  // Derive the specific chat details from the store
   const currentChatDetails = derived(chatStore, ($chatStore) => {
     if (!chatId) return undefined;
     const chatDetails = $chatStore.chats[chatId];
     return chatDetails;
   });
 
-  // Subscribe to the WebSocket status
   const unsubscribeWs = websocketStore.subscribe(($wsStore) => {
     wsStatus = $wsStore.status;
   });
 
-  // Subscribe to chat details changes
   const unsubscribeChatDetails = currentChatDetails.subscribe((details) => {
     if (details) {
       chatDetails = details;
-      // Make a deep copy of messages and sort them to prevent mutation issues
       const newMessages = details.messages || [];
       isLoadingMessages = details.is_fetching_messages;
       hasMoreMessages = details.has_more_messages;
       chatError = null;
       
-      // Sort messages by timestamp
       messages = sortMessages([...newMessages]);
     } else {
-      // Chat not found in store yet
       chatDetails = undefined;
       messages = [];
       isLoadingMessages = false;
@@ -60,7 +58,6 @@
     }
   });
 
-  // Get current user ID from token
   onMount(() => {
     const token = localStorage.getItem("access_token");
     if (token) {
@@ -87,28 +84,22 @@
         websocketActions.requestMessages({ chat_id: chatId, limit: 30 });
         shouldScrollToBottom = true;
       } else if (!details) {
-        // Request chat list if the specific chat details aren't found
-        // This might happen if the chat ID is invalid or not yet loaded
         websocketActions.requestChatList(); 
       }
     }
   });
 
-  // Reactive statement to detect new messages and trigger scroll
   $effect(() => {
-    // Check if messages length increased (new message added)
     if (messages.length > previousMessageCount) {
       shouldScrollToBottom = true;
     }
-    // Update previous count for next comparison
     previousMessageCount = messages.length;
   });
 
-  // Use $effect for DOM manipulations like scrolling
   $effect(() => {
     if (shouldScrollToBottom && messageListElement) {
       scrollToBottom();
-      shouldScrollToBottom = false; // Reset the flag after scrolling
+      shouldScrollToBottom = false; 
     }
   });
 
@@ -163,6 +154,19 @@
       websocketActions.unsendMessage({ message_id: event.detail.messageId, chat_id: chatId });
   }
 
+  function toggleParticipantOptions() {
+    showParticipantOptions = !showParticipantOptions;
+  }
+
+  function openAddModal() {
+    showAddModal = true;
+    showParticipantOptions = false; 
+  }
+
+  function openRemoveModal() {
+    showRemoveModal = true;
+    showParticipantOptions = false; 
+  }
 </script>
 
 <div class="chat-window">
@@ -180,11 +184,18 @@
               <!-- <span class="chat-subtitle">{chatDetails.participants?.length} participants</span> -->
           </div>
       </div>
-      <button aria-label="info" class="info-button" title="Conversation info" onclick={openChatInfo}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><g><path d="M12 1.75C6.34 1.75 1.75 6.34 1.75 12S6.34 22.25 12 22.25 22.25 17.66 22.25 12 17.66 1.75 12 1.75zm-.25 14.5v-6.5h.5c.97 0 1.75.78 1.75 1.75v3c0 .97-.78 1.75-1.75 1.75h-.5zm.25-8.5c-.69 0-1.25-.56-1.25-1.25S11.31 5 12 5s1.25.56 1.25 1.25S12.69 7.75 12 7.75z"></path></g></svg>
-      </button>
+      <div class="header-actions">
+        <button aria-label="info" class="info-button" title="Conversation info" onclick={toggleParticipantOptions} > 
+            <svg viewBox="0 0 24 24" aria-hidden="true"><g><path d="M12 1.75C6.34 1.75 1.75 6.34 1.75 12S6.34 22.25 12 22.25 22.25 17.66 22.25 12 17.66 1.75 12 1.75zm-.25 14.5v-6.5h.5c.97 0 1.75.78 1.75 1.75v3c0 .97-.78 1.75-1.75 1.75h-.5zm.25-8.5c-.69 0-1.25-.56-1.25-1.25S11.31 5 12 5s1.25.56 1.25 1.25S12.69 7.75 12 7.75z"></path></g></svg>
+        </button>
+        {#if showParticipantOptions}
+          <div class="participant-options">
+              <button onclick={openAddModal}>Add Participants</button>
+              <button onclick={openRemoveModal}>Remove Participants</button>
+          </div>
+        {/if}
+      </div>
     {:else if chatId}
-      <!-- Loading state -->
       <div class="chat-header-info">
           <h3 class="chat-title">Loading Chat...</h3>
       </div>
@@ -253,6 +264,14 @@
     </div>
   {/if}
 </div>
+
+<AddParticipantModal bind:show={showAddModal} chatId={chatId || ''} close={() => (showAddModal = false)} />
+
+<RemoveParticipantModal
+    bind:show={showRemoveModal}
+    chatId={chatId || ''}
+    close={() => (showRemoveModal = false)}
+/>
 
 <style>
   .chat-window {
@@ -327,7 +346,7 @@
       background: none;
       border: none;
       padding: 8px;
-      margin: -8px; /* Offset padding */
+      margin: -8px;
       cursor: pointer;
       border-radius: 50%;
       display: flex;
@@ -474,6 +493,41 @@
   .message-input-area button:disabled {
     background-color: #aaa;
     cursor: not-allowed;
+  }
+
+  .header-actions {
+    position: relative; 
+  }
+
+  .participant-options {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    background-color: var(--primary-color);
+    border: 1px solid var(--gray-color);
+    border-radius: var(--rounded-border-radius);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    padding: 0.5rem;
+    gap: 0.5rem;
+    min-width: 150px;
+  }
+
+  .participant-options button {
+    background-color: var(--secondary-color);
+    color: var(--primary-color);
+    border: none;
+    padding: 0.5rem;
+    border-radius: var(--rounded-border-radius);
+    cursor: pointer;
+    text-align: left;
+    transition: background-color var(--fast-transition-speed);
+  }
+
+  .participant-options button:hover {
+    opacity: 0.9;
   }
 </style>
 

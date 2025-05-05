@@ -3,7 +3,7 @@
     import type { UserSummary } from '$lib/api/dtos/content/response/thread-display';
     import { onMount } from 'svelte';
     import { JwtUtil } from '$lib/utils/jwt';
-    // import { websocketStore } from '$lib/stores/websocketStore'; // Placeholder
+    import { websocketActions } from '$lib/stores/websocketStore'; 
 
     export let show: boolean;
     export let chatId: string;
@@ -41,14 +41,18 @@
         }
     }
 
-    function handleRemoveParticipant(userId: string) {
-        console.log(`Placeholder: Remove participant ${userId} from chat ${chatId}`);
-        // websocketStore.send({
-        //   action: 'remove_participant',
-        //   payload: { chatId, userId }
-        // });
+    async function handleRemoveParticipant(userId: string) {
+        if (!chatId) return;
+        try {
+            websocketActions.removeParticipant({ chat_id: chatId, user_id: userId });
 
-        participants = participants.filter((p) => p.id !== userId);
+            participants = participants.filter((p) => p.id !== userId);
+
+            console.log(`Sent request to remove participant ${userId} from chat ${chatId}`);
+        } catch (err) {
+            console.error(`Failed to send remove participant request for user ${userId}:`, err);
+            error = `Failed to remove participant. Please try again.`;
+        }
     }
 
     $: if (show && chatId) {
