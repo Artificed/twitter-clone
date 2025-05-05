@@ -200,6 +200,15 @@ services:
       RABBITMQ_HOST: ${RABBITMQ_HOST}
       RABBITMQ_PORT: ${RABBITMQ_PORT}
 
+  ai-service:
+    build:
+      context: ./services/ai-service
+      dockerfile: Dockerfile
+    container_name: ai-service
+    restart: unless-stopped
+    ports:
+      - ${AI_SERVICE_PORT}:${AI_SERVICE_PORT}
+
   api-gateway:
     build:
       context: .
