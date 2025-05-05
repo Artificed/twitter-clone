@@ -18,6 +18,16 @@ import type {
   ReportUserResponse,
 } from "../dtos/user/response/relationship";
 import { GetAllUsersResponse } from "../dtos/user/response/summary";
+import type {
+  GetUserSettingsResponse,
+  ToggleAccountActivationResponse,
+  ToggleAccountPrivacyResponse,
+  ToggleNotifyOnLikeResponse,
+  ToggleNotifyOnRepostResponse,
+  ToggleNotifyOnFollowResponse,
+  ToggleNotifyOnMentionResponse,
+  ToggleNotifyOnCommunityResponse,
+} from "../dtos/user/response/settings";
 
 const getAllUsers = async (): Promise<Response<GetAllUsersResponse>> => {
   return apiClient.get<GetAllUsersResponse>("/users/all");
@@ -102,15 +112,57 @@ const reportUser = async (
   );
 };
 
+// --- Settings API Functions ---
+
+const getUserSettings = async (): Promise<Response<GetUserSettingsResponse>> => {
+  return apiClient.get<GetUserSettingsResponse>("/users/me/settings/all");
+};
+
+const toggleAccountPrivacy = async (): Promise<Response<ToggleAccountPrivacyResponse>> => {
+  return apiClient.patch<ToggleAccountPrivacyResponse, null>("/users/me/settings/privacy", null);
+};
+
+const toggleAccountActivation = async (): Promise<Response<ToggleAccountActivationResponse>> => {
+  return apiClient.patch<ToggleAccountActivationResponse, null>("/users/me/settings/activation", null);
+};
+
+const toggleNotifyOnLike = async (): Promise<Response<ToggleNotifyOnLikeResponse>> => {
+  return apiClient.patch<ToggleNotifyOnLikeResponse, null>("/users/me/settings/notify/like", null);
+};
+
+const toggleNotifyOnRepost = async (): Promise<Response<ToggleNotifyOnRepostResponse>> => {
+  return apiClient.patch<ToggleNotifyOnRepostResponse, null>("/users/me/settings/notify/repost", null);
+};
+
+const toggleNotifyOnFollow = async (): Promise<Response<ToggleNotifyOnFollowResponse>> => {
+  return apiClient.patch<ToggleNotifyOnFollowResponse, null>("/users/me/settings/notify/follow", null);
+};
+
+const toggleNotifyOnMention = async (): Promise<Response<ToggleNotifyOnMentionResponse>> => {
+  return apiClient.patch<ToggleNotifyOnMentionResponse, null>("/users/me/settings/notify/mention", null);
+};
+
+const toggleNotifyOnCommunity = async (): Promise<Response<ToggleNotifyOnCommunityResponse>> => {
+  return apiClient.patch<ToggleNotifyOnCommunityResponse, null>("/users/me/settings/notify/community", null);
+};
+
 const userService = {
   getAllUsers,
   getSuggestedUsers,
   getUserProfile,
   updateUser,
   updateUserPinnedItem,
-  toggleFollow, 
-  toggleBlock, 
-  reportUser, 
+  toggleFollow,
+  toggleBlock,
+  reportUser,
+  getUserSettings,
+  toggleAccountPrivacy,
+  toggleAccountActivation,
+  toggleNotifyOnLike,
+  toggleNotifyOnRepost,
+  toggleNotifyOnFollow,
+  toggleNotifyOnMention,
+  toggleNotifyOnCommunity,
 };
 
 export default userService;
