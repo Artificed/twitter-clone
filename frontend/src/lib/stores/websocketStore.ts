@@ -8,11 +8,14 @@ const MessageTypeGetMessages = 'GET_MESSAGES';
 const MessageTypeStartChat = 'START_CHAT';
 const MessageTypeUnsendMessage = 'UNSEND_MESSAGE';
 const MessageTypeGetChats = 'GET_CHATS'; // Client -> Server: Request chat list
+const MessageTypeDeleteChat = 'DELETE_CHAT'; // Client -> Server: Request chat deletion
+
 const MessageTypeNewMessage = 'NEW_MESSAGE';
 const MessageTypeMessages = 'MESSAGES';
 const MessageTypeMessageUnsent = 'MESSAGE_UNSENT';
 const MessageTypeChatCreated = 'CHAT_CREATED';
 const MessageTypeChatsList = 'CHATS_LIST'; // Server -> Client: Send chat list
+const MessageTypeChatDeleted = 'CHAT_DELETED'; // Server -> Client: Notify chat deletion
 const MessageTypeError = 'ERROR';
 const MessageTypeUserInfo = 'USER_INFO';
 // Add other types like USER_PRESENCE, TYPING if needed
@@ -63,6 +66,11 @@ export interface GetMessagesPayload {
     limit?: number;
 }
 
+// Client -> Server: Delete Chat
+export interface DeleteChatPayload {
+    chat_id: string;
+}
+
 export interface UnsendMessagePayload {
     message_id: string;
     chat_id: string;
@@ -109,6 +117,11 @@ export interface ChatCreatedPayload {
     participants?: UserSummary[];
 }
 
+export interface ChatDeletedPayload {
+    chat_id: string;
+    user_id: string; 
+}
+
 export interface ErrorPayload {
     code?: number;
     message: string;
@@ -142,17 +155,18 @@ type MessagePayload =
     | GetMessagesPayload
     | UnsendMessagePayload
     | StartChatPayload
-    | GetMessagesPayload // Added GetMessagesPayload here, assuming it was missing
-    | null // Payload for GET_CHATS is null/empty
+    | GetMessagesPayload 
+    | DeleteChatPayload 
+    | null 
     | NewMessagePayload
     | MessagesPayload
     | MessageUnsentPayload
     | ChatCreatedPayload
-    | ChatsListPayload // Added ChatsListPayload
+    | ChatsListPayload
+    | ChatDeletedPayload
     | ErrorPayload
     | UserInfoPayload
-    | Record<string, unknown>; // Fallback for unknown types
-
+    | Record<string, unknown>; 
 
 // --- Base Message Structure ---
 interface BaseMessage {
@@ -357,13 +371,13 @@ function handleIncomingMessage(message: BaseMessage) {
     // Use type guards based on message.type to safely access payload properties
     switch (message.type) {
         case MessageTypeNewMessage:
-            if (message.payload && typeof message.payload === 'object' && 'chat_id' in message.payload) {
+            if (message.payload && typeof message.payload === 'object') {
                 // Cast is safe after check
                 chatStore.processNewMessage(message.payload as NewMessagePayload);
             }
             break;
         case MessageTypeMessages:
-             if (message.payload && typeof message.payload === 'object' && 'messages' in message.payload) {
+            if (message.payload && typeof message.payload === 'object' && 'messages' in message.payload) {
                 // Cast is safe after check
                 chatStore.processMessagesBatch(message.payload as MessagesPayload);
             }
@@ -375,41 +389,38 @@ function handleIncomingMessage(message: BaseMessage) {
             }
             break;
         case MessageTypeChatCreated:
-            if (message.payload && typeof message.payload === 'object' && 'is_group' in message.payload) {
+            if (message.payload && typeof message.payload === 'object' && 'id' in message.payload) {
                 // Cast is safe after check
                 chatStore.processChatCreated(message.payload as ChatCreatedPayload);
             }
             break;
-        case MessageTypeChatsList: // Handle the list of chats
+        case MessageTypeChatsList: // Handle chat list
             if (message.payload && typeof message.payload === 'object' && 'chats' in message.payload) {
                 // Cast is safe after check
                 chatStore.processChatList(message.payload as ChatsListPayload);
             }
             break;
+        case MessageTypeChatDeleted: // Handle chat deletion notification
+            if (message.payload && typeof message.payload === 'object' && 'chat_id' in message.payload) {
+                // Cast is safe after check
+                chatStore.processChatDeleted(message.payload as ChatDeletedPayload);
+            }
+            break;
         case MessageTypeError:
              if (message.payload && typeof message.payload === 'object' && 'message' in message.payload) {
-                const payload = message.payload as ErrorPayload;
-                console.error('Received error from WebSocket:', payload.message, 'Code:', payload.code, 'RefType:', payload.ref_type);
-                // TODO: Update chatStore or a dedicated error store with this error
-                // Example: chatStore.setError(payload.message);
-                // If the error relates to fetching messages, mark fetching as false
-                if (payload.ref_type === MessageTypeGetMessages && 'chat_id' in payload) {
-                    // Need chat_id in error payload to know which chat failed
-                    // chatStore.setFetchingMessages(payload.chat_id, false);
-                }
+                // Cast is safe after check
+                console.error('WebSocket Error:', (message.payload as ErrorPayload).message);
+                // Optionally update UI state to show error
             }
             break;
         case MessageTypeUserInfo:
              if (message.payload && typeof message.payload === 'object' && 'users' in message.payload) {
                 const payload = message.payload as UserInfoPayload;
                 console.log('Received user info for chat:', payload.chat_id, payload.users.length);
-                // TODO: Update user info store/cache or potentially update participants in chatStore
-                // chatStore.updateParticipants(payload.chat_id, payload.users); // Example if function exists
             }
             break;
-        // Add cases for other message types (USER_PRESENCE, TYPING, etc.)
         default:
-            console.warn('Received unhandled WebSocket message type:', message.type);
+            console.warn('Received unhandled message type:', message.type);
     }
 }
 
@@ -457,6 +468,9 @@ const websocketActions = {
     },
     requestChatList: () => { // Expose chat list request
          _requestChatListInternal();
+    },
+    deleteChat: (payload: DeleteChatPayload) => { // Action to delete a chat
+        _sendMessageInternal(MessageTypeDeleteChat, payload);
     },
     // Add other actions as needed, e.g., sendTypingIndicator
 };

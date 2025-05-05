@@ -4,7 +4,8 @@ import type {
   MessagesPayload, 
   ChatCreatedPayload, 
   UnsendMessagePayload, 
-  ChatsListPayload 
+  ChatsListPayload, 
+  ChatDeletedPayload, // Import ChatDeletedPayload
 } from './websocketStore';
 import { websocketActions } from './websocketStore';
 import type { ChatState, ChatDetails, Message } from '../models/chatModels';
@@ -243,12 +244,10 @@ function processMessageUnsent(payload: UnsendMessagePayload) {
                 : m
         );
 
-        // Only update if messages changed
         if (JSON.stringify(updatedMessages) === JSON.stringify(chat.messages)) {
             return state;
         }
 
-        // Create updated chat
         const updatedChat = {
             ...chat,
             messages: updatedMessages,
@@ -261,6 +260,27 @@ function processMessageUnsent(payload: UnsendMessagePayload) {
                 [chatId]: updatedChat,
             },
         };
+    });
+}
+
+function processChatDeleted(payload: ChatDeletedPayload) {
+    update((state) => {
+        const updatedChats = { ...state.chats };
+        const deleted = delete updatedChats[payload.chat_id];
+
+        if (deleted) {
+            console.log(`Chat ${payload.chat_id} removed from store.`);
+
+            if (state.active_chat_id === payload.chat_id) {
+                return {
+                    ...state,
+                    chats: updatedChats,
+                    active_chat_id: null,
+                    is_loading: false,
+                };
+            }
+        }
+        return { ...state, chats: updatedChats };
     });
 }
 
@@ -295,6 +315,11 @@ function clearChats() {
     set(initialState);
 }
 
+function deleteChat(chatId: string) {
+    console.log(`Requesting deletion of chat: ${chatId}`);
+    websocketActions.deleteChat({ chat_id: chatId });
+}
+
 // Export the store and its actions
 export const chatStore = {
     subscribe,
@@ -305,5 +330,7 @@ export const chatStore = {
     processMessagesBatch,
     processNewMessage,
     processMessageUnsent,
-    clearChats
+    clearChats,
+    processChatDeleted,
+    deleteChat
 };

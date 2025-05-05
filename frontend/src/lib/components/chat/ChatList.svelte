@@ -84,6 +84,11 @@
     dispatch('chatSelected', { chatId }); // Dispatch event
   }
 
+  function handleDeleteChat(event: MouseEvent, chatId: string) {
+    event.stopPropagation(); 
+      chatStore.deleteChat(chatId);
+  }
+
   function handleNewMessage() {
     dispatch('newMessage');
   }
@@ -135,7 +140,8 @@
   {:else}
     <ul class="chat-list">
       {#each filteredChats as chat (chat.id)}
-<!-- svelte-ignore a11y_no_noninteractive_element_to_interactive_role -->
+      <!-- svelte-ignore a11y_no_noninteractive_element_to_interactive_role -->
+      <!-- svelte-ignore a11y_click_events_have_key_events -->
         <li
           class="chat-list-item"
           class:active={chat.id === activeChatId}
@@ -144,7 +150,6 @@
           tabindex="0"
         >
           <div class="chat-avatar">
-              <!-- Placeholder for avatar - logic needed to get correct image -->
               <img src={chat.group_image_url || "https://via.placeholder.com/40"} alt="Chat avatar" />
           </div>
           <div class="chat-item-content">
@@ -164,6 +169,14 @@
                 {/if}
             </div> -->
           </div>
+          <button 
+            class="delete-chat-button" 
+            aria-label="Delete chat" 
+            title="Delete chat"
+            onclick={(e) => handleDeleteChat(e, chat.id)}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true"><g><path d="M16 6V4.5C16 3.12 14.88 2 13.5 2h-3C9.12 2 8 3.12 8 4.5V6H4v2h16V6h-4zm-2 0h-4V4.5C10 4.22 10.22 4 10.5 4h3c.28 0 .5.22.5.5V6zM5 20.5c0 1.38 1.12 2.5 2.5 2.5h9c1.38 0 2.5-1.12 2.5-2.5V9H5v11.5z"></path></g></svg>
+          </button>
         </li>
       {/each}
     </ul>
@@ -271,7 +284,8 @@
     cursor: pointer;
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 8px; /* Adjusted gap */
+    position: relative; /* Needed for absolute positioning of delete button if used */
   }
   
   .chat-avatar {
@@ -290,6 +304,7 @@
   .chat-item-content {
     flex-grow: 1;
     overflow: hidden; /* Prevent long names/messages from breaking layout */
+    min-width: 0; /* Prevent content from overflowing */
   }
 
   .chat-item-header {
@@ -322,6 +337,37 @@
       overflow: hidden;
       text-overflow: ellipsis;
   } */
+
+  .delete-chat-button {
+    background: none;
+    border: none;
+    padding: 6px; /* Smaller padding */
+    margin: -6px; /* Offset padding */
+    cursor: pointer;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--dark-gray-color); /* Subtle color */
+    flex-shrink: 0; /* Prevent button from shrinking */
+    opacity: 0; /* Hide by default */
+    transition: opacity 0.2s ease-in-out, background-color 0.2s ease-in-out;
+  }
+
+  .chat-list-item:hover .delete-chat-button {
+    opacity: 1; /* Show on hover */
+  }
+
+  .delete-chat-button:hover {
+    background-color: var(--light-gray-muted-color); /* Hover background */
+    color: var(--danger-color); /* Red color on hover */
+  }
+
+  .delete-chat-button svg {
+    width: 18px; /* Smaller icon */
+    height: 18px;
+    fill: currentColor;
+  }
 
   .loading-container {
     display: flex;
