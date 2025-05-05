@@ -13,7 +13,6 @@ import (
 	"gorm.io/gorm"
 )
 
-// ChatRepository defines the interface for chat and participant data operations.
 type ChatRepository interface {
 	CreateChat(ctx context.Context, chat *models.Chat, participantIDs []string) (*models.Chat, error)
 	FindChatByID(ctx context.Context, chatID string) (*models.Chat, error)
@@ -202,15 +201,12 @@ func (r *gormChatRepository) RemoveParticipant(ctx context.Context, chatID, user
 
 	if result.RowsAffected == 0 {
 		r.logger.Warn("Attempted to remove non-existent participant", zap.String("chatID", chatID), zap.String("userID", userID))
-		// Consider returning an error if the participant must exist to be removed
-		// return fmt.Errorf("participant not found")
 	} else {
 		r.logger.Info("Participant removed", zap.String("chatID", chatID), zap.String("userID", userID))
 	}
 	return nil
 }
 
-// IsUserParticipant checks if a user is a participant in a specific chat.
 func (r *gormChatRepository) IsUserParticipant(ctx context.Context, chatID, userID string) (bool, error) {
 	var count int64
 	err := r.db.WithContext(ctx).Model(&models.ChatParticipant{}).

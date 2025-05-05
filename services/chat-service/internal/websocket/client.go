@@ -124,7 +124,7 @@ func (c *Client) WritePump() {
 				c.Logger.Error("Failed to get next writer", zap.Error(err))
 				return
 			}
-			_, _ = w.Write(message) // Use underscore for error if not checking immediately
+			_, _ = w.Write(message) 
 
 			// Add queued chat messages to the current websocket message.
 			// This improves efficiency by batching messages.
@@ -149,17 +149,12 @@ func (c *Client) WritePump() {
 	}
 }
 
-// Helper function to send a message directly to this client
-// Ensure thread safety if called from multiple goroutines (e.g., use a mutex or ensure calls only happen from Hub)
 func (c *Client) sendMessage(messageType int, data []byte) error {
-	// This function might need locking if accessed concurrently outside writePump
 	c.Conn.SetWriteDeadline(time.Now().Add(writeWait))
 	return c.Conn.WriteMessage(messageType, data)
 }
 
-// Helper to send JSON message
 func (c *Client) sendJSON(v interface{}) error {
-	// This function might need locking if accessed concurrently outside writePump
 	c.Conn.SetWriteDeadline(time.Now().Add(writeWait))
 	return c.Conn.WriteJSON(v)
 }

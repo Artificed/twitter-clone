@@ -91,7 +91,6 @@ func (h *Hub) Run() {
 	}
 }
 
-// registerClient adds a client to the hub
 func (h *Hub) registerClient(client *Client) {
 	h.clientsMutex.Lock()
 	defer h.clientsMutex.Unlock()
@@ -103,11 +102,8 @@ func (h *Hub) registerClient(client *Client) {
 	}
 	h.clients[userID][client] = true
 	h.logger.Info("Client registered", zap.String("userID", userID), zap.String("remoteAddr", client.Conn.RemoteAddr().String()), zap.Int("totalConnsForUser", len(h.clients[userID])))
-
-	// TODO: Maybe send initial state or confirmation to the client?
 }
 
-// unregisterClient removes a client from the hub
 func (h *Hub) unregisterClient(client *Client) {
 	h.clientsMutex.Lock()
 	defer h.clientsMutex.Unlock()
@@ -116,20 +112,17 @@ func (h *Hub) unregisterClient(client *Client) {
 	if userClients, ok := h.clients[userID]; ok {
 		if _, clientExists := userClients[client]; clientExists {
 			delete(userClients, client)
-			close(client.Send) // Close the send channel for this specific client
+			close(client.Send) 
 			h.logger.Info("Client unregistered", zap.String("userID", userID), zap.String("remoteAddr", client.Conn.RemoteAddr().String()))
 
-			// If this was the last connection for the user, remove the user entry
 			if len(userClients) == 0 {
 				delete(h.clients, userID)
 				h.logger.Debug("Last connection for user closed, removing user entry", zap.String("userID", userID))
-				// TODO: Broadcast presence update if implementing presence?
 			}
 		}
 	}
 }
 
-// processMessage handles incoming messages from clients
 func (h *Hub) processMessage(client *Client, messageData []byte) {
 	baseMsg, err := Unmarshal(messageData) // Use the Unmarshal helper from websocket_messages.go
 	if err != nil {
@@ -141,7 +134,7 @@ func (h *Hub) processMessage(client *Client, messageData []byte) {
 	h.logger.Debug("Processing message", zap.String("type", baseMsg.Type), zap.String("userID", client.UserID))
 
 	// Create a context for downstream calls (repositories, gRPC)
-	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second) // Example timeout
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
 
 	// Handle message based on type
@@ -276,7 +269,6 @@ func (h *Hub) handleSendMessage(ctx context.Context, sender *Client, payload Sen
 		Sender:  senderSummary, // Attach the sender summary
 	}
 
-	// --- Broadcast ---
 	h.broadcastToChat(ctx, payload.ChatID, MessageTypeNewMessage, broadcastPayload)
 
 	// Optional: Send confirmation back to sender? Usually not needed as they see the broadcast.
@@ -285,7 +277,6 @@ func (h *Hub) handleSendMessage(ctx context.Context, sender *Client, payload Sen
 func (h *Hub) handleGetMessages(ctx context.Context, client *Client, payload GetMessagesPayload) {
 	h.logger.Info("Handling GET_MESSAGES", zap.String("chatID", payload.ChatID), zap.String("userID", client.UserID), zap.Timep("before", payload.Before))
 
-	// --- Validation ---
 	if _, err := uuid.Parse(payload.ChatID); err != nil {
 		h.logger.Error("Invalid ChatID format", zap.String("chatID", payload.ChatID), zap.Error(err))
 		h.sendError(client, "Invalid chat ID format", 0, MessageTypeGetMessages)
@@ -758,33 +749,25 @@ func (h *Hub) broadcastToChat(ctx context.Context, chatID string, messageType st
 	h.logger.Debug("Broadcast finished", zap.String("chatID", chatID), zap.String("type", messageType), zap.Int("participants", len(participantIDs)), zap.Int("sentToConnections", sentToCount))
 }
 
-// broadcastToUserList sends a message to all connected clients for a specific list of user IDs.
-// Used for notifications where participants might have already been removed from the chat record (e.g., delete chat).
 func (h *Hub) broadcastToUserList(userIDs []string, messageType string, payload interface{}) {
 	if len(userIDs) == 0 {
 		h.logger.Debug("broadcastToUserList called with empty user list, skipping", zap.String("type", messageType))
 		return
 	}
 
-	// 1. Marshal the message ONCE.
 	marshaledMsg, err := Marshal(messageType, payload)
 	if err != nil {
 		h.logger.Error("Failed to marshal message for user list broadcast", zap.Error(err), zap.String("type", messageType))
 		return
 	}
 
-	// 2. Acquire read lock
 	h.clientsMutex.RLock()
 	defer h.clientsMutex.RUnlock()
 
 	sentToCount := 0
-	// 3. Iterate through the provided user IDs.
 	for _, userID := range userIDs {
-		// 4. For each user ID, check if they are in h.clients.
 		if userClients, ok := h.clients[userID]; ok {
-			// 5. If yes, iterate through their set of connections.
 			for client := range userClients {
-				// 6. Send the marshaled message non-blockingly.
 				select {
 				case client.Send <- marshaledMsg:
 					sentToCount++
@@ -800,7 +783,6 @@ func (h *Hub) broadcastToUserList(userIDs []string, messageType string, payload 
 	h.logger.Debug("User list broadcast finished", zap.String("type", messageType), zap.Int("targetUsers", len(userIDs)), zap.Int("sentToConnections", sentToCount))
 }
 
-// sendError sends a structured error message back to the client.
 func (h *Hub) sendError(client *Client, message string, code int, refType string) {
 	errPayload := ErrorPayload{
 		Message: message,
