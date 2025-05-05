@@ -32,7 +32,6 @@ func NewChatService(chatRepo repositories.ChatRepository, messageRepo repositori
 func (s *ChatService) GetUserChats(ctx context.Context, userID string) ([]websocket.ChatSummary, error) {
 	s.logger.Debug("GetUserChats called", zap.String("userID", userID))
 
-	// 1. Get basic chat info from repository using the existing method
 	chats, err := s.chatRepo.FindChatsByUserID(ctx, userID)
 	if err != nil {
 		s.logger.Error("Error finding chats for user", zap.String("userID", userID), zap.Error(err))
@@ -41,31 +40,24 @@ func (s *ChatService) GetUserChats(ctx context.Context, userID string) ([]websoc
 
 	if len(chats) == 0 {
 		s.logger.Debug("No chats found for user", zap.String("userID", userID))
-		return []websocket.ChatSummary{}, nil // Return empty list, not an error
+		return []websocket.ChatSummary{}, nil 
 	}
 
 	s.logger.Debug("Found chats for user", zap.Int("count", len(chats)), zap.String("userID", userID))
 
-	// 2. Prepare to fetch participants and user summaries
 	chatSummaries := make([]websocket.ChatSummary, 0, len(chats))
-	allParticipantIDs := make(map[string]struct{}) // Use a map to collect unique participant IDs across all chats
+	allParticipantIDs := make(map[string]struct{}) 
 
-	// Temporary map to hold participants per chat ID (using string IDs now)
 	participantsByChatID := make(map[string][]*models.ChatParticipant)
 
-	// 3. Fetch participants for each chat using the existing repo method
 	for _, chat := range chats {
-		// Use GetChatParticipants which you already have in the repo interface
 		participants, err := s.chatRepo.GetChatParticipants(ctx, chat.ID)
 		if err != nil {
 			s.logger.Error("Error fetching participants for chat", zap.String("chatID", chat.ID), zap.Error(err), zap.String("userID", userID))
-			// Decide whether to skip chat or continue without participants
-			participants = []*models.ChatParticipant{} // Use empty list if fetch fails
-			// continue // Or skip this chat entirely
+			participants = []*models.ChatParticipant{} 
 		}
 		participantsByChatID[chat.ID] = participants
 		for _, p := range participants {
-			// Ensure participant UserID is not empty before adding
 			if p.UserID != "" {
 				allParticipantIDs[p.UserID] = struct{}{}
 			} else {
@@ -74,40 +66,35 @@ func (s *ChatService) GetUserChats(ctx context.Context, userID string) ([]websoc
 		}
 	}
 
-	// Convert map keys to slice for gRPC request
 	participantIDSlice := make([]string, 0, len(allParticipantIDs))
 	for id := range allParticipantIDs {
 		participantIDSlice = append(participantIDSlice, id)
 	}
 
-	// 4. Fetch user summaries from User Service via gRPC
-	var userSummariesMap map[string]*user.UserSummary // Map UserID -> UserSummary proto
+	var userSummariesMap map[string]*user.UserSummary 
 	if len(participantIDSlice) > 0 {
 		s.logger.Debug("Requesting user summaries from User Service", zap.Int("count", len(participantIDSlice)), zap.String("requestingUserID", userID))
 		summaryReq := &user.GetUsersSummaryRequest{UserIds: participantIDSlice}
 		summaryResp, err := s.userClient.GetUsersSummary(ctx, summaryReq)
 		if err != nil {
 			s.logger.Error("Error fetching user summaries from User Service", zap.Error(err), zap.String("requestingUserID", userID))
-			// Handle error: return error, or return chats without participant names?
-			// Log error and continue, participants might be empty/incomplete in response.
-			userSummariesMap = make(map[string]*user.UserSummary) // Initialize empty map on error
+			userSummariesMap = make(map[string]*user.UserSummary)
 		} else {
 			s.logger.Debug("Received user summaries from User Service", zap.Int("count", len(summaryResp.GetUsers())), zap.String("requestingUserID", userID))
 			userSummariesMap = make(map[string]*user.UserSummary, len(summaryResp.GetUsers()))
 			for _, u := range summaryResp.GetUsers() {
-				if u != nil { // Check if summary is not nil
+				if u != nil { 
 					userSummariesMap[u.Id] = u
 				}
 			}
 		}
 	} else {
 		s.logger.Debug("No participant IDs found across chats, skipping User Service call", zap.String("requestingUserID", userID))
-		userSummariesMap = make(map[string]*user.UserSummary) // Initialize empty map if no participants
+		userSummariesMap = make(map[string]*user.UserSummary) 
 	}
 
-	// 5. Assemble the final ChatSummary list
 	for _, chat := range chats {
-		chatParticipants := participantsByChatID[chat.ID] // Get participants fetched earlier
+		chatParticipants := participantsByChatID[chat.ID] 
 		participantSummaries := make([]websocket.UserSummary, 0, len(chatParticipants))
 
 		for _, p := range chatParticipants {

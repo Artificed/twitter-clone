@@ -25,6 +25,11 @@ const (
 	MessageTypeUserInfo         = "USER_INFO"
 	MessageTypeChatsList        = "CHATS_LIST"
 	MessageTypeChatDeleted      = "CHAT_DELETED"
+
+	MessageTypeAddParticipant     = "ADD_PARTICIPANT"
+	MessageTypeRemoveParticipant  = "REMOVE_PARTICIPANT"
+	MessageTypeParticipantAdded   = "PARTICIPANT_ADDED"
+	MessageTypeParticipantRemoved = "PARTICIPANT_REMOVED"
 )
 
 type BaseMessage struct {
@@ -121,6 +126,29 @@ type UserInfoPayload struct {
 	ChatID string        `json:"chat_id"` 
 	Users  []UserSummary `json:"users"`  
 }
+
+type AddParticipantPayload struct {
+	ChatID string `json:"chat_id"`
+	UserID string `json:"user_id"`
+}
+
+type ParticipantAddedPayload struct {
+	ChatID string       `json:"chat_id"`
+	User   *UserSummary `json:"user"`  
+	Actor  *UserSummary `json:"actor"` 
+}
+
+type RemoveParticipantPayload struct {
+	ChatID string `json:"chat_id"`
+	UserID string `json:"user_id"` 
+}
+
+type ParticipantRemovedPayload struct {
+	ChatID string       `json:"chat_id"`
+	UserID string       `json:"user_id"` 
+	Actor  *UserSummary `json:"actor"`  
+}
+
 
 func Marshal(messageType string, payload interface{}) ([]byte, error) {
 	payloadBytes, err := json.Marshal(payload)

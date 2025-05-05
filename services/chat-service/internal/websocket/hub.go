@@ -112,7 +112,7 @@ func (h *Hub) unregisterClient(client *Client) {
 	if userClients, ok := h.clients[userID]; ok {
 		if _, clientExists := userClients[client]; clientExists {
 			delete(userClients, client)
-			close(client.Send) 
+			close(client.Send)
 			h.logger.Info("Client unregistered", zap.String("userID", userID), zap.String("remoteAddr", client.Conn.RemoteAddr().String()))
 
 			if len(userClients) == 0 {
@@ -187,6 +187,24 @@ func (h *Hub) processMessage(client *Client, messageData []byte) {
 		}
 		h.handleDeleteChat(ctx, client, payload)
 
+	case MessageTypeAddParticipant:
+		var payload AddParticipantPayload
+		if err := json.Unmarshal(baseMsg.Payload, &payload); err != nil {
+			h.logger.Error("Failed to unmarshal ADD_PARTICIPANT payload", zap.Error(err), zap.String("userID", client.UserID))
+			h.sendError(client, "Invalid ADD_PARTICIPANT payload", 0, baseMsg.Type)
+			return
+		}
+		h.handleAddParticipant(ctx, client, payload)
+
+	case MessageTypeRemoveParticipant:
+		var payload RemoveParticipantPayload
+		if err := json.Unmarshal(baseMsg.Payload, &payload); err != nil {
+			h.logger.Error("Failed to unmarshal REMOVE_PARTICIPANT payload", zap.Error(err), zap.String("userID", client.UserID))
+			h.sendError(client, "Invalid REMOVE_PARTICIPANT payload", 0, baseMsg.Type)
+			return
+		}
+		h.handleRemoveParticipant(ctx, client, payload)
+
 	default:
 		h.logger.Warn("Received unknown message type", zap.String("type", baseMsg.Type), zap.String("userID", client.UserID))
 		h.sendError(client, "Unknown message type", 0, baseMsg.Type)
@@ -227,7 +245,7 @@ func (h *Hub) handleSendMessage(ctx context.Context, sender *Client, payload Sen
 		Content:  payload.Content,
 	}
 
-	savedMessage, err := h.messageRepo.SaveMessage(ctx, newMessage, nil) 
+	savedMessage, err := h.messageRepo.SaveMessage(ctx, newMessage, nil)
 	if err != nil {
 		h.logger.Error("Failed to save message", zap.Error(err), zap.String("chatID", payload.ChatID), zap.String("senderID", sender.UserID))
 		h.sendError(sender, "Failed to save message", 0, MessageTypeSendMessage)
@@ -253,7 +271,7 @@ func (h *Hub) handleSendMessage(ctx context.Context, sender *Client, payload Sen
 	if len(senderSummaries) > 0 {
 		s := senderSummaries[0]
 		senderSummary = &UserSummary{
-			ID:              s.Id, 
+			ID:              s.Id,
 			Name:            s.Name,
 			Username:        s.Username,
 			ProfileImageURL: s.ProfileImageUrl,
@@ -472,24 +490,18 @@ func (h *Hub) handleStartChat(ctx context.Context, initiator *Client, payload St
 		}
 	}
 
-	// Convert map to slice for payload
 	participantSummariesSlice := make([]*UserSummary, 0, len(participantSummariesMap))
 	for _, summary := range participantSummariesMap {
 		participantSummariesSlice = append(participantSummariesSlice, summary)
 	}
 
-	// --- Construct and Send Response ---
 	responsePayload := ChatCreatedPayload{
-		Chat:         *chat, // Embed the created/found DB chat model
+		Chat:         *chat, 
 		Participants: participantSummariesSlice,
 	}
 
-	h.sendToClient(initiator, MessageTypeChatCreated, responsePayload)
-	h.logger.Debug("Sent CHAT_CREATED payload to initiator", zap.String("chatID", chat.ID), zap.String("initiatorID", initiatorID))
-
-	// Optional: Notify other participants they were added?
-	// Could involve sending a specific notification or just relying on them seeing the chat in their list later.
-	// For now, only notify the initiator.
+	h.broadcastToChat(ctx, chat.ID, MessageTypeChatCreated, responsePayload)
+	h.logger.Debug("Broadcasted CHAT_CREATED payload to participants", zap.String("chatID", chat.ID), zap.String("initiatorID", initiatorID))
 }
 
 func (h *Hub) handleUnsendMessage(ctx context.Context, client *Client, payload UnsendMessagePayload) {
@@ -661,7 +673,7 @@ func (h *Hub) handleDeleteChat(ctx context.Context, client *Client, payload Dele
 
 	broadcastPayload := ChatDeletedPayload{
 		ChatID: chatID,
-		UserID: userID, 
+		UserID: userID,
 	}
 
 	if len(participantsBeforeDelete) > 0 {
@@ -675,7 +687,6 @@ func (h *Hub) handleDeleteChat(ctx context.Context, client *Client, payload Dele
 		h.logger.Warn("No participants found before deletion (or fetch failed), skipping CHAT_DELETED broadcast", zap.String("chatID", chatID))
 	}
 }
-
 
 func (h *Hub) sendToClient(client *Client, messageType string, payload interface{}) {
 	msgBytes, err := Marshal(messageType, payload)
@@ -747,6 +758,175 @@ func (h *Hub) broadcastToChat(ctx context.Context, chatID string, messageType st
 		}
 	}
 	h.logger.Debug("Broadcast finished", zap.String("chatID", chatID), zap.String("type", messageType), zap.Int("participants", len(participantIDs)), zap.Int("sentToConnections", sentToCount))
+}
+
+func (h *Hub) handleAddParticipant(ctx context.Context, actor *Client, payload AddParticipantPayload) {
+	actorID := actor.UserID
+	chatID := payload.ChatID
+	userIDToAdd := payload.UserID
+	h.logger.Info("Handling ADD_PARTICIPANT", zap.String("chatID", chatID), zap.String("userIDToAdd", userIDToAdd), zap.String("actorID", actorID))
+
+	// --- Validation ---
+	if _, err := uuid.Parse(chatID); err != nil {
+		h.sendError(actor, "Invalid chat ID format", 0, MessageTypeAddParticipant)
+		return
+	}
+	if _, err := uuid.Parse(userIDToAdd); err != nil {
+		h.sendError(actor, "Invalid user ID format for user to add", 0, MessageTypeAddParticipant)
+		return
+	}
+	if actorID == userIDToAdd {
+		h.sendError(actor, "Cannot add yourself to a chat", 0, MessageTypeAddParticipant)
+		return
+	}
+
+	// Check if actor is a participant (required to add others)
+	isActorParticipant, err := h.chatRepo.IsUserParticipant(ctx, chatID, actorID)
+	if err != nil {
+		h.logger.Error("Failed to check actor participant status for ADD_PARTICIPANT", zap.Error(err), zap.String("chatID", chatID), zap.String("actorID", actorID))
+		h.sendError(actor, "Failed to validate your participation", 0, MessageTypeAddParticipant)
+		return
+	}
+	if !isActorParticipant {
+		h.logger.Warn("Non-participant attempted ADD_PARTICIPANT", zap.String("chatID", chatID), zap.String("actorID", actorID))
+		h.sendError(actor, "You must be a participant to add others", 0, MessageTypeAddParticipant)
+		return
+	}
+
+	err = h.chatRepo.AddParticipant(ctx, chatID, userIDToAdd)
+	if err != nil {
+		h.logger.Error("Failed to add participant via repository", zap.Error(err), zap.String("chatID", chatID), zap.String("userIDToAdd", userIDToAdd))
+		// Check for specific errors if needed (e.g., already exists)
+		h.sendError(actor, fmt.Sprintf("Failed to add participant: %v", err), 0, MessageTypeAddParticipant)
+		return
+	}
+
+	h.logger.Info("Participant added successfully via repo", zap.String("chatID", chatID), zap.String("userIDToAdd", userIDToAdd), zap.String("actorID", actorID))
+
+	idsToFetch := []string{userIDToAdd, actorID}
+	summaries, err := h.userClient.GetUsersSummary(ctx, idsToFetch)
+	if err != nil {
+		h.logger.Error("Failed to get user summaries for PARTICIPANT_ADDED broadcast", zap.Error(err), zap.Strings("userIDs", idsToFetch))
+	}
+
+	var addedUserSummary *UserSummary
+	var actorSummary *UserSummary
+	for _, s := range summaries {
+		summary := &UserSummary{
+			ID:              s.Id,
+			Name:            s.Name,
+			Username:        s.Username,
+			ProfileImageURL: s.ProfileImageUrl,
+			IsVerified:      s.IsVerified,
+		}
+		if s.Id == userIDToAdd {
+			addedUserSummary = summary
+		}
+		if s.Id == actorID {
+			actorSummary = summary
+		}
+	}
+	if addedUserSummary == nil {
+		h.logger.Warn("Summary for added user not found", zap.String("userID", userIDToAdd))
+	}
+	if actorSummary == nil {
+		h.logger.Warn("Summary for actor not found", zap.String("userID", actorID))
+	}
+
+	// --- Construct Broadcast Payload ---
+	broadcastPayload := ParticipantAddedPayload{
+		ChatID: chatID,
+		User:   addedUserSummary,
+		Actor:  actorSummary,
+	}
+
+	// --- Broadcast ---
+	// Broadcast to all current participants *including* the newly added one
+	h.broadcastToChat(ctx, chatID, MessageTypeParticipantAdded, broadcastPayload)
+	h.logger.Debug("Broadcasted PARTICIPANT_ADDED", zap.String("chatID", chatID), zap.String("addedUserID", userIDToAdd), zap.String("actorID", actorID))
+
+	// No direct confirmation needed for the actor, they receive the broadcast.
+}
+
+func (h *Hub) handleRemoveParticipant(ctx context.Context, actor *Client, payload RemoveParticipantPayload) {
+	actorID := actor.UserID
+	chatID := payload.ChatID
+	userIDToRemove := payload.UserID
+	h.logger.Info("Handling REMOVE_PARTICIPANT", zap.String("chatID", chatID), zap.String("userIDToRemove", userIDToRemove), zap.String("actorID", actorID))
+
+	if _, err := uuid.Parse(chatID); err != nil {
+		h.sendError(actor, "Invalid chat ID format", 0, MessageTypeRemoveParticipant)
+		return
+	}
+	if _, err := uuid.Parse(userIDToRemove); err != nil {
+		h.sendError(actor, "Invalid user ID format for user to remove", 0, MessageTypeRemoveParticipant)
+		return
+	}
+
+	isActorParticipant, err := h.chatRepo.IsUserParticipant(ctx, chatID, actorID)
+	if err != nil {
+		h.logger.Error("Failed to check actor participant status for REMOVE_PARTICIPANT", zap.Error(err), zap.String("chatID", chatID), zap.String("actorID", actorID))
+		h.sendError(actor, "Failed to validate your participation", 0, MessageTypeRemoveParticipant)
+		return
+	}
+	if !isActorParticipant {
+		h.logger.Warn("Non-participant attempted REMOVE_PARTICIPANT", zap.String("chatID", chatID), zap.String("actorID", actorID))
+		h.sendError(actor, "You must be a participant to remove others", 0, MessageTypeRemoveParticipant)
+		return
+	}
+
+	participantsBeforeRemove, err := h.chatRepo.GetChatParticipants(ctx, chatID)
+	if err != nil {
+		h.logger.Error("Failed to get participants before removal", zap.Error(err), zap.String("chatID", chatID))
+	}
+
+	err = h.chatRepo.RemoveParticipant(ctx, chatID, userIDToRemove)
+	if err != nil {
+		h.logger.Error("Failed to remove participant via repository", zap.Error(err), zap.String("chatID", chatID), zap.String("userIDToRemove", userIDToRemove))
+		h.sendError(actor, fmt.Sprintf("Failed to remove participant: %v", err), 0, MessageTypeRemoveParticipant)
+		return
+	}
+
+	h.logger.Info("Participant removed successfully via repo", zap.String("chatID", chatID), zap.String("userIDToRemove", userIDToRemove), zap.String("actorID", actorID))
+
+	// --- Fetch Actor Summary for Broadcast ---
+	summaries, err := h.userClient.GetUsersSummary(ctx, []string{actorID})
+	var actorSummary *UserSummary
+	if err != nil || len(summaries) == 0 {
+		h.logger.Error("Failed to get actor summary for PARTICIPANT_REMOVED broadcast", zap.Error(err), zap.String("actorID", actorID))
+	} else {
+		s := summaries[0]
+		actorSummary = &UserSummary{
+			ID:              s.Id,
+			Name:            s.Name,
+			Username:        s.Username,
+			ProfileImageURL: s.ProfileImageUrl,
+			IsVerified:      s.IsVerified,
+		}
+	}
+
+	// --- Construct Broadcast Payload ---
+	broadcastPayload := ParticipantRemovedPayload{
+		ChatID: chatID,
+		UserID: userIDToRemove, // ID of the user who was removed
+		Actor:  actorSummary,
+	}
+
+	// --- Broadcast ---
+	// Broadcast to the participants who were present *before* the removal.
+	// This ensures the removed user gets the notification.
+	if len(participantsBeforeRemove) > 0 {
+		participantIDsBeforeRemove := make([]string, len(participantsBeforeRemove))
+		for i, p := range participantsBeforeRemove {
+			participantIDsBeforeRemove[i] = p.UserID
+		}
+		h.broadcastToUserList(participantIDsBeforeRemove, MessageTypeParticipantRemoved, broadcastPayload)
+		h.logger.Debug("Broadcasted PARTICIPANT_REMOVED", zap.String("chatID", chatID), zap.String("removedUserID", userIDToRemove), zap.String("actorID", actorID), zap.Int("broadcastTargets", len(participantIDsBeforeRemove)))
+	} else {
+		h.logger.Warn("No participants found before removal (or fetch failed), skipping PARTICIPANT_REMOVED broadcast", zap.String("chatID", chatID))
+	}
+
+	// No direct confirmation needed for the actor, they receive the broadcast.
 }
 
 func (h *Hub) broadcastToUserList(userIDs []string, messageType string, payload interface{}) {
