@@ -1,6 +1,7 @@
 import { writable, get } from 'svelte/store';
 import { JwtUtil } from '$lib/utils/jwt'; // Import JwtUtil
 import { chatStore } from './chatStore'; // Import the chat store
+import { toastStore } from './toastStore';
 
 // --- Message Type Constants ---
 const MessageTypeSendMessage = 'SEND_MESSAGE';
@@ -452,9 +453,7 @@ function handleIncomingMessage(message: BaseMessage) {
             break;
         case MessageTypeError:
              if (message.payload && typeof message.payload === 'object' && 'message' in message.payload) {
-                // Cast is safe after check
-                console.error('WebSocket Error:', (message.payload as ErrorPayload).message);
-                // Optionally update UI state to show error
+                toastStore.show("Error sending message!", String(message.payload.message), "error")
             }
             break;
         case MessageTypeUserInfo:
