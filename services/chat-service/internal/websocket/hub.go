@@ -182,18 +182,17 @@ func (h *Hub) processMessage(client *Client, messageData []byte) {
 		}
 		h.handleUnsendMessage(ctx, client, payload)
 
-	// Add case for GET_CHATS
 	case MessageTypeGetChats:
-		// Although GET_CHATS might not have a payload currently, handle it for future-proofing
-		// var payload GetChatsPayload // Assuming an empty payload struct exists or is not needed
-		// if err := json.Unmarshal(baseMsg.Payload, &payload); err != nil {
-		// 	h.logger.Error("Failed to unmarshal GET_CHATS payload", zap.Error(err), zap.String("userID", client.UserID))
-		// 	h.sendError(client, "Invalid GET_CHATS payload", 0, baseMsg.Type)
-		// 	return
-		// }
 		h.handleGetChats(ctx, client)
 
-	// Add cases for other message types (e.g., typing indicators) later
+	case MessageTypeDeleteChat:
+		var payload DeleteChatPayload
+		if err := json.Unmarshal(baseMsg.Payload, &payload); err != nil {
+			h.logger.Error("Failed to unmarshal DELETE_CHAT payload", zap.Error(err), zap.String("userID", client.UserID))
+			h.sendError(client, "Invalid DELETE_CHAT payload", 0, baseMsg.Type)
+			return
+		}
+		h.handleDeleteChat(ctx, client, payload)
 
 	default:
 		h.logger.Warn("Received unknown message type", zap.String("type", baseMsg.Type), zap.String("userID", client.UserID))
@@ -201,12 +200,9 @@ func (h *Hub) processMessage(client *Client, messageData []byte) {
 	}
 }
 
-// --- Message Handler Implementations (Placeholders/Basic Logic) ---
-
 func (h *Hub) handleSendMessage(ctx context.Context, sender *Client, payload SendMessagePayload) {
 	h.logger.Info("Handling SEND_MESSAGE", zap.String("chatID", payload.ChatID), zap.String("senderID", sender.UserID))
 
-	// --- Validation ---
 	chatIDUUID, err := uuid.Parse(payload.ChatID)
 	if err != nil {
 		h.logger.Error("Invalid ChatID format", zap.String("chatID", payload.ChatID), zap.Error(err))
@@ -215,13 +211,11 @@ func (h *Hub) handleSendMessage(ctx context.Context, sender *Client, payload Sen
 	}
 	senderIDUUID, err := uuid.Parse(sender.UserID)
 	if err != nil {
-		// This should ideally not happen if UserID on client is always valid
 		h.logger.Error("Invalid SenderID format on client struct", zap.String("senderID", sender.UserID), zap.Error(err))
 		h.sendError(sender, "Internal server error: invalid user ID", 0, MessageTypeSendMessage)
 		return
 	}
 
-	// Check if sender is a participant
 	isParticipant, err := h.chatRepo.IsUserParticipant(ctx, payload.ChatID, sender.UserID)
 	if err != nil {
 		h.logger.Error("Failed to check participant status", zap.Error(err), zap.String("chatID", payload.ChatID), zap.String("userID", sender.UserID))
@@ -234,18 +228,13 @@ func (h *Hub) handleSendMessage(ctx context.Context, sender *Client, payload Sen
 		return
 	}
 
-	// TODO: Optional - Check for blocks between sender and recipients later if needed.
-
-	// --- Create and Save Message ---
 	newMessage := &dbModels.Message{
 		ChatID:   chatIDUUID.String(),
 		SenderID: senderIDUUID.String(),
 		Content:  payload.Content,
-		// Media: // Handle media later if needed
 	}
 
-	// Save the message (media handling would be part of this if implemented)
-	savedMessage, err := h.messageRepo.SaveMessage(ctx, newMessage, nil) // Pass nil for media for now
+	savedMessage, err := h.messageRepo.SaveMessage(ctx, newMessage, nil) 
 	if err != nil {
 		h.logger.Error("Failed to save message", zap.Error(err), zap.String("chatID", payload.ChatID), zap.String("senderID", sender.UserID))
 		h.sendError(sender, "Failed to save message", 0, MessageTypeSendMessage)
@@ -253,9 +242,7 @@ func (h *Hub) handleSendMessage(ctx context.Context, sender *Client, payload Sen
 	}
 	h.logger.Debug("Message saved successfully", zap.String("messageID", savedMessage.ID))
 
-	// Update chat's last message timestamp (best effort, log error if fails)
 	go func() {
-		// Use a background context for this non-critical update
 		bgCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()
 		err := h.chatRepo.UpdateLastMessageTimestamp(bgCtx, payload.ChatID, savedMessage.CreatedAt)
@@ -264,23 +251,16 @@ func (h *Hub) handleSendMessage(ctx context.Context, sender *Client, payload Sen
 		}
 	}()
 
-	// --- Prepare Broadcast Payload ---
-
-	// Get sender summary
 	senderSummaries, err := h.userClient.GetUsersSummary(ctx, []string{sender.UserID})
 	if err != nil {
 		h.logger.Error("Failed to get sender summary for broadcast", zap.Error(err), zap.String("senderID", sender.UserID))
-		// Proceed without sender info? Or send error? Let's proceed without for now.
-		// h.sendError(sender, "Failed to retrieve sender details", 0, MessageTypeSendMessage)
-		// return
 	}
 
 	var senderSummary *UserSummary
 	if len(senderSummaries) > 0 {
-		// Convert from userClient.UserSummary to websocket.UserSummary
 		s := senderSummaries[0]
 		senderSummary = &UserSummary{
-			ID:              s.Id, // Assuming userClient returns string ID
+			ID:              s.Id, 
 			Name:            s.Name,
 			Username:        s.Username,
 			ProfileImageURL: s.ProfileImageUrl,
@@ -470,8 +450,8 @@ func (h *Hub) handleStartChat(ctx context.Context, initiator *Client, payload St
 	// Create chat if it's a group or a new private chat
 	if chat == nil {
 		chatToCreate := &dbModels.Chat{
-			IsGroup:   payload.IsGroup,
-			GroupName: payload.GroupName,
+			IsGroup:       payload.IsGroup,
+			GroupName:     payload.GroupName,
 			GroupImageURL: "https://nhtfogyygmdmovhpbnta.supabase.co/storage/v1/object/public/tpa-web-files/banners/default-profile.png",
 		}
 		chat, err = h.chatRepo.CreateChat(ctx, chatToCreate, payload.ParticipantIDs)
@@ -536,23 +516,12 @@ func (h *Hub) handleUnsendMessage(ctx context.Context, client *Client, payload U
 		h.sendError(client, "Invalid chat ID format", 0, MessageTypeUnsendMessage)
 		return
 	}
-	// No need to check participant status here, UnsendMessage repo method handles ownership check.
 
 	// --- Attempt Unsend Operation ---
 	err := h.messageRepo.UnsendMessage(ctx, payload.MessageID, userID)
 	if err != nil {
 		h.logger.Error("Failed to unsend message", zap.Error(err), zap.String("messageID", payload.MessageID), zap.String("userID", userID))
 
-		// Check for specific errors from the repository if defined (e.g., ErrMessageNotFound, ErrPermissionDenied, ErrUnsendTimeLimitExceeded)
-		// Example:
-		// if errors.Is(err, repositories.ErrPermissionDenied) {
-		//     h.sendError(client, "You can only unsend your own messages.", 0, MessageTypeUnsendMessage)
-		// } else if errors.Is(err, repositories.ErrUnsendTimeLimitExceeded) {
-		//     h.sendError(client, "Time limit for unsending message exceeded.", 0, MessageTypeUnsendMessage)
-		// } else {
-		//     h.sendError(client, "Failed to unsend message.", 0, MessageTypeUnsendMessage)
-		// }
-		// For now, send a generic error:
 		h.sendError(client, fmt.Sprintf("Failed to unsend message: %v", err), 0, MessageTypeUnsendMessage)
 		return
 	}
@@ -578,26 +547,6 @@ func (h *Hub) handleGetChats(ctx context.Context, client *Client) {
 	userID := client.UserID
 	h.logger.Info("Handling GET_CHATS", zap.String("userID", userID))
 
-	// 1. Call the ChatService to get the user's chat summaries
-	// NOTE: This assumes ChatService is correctly injected into the Hub.
-	// If not, you'll need to modify NewHub and the Hub struct.
-	// We also need to ensure the ChatService instance is available (e.g., h.chatService)
-	// Let's assume h.chatService exists and has the GetUserChats method.
-
-	// Check if chatService is available (replace with actual service field name if different)
-	// if h.chatService == nil { // This check depends on how ChatService is integrated
-	// 	h.logger.Error("ChatService not available in Hub", zap.String("userID", userID))
-	// 	h.sendError(client, "Internal server error: cannot process chat request", 500, MessageTypeGetChats)
-	// 	return
-	// }
-
-	// TODO: Replace h.chatService with the actual field name if different
-	// chatSummaries, err := h.chatService.GetUserChats(ctx, userID)
-	// TEMP: Using chatRepo directly for now, assuming GetUserChats is not yet on a service layer accessible here.
-	// THIS NEEDS TO BE REPLACED WITH A CALL TO THE ACTUAL CHAT SERVICE METHOD
-	// For now, let's simulate fetching from repo and user service directly (less ideal)
-
-	// --- Start Temporary/Placeholder Logic (Replace with ChatService call) ---
 	chats, err := h.chatRepo.FindChatsByUserID(ctx, userID)
 	if err != nil {
 		h.logger.Error("Failed to find chats by user ID in handleGetChats", zap.Error(err), zap.String("userID", userID))
@@ -606,14 +555,14 @@ func (h *Hub) handleGetChats(ctx context.Context, client *Client) {
 	}
 
 	chatSummaries := make([]ChatSummary, 0, len(chats))
-	allParticipantIDs := make(map[string]struct{}) // Use a map to collect unique participant IDs
+	allParticipantIDs := make(map[string]struct{})
 	participantsByChatID := make(map[string][]*dbModels.ChatParticipant)
 
 	for _, chat := range chats {
 		participants, err := h.chatRepo.GetChatParticipants(ctx, chat.ID)
 		if err != nil {
 			h.logger.Error("Error fetching participants for chat in handleGetChats", zap.String("chatID", chat.ID), zap.Error(err), zap.String("userID", userID))
-			participants = []*dbModels.ChatParticipant{} // Use empty list on error
+			participants = []*dbModels.ChatParticipant{}
 		}
 		participantsByChatID[chat.ID] = participants
 		for _, p := range participants {
@@ -630,14 +579,12 @@ func (h *Hub) handleGetChats(ctx context.Context, client *Client) {
 
 	userSummariesMap := make(map[string]*UserSummary)
 	if len(participantIDSlice) > 0 {
-		// Use h.userClient (assuming it's the correct client interface)
 		fetchedSummaries, err := h.userClient.GetUsersSummary(ctx, participantIDSlice)
 		if err != nil {
 			h.logger.Error("Failed to get user summaries in handleGetChats", zap.Error(err), zap.Strings("userIDs", participantIDSlice))
-			// Proceed without summaries
 		} else {
 			for _, s := range fetchedSummaries {
-				userSummariesMap[s.Id] = &UserSummary{ // Convert from userClient.UserSummary
+				userSummariesMap[s.Id] = &UserSummary{
 					ID:              s.Id,
 					Name:            s.Name,
 					Username:        s.Username,
@@ -660,7 +607,6 @@ func (h *Hub) handleGetChats(ctx context.Context, client *Client) {
 			}
 		}
 
-		// Helper function to get pointer to string or nil if empty
 		stringPtr := func(s string) *string {
 			if s == "" {
 				return nil
@@ -688,21 +634,58 @@ func (h *Hub) handleGetChats(ctx context.Context, client *Client) {
 		}
 		chatSummaries = append(chatSummaries, summary)
 	}
-	// --- End Temporary/Placeholder Logic ---
 
-	// 2. Construct the response payload
 	responsePayload := ChatsListPayload{
 		Chats: chatSummaries,
 	}
 
-	// 3. Send the response back to the requesting client
 	h.sendToClient(client, MessageTypeChatsList, responsePayload)
 	h.logger.Info("Sent CHATS_LIST to client", zap.String("userID", userID), zap.Int("chatCount", len(chatSummaries)))
 }
 
-// --- Helper Methods for Sending ---
+func (h *Hub) handleDeleteChat(ctx context.Context, client *Client, payload DeleteChatPayload) {
+	userID := client.UserID
+	chatID := payload.ChatID
+	h.logger.Info("Handling DELETE_CHAT", zap.String("chatID", chatID), zap.String("userID", userID))
 
-// sendToClient sends a message to a specific client.
+	if _, err := uuid.Parse(chatID); err != nil {
+		h.logger.Error("Invalid ChatID format for DELETE_CHAT", zap.String("chatID", chatID), zap.Error(err))
+		h.sendError(client, "Invalid chat ID format", 0, MessageTypeDeleteChat)
+		return
+	}
+
+	participantsBeforeDelete, err := h.chatRepo.GetChatParticipants(ctx, chatID)
+	if err != nil {
+		h.logger.Error("Failed to get participants before delete, broadcast might be incomplete", zap.Error(err), zap.String("chatID", chatID), zap.String("userID", userID))
+	}
+
+	err = h.chatRepo.DeleteChat(ctx, chatID, userID)
+	if err != nil {
+		h.logger.Error("Failed to delete chat", zap.Error(err), zap.String("chatID", chatID), zap.String("userID", userID))
+		h.sendError(client, fmt.Sprintf("Failed to delete chat: %v", err), 0, MessageTypeDeleteChat)
+		return
+	}
+
+	h.logger.Info("Chat deleted successfully in DB", zap.String("chatID", chatID), zap.String("userID", userID))
+
+	broadcastPayload := ChatDeletedPayload{
+		ChatID: chatID,
+		UserID: userID, 
+	}
+
+	if len(participantsBeforeDelete) > 0 {
+		participantIDs := make([]string, len(participantsBeforeDelete))
+		for i, p := range participantsBeforeDelete {
+			participantIDs[i] = p.UserID
+		}
+		h.broadcastToUserList(participantIDs, MessageTypeChatDeleted, broadcastPayload)
+		h.logger.Debug("Broadcasted CHAT_DELETED to former participants", zap.String("chatID", chatID), zap.Int("participantCount", len(participantIDs)))
+	} else {
+		h.logger.Warn("No participants found before deletion (or fetch failed), skipping CHAT_DELETED broadcast", zap.String("chatID", chatID))
+	}
+}
+
+
 func (h *Hub) sendToClient(client *Client, messageType string, payload interface{}) {
 	msgBytes, err := Marshal(messageType, payload)
 	if err != nil {
@@ -710,16 +693,11 @@ func (h *Hub) sendToClient(client *Client, messageType string, payload interface
 		return
 	}
 
-	// Use a select with a default to prevent blocking if the send channel is full
 	select {
 	case client.Send <- msgBytes:
 		h.logger.Debug("Sent message to client", zap.String("type", messageType), zap.String("userID", client.UserID))
 	default:
-		// This indicates the client's send buffer is full, potentially disconnected or slow.
-		// The writePump will handle closing the connection eventually.
 		h.logger.Warn("Client send channel full, message dropped", zap.String("type", messageType), zap.String("userID", client.UserID), zap.String("remoteAddr", client.Conn.RemoteAddr().String()))
-		// Optionally, trigger unregister immediately, but writePump handles it too.
-		// go func() { h.Unregister <- client }()
 	}
 }
 
@@ -778,6 +756,48 @@ func (h *Hub) broadcastToChat(ctx context.Context, chatID string, messageType st
 		}
 	}
 	h.logger.Debug("Broadcast finished", zap.String("chatID", chatID), zap.String("type", messageType), zap.Int("participants", len(participantIDs)), zap.Int("sentToConnections", sentToCount))
+}
+
+// broadcastToUserList sends a message to all connected clients for a specific list of user IDs.
+// Used for notifications where participants might have already been removed from the chat record (e.g., delete chat).
+func (h *Hub) broadcastToUserList(userIDs []string, messageType string, payload interface{}) {
+	if len(userIDs) == 0 {
+		h.logger.Debug("broadcastToUserList called with empty user list, skipping", zap.String("type", messageType))
+		return
+	}
+
+	// 1. Marshal the message ONCE.
+	marshaledMsg, err := Marshal(messageType, payload)
+	if err != nil {
+		h.logger.Error("Failed to marshal message for user list broadcast", zap.Error(err), zap.String("type", messageType))
+		return
+	}
+
+	// 2. Acquire read lock
+	h.clientsMutex.RLock()
+	defer h.clientsMutex.RUnlock()
+
+	sentToCount := 0
+	// 3. Iterate through the provided user IDs.
+	for _, userID := range userIDs {
+		// 4. For each user ID, check if they are in h.clients.
+		if userClients, ok := h.clients[userID]; ok {
+			// 5. If yes, iterate through their set of connections.
+			for client := range userClients {
+				// 6. Send the marshaled message non-blockingly.
+				select {
+				case client.Send <- marshaledMsg:
+					sentToCount++
+				default:
+					h.logger.Warn("Client send channel full during user list broadcast, message dropped for this client",
+						zap.String("type", messageType),
+						zap.String("userID", client.UserID),
+						zap.String("remoteAddr", client.Conn.RemoteAddr().String()))
+				}
+			}
+		}
+	}
+	h.logger.Debug("User list broadcast finished", zap.String("type", messageType), zap.Int("targetUsers", len(userIDs)), zap.Int("sentToConnections", sentToCount))
 }
 
 // sendError sends a structured error message back to the client.

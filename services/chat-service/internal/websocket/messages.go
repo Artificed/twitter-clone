@@ -14,7 +14,8 @@ const (
 	MessageTypeGetMessages   = "GET_MESSAGES"
 	MessageTypeStartChat     = "START_CHAT"
 	MessageTypeUnsendMessage = "UNSEND_MESSAGE"
-	MessageTypeGetChats      = "GET_CHATS" // New: Request user's chat list
+	MessageTypeGetChats      = "GET_CHATS"   // New: Request user's chat list
+	MessageTypeDeleteChat    = "DELETE_CHAT" // New: Request to delete a chat
 
 	// Server -> Client
 	MessageTypeNewMessage    = "NEW_MESSAGE"
@@ -23,7 +24,8 @@ const (
 	MessageTypeChatCreated   = "CHAT_CREATED"
 	MessageTypeError         = "ERROR"
 	MessageTypeUserInfo      = "USER_INFO"
-	MessageTypeChatsList     = "CHATS_LIST" // New: Response with user's chat list
+	MessageTypeChatsList     = "CHATS_LIST"   // New: Response with user's chat list
+	MessageTypeChatDeleted   = "CHAT_DELETED" // New: Notification that a chat was deleted
 )
 
 // --- Base Message Structure ---
@@ -42,9 +44,9 @@ type SendMessagePayload struct {
 }
 
 type GetMessagesPayload struct {
-	ChatID string     `json:"chat_id"`            // Chat ID to fetch messages for
-	Before *time.Time `json:"before,omitempty"`   // Timestamp cursor (exclusive)
-	Limit  int        `json:"limit,omitempty"`    // Default limit can be set server-side
+	ChatID string     `json:"chat_id"`          // Chat ID to fetch messages for
+	Before *time.Time `json:"before,omitempty"` // Timestamp cursor (exclusive)
+	Limit  int        `json:"limit,omitempty"`  // Default limit can be set server-side
 }
 
 type UnsendMessagePayload struct {
@@ -62,6 +64,11 @@ type StartChatPayload struct {
 // GetChatsPayload (Client -> Server) - Empty for now, could add pagination later
 type GetChatsPayload struct{}
 
+// DeleteChatPayload (Client -> Server)
+type DeleteChatPayload struct {
+	ChatID string `json:"chat_id"` // ID of the chat to delete
+}
+
 // --- Server -> Client Payloads ---
 
 // NewMessagePayload is the payload for broadcasting a new message.
@@ -73,9 +80,9 @@ type NewMessagePayload struct {
 
 // MessagesPayload is the payload for sending a batch of older messages.
 type MessagesPayload struct {
-	ChatID   string              `json:"chat_id"`   // Chat ID
-	Messages []NewMessagePayload `json:"messages"`  // Use NewMessagePayload to include sender info
-	HasMore  bool                `json:"has_more"`  // Indicate if more older messages are available
+	ChatID   string              `json:"chat_id"`  // Chat ID
+	Messages []NewMessagePayload `json:"messages"` // Use NewMessagePayload to include sender info
+	HasMore  bool                `json:"has_more"` // Indicate if more older messages are available
 }
 
 // MessageUnsentPayload notifies clients that a message was unsent.
@@ -89,6 +96,12 @@ type MessageUnsentPayload struct {
 type ChatCreatedPayload struct {
 	models.Chat                 // Embed the core DB chat model
 	Participants []*UserSummary `json:"participants,omitempty"` // Include basic participant info
+}
+
+// ChatDeletedPayload notifies clients that a chat was deleted.
+type ChatDeletedPayload struct {
+	ChatID string `json:"chat_id"` // ID of the deleted chat
+	UserID string `json:"user_id"` // ID of the user who initiated the deletion
 }
 
 // ChatsListPayload (Server -> Client)
@@ -111,9 +124,9 @@ type ChatSummary struct {
 
 // ErrorPayload sends error details to the client.
 type ErrorPayload struct {
-	Code    int    `json:"code,omitempty"`      // Optional error code (e.g., HTTP status equivalent)
-	Message string `json:"message"`             // Error message
-	RefType string `json:"ref_type,omitempty"`  // Original message type that caused the error
+	Code    int    `json:"code,omitempty"`     // Optional error code (e.g., HTTP status equivalent)
+	Message string `json:"message"`            // Error message
+	RefType string `json:"ref_type,omitempty"` // Original message type that caused the error
 }
 
 // UserSummary contains basic user info needed by the chat frontend.

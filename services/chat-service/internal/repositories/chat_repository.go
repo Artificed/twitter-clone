@@ -24,6 +24,7 @@ type ChatRepository interface {
 	IsUserParticipant(ctx context.Context, chatID, userID string) (bool, error)
 	GetChatParticipants(ctx context.Context, chatID string) ([]*models.ChatParticipant, error)
 	UpdateLastMessageTimestamp(ctx context.Context, chatID string, timestamp time.Time) error
+	DeleteChat(ctx context.Context, chatID, userID string) error // New: Delete chat method
 }
 
 // gormChatRepository implements ChatRepository using GORM.
@@ -113,20 +114,20 @@ func (r *gormChatRepository) FindChatByID(ctx context.Context, chatID string) (*
 
 // FindChatsByUserID finds all chats a user is a participant in.
 func (r *gormChatRepository) FindChatsByUserID(ctx context.Context, userID string) ([]*models.Chat, error) {
-    var chats []*models.Chat
-    err := r.db.WithContext(ctx).
-        Joins("JOIN chat_participants cp ON cp.chat_id = chats.id").
-        Where("cp.user_id = ?", userID).
-        Order("chats.last_message_at DESC NULLS LAST"). 
-        Preload("Participants"). 
-        Find(&chats).Error
+	var chats []*models.Chat
+	err := r.db.WithContext(ctx).
+		Joins("JOIN chat_participants cp ON cp.chat_id = chats.id").
+		Where("cp.user_id = ?", userID).
+		Order("chats.last_message_at DESC NULLS LAST").
+		Preload("Participants").
+		Find(&chats).Error
 
-    if err != nil {
-        r.logger.Error("Error finding chats by user ID", zap.String("userID", userID), zap.Error(err))
-        return nil, fmt.Errorf("failed to find user's chats: %w", err)
-    }
-    r.logger.Debug("Found chats for user", zap.String("userID", userID), zap.Int("count", len(chats)))
-    return chats, nil
+	if err != nil {
+		r.logger.Error("Error finding chats by user ID", zap.String("userID", userID), zap.Error(err))
+		return nil, fmt.Errorf("failed to find user's chats: %w", err)
+	}
+	r.logger.Debug("Found chats for user", zap.String("userID", userID), zap.Int("count", len(chats)))
+	return chats, nil
 }
 
 // FindPrivateChatByParticipants finds a non-group chat containing exactly the two specified users.
@@ -252,5 +253,64 @@ func (r *gormChatRepository) UpdateLastMessageTimestamp(ctx context.Context, cha
 		r.logger.Warn("Chat not found when updating last_message_at", zap.String("chatID", chatID))
 		// Consider returning gorm.ErrRecordNotFound or a custom error
 	}
+	return nil
+}
+
+func (r *gormChatRepository) DeleteChat(ctx context.Context, chatID, userID string) error {
+	r.logger.Info("Attempting to delete chat", zap.String("chatID", chatID), zap.String("userID", userID))
+
+	// Validate UUIDs
+	if _, err := uuid.Parse(chatID); err != nil {
+		return fmt.Errorf("invalid chat ID format: %w", err)
+	}
+	if _, err := uuid.Parse(userID); err != nil {
+		return fmt.Errorf("invalid user ID format: %w", err)
+	}
+
+	err := r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		var participant models.ChatParticipant
+		err := tx.Where("chat_id = ? AND user_id = ?", chatID, userID).First(&participant).Error
+		if err != nil {
+			if err == gorm.ErrRecordNotFound {
+				r.logger.Warn("User not participant or chat not found, cannot delete", zap.String("chatID", chatID), zap.String("userID", userID))
+				return fmt.Errorf("user is not a participant or chat does not exist") // Return a specific error
+			}
+			r.logger.Error("Failed to verify participant status before delete", zap.Error(err), zap.String("chatID", chatID), zap.String("userID", userID))
+			return fmt.Errorf("failed to verify participation: %w", err)
+		}
+
+		if err := tx.Where("chat_id = ?", chatID).Delete(&models.Message{}).Error; err != nil {
+			r.logger.Error("Failed to delete messages for chat", zap.Error(err), zap.String("chatID", chatID))
+			return fmt.Errorf("failed to delete messages: %w", err)
+		}
+		r.logger.Debug("Deleted messages for chat", zap.String("chatID", chatID))
+
+		// 3. Delete associated participants
+		if err := tx.Where("chat_id = ?", chatID).Delete(&models.ChatParticipant{}).Error; err != nil {
+			r.logger.Error("Failed to delete participants for chat", zap.Error(err), zap.String("chatID", chatID))
+			return fmt.Errorf("failed to delete participants: %w", err)
+		}
+		r.logger.Debug("Deleted participants for chat", zap.String("chatID", chatID))
+
+		// 4. Delete the chat itself
+		result := tx.Where("id = ?", chatID).Delete(&models.Chat{})
+		if result.Error != nil {
+			r.logger.Error("Failed to delete chat record", zap.Error(result.Error), zap.String("chatID", chatID))
+			return fmt.Errorf("failed to delete chat: %w", result.Error)
+		}
+		if result.RowsAffected == 0 {
+			r.logger.Warn("Chat record not found during deletion, though participant existed", zap.String("chatID", chatID))
+			return fmt.Errorf("chat record not found during deletion")
+		}
+		r.logger.Debug("Deleted chat record", zap.String("chatID", chatID))
+
+		return nil
+	})
+
+	if err != nil {
+		return err 
+	}
+
+	r.logger.Info("Chat deleted successfully", zap.String("chatID", chatID), zap.String("userID", userID))
 	return nil
 }
