@@ -93,7 +93,7 @@ func main() {
 
 	grpcServer := grpc.NewServer()
 
-	grpcHandler := handlers.NewGrpcHandler(chatService, usrClient)
+	grpcHandler := handlers.NewGrpcHandler(chatService, usrClient, hub)
 	pb.RegisterChatServiceServer(grpcServer, grpcHandler)
 
 	reflection.Register(grpcServer)

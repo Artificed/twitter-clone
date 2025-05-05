@@ -3,12 +3,13 @@ package services
 import (
 	"context"
 	"fmt"
+	"time"
 
 	user "github.com/Acad600-TPA/WEB-PL-242/proto/user"
 	"github.com/Acad600-TPA/WEB-PL-242/services/chat-service/internal/models"
 	"github.com/Acad600-TPA/WEB-PL-242/services/chat-service/internal/repositories"
+	"github.com/Acad600-TPA/WEB-PL-242/services/chat-service/internal/websocket"
 	"github.com/Acad600-TPA/WEB-PL-242/services/chat-service/pkg/logging"
-    "github.com/Acad600-TPA/WEB-PL-242/services/chat-service/internal/websocket"
 	"go.uber.org/zap"
 )
 
@@ -140,4 +141,17 @@ func (s *ChatService) GetChatParticipants(ctx context.Context, chatID string) ([
 		return nil, fmt.Errorf("failed to get participants for chat %s: %w", chatID, err)
 	}
 	return participants, nil
+}
+
+
+func (s *ChatService) IsUserParticipant(ctx context.Context, chatID string, userID string) (bool, error) {
+	return s.chatRepo.IsUserParticipant(ctx, chatID, userID)
+}
+
+func (s *ChatService) SaveMessage(ctx context.Context, message *models.Message) (*models.Message, error) {
+	return s.messageRepo.SaveMessage(ctx, message)
+}
+
+func (s *ChatService) UpdateLastMessageTimestamp(ctx context.Context, chatID string, timestamp time.Time) error {
+	return s.chatRepo.UpdateLastMessageTimestamp(ctx, chatID, timestamp)
 }

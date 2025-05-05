@@ -212,21 +212,24 @@ func (h *Hub) processMessage(client *Client, messageData []byte) {
 }
 
 func (h *Hub) handleSendMessage(ctx context.Context, sender *Client, payload SendMessagePayload) {
-	h.logger.Info("Handling SEND_MESSAGE", zap.String("chatID", payload.ChatID), zap.String("senderID", sender.UserID))
+	h.logger.Info("Handling SEND_MESSAGE", zap.String("chatID", payload.ChatID), zap.String("senderID", sender.UserID), zap.String("content", payload.Content)) // Log content
 
-	chatIDUUID, err := uuid.Parse(payload.ChatID)
-	if err != nil {
-		h.logger.Error("Invalid ChatID format", zap.String("chatID", payload.ChatID), zap.Error(err))
-		h.sendError(sender, "Invalid chat ID format", 0, MessageTypeSendMessage)
-		return
-	}
-	senderIDUUID, err := uuid.Parse(sender.UserID)
-	if err != nil {
-		h.logger.Error("Invalid SenderID format on client struct", zap.String("senderID", sender.UserID), zap.Error(err))
-		h.sendError(sender, "Internal server error: invalid user ID", 0, MessageTypeSendMessage)
+	// 1. Validate IDs
+	// No need to parse UUIDs here if repository/DB handles string IDs
+	if payload.ChatID == "" || sender.UserID == "" {
+		h.logger.Error("Invalid ChatID or SenderID", zap.String("chatID", payload.ChatID), zap.String("senderID", sender.UserID))
+		h.sendError(sender, "Invalid chat or user ID", 0, MessageTypeSendMessage)
 		return
 	}
 
+	// 2. Validate Content
+	if payload.Content == "" {
+		h.logger.Warn("Attempted to send empty message", zap.String("chatID", payload.ChatID), zap.String("senderID", sender.UserID))
+		h.sendError(sender, "Cannot send an empty message", 0, MessageTypeSendMessage)
+		return
+	}
+
+	// 3. Check Participation
 	isParticipant, err := h.chatRepo.IsUserParticipant(ctx, payload.ChatID, sender.UserID)
 	if err != nil {
 		h.logger.Error("Failed to check participant status", zap.Error(err), zap.String("chatID", payload.ChatID), zap.String("userID", sender.UserID))
@@ -239,13 +242,18 @@ func (h *Hub) handleSendMessage(ctx context.Context, sender *Client, payload Sen
 		return
 	}
 
+	// 4. Create Message Model for DB (Text Message)
+	// Use the updated models.Message struct
 	newMessage := &dbModels.Message{
-		ChatID:   chatIDUUID.String(),
-		SenderID: senderIDUUID.String(),
-		Content:  payload.Content,
+		// ID will be set by BeforeCreate hook or DB
+		ChatID:   payload.ChatID,
+		SenderID: sender.UserID,
+		Content:  &payload.Content, // Content is a pointer in the model
+		// MediaURL and MediaType will be nil for text messages
 	}
 
-	savedMessage, err := h.messageRepo.SaveMessage(ctx, newMessage, nil)
+	// 5. Save Message to Repository
+	savedMessage, err := h.messageRepo.SaveMessage(ctx, newMessage)
 	if err != nil {
 		h.logger.Error("Failed to save message", zap.Error(err), zap.String("chatID", payload.ChatID), zap.String("senderID", sender.UserID))
 		h.sendError(sender, "Failed to save message", 0, MessageTypeSendMessage)
@@ -253,21 +261,30 @@ func (h *Hub) handleSendMessage(ctx context.Context, sender *Client, payload Sen
 	}
 	h.logger.Debug("Message saved successfully", zap.String("messageID", savedMessage.ID))
 
+	// 6. Update Chat's Last Message Timestamp (async)
 	go func() {
+		// Create a background context with timeout for the async task
 		bgCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()
 		err := h.chatRepo.UpdateLastMessageTimestamp(bgCtx, payload.ChatID, savedMessage.CreatedAt)
 		if err != nil {
+			// Log error but don't block/fail the main flow
 			h.logger.Error("Failed to update chat last message timestamp", zap.Error(err), zap.String("chatID", payload.ChatID))
+		} else {
+			h.logger.Debug("Updated chat last message timestamp", zap.String("chatID", payload.ChatID))
 		}
 	}()
 
+	// 7. Get Sender Summary for Broadcast
+	// Use the injected userClient
 	senderSummaries, err := h.userClient.GetUsersSummary(ctx, []string{sender.UserID})
 	if err != nil {
+		// Log error but proceed, broadcast payload will just lack sender details
 		h.logger.Error("Failed to get sender summary for broadcast", zap.Error(err), zap.String("senderID", sender.UserID))
 	}
 
 	var senderSummary *UserSummary
+
 	if len(senderSummaries) > 0 {
 		s := senderSummaries[0]
 		senderSummary = &UserSummary{
@@ -279,17 +296,20 @@ func (h *Hub) handleSendMessage(ctx context.Context, sender *Client, payload Sen
 		}
 	} else {
 		h.logger.Warn("Sender summary not found, message will lack sender details", zap.String("senderID", sender.UserID))
+		senderSummary = &UserSummary{ID: sender.UserID, Username: "Unknown"}
 	}
 
-	// Construct the payload to broadcast
+	// 8. Construct Broadcast Payload using the helper function
+	// This now correctly handles nil Content/MediaURL/MediaType based on the model
 	broadcastPayload := NewMessagePayload{
-		Message: *savedMessage, // Embed the saved DB message model
-		Sender:  senderSummary, // Attach the sender summary
+		Message: *savedMessage,
+		Sender:  senderSummary,
 	}
 
+	// 9. Broadcast to Chat Room
 	h.broadcastToChat(ctx, payload.ChatID, MessageTypeNewMessage, broadcastPayload)
 
-	// Optional: Send confirmation back to sender? Usually not needed as they see the broadcast.
+	h.logger.Info("Successfully processed and broadcast SEND_MESSAGE", zap.String("messageID", savedMessage.ID), zap.String("chatID", payload.ChatID))
 }
 
 func (h *Hub) handleGetMessages(ctx context.Context, client *Client, payload GetMessagesPayload) {
@@ -496,7 +516,7 @@ func (h *Hub) handleStartChat(ctx context.Context, initiator *Client, payload St
 	}
 
 	responsePayload := ChatCreatedPayload{
-		Chat:         *chat, 
+		Chat:         *chat,
 		Participants: participantSummariesSlice,
 	}
 
@@ -758,6 +778,24 @@ func (h *Hub) broadcastToChat(ctx context.Context, chatID string, messageType st
 		}
 	}
 	h.logger.Debug("Broadcast finished", zap.String("chatID", chatID), zap.String("type", messageType), zap.Int("participants", len(participantIDs)), zap.Int("sentToConnections", sentToCount))
+}
+
+func (h *Hub) BroadcastNewMessage(ctx context.Context, savedMessage *dbModels.Message, senderSummary *UserSummary) {
+    chatID := savedMessage.ChatID
+    h.logger.Info("Broadcasting new message via Hub method", zap.String("messageID", savedMessage.ID), zap.String("chatID", chatID))
+
+    if senderSummary == nil {
+        h.logger.Warn("Sender summary is nil for BroadcastNewMessage, creating placeholder", zap.String("senderID", savedMessage.SenderID))
+        senderSummary = &UserSummary{ID: savedMessage.SenderID, Username: "Unknown"}
+    }
+
+    broadcastPayload := NewMessagePayload{
+        Message: *savedMessage,
+        Sender:  senderSummary,
+    }
+
+    h.broadcastToChat(ctx, chatID, MessageTypeNewMessage, broadcastPayload)
+    h.logger.Debug("BroadcastNewMessage finished", zap.String("messageID", savedMessage.ID), zap.String("chatID", chatID))
 }
 
 func (h *Hub) handleAddParticipant(ctx context.Context, actor *Client, payload AddParticipantPayload) {
