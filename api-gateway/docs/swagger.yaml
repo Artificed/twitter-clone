@@ -83,6 +83,26 @@ definitions:
       username:
         type: string
     type: object
+  chatdto.GetChatParticipantsResponse:
+    properties:
+      participants:
+        items:
+          $ref: '#/definitions/chatdto.UserSummary'
+        type: array
+    type: object
+  chatdto.UserSummary:
+    properties:
+      id:
+        type: string
+      is_verified:
+        type: boolean
+      name:
+        type: string
+      profile_image_url:
+        type: string
+      username:
+        type: string
+    type: object
   contentdto.BookmarkThreadRequest:
     properties:
       thread_id:
@@ -579,6 +599,58 @@ paths:
       summary: Initiate Google OAuth flow
       tags:
       - auth
+  /chats/{chat_id}/participants:
+    get:
+      description: Retrieves the list of participants for a specific chat.
+      parameters:
+      - description: The UUID of the chat
+        in: path
+        name: chat_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: List of chat participants
+          schema:
+            $ref: '#/definitions/chatdto.GetChatParticipantsResponse'
+        "400":
+          description: 'error": "Invalid chat ID format" or gRPC InvalidArgument'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: 'error": "Unauthorized" // If viewer ID is missing or user
+            is not a participant'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: 'error": "Chat not found" // From gRPC NotFound'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 'error": "Internal server error'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "503":
+          description: 'error": "Chat service unavailable'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get Chat Participants
+      tags:
+      - chats
   /content/categories:
     get:
       consumes:

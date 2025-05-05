@@ -110,6 +110,85 @@ const docTemplate = `{
                 }
             }
         },
+        "/chats/{chat_id}/participants": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Retrieves the list of participants for a specific chat.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "chats"
+                ],
+                "summary": "Get Chat Participants",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "The UUID of the chat",
+                        "name": "chat_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "List of chat participants",
+                        "schema": {
+                            "$ref": "#/definitions/chatdto.GetChatParticipantsResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "error\": \"Invalid chat ID format\" or gRPC InvalidArgument",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "error\": \"Unauthorized\" // If viewer ID is missing or user is not a participant",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "error\": \"Chat not found\" // From gRPC NotFound",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "error\": \"Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "error\": \"Chat service unavailable",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/content/categories": {
             "get": {
                 "security": [
@@ -2335,6 +2414,37 @@ const docTemplate = `{
         "authdto.UserProfileResponse": {
             "type": "object",
             "properties": {
+                "name": {
+                    "type": "string"
+                },
+                "profile_image_url": {
+                    "type": "string"
+                },
+                "username": {
+                    "type": "string"
+                }
+            }
+        },
+        "chatdto.GetChatParticipantsResponse": {
+            "type": "object",
+            "properties": {
+                "participants": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/chatdto.UserSummary"
+                    }
+                }
+            }
+        },
+        "chatdto.UserSummary": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "is_verified": {
+                    "type": "boolean"
+                },
                 "name": {
                     "type": "string"
                 },
