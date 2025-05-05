@@ -41,13 +41,13 @@ func (s *ChatService) GetUserChats(ctx context.Context, userID string) ([]websoc
 
 	if len(chats) == 0 {
 		s.logger.Debug("No chats found for user", zap.String("userID", userID))
-		return []websocket.ChatSummary{}, nil 
+		return []websocket.ChatSummary{}, nil
 	}
 
 	s.logger.Debug("Found chats for user", zap.Int("count", len(chats)), zap.String("userID", userID))
 
 	chatSummaries := make([]websocket.ChatSummary, 0, len(chats))
-	allParticipantIDs := make(map[string]struct{}) 
+	allParticipantIDs := make(map[string]struct{})
 
 	participantsByChatID := make(map[string][]*models.ChatParticipant)
 
@@ -55,7 +55,7 @@ func (s *ChatService) GetUserChats(ctx context.Context, userID string) ([]websoc
 		participants, err := s.chatRepo.GetChatParticipants(ctx, chat.ID)
 		if err != nil {
 			s.logger.Error("Error fetching participants for chat", zap.String("chatID", chat.ID), zap.Error(err), zap.String("userID", userID))
-			participants = []*models.ChatParticipant{} 
+			participants = []*models.ChatParticipant{}
 		}
 		participantsByChatID[chat.ID] = participants
 		for _, p := range participants {
@@ -72,7 +72,7 @@ func (s *ChatService) GetUserChats(ctx context.Context, userID string) ([]websoc
 		participantIDSlice = append(participantIDSlice, id)
 	}
 
-	var userSummariesMap map[string]*user.UserSummary 
+	var userSummariesMap map[string]*user.UserSummary
 	if len(participantIDSlice) > 0 {
 		s.logger.Debug("Requesting user summaries from User Service", zap.Int("count", len(participantIDSlice)), zap.String("requestingUserID", userID))
 		summaryReq := &user.GetUsersSummaryRequest{UserIds: participantIDSlice}
@@ -84,18 +84,18 @@ func (s *ChatService) GetUserChats(ctx context.Context, userID string) ([]websoc
 			s.logger.Debug("Received user summaries from User Service", zap.Int("count", len(summaryResp.GetUsers())), zap.String("requestingUserID", userID))
 			userSummariesMap = make(map[string]*user.UserSummary, len(summaryResp.GetUsers()))
 			for _, u := range summaryResp.GetUsers() {
-				if u != nil { 
+				if u != nil {
 					userSummariesMap[u.Id] = u
 				}
 			}
 		}
 	} else {
 		s.logger.Debug("No participant IDs found across chats, skipping User Service call", zap.String("requestingUserID", userID))
-		userSummariesMap = make(map[string]*user.UserSummary) 
+		userSummariesMap = make(map[string]*user.UserSummary)
 	}
 
 	for _, chat := range chats {
-		chatParticipants := participantsByChatID[chat.ID] 
+		chatParticipants := participantsByChatID[chat.ID]
 		participantSummaries := make([]websocket.UserSummary, 0, len(chatParticipants))
 
 		for _, p := range chatParticipants {
@@ -118,10 +118,10 @@ func (s *ChatService) GetUserChats(ctx context.Context, userID string) ([]websoc
 
 		summary := websocket.ChatSummary{
 			ID:                   chat.ID,
-			IsGroup:              chat.IsGroup, 
+			IsGroup:              chat.IsGroup,
 			GroupName:            &chat.GroupName,
 			GroupImageURL:        &chat.GroupImageURL,
-			LastMessageTimestamp: &chat.LastMessageAt, 
+			LastMessageTimestamp: &chat.LastMessageAt,
 			CreatedAt:            chat.CreatedAt,
 			UpdatedAt:            chat.UpdatedAt,
 			Participants:         participantSummaries,
@@ -142,7 +142,6 @@ func (s *ChatService) GetChatParticipants(ctx context.Context, chatID string) ([
 	}
 	return participants, nil
 }
-
 
 func (s *ChatService) IsUserParticipant(ctx context.Context, chatID string, userID string) (bool, error) {
 	return s.chatRepo.IsUserParticipant(ctx, chatID, userID)

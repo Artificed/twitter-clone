@@ -16,6 +16,8 @@ type Config struct {
 
 	UserServerGRPCPort string
 	UserServiceAddress string
+
+	AIServiceAddress string
 }
 
 var config *Config
@@ -46,6 +48,7 @@ func GetInstance() *Config {
 		GRPCPort:      getEnv("GRPC_PORT"),
 
 		UserServiceAddress: getEnv("USER_SERVICE_ADDRESS"),
+		AIServiceAddress:   getEnv("AI_SERVICE_ADDRESS"),
 	}
 
 	return config

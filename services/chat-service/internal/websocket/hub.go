@@ -10,8 +10,10 @@ import (
 	"sync"
 	"time" // Add time
 
+	"github.com/Acad600-TPA/WEB-PL-242/services/chat-service/internal/api"
 	userClient "github.com/Acad600-TPA/WEB-PL-242/services/chat-service/internal/client/user" // Import models for message types
-	dbModels "github.com/Acad600-TPA/WEB-PL-242/services/chat-service/internal/models"        // Alias DB models
+	"github.com/Acad600-TPA/WEB-PL-242/services/chat-service/internal/dto"
+	dbModels "github.com/Acad600-TPA/WEB-PL-242/services/chat-service/internal/models" // Alias DB models
 	"github.com/Acad600-TPA/WEB-PL-242/services/chat-service/internal/repositories"
 	"github.com/Acad600-TPA/WEB-PL-242/services/chat-service/pkg/logging"
 	"github.com/google/uuid" // Add uuid
@@ -226,6 +228,30 @@ func (h *Hub) handleSendMessage(ctx context.Context, sender *Client, payload Sen
 	if payload.Content == "" {
 		h.logger.Warn("Attempted to send empty message", zap.String("chatID", payload.ChatID), zap.String("senderID", sender.UserID))
 		h.sendError(sender, "Cannot send an empty message", 0, MessageTypeSendMessage)
+		return
+	}
+
+	sentimentRequest := dto.SentimentRequest{Text: payload.Content}
+	sentimentResponse, err := api.SendSentimentRequest(sentimentRequest)
+	// Check for errors from the API call first
+	if err != nil {
+		h.logger.Error("Failed to send sentiment request", zap.Error(err), zap.String("chatID", payload.ChatID), zap.String("senderID", sender.UserID))
+		// Decide if this should be a user-facing error or just prevent sending
+		// Sending a generic error for now.
+		h.sendError(sender, "Failed to process message sentiment", 0, MessageTypeSendMessage)
+		return
+	}
+	// Also check if the response object itself is nil, even if error is nil (defensive programming)
+	if sentimentResponse == nil {
+		h.logger.Error("Sentiment request returned nil response without error", zap.String("chatID", payload.ChatID), zap.String("senderID", sender.UserID))
+		h.sendError(sender, "Failed to process message sentiment (nil response)", 0, MessageTypeSendMessage)
+		return
+	}
+
+	// Now it's safe to access sentimentResponse fields
+	if sentimentResponse.PredictedCategoryCode == -1 {
+		h.logger.Warn("Attempted to send negative message", zap.String("chatID", payload.ChatID), zap.String("senderID", sender.UserID))
+		h.sendError(sender, "The message you sent is negative/harmful!", 0, MessageTypeSendMessage)
 		return
 	}
 
@@ -781,21 +807,21 @@ func (h *Hub) broadcastToChat(ctx context.Context, chatID string, messageType st
 }
 
 func (h *Hub) BroadcastNewMessage(ctx context.Context, savedMessage *dbModels.Message, senderSummary *UserSummary) {
-    chatID := savedMessage.ChatID
-    h.logger.Info("Broadcasting new message via Hub method", zap.String("messageID", savedMessage.ID), zap.String("chatID", chatID))
+	chatID := savedMessage.ChatID
+	h.logger.Info("Broadcasting new message via Hub method", zap.String("messageID", savedMessage.ID), zap.String("chatID", chatID))
 
-    if senderSummary == nil {
-        h.logger.Warn("Sender summary is nil for BroadcastNewMessage, creating placeholder", zap.String("senderID", savedMessage.SenderID))
-        senderSummary = &UserSummary{ID: savedMessage.SenderID, Username: "Unknown"}
-    }
+	if senderSummary == nil {
+		h.logger.Warn("Sender summary is nil for BroadcastNewMessage, creating placeholder", zap.String("senderID", savedMessage.SenderID))
+		senderSummary = &UserSummary{ID: savedMessage.SenderID, Username: "Unknown"}
+	}
 
-    broadcastPayload := NewMessagePayload{
-        Message: *savedMessage,
-        Sender:  senderSummary,
-    }
+	broadcastPayload := NewMessagePayload{
+		Message: *savedMessage,
+		Sender:  senderSummary,
+	}
 
-    h.broadcastToChat(ctx, chatID, MessageTypeNewMessage, broadcastPayload)
-    h.logger.Debug("BroadcastNewMessage finished", zap.String("messageID", savedMessage.ID), zap.String("chatID", chatID))
+	h.broadcastToChat(ctx, chatID, MessageTypeNewMessage, broadcastPayload)
+	h.logger.Debug("BroadcastNewMessage finished", zap.String("messageID", savedMessage.ID), zap.String("chatID", chatID))
 }
 
 func (h *Hub) handleAddParticipant(ctx context.Context, actor *Client, payload AddParticipantPayload) {
