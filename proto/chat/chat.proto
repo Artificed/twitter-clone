@@ -1,0 +1,25 @@
+syntax = "proto3";
+
+package chat;
+
+option go_package = "github.com/Acad600-TPA/WEB-PL-242/proto/chat";
+
+service ChatService {
+  rpc GetChatParticipants(GetChatParticipantsRequest) returns (GetChatParticipantsResponse);
+}
+
+message GetChatParticipantsRequest {
+  string chat_id = 1;
+}
+
+message GetChatParticipantsResponse {
+  repeated UserSummary participants = 1;
+}
+
+message UserSummary {
+  string id = 1;
+  string name = 2;
+  string username = 3;
+  string profile_image_url = 4;
+  bool is_verified = 5;
+}
