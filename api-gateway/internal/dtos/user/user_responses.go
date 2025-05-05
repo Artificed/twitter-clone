@@ -114,3 +114,62 @@ type UserSummaryDTO struct {
 type GetAllUsersResponse struct {
 	Users []*UserSummaryDTO `json:"users"`
 }
+
+// --- Responses for Settings/Toggles ---
+
+// UserSettingsDTO mirrors pb.UserSettings
+type UserSettingsDTO struct {
+	IsPrivate         bool   `json:"is_private"`
+	DisplayFontSize   string `json:"display_font_size"`
+	DisplayFontColor  string `json:"display_font_color"`
+	IsActive          bool   `json:"is_active"`
+	NotifyOnLike      bool   `json:"notify_on_like"`
+	NotifyOnRepost    bool   `json:"notify_on_repost"`
+	NotifyOnFollow    bool   `json:"notify_on_follow"`
+	NotifyOnMention   bool   `json:"notify_on_mention"`
+	NotifyOnCommunity bool   `json:"notify_on_community"`
+}
+
+// GetUserSettingsResponse wraps the UserSettingsDTO
+type GetUserSettingsResponse struct {
+	Settings UserSettingsDTO `json:"settings"`
+}
+
+// ToggleResponse is a generic response for toggle operations
+type ToggleResponse struct {
+	IsEnabled bool `json:"is_enabled"` // Use IsEnabled for notification toggles
+}
+
+// ToggleAccountActivationResponse defines the response for toggling account activation
+type ToggleAccountActivationResponse struct {
+	IsActive bool `json:"is_active"`
+}
+
+// ToggleAccountPrivacyResponse defines the response for toggling account privacy
+type ToggleAccountPrivacyResponse struct {
+	IsPrivate bool `json:"is_private"`
+}
+
+// Specific toggle responses can alias the generic one if preferred,
+// or be defined explicitly if they might diverge later.
+// Using explicit types for clarity:
+
+type ToggleNotifyOnLikeResponse struct {
+	IsEnabled bool `json:"is_enabled"`
+}
+
+type ToggleNotifyOnRepostResponse struct {
+	IsEnabled bool `json:"is_enabled"`
+}
+
+type ToggleNotifyOnFollowResponse struct {
+	IsEnabled bool `json:"is_enabled"`
+}
+
+type ToggleNotifyOnMentionResponse struct {
+	IsEnabled bool `json:"is_enabled"`
+}
+
+type ToggleNotifyOnCommunityResponse struct {
+	IsEnabled bool `json:"is_enabled"`
+}

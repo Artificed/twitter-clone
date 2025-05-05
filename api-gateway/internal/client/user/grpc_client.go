@@ -194,3 +194,155 @@ func (c *grpcClient) GetAllUsers(ctx context.Context, req *pb.GetAllUsersRequest
 	fmt.Printf("gRPC Client: Successfully called GetAllUsers, received %d users\n", len(res.GetUsers()))
 	return res, nil
 }
+
+func (c *grpcClient) GetUsersSummary(ctx context.Context, req *pb.GetUsersSummaryRequest) (*pb.GetUsersSummaryResponse, error) {
+	res, err := c.userServiceClient.GetUsersSummary(ctx, req)
+	if err != nil {
+		st, ok := status.FromError(err)
+		if ok {
+			fmt.Printf("gRPC Client: GetUsersSummary failed with code %s: %v\n", st.Code(), st.Message())
+		} else {
+			fmt.Printf("gRPC Client: GetUsersSummary failed with non-gRPC error: %v\n", err)
+		}
+		return nil, err
+	}
+	fmt.Printf("gRPC Client: Successfully called GetUsersSummary for %d users\n", len(req.GetUserIds()))
+	return res, nil
+}
+
+func (c *grpcClient) CheckUsersBlocked(ctx context.Context, req *pb.CheckUsersBlockedRequest) (*pb.CheckUsersBlockedResponse, error) {
+	res, err := c.userServiceClient.CheckUsersBlocked(ctx, req)
+	if err != nil {
+		st, ok := status.FromError(err)
+		if ok {
+			fmt.Printf("gRPC Client: CheckUsersBlocked failed with code %s: %v\n", st.Code(), st.Message())
+		} else {
+			fmt.Printf("gRPC Client: CheckUsersBlocked failed with non-gRPC error: %v\n", err)
+		}
+		return nil, err
+	}
+	fmt.Printf("gRPC Client: Successfully called CheckUsersBlocked for users %s and %s\n", req.GetUserIdA(), req.GetUserIdB())
+	return res, nil
+}
+
+func (c *grpcClient) GetUserSettings(ctx context.Context, req *pb.GetUserSettingsRequest) (*pb.GetUserSettingsResponse, error) {
+	res, err := c.userServiceClient.GetUserSettings(ctx, req)
+	if err != nil {
+		st, ok := status.FromError(err)
+		if ok {
+			fmt.Printf("gRPC Client: GetUserSettings failed with code %s: %v\n", st.Code(), st.Message())
+		} else {
+			fmt.Printf("gRPC Client: GetUserSettings failed with non-gRPC error: %v\n", err)
+		}
+		return nil, err
+	}
+	fmt.Printf("gRPC Client: Successfully called GetUserSettings for user %s\n", req.GetUserId())
+	return res, nil
+}
+
+func (c *grpcClient) ToggleNotifyOnLike(ctx context.Context, req *pb.ToggleNotifyOnLikeRequest) (*pb.ToggleNotifyOnLikeResponse, error) {
+	res, err := c.userServiceClient.ToggleNotifyOnLike(ctx, req)
+	if err != nil {
+		st, ok := status.FromError(err)
+		if ok {
+			fmt.Printf("gRPC Client: ToggleNotifyOnLike failed with code %s: %v\n", st.Code(), st.Message())
+		} else {
+			fmt.Printf("gRPC Client: ToggleNotifyOnLike failed with non-gRPC error: %v\n", err)
+		}
+		return nil, err
+	}
+	fmt.Printf("gRPC Client: Successfully called ToggleNotifyOnLike for user %s\n", req.GetUserId())
+	return res, nil
+}
+
+func (c *grpcClient) ToggleNotifyOnRepost(ctx context.Context, req *pb.ToggleNotifyOnRepostRequest) (*pb.ToggleNotifyOnRepostResponse, error) {
+	res, err := c.userServiceClient.ToggleNotifyOnRepost(ctx, req)
+	if err != nil {
+		st, ok := status.FromError(err)
+		if ok {
+			fmt.Printf("gRPC Client: ToggleNotifyOnRepost failed with code %s: %v\n", st.Code(), st.Message())
+		} else {
+			fmt.Printf("gRPC Client: ToggleNotifyOnRepost failed with non-gRPC error: %v\n", err)
+		}
+		return nil, err
+	}
+	fmt.Printf("gRPC Client: Successfully called ToggleNotifyOnRepost for user %s\n", req.GetUserId())
+	return res, nil
+}
+
+func (c *grpcClient) ToggleNotifyOnFollow(ctx context.Context, req *pb.ToggleNotifyOnFollowRequest) (*pb.ToggleNotifyOnFollowResponse, error) {
+	res, err := c.userServiceClient.ToggleNotifyOnFollow(ctx, req)
+	if err != nil {
+		st, ok := status.FromError(err)
+		if ok {
+			fmt.Printf("gRPC Client: ToggleNotifyOnFollow failed with code %s: %v\n", st.Code(), st.Message())
+		} else {
+			fmt.Printf("gRPC Client: ToggleNotifyOnFollow failed with non-gRPC error: %v\n", err)
+		}
+		return nil, err
+	}
+	fmt.Printf("gRPC Client: Successfully called ToggleNotifyOnFollow for user %s\n", req.GetUserId())
+	return res, nil
+}
+
+func (c *grpcClient) ToggleNotifyOnMention(ctx context.Context, req *pb.ToggleNotifyOnMentionRequest) (*pb.ToggleNotifyOnMentionResponse, error) {
+	res, err := c.userServiceClient.ToggleNotifyOnMention(ctx, req)
+	if err != nil {
+		st, ok := status.FromError(err)
+		if ok {
+			fmt.Printf("gRPC Client: ToggleNotifyOnMention failed with code %s: %v\n", st.Code(), st.Message())
+		} else {
+			fmt.Printf("gRPC Client: ToggleNotifyOnMention failed with non-gRPC error: %v\n", err)
+		}
+		return nil, err
+	}
+	fmt.Printf("gRPC Client: Successfully called ToggleNotifyOnMention for user %s\n", req.GetUserId())
+	return res, nil
+}
+
+func (c *grpcClient) ToggleNotifyOnCommunity(ctx context.Context, req *pb.ToggleNotifyOnCommunityRequest) (*pb.ToggleNotifyOnCommunityResponse, error) {
+	res, err := c.userServiceClient.ToggleNotifyOnCommunity(ctx, req)
+	if err != nil {
+		st, ok := status.FromError(err)
+		if ok {
+			fmt.Printf("gRPC Client: ToggleNotifyOnCommunity failed with code %s: %v\n", st.Code(), st.Message())
+		} else {
+			fmt.Printf("gRPC Client: ToggleNotifyOnCommunity failed with non-gRPC error: %v\n", err)
+		}
+		return nil, err
+	}
+	fmt.Printf("gRPC Client: Successfully called ToggleNotifyOnCommunity for user %s\n", req.GetUserId())
+	return res, nil
+}
+
+// --- Other Toggle Implementations ---
+
+func (c *grpcClient) ToggleAccountActivation(ctx context.Context, req *pb.ToggleAccountActivationRequest) (*pb.ToggleAccountActivationResponse, error) {
+	res, err := c.userServiceClient.ToggleAccountActivation(ctx, req)
+	if err != nil {
+		st, ok := status.FromError(err)
+		if ok {
+			fmt.Printf("gRPC Client: ToggleAccountActivation failed with code %s: %v\n", st.Code(), st.Message())
+		} else {
+			fmt.Printf("gRPC Client: ToggleAccountActivation failed with non-gRPC error: %v\n", err)
+		}
+		return nil, err
+	}
+	fmt.Printf("gRPC Client: Successfully called ToggleAccountActivation for user %s\n", req.GetUserId())
+	return res, nil
+}
+
+func (c *grpcClient) ToggleAccountPrivacy(ctx context.Context, req *pb.ToggleAccountPrivacyRequest) (*pb.ToggleAccountPrivacyResponse, error) {
+	res, err := c.userServiceClient.ToggleAccountPrivacy(ctx, req)
+	if err != nil {
+		st, ok := status.FromError(err)
+		if ok {
+			fmt.Printf("gRPC Client: ToggleAccountPrivacy failed with code %s: %v\n", st.Code(), st.Message())
+		} else {
+			fmt.Printf("gRPC Client: ToggleAccountPrivacy failed with non-gRPC error: %v\n", err)
+		}
+		return nil, err
+	}
+	fmt.Printf("gRPC Client: Successfully called ToggleAccountPrivacy for user %s\n", req.GetUserId())
+	return res, nil
+}

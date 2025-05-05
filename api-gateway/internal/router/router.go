@@ -97,6 +97,22 @@ func NewRouter(userHandler *handlers.UserHandler, authHandler *handlers.AuthHand
 
 			userRoutes.PATCH("/me/pin", userHandler.UpdateUserPinnedItem)
 
+			settingsRoutes := userRoutes.Group("/me/settings")
+			{
+				settingsRoutes.GET("/all", userHandler.GetUserSettings)
+				settingsRoutes.PATCH("/privacy", userHandler.ToggleAccountPrivacy)
+				settingsRoutes.PATCH("/activation", userHandler.ToggleAccountActivation)
+
+				notifyRoutes := settingsRoutes.Group("/notify")
+				{
+					notifyRoutes.PATCH("/like", userHandler.ToggleNotifyOnLike)
+					notifyRoutes.PATCH("/repost", userHandler.ToggleNotifyOnRepost)
+					notifyRoutes.PATCH("/follow", userHandler.ToggleNotifyOnFollow)
+					notifyRoutes.PATCH("/mention", userHandler.ToggleNotifyOnMention)
+					notifyRoutes.PATCH("/community", userHandler.ToggleNotifyOnCommunity)
+				}
+			}
+
 			userRoutes.GET("/:user_id/posts", contentHandler.GetUserPosts)
 			userRoutes.GET("/:user_id/replies", contentHandler.GetUserReplies)
 			userRoutes.GET("/:user_id/likes", contentHandler.GetUserLikedThreads)

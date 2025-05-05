@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"net/http"
@@ -997,4 +998,316 @@ func (h *UserHandler) GetAllUsers(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, responseDTO)
+}
+
+// --- Settings and Toggle Handlers ---
+
+// GetUserSettings godoc
+// @Summary Get Current User Settings
+// @Description Retrieves the settings for the currently authenticated user.
+// @Tags users, settings
+// @Produce json
+// @Security BearerAuth
+// @Success 200 {object} userdto.GetUserSettingsResponse
+// @Failure 401 {object} map[string]string "error": "Unauthorized"
+// @Failure 500 {object} map[string]string "error": "Internal server error"
+// @Failure 503 {object} map[string]string "error": "User service unavailable"
+// @Router /users/me/settings [get]
+func (h *UserHandler) GetUserSettings(c *gin.Context) {
+	// 1. Get Authenticated User ID
+	userIDRaw, exists := c.Get("user_id")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized: User ID not found in context"})
+		return
+	}
+	userID, ok := userIDRaw.(string)
+	if !ok {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal error: User ID has unexpected type"})
+		return
+	}
+
+	// 2. Construct gRPC Request
+	grpcReq := &userpb.GetUserSettingsRequest{
+		UserId: userID,
+	}
+
+	// 3. Call gRPC Client
+	res, err := h.userClient.GetUserSettings(c.Request.Context(), grpcReq)
+	if err != nil {
+		st, ok := status.FromError(err)
+		if ok {
+			switch st.Code() {
+			case codes.NotFound: // User not found (shouldn't happen for authenticated user)
+				c.JSON(http.StatusNotFound, gin.H{"error": "User not found"})
+			case codes.InvalidArgument:
+				c.JSON(http.StatusBadRequest, gin.H{"error": st.Message()}) // e.g., invalid user ID format
+			case codes.Unauthenticated: // Should be caught by middleware
+				c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+			case codes.Unavailable:
+				c.JSON(http.StatusServiceUnavailable, gin.H{"error": "User service is temporarily unavailable"})
+			default:
+				fmt.Printf("GetUserSettings failed with unexpected gRPC error: %v\n", err)
+				c.JSON(http.StatusInternalServerError, gin.H{"error": "An unexpected error occurred communicating with the user service"})
+			}
+		} else {
+			fmt.Printf("GetUserSettings failed: %v\n", err)
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "An internal server error occurred"})
+		}
+		return
+	}
+
+	// 4. Map gRPC response to DTO
+	settingsDTO := userdto.UserSettingsDTO{
+		IsPrivate:         res.Settings.IsPrivate,
+		DisplayFontSize:   res.Settings.DisplayFontSize,
+		DisplayFontColor:  res.Settings.DisplayFontColor,
+		IsActive:          res.Settings.IsActive,
+		NotifyOnLike:      res.Settings.NotifyOnLike,
+		NotifyOnRepost:    res.Settings.NotifyOnRepost,
+		NotifyOnFollow:    res.Settings.NotifyOnFollow,
+		NotifyOnMention:   res.Settings.NotifyOnMention,
+		NotifyOnCommunity: res.Settings.NotifyOnCommunity,
+	}
+
+	c.JSON(http.StatusOK, userdto.GetUserSettingsResponse{Settings: settingsDTO})
+}
+
+// --- Generic Toggle Handler Helper ---
+// Reduces repetition for simple toggle endpoints
+func (h *UserHandler) handleToggle(
+	c *gin.Context,
+	endpointName string,
+	grpcCall func(ctx context.Context, req interface{}) (interface{}, error), // Function to call the specific gRPC client method
+	reqBuilder func(userID string) interface{}, // Function to build the gRPC request
+	respMapper func(grpcResp interface{}) interface{}, // Function to map gRPC response to HTTP DTO
+) {
+	// 1. Get Authenticated User ID
+	userIDRaw, exists := c.Get("user_id")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized: User ID not found in context"})
+		return
+	}
+	userID, ok := userIDRaw.(string)
+	if !ok {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal error: User ID has unexpected type"})
+		return
+	}
+
+	// 2. Construct gRPC Request using the builder
+	grpcReq := reqBuilder(userID)
+
+	// 3. Call gRPC Client using the provided function
+	grpcResp, err := grpcCall(c.Request.Context(), grpcReq)
+	if err != nil {
+		st, ok := status.FromError(err)
+		if ok {
+			switch st.Code() {
+			case codes.NotFound: // User not found (shouldn't happen for authenticated user)
+				c.JSON(http.StatusNotFound, gin.H{"error": "User not found"})
+			case codes.InvalidArgument:
+				c.JSON(http.StatusBadRequest, gin.H{"error": st.Message()})
+			case codes.Unauthenticated: // Should be caught by middleware
+				c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+			case codes.Unavailable:
+				c.JSON(http.StatusServiceUnavailable, gin.H{"error": "User service is temporarily unavailable"})
+			default:
+				fmt.Printf("%s failed with unexpected gRPC error: %v\n", endpointName, err)
+				c.JSON(http.StatusInternalServerError, gin.H{"error": "An unexpected error occurred communicating with the user service"})
+			}
+		} else {
+			fmt.Printf("%s failed: %v\n", endpointName, err)
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "An internal server error occurred"})
+		}
+		return
+	}
+
+	// 4. Map gRPC response to HTTP DTO using the mapper
+	httpResp := respMapper(grpcResp)
+
+	// 5. Return Success Response
+	c.JSON(http.StatusOK, httpResp)
+}
+
+// --- Specific Toggle Handlers using the Helper ---
+
+// ToggleNotifyOnLike godoc
+// @Summary Toggle 'Notify on Like' Setting
+// @Description Toggles the notification setting for likes for the current user.
+// @Tags users, settings
+// @Produce json
+// @Security BearerAuth
+// @Success 200 {object} userdto.ToggleNotifyOnLikeResponse
+// @Failure 401 {object} map[string]string "error": "Unauthorized"
+// @Failure 500 {object} map[string]string "error": "Internal server error"
+// @Failure 503 {object} map[string]string "error": "User service unavailable"
+// @Router /users/me/settings/notify/like [patch]
+func (h *UserHandler) ToggleNotifyOnLike(c *gin.Context) {
+	h.handleToggle(c, "ToggleNotifyOnLike",
+		func(ctx context.Context, req interface{}) (interface{}, error) {
+			return h.userClient.ToggleNotifyOnLike(ctx, req.(*userpb.ToggleNotifyOnLikeRequest))
+		},
+		func(userID string) interface{} {
+			return &userpb.ToggleNotifyOnLikeRequest{UserId: userID}
+		},
+		func(grpcResp interface{}) interface{} {
+			resp := grpcResp.(*userpb.ToggleNotifyOnLikeResponse)
+			return userdto.ToggleNotifyOnLikeResponse{IsEnabled: resp.IsEnabled}
+		},
+	)
+}
+
+// ToggleNotifyOnRepost godoc
+// @Summary Toggle 'Notify on Repost' Setting
+// @Description Toggles the notification setting for reposts for the current user.
+// @Tags users, settings
+// @Produce json
+// @Security BearerAuth
+// @Success 200 {object} userdto.ToggleNotifyOnRepostResponse
+// @Failure 401 {object} map[string]string "error": "Unauthorized"
+// @Failure 500 {object} map[string]string "error": "Internal server error"
+// @Failure 503 {object} map[string]string "error": "User service unavailable"
+// @Router /users/me/settings/notify/repost [patch]
+func (h *UserHandler) ToggleNotifyOnRepost(c *gin.Context) {
+	h.handleToggle(c, "ToggleNotifyOnRepost",
+		func(ctx context.Context, req interface{}) (interface{}, error) {
+			return h.userClient.ToggleNotifyOnRepost(ctx, req.(*userpb.ToggleNotifyOnRepostRequest))
+		},
+		func(userID string) interface{} {
+			return &userpb.ToggleNotifyOnRepostRequest{UserId: userID}
+		},
+		func(grpcResp interface{}) interface{} {
+			resp := grpcResp.(*userpb.ToggleNotifyOnRepostResponse)
+			return userdto.ToggleNotifyOnRepostResponse{IsEnabled: resp.IsEnabled}
+		},
+	)
+}
+
+// ToggleNotifyOnFollow godoc
+// @Summary Toggle 'Notify on Follow' Setting
+// @Description Toggles the notification setting for follows for the current user.
+// @Tags users, settings
+// @Produce json
+// @Security BearerAuth
+// @Success 200 {object} userdto.ToggleNotifyOnFollowResponse
+// @Failure 401 {object} map[string]string "error": "Unauthorized"
+// @Failure 500 {object} map[string]string "error": "Internal server error"
+// @Failure 503 {object} map[string]string "error": "User service unavailable"
+// @Router /users/me/settings/notify/follow [patch]
+func (h *UserHandler) ToggleNotifyOnFollow(c *gin.Context) {
+	h.handleToggle(c, "ToggleNotifyOnFollow",
+		func(ctx context.Context, req interface{}) (interface{}, error) {
+			return h.userClient.ToggleNotifyOnFollow(ctx, req.(*userpb.ToggleNotifyOnFollowRequest))
+		},
+		func(userID string) interface{} {
+			return &userpb.ToggleNotifyOnFollowRequest{UserId: userID}
+		},
+		func(grpcResp interface{}) interface{} {
+			resp := grpcResp.(*userpb.ToggleNotifyOnFollowResponse)
+			return userdto.ToggleNotifyOnFollowResponse{IsEnabled: resp.IsEnabled}
+		},
+	)
+}
+
+// ToggleNotifyOnMention godoc
+// @Summary Toggle 'Notify on Mention' Setting
+// @Description Toggles the notification setting for mentions for the current user.
+// @Tags users, settings
+// @Produce json
+// @Security BearerAuth
+// @Success 200 {object} userdto.ToggleNotifyOnMentionResponse
+// @Failure 401 {object} map[string]string "error": "Unauthorized"
+// @Failure 500 {object} map[string]string "error": "Internal server error"
+// @Failure 503 {object} map[string]string "error": "User service unavailable"
+// @Router /users/me/settings/notify/mention [patch]
+func (h *UserHandler) ToggleNotifyOnMention(c *gin.Context) {
+	h.handleToggle(c, "ToggleNotifyOnMention",
+		func(ctx context.Context, req interface{}) (interface{}, error) {
+			return h.userClient.ToggleNotifyOnMention(ctx, req.(*userpb.ToggleNotifyOnMentionRequest))
+		},
+		func(userID string) interface{} {
+			return &userpb.ToggleNotifyOnMentionRequest{UserId: userID}
+		},
+		func(grpcResp interface{}) interface{} {
+			resp := grpcResp.(*userpb.ToggleNotifyOnMentionResponse)
+			return userdto.ToggleNotifyOnMentionResponse{IsEnabled: resp.IsEnabled}
+		},
+	)
+}
+
+// ToggleNotifyOnCommunity godoc
+// @Summary Toggle 'Notify on Community' Setting
+// @Description Toggles the notification setting for community events for the current user.
+// @Tags users, settings
+// @Produce json
+// @Security BearerAuth
+// @Success 200 {object} userdto.ToggleNotifyOnCommunityResponse
+// @Failure 401 {object} map[string]string "error": "Unauthorized"
+// @Failure 500 {object} map[string]string "error": "Internal server error"
+// @Failure 503 {object} map[string]string "error": "User service unavailable"
+// @Router /users/me/settings/notify/community [patch]
+func (h *UserHandler) ToggleNotifyOnCommunity(c *gin.Context) {
+	h.handleToggle(c, "ToggleNotifyOnCommunity",
+		func(ctx context.Context, req interface{}) (interface{}, error) {
+			return h.userClient.ToggleNotifyOnCommunity(ctx, req.(*userpb.ToggleNotifyOnCommunityRequest))
+		},
+		func(userID string) interface{} {
+			return &userpb.ToggleNotifyOnCommunityRequest{UserId: userID}
+		},
+		func(grpcResp interface{}) interface{} {
+			resp := grpcResp.(*userpb.ToggleNotifyOnCommunityResponse)
+			return userdto.ToggleNotifyOnCommunityResponse{IsEnabled: resp.IsEnabled}
+		},
+	)
+}
+
+// ToggleAccountActivation godoc
+// @Summary Toggle Account Activation Status
+// @Description Toggles the active status of the current user's account.
+// @Tags users, settings
+// @Produce json
+// @Security BearerAuth
+// @Success 200 {object} userdto.ToggleAccountActivationResponse
+// @Failure 401 {object} map[string]string "error": "Unauthorized"
+// @Failure 500 {object} map[string]string "error": "Internal server error"
+// @Failure 503 {object} map[string]string "error": "User service unavailable"
+// @Router /users/me/settings/activation [patch]
+func (h *UserHandler) ToggleAccountActivation(c *gin.Context) {
+	h.handleToggle(c, "ToggleAccountActivation",
+		func(ctx context.Context, req interface{}) (interface{}, error) {
+			return h.userClient.ToggleAccountActivation(ctx, req.(*userpb.ToggleAccountActivationRequest))
+		},
+		func(userID string) interface{} {
+			return &userpb.ToggleAccountActivationRequest{UserId: userID}
+		},
+		func(grpcResp interface{}) interface{} {
+			resp := grpcResp.(*userpb.ToggleAccountActivationResponse)
+			return userdto.ToggleAccountActivationResponse{IsActive: resp.IsActive}
+		},
+	)
+}
+
+// ToggleAccountPrivacy godoc
+// @Summary Toggle Account Privacy Setting
+// @Description Toggles the privacy setting (public/private) of the current user's account.
+// @Tags users, settings
+// @Produce json
+// @Security BearerAuth
+// @Success 200 {object} userdto.ToggleAccountPrivacyResponse
+// @Failure 401 {object} map[string]string "error": "Unauthorized"
+// @Failure 500 {object} map[string]string "error": "Internal server error"
+// @Failure 503 {object} map[string]string "error": "User service unavailable"
+// @Router /users/me/settings/privacy [patch]
+func (h *UserHandler) ToggleAccountPrivacy(c *gin.Context) {
+	h.handleToggle(c, "ToggleAccountPrivacy",
+		func(ctx context.Context, req interface{}) (interface{}, error) {
+			return h.userClient.ToggleAccountPrivacy(ctx, req.(*userpb.ToggleAccountPrivacyRequest))
+		},
+		func(userID string) interface{} {
+			return &userpb.ToggleAccountPrivacyRequest{UserId: userID}
+		},
+		func(grpcResp interface{}) interface{} {
+			resp := grpcResp.(*userpb.ToggleAccountPrivacyResponse)
+			return userdto.ToggleAccountPrivacyResponse{IsPrivate: resp.IsPrivate}
+		},
+	)
 }
