@@ -11,6 +11,7 @@ func Migrate() {
 		&models.Chat{},
 		&models.ChatParticipant{},
 		&models.Message{},
+		&models.Notification{},
 	)
 	if err != nil {
 		log.Fatalf("Failed to migrate database: %v", err)

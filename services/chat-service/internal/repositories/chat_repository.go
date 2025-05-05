@@ -23,7 +23,7 @@ type ChatRepository interface {
 	IsUserParticipant(ctx context.Context, chatID, userID string) (bool, error)
 	GetChatParticipants(ctx context.Context, chatID string) ([]*models.ChatParticipant, error)
 	UpdateLastMessageTimestamp(ctx context.Context, chatID string, timestamp time.Time) error
-	DeleteChat(ctx context.Context, chatID, userID string) error // New: Delete chat method
+	DeleteChat(ctx context.Context, chatID, userID string) error 
 }
 
 // gormChatRepository implements ChatRepository using GORM.
