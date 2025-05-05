@@ -584,118 +584,118 @@ func (h *userHandler) CheckUsersBlocked(ctx context.Context, req *pb.CheckUsersB
 }
 
 func (h *userHandler) GetUserSettings(ctx context.Context, req *pb.GetUserSettingsRequest) (*pb.GetUserSettingsResponse, error) {
-    logger := logging.GetLogger()
-    userID := req.GetUserId()
-    logger.Debug("GetUserSettings handler called", zap.String("userID", userID))
+	logger := logging.GetLogger()
+	userID := req.GetUserId()
+	logger.Debug("GetUserSettings handler called", zap.String("userID", userID))
 
-    if userID == "" {
-        return nil, status.Errorf(codes.InvalidArgument, "User ID cannot be empty")
-    }
+	if userID == "" {
+		return nil, status.Errorf(codes.InvalidArgument, "User ID cannot be empty")
+	}
 
-    settings, err := h.userService.GetUserSettings(ctx, userID) // Service returns *dtos.UserSettings
-    if err != nil {
-        logger.Error("Error getting user settings from service", zap.Error(err), zap.String("userID", userID))
-        // Service layer should return gRPC status errors
-        return nil, err
-    }
+	settings, err := h.userService.GetUserSettings(ctx, userID) // Service returns *dtos.UserSettings
+	if err != nil {
+		logger.Error("Error getting user settings from service", zap.Error(err), zap.String("userID", userID))
+		// Service layer should return gRPC status errors
+		return nil, err
+	}
 
-    // Convert *dtos.UserSettings to *pb.UserSettings
-    pbSettings := &pb.UserSettings{
-        UserId:            userID, // Add userID back if needed in proto, or remove if not
-        IsPrivate:         settings.IsPrivate,
-        DisplayFontSize:   settings.DisplayFontSize,
-        DisplayFontColor:  settings.DisplayFontColor,
-        NotifyOnLike:      settings.NotifyOnLike,
-        NotifyOnRepost:    settings.NotifyOnRepost,
-        NotifyOnFollow:    settings.NotifyOnFollow,
-        NotifyOnMention:   settings.NotifyOnMention,
-        NotifyOnCommunity: settings.NotifyOnCommunity,
-        // IsActive is missing in dtos.UserSettings, add if needed
-    }
+	// Convert *dtos.UserSettings to *pb.UserSettings
+	pbSettings := &pb.UserSettings{
+		UserId:            userID,
+		IsPrivate:         settings.IsPrivate,
+		IsActive:          settings.IsActive,
+		DisplayFontSize:   settings.DisplayFontSize,
+		DisplayFontColor:  settings.DisplayFontColor,
+		NotifyOnLike:      settings.NotifyOnLike,
+		NotifyOnRepost:    settings.NotifyOnRepost,
+		NotifyOnFollow:    settings.NotifyOnFollow,
+		NotifyOnMention:   settings.NotifyOnMention,
+		NotifyOnCommunity: settings.NotifyOnCommunity,
+	}
 
-    return &pb.GetUserSettingsResponse{Settings: pbSettings}, nil
+	return &pb.GetUserSettingsResponse{Settings: pbSettings}, nil
 }
 
 // --- Specific Notification Toggle Handlers ---
 
 // toggleHandlerHelper is a helper to reduce repetition in toggle handlers
 func (h *userHandler) toggleHandlerHelper(
-    ctx context.Context,
-    userID string,
-    handlerName string,
-    serviceCall func(context.Context, string) (bool, error),
+	ctx context.Context,
+	userID string,
+	handlerName string,
+	serviceCall func(context.Context, string) (bool, error),
 ) (bool, error) {
-    logger := logging.GetLogger()
-    if userID == "" {
-        return false, status.Errorf(codes.InvalidArgument, "User ID cannot be empty")
-    }
-    logger.Debug(handlerName+" handler called", zap.String("userID", userID))
+	logger := logging.GetLogger()
+	if userID == "" {
+		return false, status.Errorf(codes.InvalidArgument, "User ID cannot be empty")
+	}
+	logger.Debug(handlerName+" handler called", zap.String("userID", userID))
 
-    newState, err := serviceCall(ctx, userID)
-    if err != nil {
-        // Service layer should return gRPC status errors
-        logger.Error("Error in "+handlerName+" service call", zap.String("userID", userID), zap.Error(err))
-        return false, err // Forward the error from the service layer
-    }
+	newState, err := serviceCall(ctx, userID)
+	if err != nil {
+		// Service layer should return gRPC status errors
+		logger.Error("Error in "+handlerName+" service call", zap.String("userID", userID), zap.Error(err))
+		return false, err // Forward the error from the service layer
+	}
 
-    logger.Info(handlerName+" handler success", zap.String("userID", userID), zap.Bool("newState", newState))
-    return newState, nil
+	logger.Info(handlerName+" handler success", zap.String("userID", userID), zap.Bool("newState", newState))
+	return newState, nil
 }
 
 func (h *userHandler) ToggleNotifyOnLike(ctx context.Context, req *pb.ToggleNotifyOnLikeRequest) (*pb.ToggleNotifyOnLikeResponse, error) {
-    newState, err := h.toggleHandlerHelper(ctx, req.GetUserId(), "ToggleNotifyOnLike", h.userService.ToggleNotifyOnLike)
-    if err != nil {
-        return nil, err
-    }
-    return &pb.ToggleNotifyOnLikeResponse{IsEnabled: newState}, nil
+	newState, err := h.toggleHandlerHelper(ctx, req.GetUserId(), "ToggleNotifyOnLike", h.userService.ToggleNotifyOnLike)
+	if err != nil {
+		return nil, err
+	}
+	return &pb.ToggleNotifyOnLikeResponse{IsEnabled: newState}, nil
 }
 
 func (h *userHandler) ToggleNotifyOnRepost(ctx context.Context, req *pb.ToggleNotifyOnRepostRequest) (*pb.ToggleNotifyOnRepostResponse, error) {
-    newState, err := h.toggleHandlerHelper(ctx, req.GetUserId(), "ToggleNotifyOnRepost", h.userService.ToggleNotifyOnRepost)
-    if err != nil {
-        return nil, err
-    }
-    return &pb.ToggleNotifyOnRepostResponse{IsEnabled: newState}, nil
+	newState, err := h.toggleHandlerHelper(ctx, req.GetUserId(), "ToggleNotifyOnRepost", h.userService.ToggleNotifyOnRepost)
+	if err != nil {
+		return nil, err
+	}
+	return &pb.ToggleNotifyOnRepostResponse{IsEnabled: newState}, nil
 }
 
 func (h *userHandler) ToggleNotifyOnFollow(ctx context.Context, req *pb.ToggleNotifyOnFollowRequest) (*pb.ToggleNotifyOnFollowResponse, error) {
-    newState, err := h.toggleHandlerHelper(ctx, req.GetUserId(), "ToggleNotifyOnFollow", h.userService.ToggleNotifyOnFollow)
-    if err != nil {
-        return nil, err
-    }
-    return &pb.ToggleNotifyOnFollowResponse{IsEnabled: newState}, nil
+	newState, err := h.toggleHandlerHelper(ctx, req.GetUserId(), "ToggleNotifyOnFollow", h.userService.ToggleNotifyOnFollow)
+	if err != nil {
+		return nil, err
+	}
+	return &pb.ToggleNotifyOnFollowResponse{IsEnabled: newState}, nil
 }
 
 func (h *userHandler) ToggleNotifyOnMention(ctx context.Context, req *pb.ToggleNotifyOnMentionRequest) (*pb.ToggleNotifyOnMentionResponse, error) {
-    newState, err := h.toggleHandlerHelper(ctx, req.GetUserId(), "ToggleNotifyOnMention", h.userService.ToggleNotifyOnMention)
-    if err != nil {
-        return nil, err
-    }
-    return &pb.ToggleNotifyOnMentionResponse{IsEnabled: newState}, nil
+	newState, err := h.toggleHandlerHelper(ctx, req.GetUserId(), "ToggleNotifyOnMention", h.userService.ToggleNotifyOnMention)
+	if err != nil {
+		return nil, err
+	}
+	return &pb.ToggleNotifyOnMentionResponse{IsEnabled: newState}, nil
 }
 
 func (h *userHandler) ToggleNotifyOnCommunity(ctx context.Context, req *pb.ToggleNotifyOnCommunityRequest) (*pb.ToggleNotifyOnCommunityResponse, error) {
-    newState, err := h.toggleHandlerHelper(ctx, req.GetUserId(), "ToggleNotifyOnCommunity", h.userService.ToggleNotifyOnCommunity)
-    if err != nil {
-        return nil, err
-    }
-    return &pb.ToggleNotifyOnCommunityResponse{IsEnabled: newState}, nil
+	newState, err := h.toggleHandlerHelper(ctx, req.GetUserId(), "ToggleNotifyOnCommunity", h.userService.ToggleNotifyOnCommunity)
+	if err != nil {
+		return nil, err
+	}
+	return &pb.ToggleNotifyOnCommunityResponse{IsEnabled: newState}, nil
 }
 
 // --- Other Toggle Handlers ---
 
 func (h *userHandler) ToggleAccountActivation(ctx context.Context, req *pb.ToggleAccountActivationRequest) (*pb.ToggleAccountActivationResponse, error) {
-    newState, err := h.toggleHandlerHelper(ctx, req.GetUserId(), "ToggleAccountActivation", h.userService.ToggleAccountActivation)
-    if err != nil {
-        return nil, err
-    }
-    return &pb.ToggleAccountActivationResponse{IsActive: newState}, nil
+	newState, err := h.toggleHandlerHelper(ctx, req.GetUserId(), "ToggleAccountActivation", h.userService.ToggleAccountActivation)
+	if err != nil {
+		return nil, err
+	}
+	return &pb.ToggleAccountActivationResponse{IsActive: newState}, nil
 }
 
 func (h *userHandler) ToggleAccountPrivacy(ctx context.Context, req *pb.ToggleAccountPrivacyRequest) (*pb.ToggleAccountPrivacyResponse, error) {
-    newState, err := h.toggleHandlerHelper(ctx, req.GetUserId(), "ToggleAccountPrivacy", h.userService.ToggleAccountPrivacy)
-    if err != nil {
-        return nil, err
-    }
-    return &pb.ToggleAccountPrivacyResponse{IsPrivate: newState}, nil
+	newState, err := h.toggleHandlerHelper(ctx, req.GetUserId(), "ToggleAccountPrivacy", h.userService.ToggleAccountPrivacy)
+	if err != nil {
+		return nil, err
+	}
+	return &pb.ToggleAccountPrivacyResponse{IsPrivate: newState}, nil
 }

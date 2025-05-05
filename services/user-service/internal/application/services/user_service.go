@@ -33,6 +33,7 @@ type UserService struct {
 	followRepository           repositories.UserFollowRepository
 	blockRepository            repositories.BlockRepository
 	contentClient              contentProto.ContentServiceClient
+	logger                     *zap.Logger // Add logger field
 }
 
 func NewUserService(
@@ -48,6 +49,7 @@ func NewUserService(
 		followRepository:           followRepository,
 		blockRepository:            blockRepository,
 		contentClient:              contentClient,
+		logger:                     logging.GetLogger().Named("UserService"),
 	}
 }
 
@@ -736,8 +738,7 @@ func (s *UserService) GetUsersSummary(ctx context.Context, userIDs []string) ([]
 
 // GetUserSettings retrieves specific settings for a user.
 func (s *UserService) GetUserSettings(ctx context.Context, userID string) (*dtos.UserSettings, error) {
-	logger := logging.GetLogger()
-	logger.Debug("GetUserSettings service called", zap.String("userID", userID))
+	s.logger.Debug("GetUserSettings service called", zap.String("userID", userID))
 
 	if userID == "" {
 		return nil, status.Errorf(codes.InvalidArgument, "User ID cannot be empty")
@@ -747,15 +748,24 @@ func (s *UserService) GetUserSettings(ctx context.Context, userID string) (*dtos
 	user, err := s.FindUserById(userID)
 	if err != nil {
 		// FindUserById already returns gRPC status errors
-		logger.Error("Failed to find user for settings", zap.String("userID", userID), zap.Error(err))
+		s.logger.Error("Failed to find user for settings", zap.String("userID", userID), zap.Error(err))
 		return nil, err
 	}
 
+	// *** Add Log Here ***
+	s.logger.Debug("User data fetched for settings",
+		zap.String("userID", userID),
+		zap.Bool("user.IsActive", user.IsActive), // Log the specific field value
+		zap.Bool("user.IsPrivate", user.IsPrivate),
+		// Add other relevant setting fields if needed for comparison
+	)
+
+	// Map domain model to DTO
 	settings := &dtos.UserSettings{
 		IsPrivate:         user.IsPrivate,
 		DisplayFontSize:   user.DisplayFontSize,
 		DisplayFontColor:  user.DisplayFontColor,
-		IsActive:          user.IsActive, // Added IsActive
+		IsActive:          user.IsActive, // Ensure this mapping is correct
 		NotifyOnLike:      user.NotifyOnLike,
 		NotifyOnRepost:    user.NotifyOnRepost,
 		NotifyOnFollow:    user.NotifyOnFollow,
@@ -763,7 +773,7 @@ func (s *UserService) GetUserSettings(ctx context.Context, userID string) (*dtos
 		NotifyOnCommunity: user.NotifyOnCommunity,
 	}
 
-	logger.Debug("Successfully retrieved user settings", zap.String("userID", userID))
+	s.logger.Debug("Successfully retrieved user settings", zap.String("userID", userID))
 	return settings, nil
 }
 
@@ -856,15 +866,14 @@ func (s *UserService) ToggleNotifyOnCommunity(ctx context.Context, userID string
 
 // ToggleAccountActivation toggles the active status of a user account.
 func (s *UserService) ToggleAccountActivation(ctx context.Context, userID string) (bool, error) {
-	logger := logging.GetLogger()
-	logger.Debug("ToggleAccountActivation service called", zap.String("userID", userID))
+	s.logger.Debug("ToggleAccountActivation service called", zap.String("userID", userID))
 
 	user, err := s.userRepository.FindUserById(userID)
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return false, status.Errorf(codes.NotFound, "User with ID %s not found", userID)
 		}
-		logger.Error("Failed to find user for toggling activation", zap.String("userID", userID), zap.Error(err))
+		s.logger.Error("Failed to find user for toggling activation", zap.String("userID", userID), zap.Error(err))
 		return false, status.Errorf(codes.Internal, "Failed to retrieve user data")
 	}
 
@@ -873,13 +882,13 @@ func (s *UserService) ToggleAccountActivation(ctx context.Context, userID string
 
 	_, err = s.userRepository.UpdateUser(user)
 	if err != nil {
-		logger.Error("Failed to update user activation status in repository", zap.String("userID", userID), zap.Error(err))
+		s.logger.Error("Failed to update user activation status in repository", zap.String("userID", userID), zap.Error(err))
 		return false, status.Errorf(codes.Internal, "Failed to save account activation update")
 	}
 
 	// TODO: Consider additional actions on deactivation (e.g., invalidate sessions, notify services)
 
-	logger.Info("Successfully toggled account activation status", zap.String("userID", userID), zap.Bool("newState", newState))
+	s.logger.Info("Successfully toggled account activation status", zap.String("userID", userID), zap.Bool("newState", newState))
 	return newState, nil
 }
 
