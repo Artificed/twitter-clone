@@ -5,8 +5,10 @@
   import { onMount } from "svelte";
   import ThemeToggle from "./ui/ThemeToggle.svelte";
   import CreatePost from "$lib/components/features/post/CreatePost.svelte";
+    import { JwtUtil } from "$lib/utils/jwt";
 
   let user: UserProfileResponse | null = $state(null);
+  let userId: string | null = $state(null);
   let isLoading = $state(true);
   let showLogoutPopup = $state(false);
   let closeTimer: number | null = $state(null);
@@ -14,6 +16,10 @@
   let isCollapsed = $state(false);
 
   onMount(() => {
+    const accessToken = localStorage.getItem("access_token");
+    if (accessToken) {
+      userId = JwtUtil.getUserId(accessToken);
+    }
     const loadUserProfile = async () => {
       isLoading = true;
       try {
@@ -168,7 +174,7 @@
           </a>
         </li>
         <li class="nav-item">
-          <a href="/messages" class="nav-link" title="Messages">
+          <a href="/chat" class="nav-link" title="Messages">
             <div class="nav-icon">
               <svg viewBox="0 24 24" aria-hidden="true">
                 <g>
@@ -224,7 +230,7 @@
           </a>
         </li>
         <li class="nav-item">
-          <a href="/profile" class="nav-link" title="Profile">
+          <a href="/profile/{userId}" class="nav-link" title="Profile">
             <div class="nav-icon">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <g>
@@ -238,7 +244,7 @@
           </a>
         </li>
         <li class="nav-item">
-          <a href="/" class="nav-link" title="Settings">
+          <a href="/settings" class="nav-link" title="Settings">
             <div class="nav-icon">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <g>

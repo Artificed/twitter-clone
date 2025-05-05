@@ -1,0 +1,137 @@
+<script lang="ts">
+  import { toastStore } from "$lib/stores/toastStore";
+
+  let { blockedUsers = [], isLoading = false } = $props<{
+    blockedUsers: any[];
+    isLoading: boolean;
+  }>();
+
+  // Function to handle unblock user
+  function handleUnblockUser(userId: string) {
+    // This is a placeholder. You would need to implement the actual API call
+    // to unblock a user in your user service
+    blockedUsers = blockedUsers.filter(user => user.id !== userId);
+    toastStore.show("Success", "User unblocked", "success");
+  }
+</script>
+
+<div class="tab-content">
+  <h2>Blocked Accounts</h2>
+  <p class="section-description">
+    Manage the accounts you've blocked. Blocked users cannot see your posts, follow you, or send you messages.
+  </p>
+  
+  {#if isLoading}
+    <div class="loading-indicator">
+      <p>Loading blocked accounts...</p>
+    </div>
+  {:else if blockedUsers.length === 0}
+    <div class="empty-state">
+      <p>You haven't blocked any accounts yet.</p>
+    </div>
+  {:else}
+    <div class="blocked-users-list">
+      {#each blockedUsers as user (user.id)}
+        <div class="blocked-user-item">
+          <div class="user-info">
+            <img src={user.profileImageUrl || "https://via.placeholder.com/40"} alt={user.username} class="user-avatar" />
+            <div class="user-details">
+              <span class="user-name">{user.name}</span>
+              <span class="user-handle">@{user.username}</span>
+            </div>
+          </div>
+          <button class="unblock-button" onclick={() => handleUnblockUser(user.id)}>
+            Unblock
+          </button>
+        </div>
+      {/each}
+    </div>
+  {/if}
+</div>
+
+<style>
+  .tab-content h2 {
+    font-size: 1.4rem;
+    font-weight: bold;
+    margin-bottom: 8px;
+  }
+  
+  .section-description {
+    color: var(--dark-gray-color);
+    margin-bottom: 24px;
+  }
+  
+  /* Blocked Users List */
+  .blocked-users-list {
+    margin-top: 16px;
+  }
+  
+  .blocked-user-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--light-gray-color);
+  }
+  
+  .user-info {
+    display: flex;
+    align-items: center;
+  }
+  
+  .user-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-right: 12px;
+  }
+  
+  .user-details {
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .user-name {
+    font-weight: bold;
+  }
+  
+  .user-handle {
+    color: var(--dark-gray-color);
+    font-size: 0.9rem;
+  }
+  
+  .unblock-button {
+    padding: 8px 16px;
+    background-color: transparent;
+    color: var(--text-color);
+    border: 1px solid var(--gray-color);
+    border-radius: 999px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: background-color var(--fast-transition-speed);
+  }
+  
+  .unblock-button:hover {
+    background-color: var(--light-gray-muted-color);
+  }
+  
+  /* Loading and Error States */
+  .loading-indicator, .empty-state {
+    text-align: center;
+    padding: 24px;
+    color: var(--text-color);
+  }
+  
+  @media (max-width: 768px) {
+    .blocked-user-item {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    
+    .unblock-button {
+      margin-top: 12px;
+      margin-left: 52px; /* Align with the user info text */
+    }
+  }
+</style>
