@@ -1,2 +1,2 @@
 .env
-/ai-training
+*.csv
