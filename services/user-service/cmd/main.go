@@ -89,12 +89,17 @@ func main() {
 	reportRepository := repositories.NewReportRepository(dbConn)
 	reportRepositoryCache := repositories.NewReportRepositoryCache(reportRepository, redis)
 
+	// Initialize PremiumRequestRepository and PremiumRequestService
+	premiumRequestRepository := repositories.NewPremiumRequestRepository(dbConn)
+	// Assuming you don't have a cache for premium requests yet, if you do, wrap it here.
+	premiumRequestService := services.NewPremiumRequestService(premiumRequestRepository, userRepositoryCache) // userRepositoryCache is already initialized
+
 	userService := services.NewUserService(
 		securityQuestionRepositoryCache,
 		userRepositoryCache,
 		userFollowRepository,
 		blockRepositoryCache,
-		contentClient, 
+		contentClient,
 	)
 
 	userFollowService := services.NewUserFollowService(userRepositoryCache, userFollowRepository)
@@ -109,7 +114,8 @@ func main() {
 		userService,
 		userFollowService,
 		blockService,
-		reportService, 
+		reportService,
+		premiumRequestService, // Add premiumRequestService here
 	)
 
 	cfg := config.GetInstance()

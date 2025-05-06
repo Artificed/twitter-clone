@@ -23,23 +23,26 @@ type userHandler struct {
 	securityQuestionService services.SecurityQuestionService
 	userFollowService       services.UserFollowService
 	blockService            services.BlockService
-	reportService           services.ReportService // Added ReportService
+	reportService           services.ReportService         // Added ReportService
+	premiumRequestService   services.PremiumRequestService // Added PremiumRequestService
 }
 
-// Updated NewUserHandler to accept ReportService
+// Updated NewUserHandler to accept ReportService and PremiumRequestService
 func NewUserHandler(
 	securityQuestionService services.SecurityQuestionService,
 	userService services.UserService,
 	userFollowService services.UserFollowService,
 	blockService services.BlockService,
 	reportService services.ReportService, // Added ReportService parameter
+	premiumRequestService services.PremiumRequestService, // Added PremiumRequestService parameter
 ) *userHandler {
 	return &userHandler{
 		securityQuestionService: securityQuestionService,
 		userService:             userService,
 		userFollowService:       userFollowService,
 		blockService:            blockService,
-		reportService:           reportService, // Initialize ReportService
+		reportService:           reportService,         // Initialize ReportService
+		premiumRequestService:   premiumRequestService, // Initialize PremiumRequestService
 	}
 }
 
@@ -699,4 +702,65 @@ func (h *userHandler) ToggleAccountPrivacy(ctx context.Context, req *pb.ToggleAc
 		return nil, err
 	}
 	return &pb.ToggleAccountPrivacyResponse{IsPrivate: newState}, nil
+}
+
+// --- Premium Request Handlers ---
+
+func (h *userHandler) CreatePremiumRequest(ctx context.Context, req *pb.CreatePremiumRequestRequest) (*pb.CreatePremiumRequestResponse, error) {
+	logger := logging.GetLogger().Named("CreatePremiumRequestHandler")
+	logger.Debug("Handler called", zap.String("userID", req.GetUserId()))
+
+	userID, err := uuid.Parse(req.GetUserId())
+	if err != nil {
+		logger.Error("Invalid UserID format", zap.String("userID", req.GetUserId()), zap.Error(err))
+		return nil, status.Errorf(codes.InvalidArgument, "Invalid UserID format: %v", err)
+	}
+
+	// Validate other inputs
+	if req.GetIdentityCardNumber() == 0 {
+		logger.Error("Identity card number is required")
+		return nil, status.Errorf(codes.InvalidArgument, "Identity card number is required")
+	}
+	if req.GetReason() == "" {
+		logger.Error("Reason is required")
+		return nil, status.Errorf(codes.InvalidArgument, "Reason is required")
+	}
+	if req.GetFaceImageUrl() == "" {
+		logger.Error("Face image URL is required")
+		return nil, status.Errorf(codes.InvalidArgument, "Face image URL is required")
+	}
+
+	createdReq, err := h.premiumRequestService.CreatePremiumRequest(
+		ctx,
+		userID,
+		int(req.GetIdentityCardNumber()), // Convert int32 to int
+		req.GetReason(),
+		req.GetFaceImageUrl(),
+	)
+
+	if err != nil {
+		logger.Error("Failed to create premium request via service", zap.Error(err))
+		if err.Error() == "user already has a Pending premium request" || err.Error() == "user already has a Approved premium request" {
+			return nil, status.Errorf(codes.AlreadyExists, err.Error())
+		}
+		return nil, status.Errorf(codes.Internal, "Failed to create premium request: %v", err)
+	}
+
+	pbPremiumRequest := &pb.PremiumRequestInfo{
+		Id:                 createdReq.ID.String(),
+		UserId:             createdReq.UserID.String(),
+		IdentityCardNumber: int32(createdReq.IdentityCardNumber),
+		Reason:             createdReq.Reason,
+		FaceImageUrl:       createdReq.FaceImageURL,
+		Status:             string(createdReq.Status),
+		CreatedAt:          timestamppb.New(createdReq.CreatedAt),
+		UpdatedAt:          timestamppb.New(createdReq.UpdatedAt),
+	}
+
+	if createdReq.ApproveAt != nil {
+		pbPremiumRequest.ApproveAt = timestamppb.New(*createdReq.ApproveAt)
+	}
+
+	logger.Info("Premium request created successfully", zap.String("requestID", createdReq.ID.String()))
+	return &pb.CreatePremiumRequestResponse{PremiumRequest: pbPremiumRequest}, nil
 }
