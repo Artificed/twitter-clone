@@ -162,6 +162,3 @@ func (s *NotificationService) GetNotificationsForUser(ctx context.Context, recei
 	s.logger.Debug("Successfully retrieved notifications and sender summaries", zap.String("receiverID", receiverID), zap.Int("count", len(result)))
 	return result, nil
 }
-
-// Add other notification-related business logic methods here if needed
-// e.g., MarkAsRead, MarkAllAsRead, DeleteNotification etc.

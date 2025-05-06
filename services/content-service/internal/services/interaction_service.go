@@ -83,10 +83,16 @@ func (s *interactionService) LikeThread(ctx context.Context, userIDStr, threadID
 		return nil // Already liked, idempotent operation
 	}
 
-	err = client.TriggerNotification(ctx, userIDStr, userIDStr, "Like", "Your post has been liked by " + userIDStr, threadIDStr, "")	
+	thread, err := s.threadRepo.FindByID(threadID)
 
 	if err != nil {
-		return fmt.Errorf("failed to trigger notification: %w", err)	
+		return fmt.Errorf("failed to get thread: %w", err)
+	}
+
+	err = client.TriggerNotification(ctx, thread.UserID.String(), userIDStr, "Like", "Your post has been liked!", threadIDStr, "")
+
+	if err != nil {
+		return fmt.Errorf("failed to trigger notification: %w", err)
 	}
 
 	like := &models.Like{

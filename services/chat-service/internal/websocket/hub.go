@@ -781,43 +781,96 @@ func (h *Hub) handleGetNotifications(ctx context.Context, client *Client, payloa
 }
 
 func (h *Hub) BroadcastNewNotification(ctx context.Context, notification *models.Notification) {
-	receiverID := notification.ReceiverID
-	senderID := notification.SenderID
+    receiverID := notification.ReceiverID
+    senderID := notification.SenderID
 
-	h.logger.Info("Broadcasting new notification via Hub method",
-		zap.String("notificationID", notification.ID),
-		zap.String("receiverID", receiverID),
-		zap.String("senderID", senderID),
-		zap.String("type", string(notification.Type)))
+    h.logger.Info("Broadcasting new notification via Hub method",
+        zap.String("notificationID", notification.ID),
+        zap.String("receiverID", receiverID),
+        zap.String("senderID", senderID),
+        zap.String("type", string(notification.Type)))
 
-	var senderSummary *models.UserSummary
-	if senderID != "" {
-		summaries, err := h.userClient.GetUsersSummary(ctx, []string{senderID})
-		if err != nil || len(summaries) == 0 {
-			h.logger.Warn("Failed to get sender summary for notification broadcast, creating placeholder", zap.Error(err), zap.String("senderID", senderID))
-			senderSummary = &models.UserSummary{ID: senderID, Username: "Unknown"}
-		} else {
-			s := summaries[0]
-			senderSummary = &models.UserSummary{
-				ID:              s.Id,
-				Name:            s.Name,
-				Username:        s.Username,
-				ProfileImageURL: s.ProfileImageUrl,
-				IsVerified:      s.IsVerified,
-			}
-		}
-	} else {
-		h.logger.Debug("No sender ID for this notification type, sender summary will be nil", zap.String("notificationID", notification.ID), zap.String("type", string(notification.Type)))
-	}
+    // --- Fetch Sender Summary (for WebSocket broadcast) ---
+    var senderSummary *models.UserSummary
+    var senderName, senderUsername, senderProfileURL string // Variables for email queue
+    if senderID != "" {
+        summaries, err := h.userClient.GetUsersSummary(ctx, []string{senderID})
+        if err != nil || len(summaries) == 0 {
+            h.logger.Warn("Failed to get sender summary for notification broadcast, creating placeholder", zap.Error(err), zap.String("senderID", senderID))
+            senderSummary = &models.UserSummary{ID: senderID, Username: "Unknown"}
+            senderName = "Unknown User"
+            senderUsername = "Unknown"
+            // senderProfileURL remains empty or use a default
+        } else {
+            s := summaries[0]
+            senderSummary = &models.UserSummary{
+                ID:              s.Id,
+                Name:            s.Name,
+                Username:        s.Username,
+                ProfileImageURL: s.ProfileImageUrl,
+                IsVerified:      s.IsVerified,
+            }
+            // Store details for email queue
+            senderName = s.Name
+            senderUsername = s.Username
+            senderProfileURL = s.ProfileImageUrl
+        }
+    } else {
+        h.logger.Debug("No sender ID for this notification type, sender summary will be nil", zap.String("notificationID", notification.ID), zap.String("type", string(notification.Type)))
+        senderName = "System"
+        senderUsername = "System"
+    }
 
-	broadcastPayload := models.NewNotificationPayload{
-		Notification: *notification,
-		Sender:       senderSummary,
-	}
+    // --- Prepare WebSocket Payload ---
+    // Ensure this uses the correct payload struct name from models/websocket_messages.go
+    // Assuming it's RealtimeNotificationPayload based on previous context
+    broadcastPayload := models.NewNotificationPayload{
+        Notification: *notification,
+        Sender:       senderSummary,
+    }
 
-	h.broadcastToUserList([]string{receiverID}, models.MessageTypeNewNotification, broadcastPayload)
+    // --- Broadcast via WebSocket ---
+    h.broadcastToUserList([]string{receiverID}, models.MessageTypeNewNotification, broadcastPayload)
 
-	h.logger.Debug("BroadcastNewNotification finished", zap.String("notificationID", notification.ID), zap.String("receiverID", receiverID))
+    // --- Queue Notification for Email (Run Asynchronously) ---
+    go func() {
+        // Use a background context with timeout for fetching receiver details and queueing
+        emailCtx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+        defer cancel()
+
+        // Fetch Receiver Details (Email, Name)
+        receiverSummaries, err := h.userClient.GetUsersSummary(emailCtx, []string{receiverID}) // Assuming GetUsersSummary includes email
+        if err != nil || len(receiverSummaries) == 0 {
+            h.logger.Error("Failed to get receiver summary for email notification queueing", zap.Error(err), zap.String("receiverID", receiverID), zap.String("notificationID", notification.ID))
+            return // Cannot proceed without receiver email
+        }
+        receiver := receiverSummaries[0]
+        receiverEmail := receiver.Email 
+        receiverName := receiver.Name
+
+        if receiverEmail == "" {
+            h.logger.Error("Receiver email is empty, cannot queue email notification", zap.String("receiverID", receiverID), zap.String("notificationID", notification.ID))
+            return
+        }
+
+        // Call the email queueing service function
+        err = services.SendNotificationToEmailQueue(
+            notification,
+            receiverEmail,
+            receiverName,
+            senderName,
+            senderUsername,
+            senderProfileURL,
+        )
+        if err != nil {
+            // Log the error, but the WebSocket broadcast already happened.
+            h.logger.Error("Failed to queue notification for email", zap.Error(err), zap.String("notificationID", notification.ID), zap.String("receiverEmail", receiverEmail))
+        } else {
+            h.logger.Info("Successfully queued notification for email", zap.String("notificationID", notification.ID), zap.String("receiverEmail", receiverEmail))
+        }
+    }()
+
+    h.logger.Debug("BroadcastNewNotification finished (WebSocket broadcast sent, email queueing initiated)", zap.String("notificationID", notification.ID), zap.String("receiverID", receiverID))
 }
 
 func (h *Hub) sendToClient(client *Client, messageType string, payload interface{}) {

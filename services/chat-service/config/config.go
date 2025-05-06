@@ -11,6 +11,11 @@ type Config struct {
 	PostgresPort     string
 	PostgresDB       string
 
+	RabbitMQHost     string
+	RabbitMQPort     string
+	RabbitMQUsername string
+	RabbitMQPassword string
+
 	WebsocketPort string
 	GRPCPort      string
 
@@ -43,6 +48,11 @@ func GetInstance() *Config {
 		PostgresHost:     getEnv("DATABASE_HOST"),
 		PostgresPort:     getEnv("DATABASE_PORT"),
 		PostgresDB:       getEnv("DATABASE_NAME"),
+
+		RabbitMQHost:     getEnv("RABBITMQ_HOST"),
+		RabbitMQPort:     getEnv("RABBITMQ_PORT"),
+		RabbitMQUsername: getEnv("RABBITMQ_USERNAME"),
+		RabbitMQPassword: getEnv("RABBITMQ_PASSWORD"),
 
 		WebsocketPort: getEnv("WEBSOCKET_PORT"),
 		GRPCPort:      getEnv("GRPC_PORT"),
