@@ -3,6 +3,7 @@ package services
 import (
 	"context" // Added context
 	"errors"
+	"fmt"
 	"log"
 	"time"
 
@@ -10,7 +11,8 @@ import (
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/models"
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/repositories"
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/services"
-	"gorm.io/gorm" 
+	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/infrastructure/client"
+	"gorm.io/gorm"
 )
 
 type userFollowService struct {
@@ -40,6 +42,12 @@ func (s *userFollowService) CreateUserFollow(userId, followerId string) (*models
 		UpdatedAt:  time.Now(),
 	}
 
+	err := client.TriggerNotification(context.Background(), userId, followerId, "Follow", "You got a new follower!", "", "")
+
+	if err != nil {
+		return nil, fmt.Errorf("failed to trigger notification: %w", err)
+	}
+
 	log.Printf("[DEBUG] Creating user follow: %+v", userFollow)
 	return s.userFollowRepository.CreateUserFollow(userFollow)
 }
@@ -55,7 +63,7 @@ func (s *userFollowService) IsFollowing(ctx context.Context, followerID, followi
 	log.Printf("[DEBUG] Checking if follower %s is following %s", followerID, followingID)
 	_, err := s.userFollowRepository.FindUserFollowByUsers(followerID, followingID)
 	if err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) { 
+		if errors.Is(err, gorm.ErrRecordNotFound) {
 			log.Printf("[DEBUG] Follow relationship not found between %s and %s", followerID, followingID)
 			return false, nil
 		}

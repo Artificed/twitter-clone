@@ -18,6 +18,7 @@ type Config struct {
 
 	AuthServiceAddress    string
 	ContentServiceAddress string
+	ChatServiceAddress    string
 
 	RabbitMQHost     string
 	RabbitMQPort     string
@@ -56,6 +57,7 @@ func GetInstance() *Config {
 
 		AuthServiceAddress:    getEnv("AUTH_SERVICE_ADDRESS"),
 		ContentServiceAddress: getEnv("CONTENT_SERVICE_ADDRESS"),
+		ChatServiceAddress:    getEnv("CHAT_SERVICE_ADDRESS"),
 
 		RabbitMQHost:     getEnv("RABBITMQ_HOST"),
 		RabbitMQPort:     getEnv("RABBITMQ_PORT"),

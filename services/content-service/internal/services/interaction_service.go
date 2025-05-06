@@ -67,20 +67,18 @@ func (s *interactionService) validateInteractionInput(ctx context.Context, userI
 	return userID, threadID, nil
 }
 
-// LikeThread handles liking a thread.
 func (s *interactionService) LikeThread(ctx context.Context, userIDStr, threadIDStr string) error {
 	userID, threadID, err := s.validateInteractionInput(ctx, userIDStr, threadIDStr)
 	if err != nil {
 		return err
 	}
 
-	// Check if already liked
 	exists, err := s.likeRepo.HasUserLikedThread(userID, threadID)
 	if err != nil {
 		return fmt.Errorf("failed to check existing like: %w", err)
 	}
 	if exists {
-		return nil // Already liked, idempotent operation
+		return nil 
 	}
 
 	thread, err := s.threadRepo.FindByID(threadID)
@@ -103,7 +101,6 @@ func (s *interactionService) LikeThread(ctx context.Context, userIDStr, threadID
 	if err != nil {
 		return fmt.Errorf("failed to create like: %w", err)
 	}
-	// TODO: Consider incrementing like_count on the Thread model (potentially requires transaction)
 	return nil
 }
 

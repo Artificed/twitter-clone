@@ -11,14 +11,10 @@
   } from "$lib/stores/notificationStore";
   import userService from "$lib/api/services/user-service";
   import type { UserSettingsDto } from "$lib/api/dtos/user/response/settings";
-  // Removed JwtUtil import as it's not directly needed here anymore
+    import authService from "$lib/api/services/auth-service";
 
-  // State using runes - only for UI state like activeTab
   let activeTab = $state("all");
-  // Removed local notifications, isLoading, userSettings, isSettingsLoading state
-  // Removed custom notificationsStore function
 
-  // Use derived store for filtered notifications
   let filteredNotifications = $derived($notifications.filter(notif => 
     activeTab === "all" 
       ? notif.type !== "Mention" 
@@ -71,30 +67,66 @@
       navigate(`/user/${notification.sender_id}`);
     }
   }
-  
-  onMount(() => {
-    console.log("NotificationsPage component mounted");
-    // Load settings
-    loadUserSettings();
+
+  function formatTimeAgo(timestamp: string): string {
+    const date = new Date(timestamp);
+    const now = new Date();
+    const diffMs = now.getTime() - date.getTime();
+    const diffSec = Math.floor(diffMs / 1000);
     
-    // Request notifications from the server via websocket store
-    // Ensure websocket is connected before calling this (websocketStore handles this)
-    // Use a small delay to allow potential websocket connection setup
+    if (diffSec < 60) {
+      return `${diffSec}s`;
+    }
+    
+    const diffMin = Math.floor(diffSec / 60);
+    if (diffMin < 60) {
+      return `${diffMin}m`;
+    }
+    
+    const diffHour = Math.floor(diffMin / 60);
+    if (diffHour < 24) {
+      return `${diffHour}h`;
+    }
+    
+    const diffDay = Math.floor(diffHour / 24);
+    if (diffDay < 7) {
+      return `${diffDay}d`;
+    }
+    
+    const diffWeek = Math.floor(diffDay / 7);
+    if (diffWeek < 4) {
+      return `${diffWeek}w`;
+    }
+    
+    const diffMonth = Math.floor(diffDay / 30);
+    if (diffMonth < 12) {
+      return `${diffMonth}mo`;
+    }
+    
+    const diffYear = Math.floor(diffDay / 365);
+    return `${diffYear}y`;
+  }
+  
+  onMount(async () => {
+    const status = await authService.checkAuthStatus();
+    if (!status.isAuthenticated) {
+      authService.logout();
+      return;
+    }
+
+    loadUserSettings();
     setTimeout(() => {
         console.log("Requesting notifications via websocketActions");
         websocketActions.requestNotifications();
     }, 500); 
-
-    // No need for mock data or manual loading state setting here
   });
   
   onDestroy(() => {
     console.log("NotificationsPage component destroyed");
-    // No specific cleanup needed for the store subscription (Svelte handles it)
-    // Removed window handler cleanup
   });
 </script>
 
+<!-- svelte-ignore script_context_deprecated -->
 <div class="notifications-container">
   <header class="notifications-header">
     <h1>Notifications</h1>
@@ -104,14 +136,14 @@
     <button 
       type="button"
       class="tab-button {activeTab === 'all' ? 'active' : ''}" 
-      on:click={() => activeTab = 'all'}
+      onclick={() => activeTab = 'all'}
     >
       All
     </button>
     <button 
       type="button"
       class="tab-button {activeTab === 'mentions' ? 'active' : ''}" 
-      on:click={() => activeTab = 'mentions'}
+      onclick={() => activeTab = 'mentions'}
     >
       Mentions
     </button>
@@ -140,9 +172,8 @@
           <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
           <li 
             class="notification-item {notification.is_read ? 'read' : 'unread'}" 
-            on:click={() => handleNotificationClick(notification)}
+            onclick={() => handleNotificationClick(notification)}
           >
-            <!-- ... notification item structure ... -->
              <div class="notification-avatar">
               <img 
                 src={notification.sender?.profile_image_url || 'https://via.placeholder.com/40'} 
@@ -189,57 +220,12 @@
                 {notification.message}
               </p>
             </div>
-            {#if !notification.is_read}
-              <div class="unread-indicator"></div>
-            {/if}
           </li>
         {/each}
       </ul>
     {/if}
   </div>
 </div>
-
-<script context="module">
-  // Utility function to format timestamps as relative time (keep this)
-  function formatTimeAgo(timestamp: string): string {
-    const date = new Date(timestamp);
-    const now = new Date();
-    const diffMs = now.getTime() - date.getTime();
-    const diffSec = Math.floor(diffMs / 1000);
-    
-    if (diffSec < 60) {
-      return `${diffSec}s`;
-    }
-    
-    const diffMin = Math.floor(diffSec / 60);
-    if (diffMin < 60) {
-      return `${diffMin}m`;
-    }
-    
-    const diffHour = Math.floor(diffMin / 60);
-    if (diffHour < 24) {
-      return `${diffHour}h`;
-    }
-    
-    const diffDay = Math.floor(diffHour / 24);
-    if (diffDay < 7) {
-      return `${diffDay}d`;
-    }
-    
-    const diffWeek = Math.floor(diffDay / 7);
-    if (diffWeek < 4) {
-      return `${diffWeek}w`;
-    }
-    
-    const diffMonth = Math.floor(diffDay / 30);
-    if (diffMonth < 12) {
-      return `${diffMonth}mo`;
-    }
-    
-    const diffYear = Math.floor(diffDay / 365);
-    return `${diffYear}y`;
-  }
-</script>
 
 <style>
   .notifications-container {
@@ -383,11 +369,6 @@
     background-color: var(--hover-overlay-color);
   }
 
-  .notification-item.unread {
-    /* Optional: different background for unread items */
-    /* background-color: var(--light-gray-muted-color); */
-  }
-
   .notification-avatar {
     width: 48px;
     height: 48px;
@@ -497,10 +478,6 @@
     .notification-avatar {
       width: 40px;
       height: 40px;
-    }
-    
-    .notification-header {
-      /* Keep as row for better alignment on mobile */
     }
     
     .notification-time {
