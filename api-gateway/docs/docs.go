@@ -2356,6 +2356,77 @@ const docTemplate = `{
                 }
             }
         },
+        "/users/verify-security-answer": {
+            "post": {
+                "description": "Verifies the answer to a user's security question, identified by their email.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Users",
+                    "Security"
+                ],
+                "summary": "Verify Security Question Answer",
+                "parameters": [
+                    {
+                        "description": "User's email and their answer to the security question",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/userdto.VerifySecurityAnswerRequestDTO"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Verification result",
+                        "schema": {
+                            "$ref": "#/definitions/userdto.VerifySecurityAnswerResponseDTO"
+                        }
+                    },
+                    "400": {
+                        "description": "error\": \"Invalid request format",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "error\": \"User not found with this email\" or \"Security question not found for this user",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "error\": \"Internal server error\" or \"Failed to verify answer",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "error\": \"User service unavailable",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/users/{target_user_id}/report": {
             "post": {
                 "security": [
@@ -4040,6 +4111,32 @@ const docTemplate = `{
                 },
                 "message": {
                     "type": "string"
+                }
+            }
+        },
+        "userdto.VerifySecurityAnswerRequestDTO": {
+            "type": "object",
+            "required": [
+                "answer",
+                "email"
+            ],
+            "properties": {
+                "answer": {
+                    "type": "string"
+                },
+                "email": {
+                    "type": "string"
+                }
+            }
+        },
+        "userdto.VerifySecurityAnswerResponseDTO": {
+            "type": "object",
+            "properties": {
+                "message": {
+                    "type": "string"
+                },
+                "verified": {
+                    "type": "boolean"
                 }
             }
         }

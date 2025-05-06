@@ -163,3 +163,9 @@ func ParseCreatePremiumRequest(c *gin.Context) (*CreatePremiumRequestRequest, er
 type VerifyEmailRequest struct {
 	Email string `form:"email" binding:"required,email"`
 }
+
+// VerifySecurityAnswerRequestDTO defines the structure for verifying a security question answer.
+type VerifySecurityAnswerRequestDTO struct {
+	Email  string `json:"email" binding:"required,email"`
+	Answer string `json:"answer" binding:"required"`
+}

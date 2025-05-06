@@ -659,6 +659,23 @@ definitions:
       message:
         type: string
     type: object
+  userdto.VerifySecurityAnswerRequestDTO:
+    properties:
+      answer:
+        type: string
+      email:
+        type: string
+    required:
+    - answer
+    - email
+    type: object
+  userdto.VerifySecurityAnswerResponseDTO:
+    properties:
+      message:
+        type: string
+      verified:
+        type: boolean
+    type: object
 host: localhost:8080
 info:
   contact:
@@ -2651,6 +2668,55 @@ paths:
       summary: Check if email exists
       tags:
       - Users
+  /users/verify-security-answer:
+    post:
+      consumes:
+      - application/json
+      description: Verifies the answer to a user's security question, identified by
+        their email.
+      parameters:
+      - description: User's email and their answer to the security question
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/userdto.VerifySecurityAnswerRequestDTO'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Verification result
+          schema:
+            $ref: '#/definitions/userdto.VerifySecurityAnswerResponseDTO'
+        "400":
+          description: 'error": "Invalid request format'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: 'error": "User not found with this email" or "Security question
+            not found for this user'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 'error": "Internal server error" or "Failed to verify answer'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "503":
+          description: 'error": "User service unavailable'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Verify Security Question Answer
+      tags:
+      - Users
+      - Security
 schemes:
 - http
 - https

@@ -1630,3 +1630,122 @@ func (h *UserHandler) VerifyEmail(c *gin.Context) {
 	// If no error, user was found
 	c.JSON(http.StatusOK, userdto.VerifyEmailResponse{Exists: true, Message: "Email is valid"})
 }
+
+// VerifySecurityAnswer godoc
+// @Summary Verify Security Question Answer
+// @Description Verifies the answer to a user's security question, identified by their email.
+// @Tags Users, Security
+// @Accept json
+// @Produce json
+// @Param request body userdto.VerifySecurityAnswerRequestDTO true "User's email and their answer to the security question"
+// @Success 200 {object} userdto.VerifySecurityAnswerResponseDTO "Verification result"
+// @Failure 400 {object} map[string]string "error": "Invalid request format"
+// @Failure 404 {object} map[string]string "error": "User not found with this email" or "Security question not found for this user"
+// @Failure 500 {object} map[string]string "error": "Internal server error" or "Failed to verify answer"
+// @Failure 503 {object} map[string]string "error": "User service unavailable"
+// @Router /users/verify-security-answer [post]
+func (h *UserHandler) VerifySecurityAnswer(c *gin.Context) {
+	logger := logging.GetLogger().Named("VerifySecurityAnswer")
+
+	var req userdto.VerifySecurityAnswerRequestDTO
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request format: " + err.Error()})
+		return
+	}
+
+	logger.With(zap.String("email", req.Email))
+	logger.Debug("VerifySecurityAnswer handler called")
+
+	// 1. Find the user by email to get their UserID
+	grpcFindUserReq := &userpb.FindUserByEmailRequest{
+		Email: req.Email,
+	}
+	grpcFindUserResp, err := h.userClient.FindUserByEmail(c.Request.Context(), grpcFindUserReq)
+	if err != nil {
+		st, ok := status.FromError(err)
+		if ok {
+			switch st.Code() {
+			case codes.NotFound:
+				logger.Warn("User not found by email during security answer verification")
+				c.JSON(http.StatusNotFound, gin.H{"error": "User not found with this email"})
+			case codes.InvalidArgument:
+				logger.Error("InvalidArgument error from FindUserByEmail service", zap.Error(err))
+				c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid email format: " + st.Message()})
+			case codes.Unavailable:
+				logger.Error("User service unavailable for FindUserByEmail", zap.Error(err))
+				c.JSON(http.StatusServiceUnavailable, gin.H{"error": "User service is temporarily unavailable"})
+			default:
+				logger.Error("Unexpected gRPC error from FindUserByEmail service", zap.Error(err))
+				c.JSON(http.StatusInternalServerError, gin.H{"error": "An unexpected error occurred while finding user: " + st.Message()})
+			}
+		} else {
+			logger.Error("Non-gRPC error from FindUserByEmail service call", zap.Error(err))
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "An internal server error occurred while finding user"})
+		}
+		return
+	}
+
+	if grpcFindUserResp == nil {
+		logger.Warn("User not found by email (nil response) during security answer verification")
+		c.JSON(http.StatusNotFound, gin.H{"error": "User not found with this email"})
+		return
+	}
+	userID := grpcFindUserResp.Id
+	logger = logger.With(zap.String("userID", userID)) // Add userID to logger now that we have it
+
+	// 2. Get the security question from the user-service using the retrieved UserID
+	// This assumes the user-service returns THE security question for the user.
+	grpcGetQuestionReq := &pbsecurity.GetSecurityQuestionByUserIdRequest{
+		UserId: userID,
+	}
+
+	grpcGetQuestionResp, err := h.userClient.GetSecurityQuestionByUserID(c.Request.Context(), grpcGetQuestionReq)
+	if err != nil {
+		st, ok := status.FromError(err)
+		if ok {
+			switch st.Code() {
+			case codes.NotFound:
+				logger.Warn("Security question not found for user during answer verification")
+				c.JSON(http.StatusNotFound, gin.H{"error": "Security question not found for this user"})
+			case codes.InvalidArgument:
+				logger.Error("InvalidArgument error from GetSecurityQuestionByUserID service", zap.Error(err))
+				c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid user identifier for security question: " + st.Message()})
+			case codes.Unavailable:
+				logger.Error("User service unavailable for GetSecurityQuestionByUserID", zap.Error(err))
+				c.JSON(http.StatusServiceUnavailable, gin.H{"error": "User service is temporarily unavailable"})
+			default:
+				logger.Error("Unexpected gRPC error from GetSecurityQuestionByUserID service", zap.Error(err))
+				c.JSON(http.StatusInternalServerError, gin.H{"error": "An unexpected error occurred while fetching security question: " + st.Message()})
+			}
+		} else {
+			logger.Error("Non-gRPC error from GetSecurityQuestionByUserID service call", zap.Error(err))
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "An internal server error occurred while fetching security question"})
+		}
+		return
+	}
+
+	if grpcGetQuestionResp.SecurityQuestion == nil {
+		logger.Warn("Security question response was nil for user")
+		c.JSON(http.StatusNotFound, gin.H{"error": "Security question not found for this user"})
+		return
+	}
+
+	// QuestionID is now implicitly the ID of the question returned by GetSecurityQuestionByUserID.
+	// No need to compare grpcGetQuestionResp.SecurityQuestion.Id with a req.QuestionID.
+	logger = logger.With(zap.String("retrievedQuestionID", grpcGetQuestionResp.SecurityQuestion.Id))
+
+	// 3. Verify the answer (PLAIN TEXT COMPARISON)
+	if grpcGetQuestionResp.SecurityQuestion.Answer == req.Answer {
+		logger.Info("Security question answer verified successfully (plain text comparison)")
+		c.JSON(http.StatusOK, userdto.VerifySecurityAnswerResponseDTO{
+			Verified: true,
+			Message:  "Security answer verified successfully.",
+		})
+	} else {
+		logger.Warn("Incorrect security question answer provided (plain text comparison)")
+		c.JSON(http.StatusOK, userdto.VerifySecurityAnswerResponseDTO{
+			Verified: false,
+			Message:  "Incorrect answer provided.",
+		})
+	}
+}
