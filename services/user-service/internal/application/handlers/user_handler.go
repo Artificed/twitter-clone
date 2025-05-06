@@ -5,6 +5,7 @@ import (
 	"log"
 	"time"
 
+	pbquestion "github.com/Acad600-TPA/WEB-PL-242/proto/security_question"
 	pb "github.com/Acad600-TPA/WEB-PL-242/proto/user"
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/models" // Import models
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/services"
@@ -19,6 +20,7 @@ import (
 
 type userHandler struct {
 	pb.UnimplementedUserServiceServer
+	pbquestion.UnimplementedSecurityQuestionServiceServer
 	userService             services.UserService
 	securityQuestionService services.SecurityQuestionService
 	userFollowService       services.UserFollowService
@@ -794,4 +796,37 @@ func (h *userHandler) GetBlockedUserSummaries(ctx context.Context, req *pb.GetBl
 
 	logger.Debug("GetBlockedUserSummaries handler success", zap.Int("count", len(pbSummaries)), zap.String("userID", userID))
 	return &pb.GetBlockedUserSummariesResponse{BlockedUsers: pbSummaries}, nil
+}
+
+func (s *userHandler) GetSecurityQuestionByUserID(ctx context.Context, req *pbquestion.GetSecurityQuestionByUserIdRequest) (*pbquestion.GetSecurityQuestionByUserIdResponse, error) {
+	logger := logging.GetLogger()
+	logger.Debug("GetSecurityQuestionByUserID handler called", zap.String("userID", req.UserId))
+
+	if req.UserId == "" {
+		logger.Error("UserID is required")
+		return nil, status.Errorf(codes.InvalidArgument, "UserID is required")
+	}
+
+	sq, err := s.securityQuestionService.GetSecurityQuestionByUserID(req.UserId)
+	if err != nil {
+		logger.Error("Error getting security question from service", zap.Error(err), zap.String("userID", req.UserId))
+		return nil, err
+	}
+
+	if sq == nil {
+		logger.Warn("Security question not found for user", zap.String("userID", req.UserId))
+		return nil, status.Errorf(codes.NotFound, "Security question not found for user ID: %s", req.UserId)
+	}
+
+	pbSQ := &pbquestion.SecurityQuestion{
+		Id:        sq.ID,
+		UserId:    sq.UserID,
+		Question:  sq.Question,
+		Answer:    sq.Answer,
+		CreatedAt: timestamppb.New(sq.CreatedAt),
+		UpdatedAt: timestamppb.New(sq.UpdatedAt),
+	}
+
+	logger.Info("Successfully retrieved security question", zap.String("userID", req.UserId), zap.String("securityQuestionID", pbSQ.Id))
+	return &pbquestion.GetSecurityQuestionByUserIdResponse{SecurityQuestion: pbSQ}, nil
 }

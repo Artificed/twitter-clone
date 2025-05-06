@@ -10,6 +10,7 @@ import (
 	"time"
 
 	pbUser "github.com/Acad600-TPA/WEB-PL-242/proto/user"
+	pbsecurityquestion "github.com/Acad600-TPA/WEB-PL-242/proto/security_question"
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/config"
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/application/handlers"
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/application/services"
@@ -123,6 +124,7 @@ func main() {
 	grpcServer := grpc.NewServer()
 
 	pbUser.RegisterUserServiceServer(grpcServer, userGrpcHandler)
+	pbsecurityquestion.RegisterSecurityQuestionServiceServer(grpcServer, userGrpcHandler)
 
 	reflection.Register(grpcServer)
 	log.Println("gRPC server configured.")

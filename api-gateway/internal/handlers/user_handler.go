@@ -13,6 +13,7 @@ import (
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/utils"
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/pkg/logging"
 	authpb "github.com/Acad600-TPA/WEB-PL-242/proto/auth"
+	pbsecurity "github.com/Acad600-TPA/WEB-PL-242/proto/security_question"
 	userpb "github.com/Acad600-TPA/WEB-PL-242/proto/user"
 	"github.com/gin-gonic/gin"
 	"go.uber.org/zap"
@@ -1502,10 +1503,84 @@ func (h *UserHandler) GetBlockedUserSummariesAPI(c *gin.Context) {
 		})
 	}
 
-	responseDTO := userdto.GetBlockedUserSummariesResponseDTO {
+	responseDTO := userdto.GetBlockedUserSummariesResponseDTO{
 		BlockedUsers: blockedUsersDTO,
 	}
 
 	logger.Info("Successfully retrieved and mapped blocked user summaries", zap.Int("count", len(blockedUsersDTO)), zap.String("userID", userID))
+	c.JSON(http.StatusOK, responseDTO)
+}
+
+// GetSecurityQuestionByUserID godoc
+// @Summary Get Security Question by User ID
+// @Description Retrieves the security question for a given user ID. This is typically used in account recovery processes. The answer is not returned for security reasons.
+// @Tags users, security
+// @Produce json
+// @Param user_id path string true "User ID"
+// @Success 200 {object} userdto.GetSecurityQuestionByUserIdResponseDTO
+// @Failure 400 {object} map[string]string "error": "User ID field is required" or "Invalid User ID format"
+// @Failure 404 {object} map[string]string "error": "Security question not found for this user"
+// @Failure 500 {object} map[string]string "error": "Internal server error"
+// @Failure 503 {object} map[string]string "error": "User service unavailable"
+// @Router /{user_id}/security-question [get]
+func (h *UserHandler) GetSecurityQuestionByUserID(c *gin.Context) {
+	userID := c.Param("user_id")
+	logger := logging.GetLogger().Named("GetSecurityQuestionByUserID")
+
+	if userID == "" {
+		logger.Error("User ID field is required")
+		c.JSON(http.StatusBadRequest, gin.H{"error": "User ID field is required"})
+		return
+	}
+
+	logger.Debug("Handler called", zap.String("userID", userID))
+
+	grpcReq := &pbsecurity.GetSecurityQuestionByUserIdRequest{
+		UserId: userID,
+	}
+
+	grpcResp, err := h.userClient.GetSecurityQuestionByUserID(c.Request.Context(), grpcReq)
+	if err != nil {
+		st, ok := status.FromError(err)
+		if ok {
+			switch st.Code() {
+			case codes.NotFound:
+				logger.Warn("Security question not found for user", zap.String("userID", userID), zap.Error(err))
+				c.JSON(http.StatusNotFound, gin.H{"error": "Security question not found for this user"})
+			case codes.InvalidArgument:
+				logger.Error("InvalidArgument error from service", zap.Error(err), zap.String("userID", userID))
+				c.JSON(http.StatusBadRequest, gin.H{"error": st.Message()})
+			case codes.Unavailable:
+				logger.Error("User service unavailable", zap.Error(err), zap.String("userID", userID))
+				c.JSON(http.StatusServiceUnavailable, gin.H{"error": "User service is temporarily unavailable"})
+			default:
+				logger.Error("Unexpected gRPC error from service", zap.Error(err), zap.String("userID", userID))
+				c.JSON(http.StatusInternalServerError, gin.H{"error": "An unexpected error occurred: " + st.Message()})
+			}
+		} else {
+			logger.Error("Non-gRPC error from service call", zap.Error(err), zap.String("userID", userID))
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "An internal server error occurred"})
+		}
+		return
+	}
+
+	if grpcResp.SecurityQuestion == nil {
+		logger.Warn("Security question not found for user (nil response)", zap.String("userID", userID))
+		c.JSON(http.StatusNotFound, gin.H{"error": "Security question not found for this user"})
+		return
+	}
+
+	responseDTO := userdto.GetSecurityQuestionByUserIdResponseDTO{
+		SecurityQuestion: userdto.SecurityQuestionDTO{
+			ID:       grpcResp.SecurityQuestion.Id,
+			UserID:   grpcResp.SecurityQuestion.UserId,
+			Question: grpcResp.SecurityQuestion.Question,
+			// Answer: grpcResp.SecurityQuestion.Answer,
+			CreatedAt: grpcResp.SecurityQuestion.CreatedAt.AsTime(),
+			UpdatedAt: grpcResp.SecurityQuestion.UpdatedAt.AsTime(),
+		},
+	}
+
+	logger.Info("Successfully retrieved security question", zap.String("userID", userID), zap.String("questionID", responseDTO.SecurityQuestion.ID))
 	c.JSON(http.StatusOK, responseDTO)
 }

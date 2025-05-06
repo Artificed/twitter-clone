@@ -3,6 +3,7 @@ package user
 import (
 	"context"
 
+	pbsecurity "github.com/Acad600-TPA/WEB-PL-242/proto/security_question"
 	pb "github.com/Acad600-TPA/WEB-PL-242/proto/user"
 )
 
@@ -42,4 +43,5 @@ type Client interface {
 	RejectPremiumRequest(ctx context.Context, req *pb.RejectPremiumRequestRequest) (*pb.RejectPremiumRequestResponse, error)
 
 	GetBlockedUserSummaries(ctx context.Context, req *pb.GetBlockedUserSummariesRequest) (*pb.GetBlockedUserSummariesResponse, error)
+	GetSecurityQuestionByUserID(ctx context.Context, req *pbsecurity.GetSecurityQuestionByUserIdRequest) (*pbsecurity.GetSecurityQuestionByUserIdResponse, error)
 }

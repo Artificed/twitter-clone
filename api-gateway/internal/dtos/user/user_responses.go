@@ -217,3 +217,19 @@ type RejectPremiumRequestResponseDTO struct {
 type GetBlockedUserSummariesResponseDTO struct {
 	BlockedUsers []*UserSummaryDTO `json:"blocked_users"`
 }
+
+// SecurityQuestionDTO mirrors the structure of userpb.SecurityQuestion for API responses.
+type SecurityQuestionDTO struct {
+	ID       string `json:"id"`
+	UserID   string `json:"user_id"`
+	Question string `json:"question"`
+	// Answer is intentionally omitted for security reasons in GET responses.
+	// Answer    string    `json:"answer"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
+}
+
+// GetSecurityQuestionByUserIdResponseDTO defines the response for fetching a user's security question.
+type GetSecurityQuestionByUserIdResponseDTO struct {
+	SecurityQuestion SecurityQuestionDTO `json:"security_question"`
+}

@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 
+	pbsecurity "github.com/Acad600-TPA/WEB-PL-242/proto/security_question"
 	pb "github.com/Acad600-TPA/WEB-PL-242/proto/user"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
@@ -11,12 +12,14 @@ import (
 )
 
 type grpcClient struct {
-	userServiceClient pb.UserServiceClient
+	userServiceClient             pb.UserServiceClient
+	securityQuestionServiceClient pbsecurity.SecurityQuestionServiceClient // Added security question service client
 }
 
 func NewUserGRPCClient(conn *grpc.ClientConn) Client {
 	return &grpcClient{
-		userServiceClient: pb.NewUserServiceClient(conn),
+		userServiceClient:             pb.NewUserServiceClient(conn),
+		securityQuestionServiceClient: pbsecurity.NewSecurityQuestionServiceClient(conn), // Initialize security question service client
 	}
 }
 
@@ -467,4 +470,12 @@ func (c *grpcClient) GetBlockedUserSummaries(ctx context.Context, req *pb.GetBlo
 	}
 	fmt.Printf("gRPC Client: Successfully called GetBlockedUserSummaries for user %s\n", req.GetUserId())
 	return res, nil
+}
+
+func (c *grpcClient) GetSecurityQuestionByUserID(ctx context.Context, req *pbsecurity.GetSecurityQuestionByUserIdRequest) (*pbsecurity.GetSecurityQuestionByUserIdResponse, error) {
+	resp, err := c.securityQuestionServiceClient.GetSecurityQuestionByUserID(ctx, req)
+	if err != nil {
+		return nil, fmt.Errorf("failed to get security question by user ID: %w", err)
+	}
+	return resp, nil
 }
