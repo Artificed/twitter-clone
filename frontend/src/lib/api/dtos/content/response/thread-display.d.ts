@@ -85,4 +85,8 @@ export interface GetUserThreadsWithMediaResponse {
   items: UserThreadMediaItem[];
 }
 
+export interface GetUserBookmarkedThreadsResponse {
+  threads: ThreadDisplay[];
+}
+
 export {};

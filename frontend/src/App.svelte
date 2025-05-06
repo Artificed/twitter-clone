@@ -14,6 +14,7 @@
   import { JwtUtil } from "$lib/utils/jwt";
   import SettingsPage from "./routes/settings/SettingsPage.svelte";
   import NotificationsPage from "./routes/notification/NotificationsPage.svelte";
+    import BookmarksPage from "./routes/bookmarks/BookmarksPage.svelte";
 
   export let url = "";
 
@@ -82,6 +83,12 @@
   <Route path="/notifications">
     <MainLayout >
       <NotificationsPage />
+    </MainLayout>
+  </Route>
+
+  <Route path="/bookmarks">
+    <MainLayout >
+      <BookmarksPage />
     </MainLayout>
   </Route>
 

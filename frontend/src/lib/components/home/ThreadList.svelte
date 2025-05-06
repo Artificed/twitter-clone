@@ -8,7 +8,6 @@
   const currentUserId : string = JwtUtil.getUserId(localStorage.getItem('access_token'))
   const isInProfilePage = window.location.pathname.includes('/profile');
 
-
   let {
     threads,
     loading,

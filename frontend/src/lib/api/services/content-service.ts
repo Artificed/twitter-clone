@@ -6,7 +6,8 @@ import type {
   GetUserPostsResponse, 
   GetUserRepliesResponse,
   GetUserLikedThreadsResponse, 
-  GetUserThreadsWithMediaResponse, 
+  GetUserThreadsWithMediaResponse,
+  GetUserBookmarkedThreadsResponse,
 } from "../dtos/content/response/thread-display.d";
 import type { GetCategoriesResponse } from "../dtos/content/response/get-categories";
 import type Response from "../client/response";
@@ -36,6 +37,10 @@ import type {
   DeleteThreadResponse,
   PinThreadResponse,
 } from "../dtos/content/response/interaction.d";
+
+import type {
+  GetUserBookmarkedThreadsRequest,
+} from "../dtos/content/request/thread-display.d";
 
 const getThreadDisplays = async (
   params: GetThreadDisplaysRequest,
@@ -178,6 +183,14 @@ const getUserThreadsWithMedia = async (
   return apiClient.get<GetUserThreadsWithMediaResponse>(`/users/${userId}/media`);
 };
 
+const getUserBookmarkedThreads = async (
+  params: GetUserBookmarkedThreadsRequest,
+): Promise<Response<GetUserBookmarkedThreadsResponse>> => {
+  return apiClient.get<GetUserBookmarkedThreadsResponse>(
+    `/users/${params.userId}/bookmarks`,
+  );
+};
+
 const contentService = {
   getThreadDisplays,
   getThreadDetails,
@@ -195,6 +208,7 @@ const contentService = {
   getUserReplies,
   getUserLikedThreads,
   getUserThreadsWithMedia,
+  getUserBookmarkedThreads,
 };
 
 export default contentService;
