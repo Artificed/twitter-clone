@@ -2915,6 +2915,72 @@ const docTemplate = `{
                     }
                 }
             }
+        },
+        "/{user_id}/security-question": {
+            "get": {
+                "description": "Retrieves the security question for a given user ID. This is typically used in account recovery processes. The answer is not returned for security reasons.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "users",
+                    "security"
+                ],
+                "summary": "Get Security Question by User ID",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "User ID",
+                        "name": "user_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/userdto.GetSecurityQuestionByUserIdResponseDTO"
+                        }
+                    },
+                    "400": {
+                        "description": "error\": \"User ID field is required\" or \"Invalid User ID format",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "error\": \"Security question not found for this user",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "error\": \"Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "error\": \"User service unavailable",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
         }
     },
     "definitions": {
@@ -3514,6 +3580,14 @@ const docTemplate = `{
                 }
             }
         },
+        "userdto.GetSecurityQuestionByUserIdResponseDTO": {
+            "type": "object",
+            "properties": {
+                "security_question": {
+                    "$ref": "#/definitions/userdto.SecurityQuestionDTO"
+                }
+            }
+        },
         "userdto.GetSuggestedUsersResponseDTO": {
             "type": "object",
             "properties": {
@@ -3719,6 +3793,27 @@ const docTemplate = `{
                 },
                 "success": {
                     "type": "boolean"
+                }
+            }
+        },
+        "userdto.SecurityQuestionDTO": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "description": "Answer is intentionally omitted for security reasons in GET responses.\nAnswer    string    ` + "`" + `json:\"answer\"` + "`" + `",
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "question": {
+                    "type": "string"
+                },
+                "updated_at": {
+                    "type": "string"
+                },
+                "user_id": {
+                    "type": "string"
                 }
             }
         },
