@@ -1,10 +1,11 @@
 <script lang="ts">
     import { onMount } from "svelte";
-    import { JwtUtil } from "$lib/utils/jwt";
     import { toastStore } from "$lib/stores/toastStore";
     import authService from "$lib/api/services/auth-service";
     import userService from "$lib/api/services/user-service";
     import type { UserProfileResponse } from "$lib/api/dtos/user/response/profile";
+    import type { CreatePremiumRequestDto } from "$lib/api/dtos/user/request/premium";
+    import type Response from "$lib/api/client/response";
   
     // Form state
     let nationalIdNumber = $state("");
@@ -35,7 +36,7 @@
   
       try {
         const isTokenValid = await authService.checkAuthStatus();
-        
+
         if (!isTokenValid) {
           isAuthenticated = false;
           isLoading = false;
@@ -44,15 +45,10 @@
         }
   
         isAuthenticated = true;
-        const profileResponse = await authService.getCurrentUserProfile();
+        const profileResponse: Response<UserProfileResponse> = await authService.getCurrentUserProfile();
         
         if (profileResponse.statusCode >= 200 && profileResponse.statusCode < 300 && profileResponse.payload) {
           user = profileResponse.payload;
-          
-          const verificationStatus = null;
-          if (verificationStatus.statusCode === 200 && verificationStatus.payload) {
-            verificationRequestPending = verificationStatus.payload.status === "pending";
-          }
         } else {
           toastStore.show("Error", "Failed to load user profile.", "error");
         }
@@ -101,18 +97,12 @@
       if (!nationalIdNumber.trim()) {
         formErrors.nationalIdNumber = "National ID number is required";
         isValid = false;
-      } else if (nationalIdNumber.length < 5) {
-        formErrors.nationalIdNumber = "Please enter a valid ID number";
-        isValid = false;
       } else {
         formErrors.nationalIdNumber = "";
       }
       
       if (!verificationReason.trim()) {
         formErrors.verificationReason = "Please provide a reason for verification";
-        isValid = false;
-      } else if (verificationReason.length < 20) {
-        formErrors.verificationReason = "Please provide a more detailed explanation (at least 20 characters)";
         isValid = false;
       } else {
         formErrors.verificationReason = "";
@@ -139,17 +129,21 @@
       isSubmitting = true;
       
       try {
-        const formData = new FormData();
-        formData.append("national_id", nationalIdNumber);
-        formData.append("reason", verificationReason);
-        if (faceImage) {
-          formData.append("face_image", faceImage);
+        if (!faceImage) {
+          toastStore.show("Error", "Face image is missing.", "error");
+          isSubmitting = false;
+          return;
         }
+
+        const requestData: CreatePremiumRequestDto = {
+          identity_card_number: parseInt(nationalIdNumber, 10),
+          reason: verificationReason,
+          face_image: faceImage, 
+        };
         
-        // const response = await userService.requestVerification(formData);
-        const response = null;
+        const response = await userService.createPremiumRequest(requestData);
         
-        if (response.statusCode >= 200 && response.statusCode < 300) {
+        if (response.statusCode >= 200 && response.statusCode < 300 && response.payload) {
           toastStore.show(
             "Request Submitted", 
             "Your verification request has been submitted for review.", 
@@ -184,15 +178,6 @@
     {#if isLoading}
       <div class="loading-container">
         <p class="loading-message">Loading...</p>
-      </div>
-    {:else if !isAuthenticated}
-      <div class="access-denied">
-        <h1>Premium Verification</h1>
-        <p>You need to be logged in to access premium features.</p>
-        <div class="button-container">
-          <a href="/login" class="login-button">Log In</a>
-          <a href="/register" class="register-button">Register</a>
-        </div>
       </div>
     {:else if isPremiumUser}
       <div class="premium-status">
@@ -337,41 +322,6 @@
     .loading-message {
       font-size: 1.1rem;
       color: var(--gray-color);
-    }
-    
-    /* Access denied */
-    .access-denied {
-      text-align: center;
-      padding: 3rem 1rem;
-      background-color: var(--light-gray-muted-color);
-      border-radius: var(--rounded-border-radius);
-    }
-    
-    .button-container {
-      display: flex;
-      gap: 1rem;
-      justify-content: center;
-      margin-top: 2rem;
-    }
-    
-    .login-button,
-    .register-button {
-      padding: 0.75rem 1.5rem;
-      border-radius: 9999px;
-      font-weight: 600;
-      text-decoration: none;
-      transition: background-color 0.2s;
-    }
-    
-    .login-button {
-      background-color: var(--dark-gray-color);
-      color: var(--primary-color);
-    }
-    
-    .register-button {
-      background-color: transparent;
-      border: 1px solid var(--dark-gray-color);
-      color: var(--text-color);
     }
     
     /* Premium status */

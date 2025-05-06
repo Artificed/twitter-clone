@@ -28,6 +28,8 @@ import type {
   ToggleNotifyOnMentionResponse,
   ToggleNotifyOnCommunityResponse,
 } from "../dtos/user/response/settings";
+import type { CreatePremiumRequestDto } from "../dtos/user/request/premium";
+import type { CreatePremiumRequestResponseDto } from "../dtos/user/response/premium";
 
 const getAllUsers = async (): Promise<Response<GetAllUsersResponse>> => {
   return apiClient.get<GetAllUsersResponse>("/users/all");
@@ -146,6 +148,20 @@ const toggleNotifyOnCommunity = async (): Promise<Response<ToggleNotifyOnCommuni
   return apiClient.patch<ToggleNotifyOnCommunityResponse, null>("/users/me/settings/notify/community", null);
 };
 
+const createPremiumRequest = async (
+  data: CreatePremiumRequestDto,
+): Promise<Response<CreatePremiumRequestResponseDto>> => {
+  const formData = new FormData();
+  formData.append("identity_card_number", data.identity_card_number.toString());
+  formData.append("reason", data.reason);
+  formData.append("face_image", data.face_image);
+
+  return apiClient.upload<CreatePremiumRequestResponseDto>(
+    "/users/me/premium/request",
+    formData,
+  );
+};
+
 const userService = {
   getAllUsers,
   getSuggestedUsers,
@@ -163,6 +179,7 @@ const userService = {
   toggleNotifyOnFollow,
   toggleNotifyOnMention,
   toggleNotifyOnCommunity,
+  createPremiumRequest,
 };
 
 export default userService;
