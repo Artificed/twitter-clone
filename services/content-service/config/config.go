@@ -17,6 +17,7 @@ type Config struct {
 	RedisPort string
 
 	UserServiceAddress string
+	ChatServiceAddress string
 }
 
 var config *Config
@@ -49,6 +50,7 @@ func GetInstance() *Config {
 		RedisPort: getEnv("REDIS_PORT"),
 
 		UserServiceAddress: getEnv("USER_SERVICE_ADDRESS"),
+		ChatServiceAddress: getEnv("CHAT_SERVICE_ADDRESS"),
 	}
 
 	return config

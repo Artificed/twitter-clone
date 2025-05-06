@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/Acad600-TPA/WEB-PL-242/services/content-service/internal/client"
 	"github.com/Acad600-TPA/WEB-PL-242/services/content-service/internal/models"
 	"github.com/Acad600-TPA/WEB-PL-242/services/content-service/internal/repositories"
 	"github.com/google/uuid"
@@ -80,6 +81,12 @@ func (s *interactionService) LikeThread(ctx context.Context, userIDStr, threadID
 	}
 	if exists {
 		return nil // Already liked, idempotent operation
+	}
+
+	err = client.TriggerNotification(ctx, userIDStr, userIDStr, "Like", "Your post has been liked by " + userIDStr, threadIDStr, "")	
+
+	if err != nil {
+		return fmt.Errorf("failed to trigger notification: %w", err)	
 	}
 
 	like := &models.Like{
