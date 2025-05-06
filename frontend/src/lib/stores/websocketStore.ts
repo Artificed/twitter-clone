@@ -23,7 +23,10 @@ const MessageTypeError = 'ERROR';
 const MessageTypeUserInfo = 'USER_INFO';
 const MessageTypeParticipantAdded = 'PARTICIPANT_ADDED'; // Server -> Client: Notify participant added
 const MessageTypeParticipantRemoved = 'PARTICIPANT_REMOVED'; // Server -> Client: Notify participant removed
-// Add other types like USER_PRESENCE, TYPING if needed
+
+const MessageTypeGetNotifications = 'GET_NOTIFICATIONS';
+const MessageTypeNotificationsList = 'NOTIFICATIONS_LIST';
+const MessageTypeNewNotification = 'NEW_NOTIFICATION';
 
 // --- Payload Interface Definitions ---
 
@@ -58,6 +61,34 @@ export interface Chat {
     last_message_timestamp?: string | null;
     created_at: string;
     updated_at: string;
+}
+
+export interface Notification {
+    id: string;
+    receiver_id: string;
+    sender_id: string;
+    type: string; // e.g., "Like", "Follow"
+    message?: string;
+    thread_id?: string;
+    community_id?: string;
+    is_read: boolean;
+    created_at: string;
+    updated_at: string;
+}
+
+// Matches Go websocket.NotificationWithSender (snake_case)
+export interface NotificationWithSender {
+    id: string;
+    receiver_id: string;
+    sender_id: string;
+    type: string;
+    message?: string;
+    thread_id?: string;
+    community_id?: string;
+    is_read: boolean;
+    created_at: string;
+    updated_at: string;
+    sender?: UserSummary; // Embed sender details
 }
 
 // Client -> Server Payloads (snake_case)
@@ -180,6 +211,27 @@ export interface ChatsListPayload {
     chats: ChatSummary[];
 }
 
+export interface GetNotificationsPayload {
+}
+
+export interface NotificationsListPayload {
+    notifications: NotificationWithSender[];
+}
+
+export interface NewNotificationPayload {
+    id: string;
+    receiver_id: string;
+    sender_id: string;
+    type: string;
+    message?: string;
+    thread_id?: string;
+    community_id?: string;
+    is_read: boolean;
+    created_at: string;
+    updated_at: string;
+    sender?: UserSummary;
+}
+
 // Union type for all possible payloads
 type MessagePayload =
     | SendMessagePayload
@@ -190,6 +242,7 @@ type MessagePayload =
     | DeleteChatPayload 
     | AddParticipantPayload // Add new payload type
     | RemoveParticipantPayload // Add new payload type
+    | GetNotificationsPayload
     | null 
     | NewMessagePayload
     | MessagesPayload
@@ -199,6 +252,8 @@ type MessagePayload =
     | ChatDeletedPayload
     | ParticipantAddedPayload // Add new payload type
     | ParticipantRemovedPayload // Add new payload type
+    | NotificationsListPayload
+    | NewNotificationPayload
     | ErrorPayload
     | UserInfoPayload
     | Record<string, unknown>; 
@@ -451,6 +506,27 @@ function handleIncomingMessage(message: BaseMessage) {
                 chatStore.processParticipantRemoved(message.payload as ParticipantRemovedPayload);
             }
             break;
+        case MessageTypeNotificationsList:
+            if (message.payload && typeof message.payload === 'object' && 'notifications' in message.payload) {
+                const payload = message.payload as NotificationsListPayload;
+                console.log(`Received notification history: ${payload.notifications.length} items`);
+                // TODO: Integrate with a notification store or UI component
+                // Example: notificationStore.processNotificationList(payload);
+            }
+            break;
+        case MessageTypeNewNotification:
+            if (message.payload && typeof message.payload === 'object' && 'id' in message.payload) {
+                const payload = message.payload as NewNotificationPayload;
+                console.log(`Received new real-time notification: Type=${payload.type}, Sender=${payload.sender?.username || payload.sender_id}`);
+                // TODO: Show a toast, update a badge, add to a notification store
+                toastStore.show(
+                    `New Notification: ${payload.type}`,
+                    `From: ${payload.sender?.name || 'System'} ${payload.message ? `- ${payload.message}` : ''}`,
+                    'info' // Or map type to toast level
+                );
+                // Example: notificationStore.processNewNotification(payload);
+            }
+            break;
         case MessageTypeError:
              if (message.payload && typeof message.payload === 'object' && 'message' in message.payload) {
                 toastStore.show("Error sending message!", String(message.payload.message), "error")
@@ -520,6 +596,9 @@ const websocketActions = {
     },
     removeParticipant: (payload: RemoveParticipantPayload) => { // Action to remove a participant
         _sendMessageInternal(MessageTypeRemoveParticipant, payload);
+    },
+    requestNotifications: (payload: GetNotificationsPayload = {}) => { // Action to request notification history
+        _sendMessageInternal(MessageTypeGetNotifications, payload);
     },
     // Add other actions as needed, e.g., sendTypingIndicator
 };
