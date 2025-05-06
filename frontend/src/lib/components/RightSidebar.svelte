@@ -6,10 +6,10 @@
     import userService from "$lib/api/services/user-service";
 
   let trendingHashtags: TrendingHashtagDTO[] = $state([]);
-  let isLoadingTrending = true;
+  let isLoadingTrending = $state(true); // Initialize as true
   
   let usersToFollow: SuggestedUser[] = $state([]);
-  let isLoadingUserSuggestions = true;
+  let isLoadingUserSuggestions = $state(true); // Initialize as true
 
   let searchQuery = $state("");
   let recentSearches = $state([]);
@@ -46,7 +46,7 @@
       }
 
       try {
-        isLoadingUserSuggestions = true;
+        isLoadingUserSuggestions = true; // Ensure this is set before the call
         const response = await userService.getSuggestedUsers(); 
         if (response.statusCode == 200) {
           usersToFollow = response.payload.suggested_users;
@@ -56,7 +56,8 @@
       } catch (error) {
         console.error("Error calling getSuggestedUsers:", error);
       } finally {
-        isLoadingTrending = false;
+        // Correctly set isLoadingUserSuggestions to false here
+        isLoadingUserSuggestions = false; 
       }
     };
 
@@ -214,27 +215,33 @@
           </div>
         </div>
 
-        {#each trendingHashtags as hashtag, index (hashtag)}
-          <div id={index.toString()} class="trending-item">
-            <div>
-              <h3 class="trending-title">{hashtag.text}</h3>
-              <span class="trending-posts">{hashtag.thread_count} posts</span>
+        {#if isLoadingTrending}
+          <p>Loading trends...</p> 
+        {:else if trendingHashtags.length === 0}
+          <p>No trending topics right now.</p>
+        {:else}
+          {#each trendingHashtags as hashtag, index (hashtag)}
+            <div id={index.toString()} class="trending-item">
+              <div>
+                <h3 class="trending-title">{hashtag.text}</h3>
+                <span class="trending-posts">{hashtag.thread_count} posts</span>
+              </div>
+              <div class="more-options">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    fill="currentColor"
+                    d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"
+                  />
+                </svg>
+              </div>
             </div>
-            <div class="more-options">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  fill="currentColor"
-                  d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"
-                />
-              </svg>
-            </div>
-          </div>
-        {/each}
+          {/each}
+        {/if}
 
         <a href="/explore" class="show-more">Show more</a>
       </div>
@@ -242,34 +249,40 @@
 
     <div class="who-to-follow">
       <h2>Who to follow</h2>
-      {#each usersToFollow as user, index (user)}
-        <div id={index.toString()} class="user-item">
-          <div class="user-avatar">
-            <img src={user.profile_image_url} alt={user.username} />
-          </div>
-          <div class="user-info">
-            <div class="user-name-container">
-              <span class="user-name">{user.name}</span>
-              {#if user.is_verified}
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  class="verified-icon"
-                >
-                  <path
-                    fill="#1DA1F2"
-                    d="M23,12L20.56,9.22L20.9,5.54L17.29,4.72L15.4,1.54L12,3L8.6,1.54L6.71,4.72L3.1,5.53L3.44,9.21L1,12L3.44,14.78L3.1,18.47L6.71,19.29L8.6,22.47L12,21L15.4,22.46L17.29,19.28L20.9,18.46L20.56,14.78L23,12M10,17L6,13L7.41,11.59L10,14.17L16.59,7.58L18,9L10,17Z"
-                  />
-                </svg>
-              {/if}
+      {#if isLoadingUserSuggestions}
+        <p>Loading suggestions...</p>
+      {:else if usersToFollow.length === 0}
+        <p>No suggestions available.</p>
+      {:else}
+        {#each usersToFollow as user, index (user)}
+          <div id={index.toString()} class="user-item">
+            <div class="user-avatar">
+              <img src={user.profile_image_url} alt={user.username} />
             </div>
-            <span class="user-handle">{user.username}</span>
+            <div class="user-info">
+              <div class="user-name-container">
+                <span class="user-name">{user.name}</span>
+                {#if user.is_verified}
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    class="verified-icon"
+                  >
+                    <path
+                      fill="#1DA1F2"
+                      d="M23,12L20.56,9.22L20.9,5.54L17.29,4.72L15.4,1.54L12,3L8.6,1.54L6.71,4.72L3.1,5.53L3.44,9.21L1,12L3.44,14.78L3.1,18.47L6.71,19.29L8.6,22.47L12,21L15.4,22.46L17.29,19.28L20.9,18.46L20.56,14.78L23,12M10,17L6,13L7.41,11.59L10,14.17L16.59,7.58L18,9L10,17Z"
+                    />
+                  </svg>
+                {/if}
+              </div>
+              <span class="user-handle">{user.username}</span>
+            </div>
+            <button type="button" class="follow-button">Follow</button>
           </div>
-          <button type="button" class="follow-button">Follow</button>
-        </div>
-      {/each}
+        {/each}
+      {/if}
       <a href="/connect" class="show-more">Show more</a>
     </div>
 

@@ -12,7 +12,8 @@
   import OtherProfile from "./routes/user/OtherProfile.svelte";
   import ChatPage from "./routes/chat/ChatPage.svelte"; 
   import { JwtUtil } from "$lib/utils/jwt";
-    import SettingsPage from "./routes/settings/SettingsPage.svelte";
+  import SettingsPage from "./routes/settings/SettingsPage.svelte";
+  import NotificationsPage from "./routes/notification/NotificationsPage.svelte";
 
   export let url = "";
 
@@ -75,6 +76,12 @@
   <Route path="/settings">
     <MainLayout showRightSidebar={false} >
       <SettingsPage />
+    </MainLayout>
+  </Route>
+
+  <Route path="/notifications">
+    <MainLayout >
+      <NotificationsPage />
     </MainLayout>
   </Route>
 

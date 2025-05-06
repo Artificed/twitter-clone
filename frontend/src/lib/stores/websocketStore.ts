@@ -2,6 +2,7 @@ import { writable, get } from 'svelte/store';
 import { JwtUtil } from '$lib/utils/jwt'; // Import JwtUtil
 import { chatStore } from './chatStore'; // Import the chat store
 import { toastStore } from './toastStore';
+import { notificationStore } from './notificationStore'; // Import the notification store
 
 // --- Message Type Constants ---
 const MessageTypeSendMessage = 'SEND_MESSAGE';
@@ -454,12 +455,13 @@ function _requestChatListInternal() {
     _sendMessageInternal(MessageTypeGetChats, null); // No payload needed for GET_CHATS
 }
 
-// Update handleIncomingMessage to call chatStore functions
+// Update handleIncomingMessage to call chatStore and notificationStore functions
 function handleIncomingMessage(message: BaseMessage) {
     console.log('Handling incoming message:', message.type, message.payload);
 
     // Use type guards based on message.type to safely access payload properties
     switch (message.type) {
+        // --- Chat Message Handling ---
         case MessageTypeNewMessage:
             if (message.payload && typeof message.payload === 'object') {
                 // Cast is safe after check
@@ -506,27 +508,29 @@ function handleIncomingMessage(message: BaseMessage) {
                 chatStore.processParticipantRemoved(message.payload as ParticipantRemovedPayload);
             }
             break;
+
+        // --- Notification Message Handling ---
         case MessageTypeNotificationsList:
             if (message.payload && typeof message.payload === 'object' && 'notifications' in message.payload) {
                 const payload = message.payload as NotificationsListPayload;
                 console.log(`Received notification history: ${payload.notifications.length} items`);
-                // TODO: Integrate with a notification store or UI component
-                // Example: notificationStore.processNotificationList(payload);
+                notificationStore.setNotifications(payload.notifications); // Use notificationStore
             }
             break;
         case MessageTypeNewNotification:
             if (message.payload && typeof message.payload === 'object' && 'id' in message.payload) {
                 const payload = message.payload as NewNotificationPayload;
                 console.log(`Received new real-time notification: Type=${payload.type}, Sender=${payload.sender?.username || payload.sender_id}`);
-                // TODO: Show a toast, update a badge, add to a notification store
+                notificationStore.addNotification(payload); // Use notificationStore
                 toastStore.show(
                     `New Notification: ${payload.type}`,
                     `From: ${payload.sender?.name || 'System'} ${payload.message ? `- ${payload.message}` : ''}`,
                     'info' // Or map type to toast level
                 );
-                // Example: notificationStore.processNewNotification(payload);
             }
             break;
+
+        // --- Other Message Handling ---
         case MessageTypeError:
              if (message.payload && typeof message.payload === 'object' && 'message' in message.payload) {
                 toastStore.show("Error sending message!", String(message.payload.message), "error")
