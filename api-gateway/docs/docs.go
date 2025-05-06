@@ -2305,6 +2305,57 @@ const docTemplate = `{
                 }
             }
         },
+        "/users/verify-email": {
+            "get": {
+                "description": "Checks if a user account with the given email already exists.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Users"
+                ],
+                "summary": "Check if email exists",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "format": "email",
+                        "description": "Email to check",
+                        "name": "email",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Email status",
+                        "schema": {
+                            "$ref": "#/definitions/userdto.VerifyEmailResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "error\": \"Invalid request format or missing email",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "error\": \"Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/users/{target_user_id}/report": {
             "post": {
                 "security": [
@@ -3977,6 +4028,17 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "username": {
+                    "type": "string"
+                }
+            }
+        },
+        "userdto.VerifyEmailResponse": {
+            "type": "object",
+            "properties": {
+                "exists": {
+                    "type": "boolean"
+                },
+                "message": {
                     "type": "string"
                 }
             }

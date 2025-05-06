@@ -652,6 +652,13 @@ definitions:
       username:
         type: string
     type: object
+  userdto.VerifyEmailResponse:
+    properties:
+      exists:
+        type: boolean
+      message:
+        type: string
+    type: object
 host: localhost:8080
 info:
   contact:
@@ -2610,6 +2617,40 @@ paths:
       summary: Get Suggested Users
       tags:
       - users
+  /users/verify-email:
+    get:
+      consumes:
+      - application/json
+      description: Checks if a user account with the given email already exists.
+      parameters:
+      - description: Email to check
+        format: email
+        in: query
+        name: email
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Email status
+          schema:
+            $ref: '#/definitions/userdto.VerifyEmailResponse'
+        "400":
+          description: 'error": "Invalid request format or missing email'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 'error": "Internal server error'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Check if email exists
+      tags:
+      - Users
 schemes:
 - http
 - https
