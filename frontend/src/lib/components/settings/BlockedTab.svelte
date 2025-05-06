@@ -1,12 +1,12 @@
 <script lang="ts">
+    import type { UserSummaryDto } from "$lib/api/dtos/user/response/summary";
   import { toastStore } from "$lib/stores/toastStore";
 
   let { blockedUsers = [], isLoading = false } = $props<{
-    blockedUsers: any[];
+    blockedUsers: UserSummaryDto[];
     isLoading: boolean;
   }>();
 
-  // Function to handle unblock user
   function handleUnblockUser(userId: string) {
     // This is a placeholder. You would need to implement the actual API call
     // to unblock a user in your user service
@@ -31,7 +31,7 @@
     </div>
   {:else}
     <div class="blocked-users-list">
-      {#each blockedUsers as user (user.id)}
+      {#each blockedUsers as user, index(user)}
         <div class="blocked-user-item">
           <div class="user-info">
             <img src={user.profileImageUrl || "https://via.placeholder.com/40"} alt={user.username} class="user-avatar" />

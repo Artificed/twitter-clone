@@ -3,13 +3,13 @@
   import userService from "$lib/api/services/user-service";
   import type { UserSettingsDto } from "$lib/api/dtos/user/response/settings";
   import { toastStore } from "$lib/stores/toastStore";
-  import { JwtUtil } from "$lib/utils/jwt";
   import authService from "$lib/api/services/auth-service";
     import SecurityTab from "$lib/components/settings/SecurityTab.svelte";
     import DisplayTab from "$lib/components/settings/DisplayTab.svelte";
     import AccountTab from "$lib/components/settings/AccountTab.svelte";
     import BlockedTab from "$lib/components/settings/BlockedTab.svelte";
     import NotificationsTab from "$lib/components/settings/NotificationsTab.svelte";
+    import type { UserSummaryDto } from "$lib/api/dtos/user/response/summary";
   
   // Define the active tab state
   let activeTab = $state<"security" | "display" | "account" | "blocked" | "notifications">("security");
@@ -20,7 +20,7 @@
   let error = $state<string | null>(null);
   
   // Blocked accounts
-  let blockedUsers = $state<any[]>([]);
+  let blockedUsers = $state<UserSummaryDto[]>([]);
   let isLoadingBlockedUsers = $state(false);
   
   // Initialize settings on mount
@@ -56,14 +56,15 @@
     }
   }
   
-  // Function to load blocked users
   async function loadBlockedUsers() {
     isLoadingBlockedUsers = true;
     
     try {
-      // This is a placeholder. You would need to implement the actual API call
-      // to get blocked users in your user service
-      blockedUsers = []; // This should be populated from an API call
+      const response = await userService.getBlockedUserSummaries();
+      if (response.statusCode === 200) {
+        blockedUsers = response.payload.blocked_users; 
+        console.log(blockedUsers)
+      }
     } catch (e: unknown) {
       const errorMsg = e instanceof Error ? e.message : "Failed to load blocked users.";
       toastStore.show("Error", errorMsg, "error");

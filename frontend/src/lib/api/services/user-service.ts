@@ -16,6 +16,7 @@ import type {
   ToggleFollowResponse,
   ToggleBlockResponse,
   ReportUserResponse,
+  GetBlockedUserSummariesResponse,
 } from "../dtos/user/response/relationship";
 import { GetAllUsersResponse } from "../dtos/user/response/summary";
 import type {
@@ -162,6 +163,10 @@ const createPremiumRequest = async (
   );
 };
 
+const getBlockedUserSummaries = async (): Promise<Response<GetBlockedUserSummariesResponse>> => {
+  return apiClient.get<GetBlockedUserSummariesResponse>("/users/me/blocked-users");
+}
+
 const userService = {
   getAllUsers,
   getSuggestedUsers,
@@ -180,6 +185,7 @@ const userService = {
   toggleNotifyOnMention,
   toggleNotifyOnCommunity,
   createPremiumRequest,
+  getBlockedUserSummaries
 };
 
 export default userService;
