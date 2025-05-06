@@ -27,13 +27,9 @@
   
     onMount(async () => {
       const accessToken = localStorage.getItem("access_token");
-      
       if (!accessToken) {
-        isAuthenticated = false;
         isLoading = false;
-        toastStore.show("Access Denied", "You must be logged in to access premium features.", "error");
-        // Optionally redirect to login page
-        // window.location.href = "/login";
+        window.location.href = "/login";
         return;
       }
   
@@ -43,19 +39,16 @@
         if (!isTokenValid) {
           isAuthenticated = false;
           isLoading = false;
-          toastStore.show("Session Invalid", "Your session has expired. Please log in again.", "error");
+            window.location.href = "/login";
           return;
         }
   
         isAuthenticated = true;
-        
-        // Get user profile to check if already premium
         const profileResponse = await authService.getCurrentUserProfile();
         
         if (profileResponse.statusCode >= 200 && profileResponse.statusCode < 300 && profileResponse.payload) {
           user = profileResponse.payload;
           
-          // Check if user has a pending verification request
           const verificationStatus = null;
           if (verificationStatus.statusCode === 200 && verificationStatus.payload) {
             verificationRequestPending = verificationStatus.payload.status === "pending";
@@ -77,7 +70,6 @@
       if (input.files && input.files.length > 0) {
         const file = input.files[0];
         
-        // Validate file is an image and not too large (5MB max)
         if (!file.type.match('image.*')) {
           formErrors.faceImage = "Please upload an image file (JPEG, PNG, etc.)";
           faceImage = null;
@@ -92,13 +84,9 @@
           return;
         }
         
-        // Clear previous error
         formErrors.faceImage = "";
-        
-        // Set file for upload
         faceImage = file;
         
-        // Create preview
         const reader = new FileReader();
         reader.onload = (e) => {
           faceImagePreview = e.target?.result as string || "";
@@ -110,7 +98,6 @@
     function validateForm() {
       let isValid = true;
       
-      // Validate National ID
       if (!nationalIdNumber.trim()) {
         formErrors.nationalIdNumber = "National ID number is required";
         isValid = false;
@@ -121,7 +108,6 @@
         formErrors.nationalIdNumber = "";
       }
       
-      // Validate reason
       if (!verificationReason.trim()) {
         formErrors.verificationReason = "Please provide a reason for verification";
         isValid = false;
@@ -132,7 +118,6 @@
         formErrors.verificationReason = "";
       }
       
-      // Validate image
       if (!faceImage) {
         formErrors.faceImage = "Please upload a photo of your face";
         isValid = false;
@@ -154,7 +139,6 @@
       isSubmitting = true;
       
       try {
-        // Create form data for file upload
         const formData = new FormData();
         formData.append("national_id", nationalIdNumber);
         formData.append("reason", verificationReason);
@@ -418,7 +402,6 @@
       font-size: 1.1rem;
     }
     
-    /* Form styling */
     .premium-benefits {
       display: flex;
       background-color: var(--light-gray-muted-color);
@@ -492,7 +475,6 @@
       margin-top: 0.5rem;
     }
     
-    /* File upload styling */
     .file-upload-container {
       display: flex;
       align-items: center;
@@ -526,10 +508,9 @@
       color: var(--gray-color);
     }
     
-    /* Image preview */
     .image-preview {
       margin-top: 1rem;
-      max-width: 200px;
+      max-width: 250px;
       border-radius: var(--rounded-border-radius);
       overflow: hidden;
     }
