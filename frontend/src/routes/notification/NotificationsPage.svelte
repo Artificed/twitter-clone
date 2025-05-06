@@ -3,7 +3,6 @@
   import { navigate } from "svelte-routing";
   import { websocketActions } from "$lib/stores/websocketStore";
   import type { NotificationWithSender } from "$lib/stores/websocketStore";
-  // Import from the new notification store
   import { 
     notifications, 
     isLoadingNotifications, 
@@ -11,7 +10,7 @@
   } from "$lib/stores/notificationStore";
   import userService from "$lib/api/services/user-service";
   import type { UserSettingsDto } from "$lib/api/dtos/user/response/settings";
-    import authService from "$lib/api/services/auth-service";
+  import authService from "$lib/api/services/auth-service";
 
   let activeTab = $state("all");
 
@@ -21,15 +20,6 @@
       : notif.type === "Mention"
   ));
 
-  // Removed local store subscription
-
-  // Removed getCurrentUserId function
-
-  // Removed setupWebsocketListener function
-
-  // Removed createMockNotifications function
-
-  // Keep user settings loading if needed for filtering/display logic later
   let userSettings = $state<UserSettingsDto | null>(null);
   let isSettingsLoading = $state(true);
 
@@ -51,20 +41,15 @@
     }
   }
   
-  // Handle notification click
   function handleNotificationClick(notification: NotificationWithSender) {
-    // Mark as read using the store action
-    notificationStore.markAsRead(notification.id);
-    
-    // Navigate based on notification type
     if (notification.type === "Mention") {
       if (notification.sender_id) {
-        navigate(`/user/${notification.sender_id}`);
+        navigate(`/profile/${notification.sender_id}`);
       }
     } else if (notification.thread_id) {
       navigate(`/thread/${notification.thread_id}`);
     } else if (notification.type === "Follow" && notification.sender_id) {
-      navigate(`/user/${notification.sender_id}`);
+      navigate(`/profile/${notification.sender_id}`);
     }
   }
 
@@ -150,14 +135,13 @@
   </div>
 
   <div class="notifications-content">
-    {#if $isLoadingNotifications} <!-- Use derived store value -->
+    {#if $isLoadingNotifications} 
       <div class="loading-container">
         <div class="loading-spinner"></div>
         <p>Loading notifications...</p>
       </div>
     {:else if filteredNotifications.length === 0}
       <div class="empty-state">
-        <!-- ... empty state SVG and text ... -->
         <p>No {activeTab === 'all' ? 'activity' : 'mentions'} notifications yet</p>
         {#if activeTab === 'all'}
           <p class="empty-state-subtext">When someone likes, reposts, or follows you, it'll show up here</p>
@@ -440,15 +424,15 @@
   .notification-time {
     color: var(--dark-gray-color);
     font-size: 0.85rem;
-    margin-left: auto; /* Push time to the right */
-    padding-left: 0.5rem; /* Add some space */
+    margin-left: auto;
+    padding-left: 0.5rem; 
   }
 
   .notification-message {
     margin: 0;
     word-break: break-word;
     line-height: 1.3;
-    color: var(--text-color); /* Ensure message text is visible */
+    color: var(--text-color); 
   }
 
   .notification-username {

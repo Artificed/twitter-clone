@@ -78,7 +78,7 @@ func (s *interactionService) LikeThread(ctx context.Context, userIDStr, threadID
 		return fmt.Errorf("failed to check existing like: %w", err)
 	}
 	if exists {
-		return nil 
+		return nil
 	}
 
 	thread, err := s.threadRepo.FindByID(threadID)
@@ -129,7 +129,19 @@ func (s *interactionService) RepostThread(ctx context.Context, userIDStr, thread
 		return fmt.Errorf("failed to check existing repost: %w", err)
 	}
 	if exists {
-		return nil // Already reposted
+		return nil
+	}
+
+	thread, err := s.threadRepo.FindByID(threadID)
+
+	if err != nil {
+		return fmt.Errorf("failed to get thread: %w", err)
+	}
+
+	err = client.TriggerNotification(ctx, thread.UserID.String(), userIDStr, "Repost", "Your post has been reposted", threadIDStr, "")
+
+	if err != nil {
+		return fmt.Errorf("failed to trigger notification: %w", err)
 	}
 
 	repost := &models.Repost{
