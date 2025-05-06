@@ -257,6 +257,14 @@ message IsItemReplyResponse {
   bool is_reply = 1;
 }
 
+message GetUserBookmarkedThreadsRequest {
+  string user_id = 1; 
+}
+
+message GetUserBookmarkedThreadsResponse {
+  repeated ThreadDisplay threads = 1;
+}
+
 service ContentService {
   rpc GetThreadDisplays(GetThreadDisplaysRequest) returns (GetThreadDisplaysResponse);
   rpc GetCategories(GetCategoriesRequest) returns (GetCategoriesResponse);
@@ -276,5 +284,6 @@ service ContentService {
   rpc GetUserReplies(GetUserRepliesRequest) returns (GetUserRepliesResponse);
   rpc GetUserLikedThreads(GetUserLikedThreadsRequest) returns (GetUserLikedThreadsResponse);
   rpc GetUserThreadsWithMedia(GetUserThreadsWithMediaRequest) returns (GetUserThreadsWithMediaResponse);
-  rpc IsItemReply(IsItemReplyRequest) returns (IsItemReplyResponse); // Added RPC
+  rpc IsItemReply(IsItemReplyRequest) returns (IsItemReplyResponse); 
+  rpc GetUserBookmarkedThreads(GetUserBookmarkedThreadsRequest) returns (GetUserBookmarkedThreadsResponse); 
 }

@@ -2549,6 +2549,94 @@ func (x *IsItemReplyResponse) GetIsReply() bool {
 	return false
 }
 
+type GetUserBookmarkedThreadsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetUserBookmarkedThreadsRequest) Reset() {
+	*x = GetUserBookmarkedThreadsRequest{}
+	mi := &file_proto_content_content_proto_msgTypes[47]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetUserBookmarkedThreadsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetUserBookmarkedThreadsRequest) ProtoMessage() {}
+
+func (x *GetUserBookmarkedThreadsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_content_content_proto_msgTypes[47]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetUserBookmarkedThreadsRequest.ProtoReflect.Descriptor instead.
+func (*GetUserBookmarkedThreadsRequest) Descriptor() ([]byte, []int) {
+	return file_proto_content_content_proto_rawDescGZIP(), []int{47}
+}
+
+func (x *GetUserBookmarkedThreadsRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+type GetUserBookmarkedThreadsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Threads       []*ThreadDisplay       `protobuf:"bytes,1,rep,name=threads,proto3" json:"threads,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetUserBookmarkedThreadsResponse) Reset() {
+	*x = GetUserBookmarkedThreadsResponse{}
+	mi := &file_proto_content_content_proto_msgTypes[48]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetUserBookmarkedThreadsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetUserBookmarkedThreadsResponse) ProtoMessage() {}
+
+func (x *GetUserBookmarkedThreadsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_content_content_proto_msgTypes[48]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetUserBookmarkedThreadsResponse.ProtoReflect.Descriptor instead.
+func (*GetUserBookmarkedThreadsResponse) Descriptor() ([]byte, []int) {
+	return file_proto_content_content_proto_rawDescGZIP(), []int{48}
+}
+
+func (x *GetUserBookmarkedThreadsResponse) GetThreads() []*ThreadDisplay {
+	if x != nil {
+		return x.Threads
+	}
+	return nil
+}
+
 var File_proto_content_content_proto protoreflect.FileDescriptor
 
 const file_proto_content_content_proto_rawDesc = "" +
@@ -2727,7 +2815,11 @@ const file_proto_content_content_proto_rawDesc = "" +
 	"\x12IsItemReplyRequest\x12\x17\n" +
 	"\aitem_id\x18\x01 \x01(\tR\x06itemId\"0\n" +
 	"\x13IsItemReplyResponse\x12\x19\n" +
-	"\bis_reply\x18\x01 \x01(\bR\aisReply2\xab\v\n" +
+	"\bis_reply\x18\x01 \x01(\bR\aisReply\":\n" +
+	"\x1fGetUserBookmarkedThreadsRequest\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\"T\n" +
+	" GetUserBookmarkedThreadsResponse\x120\n" +
+	"\athreads\x18\x01 \x03(\v2\x16.content.ThreadDisplayR\athreads2\x9c\f\n" +
 	"\x0eContentService\x12Z\n" +
 	"\x11GetThreadDisplays\x12!.content.GetThreadDisplaysRequest\x1a\".content.GetThreadDisplaysResponse\x12N\n" +
 	"\rGetCategories\x12\x1d.content.GetCategoriesRequest\x1a\x1e.content.GetCategoriesResponse\x12K\n" +
@@ -2746,7 +2838,8 @@ const file_proto_content_content_proto_rawDesc = "" +
 	"\x0eGetUserReplies\x12\x1e.content.GetUserRepliesRequest\x1a\x1f.content.GetUserRepliesResponse\x12`\n" +
 	"\x13GetUserLikedThreads\x12#.content.GetUserLikedThreadsRequest\x1a$.content.GetUserLikedThreadsResponse\x12l\n" +
 	"\x17GetUserThreadsWithMedia\x12'.content.GetUserThreadsWithMediaRequest\x1a(.content.GetUserThreadsWithMediaResponse\x12H\n" +
-	"\vIsItemReply\x12\x1b.content.IsItemReplyRequest\x1a\x1c.content.IsItemReplyResponseB<Z:github.com/Acad600-TPA/WEB-PL-242/services/content-serviceb\x06proto3"
+	"\vIsItemReply\x12\x1b.content.IsItemReplyRequest\x1a\x1c.content.IsItemReplyResponse\x12o\n" +
+	"\x18GetUserBookmarkedThreads\x12(.content.GetUserBookmarkedThreadsRequest\x1a).content.GetUserBookmarkedThreadsResponseB<Z:github.com/Acad600-TPA/WEB-PL-242/services/content-serviceb\x06proto3"
 
 var (
 	file_proto_content_content_proto_rawDescOnce sync.Once
@@ -2760,69 +2853,71 @@ func file_proto_content_content_proto_rawDescGZIP() []byte {
 	return file_proto_content_content_proto_rawDescData
 }
 
-var file_proto_content_content_proto_msgTypes = make([]protoimpl.MessageInfo, 47)
+var file_proto_content_content_proto_msgTypes = make([]protoimpl.MessageInfo, 49)
 var file_proto_content_content_proto_goTypes = []any{
-	(*UserSummary)(nil),                     // 0: content.UserSummary
-	(*ThreadMedia)(nil),                     // 1: content.ThreadMedia
-	(*Hashtag)(nil),                         // 2: content.Hashtag
-	(*PollOptionDisplay)(nil),               // 3: content.PollOptionDisplay
-	(*PollDisplay)(nil),                     // 4: content.PollDisplay
-	(*ThreadDisplay)(nil),                   // 5: content.ThreadDisplay
-	(*GetThreadDisplaysRequest)(nil),        // 6: content.GetThreadDisplaysRequest
-	(*GetThreadDisplaysResponse)(nil),       // 7: content.GetThreadDisplaysResponse
-	(*Category)(nil),                        // 8: content.Category
-	(*GetCategoriesRequest)(nil),            // 9: content.GetCategoriesRequest
-	(*GetCategoriesResponse)(nil),           // 10: content.GetCategoriesResponse
-	(*ThreadMediaInput)(nil),                // 11: content.ThreadMediaInput
-	(*PollOptionInput)(nil),                 // 12: content.PollOptionInput
-	(*PollInput)(nil),                       // 13: content.PollInput
-	(*CreateThreadRequest)(nil),             // 14: content.CreateThreadRequest
-	(*CreateThreadResponse)(nil),            // 15: content.CreateThreadResponse
-	(*TrendingHashtag)(nil),                 // 16: content.TrendingHashtag
-	(*GetTrendingHashtagsRequest)(nil),      // 17: content.GetTrendingHashtagsRequest
-	(*GetTrendingHashtagsResponse)(nil),     // 18: content.GetTrendingHashtagsResponse
-	(*DeleteThreadRequest)(nil),             // 19: content.DeleteThreadRequest
-	(*DeleteThreadResponse)(nil),            // 20: content.DeleteThreadResponse
-	(*SuggestedUser)(nil),                   // 21: content.SuggestedUser
-	(*GetThreadDetailsRequest)(nil),         // 22: content.GetThreadDetailsRequest
-	(*GetThreadDetailsResponse)(nil),        // 23: content.GetThreadDetailsResponse
-	(*LikeThreadRequest)(nil),               // 24: content.LikeThreadRequest
-	(*LikeThreadResponse)(nil),              // 25: content.LikeThreadResponse
-	(*UnlikeThreadRequest)(nil),             // 26: content.UnlikeThreadRequest
-	(*UnlikeThreadResponse)(nil),            // 27: content.UnlikeThreadResponse
-	(*RepostThreadRequest)(nil),             // 28: content.RepostThreadRequest
-	(*RepostThreadResponse)(nil),            // 29: content.RepostThreadResponse
-	(*UnrepostThreadRequest)(nil),           // 30: content.UnrepostThreadRequest
-	(*UnrepostThreadResponse)(nil),          // 31: content.UnrepostThreadResponse
-	(*BookmarkThreadRequest)(nil),           // 32: content.BookmarkThreadRequest
-	(*BookmarkThreadResponse)(nil),          // 33: content.BookmarkThreadResponse
-	(*UnbookmarkThreadRequest)(nil),         // 34: content.UnbookmarkThreadRequest
-	(*UnbookmarkThreadResponse)(nil),        // 35: content.UnbookmarkThreadResponse
-	(*GetUserPostsRequest)(nil),             // 36: content.GetUserPostsRequest
-	(*GetUserPostsResponse)(nil),            // 37: content.GetUserPostsResponse
-	(*GetUserRepliesRequest)(nil),           // 38: content.GetUserRepliesRequest
-	(*GetUserRepliesResponse)(nil),          // 39: content.GetUserRepliesResponse
-	(*GetUserLikedThreadsRequest)(nil),      // 40: content.GetUserLikedThreadsRequest
-	(*GetUserLikedThreadsResponse)(nil),     // 41: content.GetUserLikedThreadsResponse
-	(*UserThreadMediaItem)(nil),             // 42: content.UserThreadMediaItem
-	(*GetUserThreadsWithMediaRequest)(nil),  // 43: content.GetUserThreadsWithMediaRequest
-	(*GetUserThreadsWithMediaResponse)(nil), // 44: content.GetUserThreadsWithMediaResponse
-	(*IsItemReplyRequest)(nil),              // 45: content.IsItemReplyRequest
-	(*IsItemReplyResponse)(nil),             // 46: content.IsItemReplyResponse
-	(*timestamppb.Timestamp)(nil),           // 47: google.protobuf.Timestamp
+	(*UserSummary)(nil),                      // 0: content.UserSummary
+	(*ThreadMedia)(nil),                      // 1: content.ThreadMedia
+	(*Hashtag)(nil),                          // 2: content.Hashtag
+	(*PollOptionDisplay)(nil),                // 3: content.PollOptionDisplay
+	(*PollDisplay)(nil),                      // 4: content.PollDisplay
+	(*ThreadDisplay)(nil),                    // 5: content.ThreadDisplay
+	(*GetThreadDisplaysRequest)(nil),         // 6: content.GetThreadDisplaysRequest
+	(*GetThreadDisplaysResponse)(nil),        // 7: content.GetThreadDisplaysResponse
+	(*Category)(nil),                         // 8: content.Category
+	(*GetCategoriesRequest)(nil),             // 9: content.GetCategoriesRequest
+	(*GetCategoriesResponse)(nil),            // 10: content.GetCategoriesResponse
+	(*ThreadMediaInput)(nil),                 // 11: content.ThreadMediaInput
+	(*PollOptionInput)(nil),                  // 12: content.PollOptionInput
+	(*PollInput)(nil),                        // 13: content.PollInput
+	(*CreateThreadRequest)(nil),              // 14: content.CreateThreadRequest
+	(*CreateThreadResponse)(nil),             // 15: content.CreateThreadResponse
+	(*TrendingHashtag)(nil),                  // 16: content.TrendingHashtag
+	(*GetTrendingHashtagsRequest)(nil),       // 17: content.GetTrendingHashtagsRequest
+	(*GetTrendingHashtagsResponse)(nil),      // 18: content.GetTrendingHashtagsResponse
+	(*DeleteThreadRequest)(nil),              // 19: content.DeleteThreadRequest
+	(*DeleteThreadResponse)(nil),             // 20: content.DeleteThreadResponse
+	(*SuggestedUser)(nil),                    // 21: content.SuggestedUser
+	(*GetThreadDetailsRequest)(nil),          // 22: content.GetThreadDetailsRequest
+	(*GetThreadDetailsResponse)(nil),         // 23: content.GetThreadDetailsResponse
+	(*LikeThreadRequest)(nil),                // 24: content.LikeThreadRequest
+	(*LikeThreadResponse)(nil),               // 25: content.LikeThreadResponse
+	(*UnlikeThreadRequest)(nil),              // 26: content.UnlikeThreadRequest
+	(*UnlikeThreadResponse)(nil),             // 27: content.UnlikeThreadResponse
+	(*RepostThreadRequest)(nil),              // 28: content.RepostThreadRequest
+	(*RepostThreadResponse)(nil),             // 29: content.RepostThreadResponse
+	(*UnrepostThreadRequest)(nil),            // 30: content.UnrepostThreadRequest
+	(*UnrepostThreadResponse)(nil),           // 31: content.UnrepostThreadResponse
+	(*BookmarkThreadRequest)(nil),            // 32: content.BookmarkThreadRequest
+	(*BookmarkThreadResponse)(nil),           // 33: content.BookmarkThreadResponse
+	(*UnbookmarkThreadRequest)(nil),          // 34: content.UnbookmarkThreadRequest
+	(*UnbookmarkThreadResponse)(nil),         // 35: content.UnbookmarkThreadResponse
+	(*GetUserPostsRequest)(nil),              // 36: content.GetUserPostsRequest
+	(*GetUserPostsResponse)(nil),             // 37: content.GetUserPostsResponse
+	(*GetUserRepliesRequest)(nil),            // 38: content.GetUserRepliesRequest
+	(*GetUserRepliesResponse)(nil),           // 39: content.GetUserRepliesResponse
+	(*GetUserLikedThreadsRequest)(nil),       // 40: content.GetUserLikedThreadsRequest
+	(*GetUserLikedThreadsResponse)(nil),      // 41: content.GetUserLikedThreadsResponse
+	(*UserThreadMediaItem)(nil),              // 42: content.UserThreadMediaItem
+	(*GetUserThreadsWithMediaRequest)(nil),   // 43: content.GetUserThreadsWithMediaRequest
+	(*GetUserThreadsWithMediaResponse)(nil),  // 44: content.GetUserThreadsWithMediaResponse
+	(*IsItemReplyRequest)(nil),               // 45: content.IsItemReplyRequest
+	(*IsItemReplyResponse)(nil),              // 46: content.IsItemReplyResponse
+	(*GetUserBookmarkedThreadsRequest)(nil),  // 47: content.GetUserBookmarkedThreadsRequest
+	(*GetUserBookmarkedThreadsResponse)(nil), // 48: content.GetUserBookmarkedThreadsResponse
+	(*timestamppb.Timestamp)(nil),            // 49: google.protobuf.Timestamp
 }
 var file_proto_content_content_proto_depIdxs = []int32{
-	47, // 0: content.PollDisplay.ends_at:type_name -> google.protobuf.Timestamp
+	49, // 0: content.PollDisplay.ends_at:type_name -> google.protobuf.Timestamp
 	3,  // 1: content.PollDisplay.options:type_name -> content.PollOptionDisplay
 	0,  // 2: content.ThreadDisplay.user:type_name -> content.UserSummary
-	47, // 3: content.ThreadDisplay.created_at:type_name -> google.protobuf.Timestamp
+	49, // 3: content.ThreadDisplay.created_at:type_name -> google.protobuf.Timestamp
 	1,  // 4: content.ThreadDisplay.medias:type_name -> content.ThreadMedia
 	2,  // 5: content.ThreadDisplay.hashtags:type_name -> content.Hashtag
 	4,  // 6: content.ThreadDisplay.poll_data:type_name -> content.PollDisplay
 	5,  // 7: content.GetThreadDisplaysResponse.threads:type_name -> content.ThreadDisplay
 	8,  // 8: content.GetCategoriesResponse.categories:type_name -> content.Category
 	12, // 9: content.PollInput.options:type_name -> content.PollOptionInput
-	47, // 10: content.CreateThreadRequest.scheduled_post_time:type_name -> google.protobuf.Timestamp
+	49, // 10: content.CreateThreadRequest.scheduled_post_time:type_name -> google.protobuf.Timestamp
 	11, // 11: content.CreateThreadRequest.medias:type_name -> content.ThreadMediaInput
 	13, // 12: content.CreateThreadRequest.poll:type_name -> content.PollInput
 	16, // 13: content.GetTrendingHashtagsResponse.trending_hashtags:type_name -> content.TrendingHashtag
@@ -2832,45 +2927,48 @@ var file_proto_content_content_proto_depIdxs = []int32{
 	5,  // 17: content.GetUserRepliesResponse.threads:type_name -> content.ThreadDisplay
 	5,  // 18: content.GetUserLikedThreadsResponse.threads:type_name -> content.ThreadDisplay
 	42, // 19: content.GetUserThreadsWithMediaResponse.items:type_name -> content.UserThreadMediaItem
-	6,  // 20: content.ContentService.GetThreadDisplays:input_type -> content.GetThreadDisplaysRequest
-	9,  // 21: content.ContentService.GetCategories:input_type -> content.GetCategoriesRequest
-	14, // 22: content.ContentService.CreateThread:input_type -> content.CreateThreadRequest
-	17, // 23: content.ContentService.GetTrendingHashtags:input_type -> content.GetTrendingHashtagsRequest
-	22, // 24: content.ContentService.GetThreadDetails:input_type -> content.GetThreadDetailsRequest
-	19, // 25: content.ContentService.DeleteThread:input_type -> content.DeleteThreadRequest
-	24, // 26: content.ContentService.LikeThread:input_type -> content.LikeThreadRequest
-	26, // 27: content.ContentService.UnlikeThread:input_type -> content.UnlikeThreadRequest
-	28, // 28: content.ContentService.RepostThread:input_type -> content.RepostThreadRequest
-	30, // 29: content.ContentService.UnrepostThread:input_type -> content.UnrepostThreadRequest
-	32, // 30: content.ContentService.BookmarkThread:input_type -> content.BookmarkThreadRequest
-	34, // 31: content.ContentService.UnbookmarkThread:input_type -> content.UnbookmarkThreadRequest
-	36, // 32: content.ContentService.GetUserPosts:input_type -> content.GetUserPostsRequest
-	38, // 33: content.ContentService.GetUserReplies:input_type -> content.GetUserRepliesRequest
-	40, // 34: content.ContentService.GetUserLikedThreads:input_type -> content.GetUserLikedThreadsRequest
-	43, // 35: content.ContentService.GetUserThreadsWithMedia:input_type -> content.GetUserThreadsWithMediaRequest
-	45, // 36: content.ContentService.IsItemReply:input_type -> content.IsItemReplyRequest
-	7,  // 37: content.ContentService.GetThreadDisplays:output_type -> content.GetThreadDisplaysResponse
-	10, // 38: content.ContentService.GetCategories:output_type -> content.GetCategoriesResponse
-	15, // 39: content.ContentService.CreateThread:output_type -> content.CreateThreadResponse
-	18, // 40: content.ContentService.GetTrendingHashtags:output_type -> content.GetTrendingHashtagsResponse
-	23, // 41: content.ContentService.GetThreadDetails:output_type -> content.GetThreadDetailsResponse
-	20, // 42: content.ContentService.DeleteThread:output_type -> content.DeleteThreadResponse
-	25, // 43: content.ContentService.LikeThread:output_type -> content.LikeThreadResponse
-	27, // 44: content.ContentService.UnlikeThread:output_type -> content.UnlikeThreadResponse
-	29, // 45: content.ContentService.RepostThread:output_type -> content.RepostThreadResponse
-	31, // 46: content.ContentService.UnrepostThread:output_type -> content.UnrepostThreadResponse
-	33, // 47: content.ContentService.BookmarkThread:output_type -> content.BookmarkThreadResponse
-	35, // 48: content.ContentService.UnbookmarkThread:output_type -> content.UnbookmarkThreadResponse
-	37, // 49: content.ContentService.GetUserPosts:output_type -> content.GetUserPostsResponse
-	39, // 50: content.ContentService.GetUserReplies:output_type -> content.GetUserRepliesResponse
-	41, // 51: content.ContentService.GetUserLikedThreads:output_type -> content.GetUserLikedThreadsResponse
-	44, // 52: content.ContentService.GetUserThreadsWithMedia:output_type -> content.GetUserThreadsWithMediaResponse
-	46, // 53: content.ContentService.IsItemReply:output_type -> content.IsItemReplyResponse
-	37, // [37:54] is the sub-list for method output_type
-	20, // [20:37] is the sub-list for method input_type
-	20, // [20:20] is the sub-list for extension type_name
-	20, // [20:20] is the sub-list for extension extendee
-	0,  // [0:20] is the sub-list for field type_name
+	5,  // 20: content.GetUserBookmarkedThreadsResponse.threads:type_name -> content.ThreadDisplay
+	6,  // 21: content.ContentService.GetThreadDisplays:input_type -> content.GetThreadDisplaysRequest
+	9,  // 22: content.ContentService.GetCategories:input_type -> content.GetCategoriesRequest
+	14, // 23: content.ContentService.CreateThread:input_type -> content.CreateThreadRequest
+	17, // 24: content.ContentService.GetTrendingHashtags:input_type -> content.GetTrendingHashtagsRequest
+	22, // 25: content.ContentService.GetThreadDetails:input_type -> content.GetThreadDetailsRequest
+	19, // 26: content.ContentService.DeleteThread:input_type -> content.DeleteThreadRequest
+	24, // 27: content.ContentService.LikeThread:input_type -> content.LikeThreadRequest
+	26, // 28: content.ContentService.UnlikeThread:input_type -> content.UnlikeThreadRequest
+	28, // 29: content.ContentService.RepostThread:input_type -> content.RepostThreadRequest
+	30, // 30: content.ContentService.UnrepostThread:input_type -> content.UnrepostThreadRequest
+	32, // 31: content.ContentService.BookmarkThread:input_type -> content.BookmarkThreadRequest
+	34, // 32: content.ContentService.UnbookmarkThread:input_type -> content.UnbookmarkThreadRequest
+	36, // 33: content.ContentService.GetUserPosts:input_type -> content.GetUserPostsRequest
+	38, // 34: content.ContentService.GetUserReplies:input_type -> content.GetUserRepliesRequest
+	40, // 35: content.ContentService.GetUserLikedThreads:input_type -> content.GetUserLikedThreadsRequest
+	43, // 36: content.ContentService.GetUserThreadsWithMedia:input_type -> content.GetUserThreadsWithMediaRequest
+	45, // 37: content.ContentService.IsItemReply:input_type -> content.IsItemReplyRequest
+	47, // 38: content.ContentService.GetUserBookmarkedThreads:input_type -> content.GetUserBookmarkedThreadsRequest
+	7,  // 39: content.ContentService.GetThreadDisplays:output_type -> content.GetThreadDisplaysResponse
+	10, // 40: content.ContentService.GetCategories:output_type -> content.GetCategoriesResponse
+	15, // 41: content.ContentService.CreateThread:output_type -> content.CreateThreadResponse
+	18, // 42: content.ContentService.GetTrendingHashtags:output_type -> content.GetTrendingHashtagsResponse
+	23, // 43: content.ContentService.GetThreadDetails:output_type -> content.GetThreadDetailsResponse
+	20, // 44: content.ContentService.DeleteThread:output_type -> content.DeleteThreadResponse
+	25, // 45: content.ContentService.LikeThread:output_type -> content.LikeThreadResponse
+	27, // 46: content.ContentService.UnlikeThread:output_type -> content.UnlikeThreadResponse
+	29, // 47: content.ContentService.RepostThread:output_type -> content.RepostThreadResponse
+	31, // 48: content.ContentService.UnrepostThread:output_type -> content.UnrepostThreadResponse
+	33, // 49: content.ContentService.BookmarkThread:output_type -> content.BookmarkThreadResponse
+	35, // 50: content.ContentService.UnbookmarkThread:output_type -> content.UnbookmarkThreadResponse
+	37, // 51: content.ContentService.GetUserPosts:output_type -> content.GetUserPostsResponse
+	39, // 52: content.ContentService.GetUserReplies:output_type -> content.GetUserRepliesResponse
+	41, // 53: content.ContentService.GetUserLikedThreads:output_type -> content.GetUserLikedThreadsResponse
+	44, // 54: content.ContentService.GetUserThreadsWithMedia:output_type -> content.GetUserThreadsWithMediaResponse
+	46, // 55: content.ContentService.IsItemReply:output_type -> content.IsItemReplyResponse
+	48, // 56: content.ContentService.GetUserBookmarkedThreads:output_type -> content.GetUserBookmarkedThreadsResponse
+	39, // [39:57] is the sub-list for method output_type
+	21, // [21:39] is the sub-list for method input_type
+	21, // [21:21] is the sub-list for extension type_name
+	21, // [21:21] is the sub-list for extension extendee
+	0,  // [0:21] is the sub-list for field type_name
 }
 
 func init() { file_proto_content_content_proto_init() }
@@ -2887,7 +2985,7 @@ func file_proto_content_content_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_content_content_proto_rawDesc), len(file_proto_content_content_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   47,
+			NumMessages:   49,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
