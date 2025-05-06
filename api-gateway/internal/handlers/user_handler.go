@@ -1311,3 +1311,100 @@ func (h *UserHandler) ToggleAccountPrivacy(c *gin.Context) {
 		},
 	)
 }
+
+// CreatePremiumRequestHandler godoc
+// @Summary Create a new premium request
+// @Description Allows an authenticated user to submit a request to become a premium user.
+// @Tags users, premium
+// @Accept multipart/form-data
+// @Produce json
+// @Security BearerAuth
+// @Param identity_card_number formData int  true  "Identity Card Number"
+// @Param reason               formData string true  "Reason for requesting premium"
+// @Param face_image           formData file true  "Face Image for verification"
+// @Success 201 {object} userdto.CreatePremiumRequestResponseDTO "Premium request created successfully"
+// @Failure 400 {object} map[string]string "error": "Invalid request payload, missing fields, or gRPC InvalidArgument"
+// @Failure 401 {object} map[string]string "error": "Unauthorized"
+// @Failure 500 {object} map[string]string "error": "Internal server error (e.g., image upload failed)"
+// @Failure 503 {object} map[string]string "error": "User service unavailable"
+// @Router /users/me/premium/request [post]
+func (h *UserHandler) CreatePremiumRequestHandler(c *gin.Context) {
+	userIDRaw, exists := c.Get("user_id") // Assuming "user_id" is set by AuthMiddleware
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized: User ID not found in context"})
+		return
+	}
+	userID, ok := userIDRaw.(string)
+	if !ok {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal error: User ID has unexpected type"})
+		return
+	}
+
+	req, err := userdto.ParseCreatePremiumRequest(c)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request payload: " + err.Error()})
+		return
+	}
+
+	if req.FaceImage == nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Face image is required"})
+		return
+	}
+
+	// Use utils.UploadImageToSupabase similar to RegisterUser
+	faceImageURL, err := utils.UploadImageToSupabase(req.FaceImage, "premium_requests/"+userID+"_"+req.FaceImage.Filename)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to upload face image: " + err.Error()})
+		return
+	}
+
+	grpcReq := &userpb.CreatePremiumRequestRequest{
+		UserId:             userID,
+		IdentityCardNumber: int32(req.IdentityCardNumber),
+		Reason:             req.Reason,
+		FaceImageUrl:       faceImageURL,
+	}
+
+	grpcRes, err := h.userClient.CreatePremiumRequest(c.Request.Context(), grpcReq)
+	if err != nil {
+		st, ok := status.FromError(err)
+		if ok {
+			switch st.Code() {
+			case codes.InvalidArgument:
+				c.JSON(http.StatusBadRequest, gin.H{"error": st.Message()})
+			case codes.NotFound: // e.g., if the user_id is somehow invalid at the service level
+				c.JSON(http.StatusNotFound, gin.H{"error": st.Message()})
+			case codes.AlreadyExists: // If a similar pending request exists, for example
+				c.JSON(http.StatusConflict, gin.H{"error": st.Message()})
+			case codes.Unavailable:
+				c.JSON(http.StatusServiceUnavailable, gin.H{"error": "User service is temporarily unavailable"})
+			default:
+				c.JSON(http.StatusInternalServerError, gin.H{"error": "An unexpected error occurred communicating with the user service: " + st.Message()})
+			}
+		} else {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to create premium request: " + err.Error()})
+		}
+		return
+	}
+
+	response := userdto.CreatePremiumRequestResponseDTO{
+		PremiumRequest: userdto.PremiumRequestInfoDTO{
+			ID:                 grpcRes.PremiumRequest.Id,
+			UserID:             grpcRes.PremiumRequest.UserId,
+			IdentityCardNumber: grpcRes.PremiumRequest.IdentityCardNumber,
+			Reason:             grpcRes.PremiumRequest.Reason,
+			FaceImageURL:       grpcRes.PremiumRequest.FaceImageUrl,
+			Status:             grpcRes.PremiumRequest.Status,
+			CreatedAt:          grpcRes.PremiumRequest.CreatedAt.AsTime(),
+			UpdatedAt:          grpcRes.PremiumRequest.UpdatedAt.AsTime(),
+		},
+	}
+	if grpcRes.PremiumRequest.ApproveAt != nil {
+		approveAtTime := grpcRes.PremiumRequest.ApproveAt.AsTime()
+		response.PremiumRequest.ApproveAt = &approveAtTime
+	}
+
+	c.JSON(http.StatusCreated, response)
+}
+
+// --- Other Handler Implementations ---
