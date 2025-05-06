@@ -11,5 +11,7 @@ func main() {
 
 	go consumer.StartVerificationConsumer()
 	go consumer.StartRegistrationConsumer()
+	go consumer.StartNotificationEmailConsumer()
+
 	select {}
 }
