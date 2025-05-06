@@ -173,3 +173,43 @@ type ToggleNotifyOnMentionResponse struct {
 type ToggleNotifyOnCommunityResponse struct {
 	IsEnabled bool `json:"is_enabled"`
 }
+
+// --- Premium Request DTOs ---
+
+// PremiumRequestInfoDTO mirrors userProto.PremiumRequestInfo for API gateway responses.
+type PremiumRequestInfoDTO struct {
+	ID                 string     `json:"id"`
+	UserID             string     `json:"user_id"`
+	IdentityCardNumber int32      `json:"identity_card_number"`
+	Reason             string     `json:"reason"`
+	FaceImageURL       string     `json:"face_image_url"`
+	Status             string     `json:"status"`               // e.g., "Pending", "Approved", "Rejected"
+	ApproveAt          *time.Time `json:"approve_at,omitempty"` // Pointer to allow null
+	CreatedAt          time.Time  `json:"created_at"`
+	UpdatedAt          time.Time  `json:"updated_at"`
+}
+
+// CreatePremiumRequestResponseDTO defines the response after creating a premium request.
+type CreatePremiumRequestResponseDTO struct {
+	PremiumRequest PremiumRequestInfoDTO `json:"premium_request"`
+}
+
+// GetPremiumRequestByIDResponseDTO defines the response for fetching a single premium request.
+type GetPremiumRequestByIDResponseDTO struct {
+	PremiumRequest PremiumRequestInfoDTO `json:"premium_request"`
+}
+
+// GetPremiumRequestsResponseDTO defines the response for lists of premium requests.
+type GetPremiumRequestsResponseDTO struct {
+	PremiumRequests []*PremiumRequestInfoDTO `json:"premium_requests"`
+}
+
+// ApprovePremiumRequestResponseDTO defines the response after approving a premium request.
+type ApprovePremiumRequestResponseDTO struct {
+	PremiumRequest PremiumRequestInfoDTO `json:"premium_request"`
+}
+
+// RejectPremiumRequestResponseDTO defines the response after rejecting a premium request.
+type RejectPremiumRequestResponseDTO struct {
+	PremiumRequest PremiumRequestInfoDTO `json:"premium_request"`
+}

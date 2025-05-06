@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"strconv"
 	"time"
 
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/models"
@@ -41,12 +40,8 @@ func premiumRequestCacheKeyByStatus(status models.PremiumRequestStatus) string {
 	return fmt.Sprintf("premium_request:status:%s", status)
 }
 
-func premiumRequestCacheKeyAll(offset, limit int) string {
-	return fmt.Sprintf("premium_request:all:offset%d:limit%d", offset, limit)
-}
-
-func premiumRequestCacheKeyAllCount() string {
-	return "premium_request:all:count"
+func premiumRequestCacheKeyAll() string {
+	return "premium_request:all"
 }
 
 func (c *premiumRequestRepositoryCache) invalidatePremiumRequestCaches(ctx context.Context, premiumRequest *models.PremiumRequest) {
@@ -54,15 +49,6 @@ func (c *premiumRequestRepositoryCache) invalidatePremiumRequestCaches(ctx conte
 		premiumRequestCacheKeyByID(premiumRequest.ID),
 		premiumRequestCacheKeyByUserID(premiumRequest.UserID),
 		premiumRequestCacheKeyByStatus(premiumRequest.Status),
-		premiumRequestCacheKeyAllCount(),
-	}
-
-	// Invalidate paginated list caches - this is a simplification.
-	// A more robust solution might involve SCAN and DEL for patterns like "premium_request:all:offset*"
-	// or maintaining a set of all active pagination keys.
-	// For now, we'll clear a few common pagination scenarios or rely on TTL.
-	for i := 0; i < 5; i++ { // Example: invalidate first 5 pages with common limits
-		keysToInvalidate = append(keysToInvalidate, premiumRequestCacheKeyAll(i*10, 10))
 	}
 
 	delCmd := c.redis.Del(ctx, keysToInvalidate...)
@@ -233,54 +219,38 @@ func (c *premiumRequestRepositoryCache) UpdatePremiumRequestStatus(id uuid.UUID,
 	return nil
 }
 
-func (c *premiumRequestRepositoryCache) GetAllPremiumRequests(offset, limit int) ([]*models.PremiumRequest, int64, error) {
+func (c *premiumRequestRepositoryCache) GetAllPremiumRequests() ([]*models.PremiumRequest, error) {
 	ctx := context.Background()
-	listCacheKey := premiumRequestCacheKeyAll(offset, limit)
-	countCacheKey := premiumRequestCacheKeyAllCount()
+	cacheKey := premiumRequestCacheKeyAll()
 
-	var premiumRequests []*models.PremiumRequest
-
-	listVal, listErr := c.redis.Get(ctx, listCacheKey).Result()
-	if listErr == nil {
-		if json.Unmarshal([]byte(listVal), &premiumRequests) == nil {
-			c.logger.Debug("Cache hit for GetAllPremiumRequests list", zap.String("key", listCacheKey))
-			countVal, countErr := c.redis.Get(ctx, countCacheKey).Result()
-			if countErr == nil {
-				if parsedCount, parseErr := strconv.ParseInt(countVal, 10, 64); parseErr == nil {
-					c.logger.Debug("Cache hit for GetAllPremiumRequests count", zap.String("key", countCacheKey))
-					return premiumRequests, parsedCount, nil
-				}
-				c.logger.Warn("Failed to parse cached premium request count", zap.String("key", countCacheKey), zap.String("value", countVal))
-			}
-		} else {
-			c.logger.Warn("Failed to unmarshal cached premium requests list", zap.String("key", listCacheKey), zap.Error(listErr))
-			premiumRequests = nil
+	val, err := c.redis.Get(ctx, cacheKey).Result()
+	if err == nil {
+		var premiumRequests []*models.PremiumRequest
+		if json.Unmarshal([]byte(val), &premiumRequests) == nil {
+			c.logger.Debug("Cache hit for GetAllPremiumRequests", zap.String("key", cacheKey))
+			return premiumRequests, nil
 		}
+		c.logger.Warn("Failed to unmarshal cached premium requests list for GetAllPremiumRequests", zap.String("key", cacheKey), zap.Error(err))
 	}
-	if listErr != redis.Nil {
-		c.logger.Error("Redis error getting premium requests list", zap.String("key", listCacheKey), zap.Error(listErr))
+	if err != redis.Nil {
+		c.logger.Error("Redis error getting all premium requests list", zap.String("key", cacheKey), zap.Error(err))
 	}
 
-	c.logger.Debug("Cache miss or partial hit for GetAllPremiumRequests", zap.String("listKey", listCacheKey), zap.String("countKey", countCacheKey))
-	dbPremiumRequests, dbCount, err := c.premiumRequestRepository.GetAllPremiumRequests(offset, limit)
+	c.logger.Debug("Cache miss for GetAllPremiumRequests", zap.String("key", cacheKey))
+	dbPremiumRequests, err := c.premiumRequestRepository.GetAllPremiumRequests()
 	if err != nil {
-		return nil, 0, err
+		return nil, err
 	}
 
 	listData, listMarshalErr := json.Marshal(dbPremiumRequests)
 	if listMarshalErr != nil {
-		c.logger.Error("Failed to marshal premium requests list for caching", zap.String("key", listCacheKey), zap.Error(listMarshalErr))
+		c.logger.Error("Failed to marshal all premium requests list for caching", zap.String("key", cacheKey), zap.Error(listMarshalErr))
 	} else {
-		listSetErr := c.redis.Set(ctx, listCacheKey, listData, 5*time.Minute).Err()
+		listSetErr := c.redis.Set(ctx, cacheKey, listData, 5*time.Minute).Err()
 		if listSetErr != nil {
-			c.logger.Error("Failed to cache premium requests list", zap.String("key", listCacheKey), zap.Error(listSetErr))
+			c.logger.Error("Failed to cache all premium requests list", zap.String("key", cacheKey), zap.Error(listSetErr))
 		}
 	}
 
-	countSetErr := c.redis.Set(ctx, countCacheKey, strconv.FormatInt(dbCount, 10), 5*time.Minute).Err()
-	if countSetErr != nil {
-		c.logger.Error("Failed to cache premium requests count", zap.String("key", countCacheKey), zap.Error(countSetErr))
-	}
-
-	return dbPremiumRequests, dbCount, nil
+	return dbPremiumRequests, nil
 }

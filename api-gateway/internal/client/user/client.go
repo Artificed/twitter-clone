@@ -31,4 +31,13 @@ type Client interface {
 
 	ToggleAccountActivation(ctx context.Context, req *pb.ToggleAccountActivationRequest) (*pb.ToggleAccountActivationResponse, error)
 	ToggleAccountPrivacy(ctx context.Context, req *pb.ToggleAccountPrivacyRequest) (*pb.ToggleAccountPrivacyResponse, error)
+
+	// --- Premium Request Client Methods ---
+	CreatePremiumRequest(ctx context.Context, req *pb.CreatePremiumRequestRequest) (*pb.CreatePremiumRequestResponse, error)
+	GetPremiumRequestByID(ctx context.Context, req *pb.GetPremiumRequestByIDRequest) (*pb.GetPremiumRequestByIDResponse, error)
+	GetPremiumRequestsByUserID(ctx context.Context, req *pb.GetPremiumRequestsByUserIDRequest) (*pb.GetPremiumRequestsResponse, error)
+	GetPremiumRequestsByStatus(ctx context.Context, req *pb.GetPremiumRequestsByStatusRequest) (*pb.GetPremiumRequestsResponse, error)
+	GetAllPremiumRequests(ctx context.Context, req *pb.GetAllPremiumRequestsRequest) (*pb.GetPremiumRequestsResponse, error)
+	ApprovePremiumRequest(ctx context.Context, req *pb.ApprovePremiumRequestRequest) (*pb.ApprovePremiumRequestResponse, error)
+	RejectPremiumRequest(ctx context.Context, req *pb.RejectPremiumRequestRequest) (*pb.RejectPremiumRequestResponse, error)
 }

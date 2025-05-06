@@ -122,3 +122,38 @@ type UpdateUserPinnedItemRequest struct {
 type ReportUserRequest struct {
 	Reason string `json:"reason" binding:"required"`
 }
+
+// --- Premium Request DTOs ---
+
+// CreatePremiumRequestRequest defines the structure for a user submitting a premium request.
+type CreatePremiumRequestRequest struct {
+	IdentityCardNumber int                   `form:"identity_card_number" binding:"required"`
+	Reason             string                `form:"reason" binding:"required"`
+	FaceImage          *multipart.FileHeader `form:"face_image" binding:"required"`
+}
+
+// ParseCreatePremiumRequest parses the multipart form data for creating a premium request.
+func ParseCreatePremiumRequest(c *gin.Context) (*CreatePremiumRequestRequest, error) {
+	var req CreatePremiumRequestRequest
+	if err := c.ShouldBind(&req); err != nil {
+		return nil, err
+	}
+
+	faceImage, err := c.FormFile("face_image")
+	if err != nil {
+		return nil, errors.New("face_image is required")
+	}
+	req.FaceImage = faceImage
+
+	return &req, nil
+}
+
+// Note: For ApprovePremiumRequest and RejectPremiumRequest,
+// the premium request ID will typically come from the URL path parameter,
+// and the admin's UserID from the auth context (middleware).
+// Thus, they might not require a specific request body DTO.
+// If a reason for rejection is needed via body, a simple DTO like:
+// type RejectPremiumRequestPayload struct {
+//   Reason string `json:"reason"`
+// }
+// could be used. For now, assuming ID from path is sufficient.

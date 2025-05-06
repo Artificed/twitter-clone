@@ -97,23 +97,16 @@ func (r *premiumRequestRepository) UpdatePremiumRequestStatus(id uuid.UUID, stat
 	return nil
 }
 
-func (r *premiumRequestRepository) GetAllPremiumRequests(offset, limit int) ([]*models.PremiumRequest, int64, error) {
+func (r *premiumRequestRepository) GetAllPremiumRequests() ([]*models.PremiumRequest, error) {
 	var premiumRequests []*models.PremiumRequest
-	var totalCount int64
-	r.logger.Debug("Getting all premium requests", zap.Int("offset", offset), zap.Int("limit", limit))
+	r.logger.Debug("Getting all premium requests")
 
-	countResult := r.db.Model(&models.PremiumRequest{}).Count(&totalCount)
-	if countResult.Error != nil {
-		r.logger.Error("Failed to count all premium requests", zap.Error(countResult.Error))
-		return nil, 0, fmt.Errorf("failed to count all premium requests: %w", countResult.Error)
-	}
-
-	result := r.db.Order("created_at DESC").Offset(offset).Limit(limit).Find(&premiumRequests)
+	result := r.db.Order("created_at DESC").Find(&premiumRequests)
 	if result.Error != nil {
 		r.logger.Error("Failed to get all premium requests", zap.Error(result.Error))
-		return nil, 0, fmt.Errorf("failed to get all premium requests: %w", result.Error)
+		return nil, fmt.Errorf("failed to get all premium requests: %w", result.Error)
 	}
 
-	r.logger.Debug("Retrieved all premium requests successfully", zap.Int("retrievedCount", len(premiumRequests)), zap.Int64("totalCount", totalCount))
-	return premiumRequests, totalCount, nil
+	r.logger.Debug("Retrieved all premium requests successfully", zap.Int("retrievedCount", len(premiumRequests)))
+	return premiumRequests, nil
 }

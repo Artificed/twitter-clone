@@ -13,5 +13,5 @@ type PremiumRequestRepository interface {
 	FindPremiumRequestsByUserID(userID uuid.UUID) ([]*models.PremiumRequest, error)
 	FindPremiumRequestsByStatus(status models.PremiumRequestStatus) ([]*models.PremiumRequest, error)
 	UpdatePremiumRequestStatus(id uuid.UUID, status models.PremiumRequestStatus, approvedAt *time.Time) error
-	GetAllPremiumRequests(offset, limit int) ([]*models.PremiumRequest, int64, error)
+	GetAllPremiumRequests() ([]*models.PremiumRequest, error)
 }

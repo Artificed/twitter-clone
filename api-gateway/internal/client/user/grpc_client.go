@@ -346,3 +346,110 @@ func (c *grpcClient) ToggleAccountPrivacy(ctx context.Context, req *pb.ToggleAcc
 	fmt.Printf("gRPC Client: Successfully called ToggleAccountPrivacy for user %s\n", req.GetUserId())
 	return res, nil
 }
+
+// --- Premium Request gRPC Client Implementations ---
+
+func (c *grpcClient) CreatePremiumRequest(ctx context.Context, req *pb.CreatePremiumRequestRequest) (*pb.CreatePremiumRequestResponse, error) {
+	res, err := c.userServiceClient.CreatePremiumRequest(ctx, req)
+	if err != nil {
+		st, ok := status.FromError(err)
+		if ok {
+			fmt.Printf("gRPC Client: CreatePremiumRequest failed with code %s: %v\n", st.Code(), st.Message())
+		} else {
+			fmt.Printf("gRPC Client: CreatePremiumRequest failed with non-gRPC error: %v\n", err)
+		}
+		return nil, err
+	}
+	fmt.Printf("gRPC Client: Successfully called CreatePremiumRequest for user %s\n", req.GetUserId())
+	return res, nil
+}
+
+func (c *grpcClient) GetPremiumRequestByID(ctx context.Context, req *pb.GetPremiumRequestByIDRequest) (*pb.GetPremiumRequestByIDResponse, error) {
+	res, err := c.userServiceClient.GetPremiumRequestByID(ctx, req)
+	if err != nil {
+		st, ok := status.FromError(err)
+		if ok {
+			fmt.Printf("gRPC Client: GetPremiumRequestByID failed with code %s: %v\n", st.Code(), st.Message())
+		} else {
+			fmt.Printf("gRPC Client: GetPremiumRequestByID failed with non-gRPC error: %v\n", err)
+		}
+		return nil, err
+	}
+	fmt.Printf("gRPC Client: Successfully called GetPremiumRequestByID for ID %s\n", req.GetId())
+	return res, nil
+}
+
+func (c *grpcClient) GetPremiumRequestsByUserID(ctx context.Context, req *pb.GetPremiumRequestsByUserIDRequest) (*pb.GetPremiumRequestsResponse, error) {
+	res, err := c.userServiceClient.GetPremiumRequestsByUserID(ctx, req)
+	if err != nil {
+		st, ok := status.FromError(err)
+		if ok {
+			fmt.Printf("gRPC Client: GetPremiumRequestsByUserID failed with code %s: %v\n", st.Code(), st.Message())
+		} else {
+			fmt.Printf("gRPC Client: GetPremiumRequestsByUserID failed with non-gRPC error: %v\n", err)
+		}
+		return nil, err
+	}
+	fmt.Printf("gRPC Client: Successfully called GetPremiumRequestsByUserID for user %s\n", req.GetUserId())
+	return res, nil
+}
+
+func (c *grpcClient) GetPremiumRequestsByStatus(ctx context.Context, req *pb.GetPremiumRequestsByStatusRequest) (*pb.GetPremiumRequestsResponse, error) {
+	res, err := c.userServiceClient.GetPremiumRequestsByStatus(ctx, req)
+	if err != nil {
+		st, ok := status.FromError(err)
+		if ok {
+			fmt.Printf("gRPC Client: GetPremiumRequestsByStatus failed with code %s: %v\n", st.Code(), st.Message())
+		} else {
+			fmt.Printf("gRPC Client: GetPremiumRequestsByStatus failed with non-gRPC error: %v\n", err)
+		}
+		return nil, err
+	}
+	fmt.Printf("gRPC Client: Successfully called GetPremiumRequestsByStatus for status %s\n", req.GetStatus())
+	return res, nil
+}
+
+func (c *grpcClient) GetAllPremiumRequests(ctx context.Context, req *pb.GetAllPremiumRequestsRequest) (*pb.GetPremiumRequestsResponse, error) {
+	res, err := c.userServiceClient.GetAllPremiumRequests(ctx, req)
+	if err != nil {
+		st, ok := status.FromError(err)
+		if ok {
+			fmt.Printf("gRPC Client: GetAllPremiumRequests failed with code %s: %v\n", st.Code(), st.Message())
+		} else {
+			fmt.Printf("gRPC Client: GetAllPremiumRequests failed with non-gRPC error: %v\n", err)
+		}
+		return nil, err
+	}
+	fmt.Printf("gRPC Client: Successfully called GetAllPremiumRequests\n")
+	return res, nil
+}
+
+func (c *grpcClient) ApprovePremiumRequest(ctx context.Context, req *pb.ApprovePremiumRequestRequest) (*pb.ApprovePremiumRequestResponse, error) {
+	res, err := c.userServiceClient.ApprovePremiumRequest(ctx, req)
+	if err != nil {
+		st, ok := status.FromError(err)
+		if ok {
+			fmt.Printf("gRPC Client: ApprovePremiumRequest failed with code %s: %v\n", st.Code(), st.Message())
+		} else {
+			fmt.Printf("gRPC Client: ApprovePremiumRequest failed with non-gRPC error: %v\n", err)
+		}
+		return nil, err
+	}
+	fmt.Printf("gRPC Client: Successfully called ApprovePremiumRequest for ID %s\n", req.GetId())
+	return res, nil
+}
+
+func (c *grpcClient) RejectPremiumRequest(ctx context.Context, req *pb.RejectPremiumRequestRequest) (*pb.RejectPremiumRequestResponse, error) {
+	res, err := c.userServiceClient.RejectPremiumRequest(ctx, req)
+	if err != nil {
+		st, ok := status.FromError(err)
+		if ok {
+			fmt.Printf("gRPC Client: RejectPremiumRequest failed with code %s: %v\n", st.Code(), st.Message())
+		} else {
+			fmt.Printf("gRPC Client: RejectPremiumRequest failed with non-gRPC error: %v\n", err)
+		}
+		return nil, err
+	}
+	fmt.Printf("gRPC Client: Successfully called RejectPremiumRequest for ID %s\n", req.GetId())
+	return res, nil
+}
