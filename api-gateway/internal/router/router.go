@@ -53,7 +53,8 @@ func NewRouter(userHandler *handlers.UserHandler, authHandler *handlers.AuthHand
 		guestRoutes.POST("/auth/login", authHandler.LoginUser)
 		guestRoutes.POST("/auth/get-otp", authHandler.GetOtp)
 		guestRoutes.GET("/auth/google/login", authHandler.InitiateGoogleAuth)
-		guestRoutes.GET("/:user_id/security-question", userHandler.GetSecurityQuestionByUserID) 
+		guestRoutes.GET("/:user_id/security-question", userHandler.GetSecurityQuestionByUserID)
+		router.GET("/users/verify-email", userHandler.VerifyEmail)
 	}
 
 	router.GET("/find-user-by-username/:username", userHandler.FindUserByUsername)

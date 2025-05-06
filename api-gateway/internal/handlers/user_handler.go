@@ -1584,3 +1584,49 @@ func (h *UserHandler) GetSecurityQuestionByUserID(c *gin.Context) {
 	logger.Info("Successfully retrieved security question", zap.String("userID", userID), zap.String("questionID", responseDTO.SecurityQuestion.ID))
 	c.JSON(http.StatusOK, responseDTO)
 }
+
+// VerifyEmail checks if an email already exists in the system.
+// @Summary Check if email exists
+// @Description Checks if a user account with the given email already exists.
+// @Tags Users
+// @Accept json
+// @Produce json
+// @Param email query string true "Email to check" Format(email)
+// @Success 200 {object} userdto.VerifyEmailResponse "Email status"
+// @Failure 400 {object} map[string]string "error": "Invalid request format or missing email"
+// @Failure 500 {object} map[string]string "error": "Internal server error"
+// @Router /users/verify-email [get]
+func (h *UserHandler) VerifyEmail(c *gin.Context) {
+	logger := logging.GetLogger().Named("VerifyEmail")
+
+	var req userdto.VerifyEmailRequest
+	if err := c.ShouldBindQuery(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request format: " + err.Error()})
+		return
+	}
+
+	grpcReq := &userpb.FindUserByEmailRequest{
+		Email: req.Email,
+	}
+
+	user, err := h.userClient.FindUserByEmail(c.Request.Context(), grpcReq)
+	if err != nil {
+		st, ok := status.FromError(err)
+		if ok && st.Code() == codes.NotFound {
+			c.JSON(http.StatusNotFound, userdto.VerifyEmailResponse{Exists: false, Message: "Email is not found"})
+			return
+		}
+		// For other errors, return a 500
+		logger.Error("Failed to find user by email", zap.Error(err), zap.String("email", req.Email))
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to verify email"})
+		return
+	}
+
+	if user.IsBanned {
+		c.JSON(http.StatusForbidden, userdto.VerifyEmailResponse{Exists: true, Message: "User is banned"})
+		return
+	}
+
+	// If no error, user was found
+	c.JSON(http.StatusOK, userdto.VerifyEmailResponse{Exists: true, Message: "Email is valid"})
+}

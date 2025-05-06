@@ -233,3 +233,9 @@ type SecurityQuestionDTO struct {
 type GetSecurityQuestionByUserIdResponseDTO struct {
 	SecurityQuestion SecurityQuestionDTO `json:"security_question"`
 }
+
+// VerifyEmailResponse defines the structure for the response when verifying an email.
+type VerifyEmailResponse struct {
+	Exists  bool   `json:"exists"`
+	Message string `json:"message"`
+}

@@ -157,3 +157,9 @@ func ParseCreatePremiumRequest(c *gin.Context) (*CreatePremiumRequestRequest, er
 //   Reason string `json:"reason"`
 // }
 // could be used. For now, assuming ID from path is sufficient.
+
+// VerifyEmailRequest defines the structure for verifying if an email exists.
+// The email is expected as a query parameter.
+type VerifyEmailRequest struct {
+	Email string `form:"email" binding:"required,email"`
+}
