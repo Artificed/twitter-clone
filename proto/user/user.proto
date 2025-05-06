@@ -329,7 +329,6 @@ message ToggleAccountActivationResponse {
   bool is_active = 1; // The new state of the account activation
 }
 
-// Request to toggle account privacy status
 message ToggleAccountPrivacyRequest {
   string user_id = 1;
 }
@@ -337,6 +336,72 @@ message ToggleAccountPrivacyRequest {
 // Response for toggling account privacy status
 message ToggleAccountPrivacyResponse {
   bool is_private = 1; // The new state of the account privacy
+}
+
+message PremiumRequestInfo {
+  string id = 1;
+  string user_id = 2;
+  int32 identity_card_number = 3;
+  string reason = 4;
+  string face_image_url = 5;
+  string status = 6; // e.g., "Pending", "Approved", "Rejected"
+  optional google.protobuf.Timestamp approve_at = 7; // Changed to Timestamp and made optional
+  google.protobuf.Timestamp created_at = 8;         // Changed to Timestamp
+  google.protobuf.Timestamp updated_at = 9;         // Changed to Timestamp
+}
+
+message CreatePremiumRequestRequest {
+  string user_id = 1;
+  int32 identity_card_number = 2;
+  string reason = 3;
+  string face_image_url = 4;
+}
+
+message CreatePremiumRequestResponse {
+  PremiumRequestInfo premium_request = 1;
+}
+
+message GetPremiumRequestByIDRequest {
+  string id = 1;
+}
+
+message GetPremiumRequestByIDResponse {
+  PremiumRequestInfo premium_request = 1;
+}
+
+message GetPremiumRequestsByUserIDRequest {
+  string user_id = 1;
+}
+
+// Common response for lists of premium requests
+message GetPremiumRequestsResponse {
+  repeated PremiumRequestInfo premium_requests = 1;
+}
+
+message GetPremiumRequestsByStatusRequest {
+  string status = 1; // e.g., "Pending", "Approved", "Rejected"
+}
+
+message GetAllPremiumRequestsRequest {
+  // No parameters needed as pagination is removed
+}
+
+message ApprovePremiumRequestRequest {
+  string id = 1;
+  // Admin User ID will be extracted from context/metadata on the server-side
+}
+
+message ApprovePremiumRequestResponse {
+  PremiumRequestInfo premium_request = 1;
+}
+
+message RejectPremiumRequestRequest {
+  string id = 1;
+  // Admin User ID will be extracted from context/metadata on the server-side
+}
+
+message RejectPremiumRequestResponse {
+  PremiumRequestInfo premium_request = 1;
 }
 
 service UserService {
@@ -368,4 +433,13 @@ service UserService {
   // --- Other Toggle RPCs ---
   rpc ToggleAccountActivation(ToggleAccountActivationRequest) returns (ToggleAccountActivationResponse);
   rpc ToggleAccountPrivacy(ToggleAccountPrivacyRequest) returns (ToggleAccountPrivacyResponse);
+
+  // --- Premium Request RPCs ---
+  rpc CreatePremiumRequest(CreatePremiumRequestRequest) returns (CreatePremiumRequestResponse);
+  rpc GetPremiumRequestByID(GetPremiumRequestByIDRequest) returns (GetPremiumRequestByIDResponse);
+  rpc GetPremiumRequestsByUserID(GetPremiumRequestsByUserIDRequest) returns (GetPremiumRequestsResponse);
+  rpc GetPremiumRequestsByStatus(GetPremiumRequestsByStatusRequest) returns (GetPremiumRequestsResponse);
+  rpc GetAllPremiumRequests(GetAllPremiumRequestsRequest) returns (GetPremiumRequestsResponse);
+  rpc ApprovePremiumRequest(ApprovePremiumRequestRequest) returns (ApprovePremiumRequestResponse);
+  rpc RejectPremiumRequest(RejectPremiumRequestRequest) returns (RejectPremiumRequestResponse);
 }

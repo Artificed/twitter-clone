@@ -2855,7 +2855,6 @@ func (x *ToggleAccountActivationResponse) GetIsActive() bool {
 	return false
 }
 
-// Request to toggle account privacy status
 type ToggleAccountPrivacyRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
@@ -2943,6 +2942,659 @@ func (x *ToggleAccountPrivacyResponse) GetIsPrivate() bool {
 		return x.IsPrivate
 	}
 	return false
+}
+
+type PremiumRequestInfo struct {
+	state              protoimpl.MessageState `protogen:"open.v1"`
+	Id                 string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	UserId             string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	IdentityCardNumber int32                  `protobuf:"varint,3,opt,name=identity_card_number,json=identityCardNumber,proto3" json:"identity_card_number,omitempty"`
+	Reason             string                 `protobuf:"bytes,4,opt,name=reason,proto3" json:"reason,omitempty"`
+	FaceImageUrl       string                 `protobuf:"bytes,5,opt,name=face_image_url,json=faceImageUrl,proto3" json:"face_image_url,omitempty"`
+	Status             string                 `protobuf:"bytes,6,opt,name=status,proto3" json:"status,omitempty"`                              // e.g., "Pending", "Approved", "Rejected"
+	ApproveAt          *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=approve_at,json=approveAt,proto3,oneof" json:"approve_at,omitempty"` // Changed to Timestamp and made optional
+	CreatedAt          *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`       // Changed to Timestamp
+	UpdatedAt          *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`       // Changed to Timestamp
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *PremiumRequestInfo) Reset() {
+	*x = PremiumRequestInfo{}
+	mi := &file_proto_user_user_proto_msgTypes[49]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PremiumRequestInfo) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PremiumRequestInfo) ProtoMessage() {}
+
+func (x *PremiumRequestInfo) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_user_user_proto_msgTypes[49]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PremiumRequestInfo.ProtoReflect.Descriptor instead.
+func (*PremiumRequestInfo) Descriptor() ([]byte, []int) {
+	return file_proto_user_user_proto_rawDescGZIP(), []int{49}
+}
+
+func (x *PremiumRequestInfo) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *PremiumRequestInfo) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *PremiumRequestInfo) GetIdentityCardNumber() int32 {
+	if x != nil {
+		return x.IdentityCardNumber
+	}
+	return 0
+}
+
+func (x *PremiumRequestInfo) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+func (x *PremiumRequestInfo) GetFaceImageUrl() string {
+	if x != nil {
+		return x.FaceImageUrl
+	}
+	return ""
+}
+
+func (x *PremiumRequestInfo) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+func (x *PremiumRequestInfo) GetApproveAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ApproveAt
+	}
+	return nil
+}
+
+func (x *PremiumRequestInfo) GetCreatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return nil
+}
+
+func (x *PremiumRequestInfo) GetUpdatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.UpdatedAt
+	}
+	return nil
+}
+
+type CreatePremiumRequestRequest struct {
+	state              protoimpl.MessageState `protogen:"open.v1"`
+	UserId             string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	IdentityCardNumber int32                  `protobuf:"varint,2,opt,name=identity_card_number,json=identityCardNumber,proto3" json:"identity_card_number,omitempty"`
+	Reason             string                 `protobuf:"bytes,3,opt,name=reason,proto3" json:"reason,omitempty"`
+	FaceImageUrl       string                 `protobuf:"bytes,4,opt,name=face_image_url,json=faceImageUrl,proto3" json:"face_image_url,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *CreatePremiumRequestRequest) Reset() {
+	*x = CreatePremiumRequestRequest{}
+	mi := &file_proto_user_user_proto_msgTypes[50]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreatePremiumRequestRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreatePremiumRequestRequest) ProtoMessage() {}
+
+func (x *CreatePremiumRequestRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_user_user_proto_msgTypes[50]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreatePremiumRequestRequest.ProtoReflect.Descriptor instead.
+func (*CreatePremiumRequestRequest) Descriptor() ([]byte, []int) {
+	return file_proto_user_user_proto_rawDescGZIP(), []int{50}
+}
+
+func (x *CreatePremiumRequestRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *CreatePremiumRequestRequest) GetIdentityCardNumber() int32 {
+	if x != nil {
+		return x.IdentityCardNumber
+	}
+	return 0
+}
+
+func (x *CreatePremiumRequestRequest) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+func (x *CreatePremiumRequestRequest) GetFaceImageUrl() string {
+	if x != nil {
+		return x.FaceImageUrl
+	}
+	return ""
+}
+
+type CreatePremiumRequestResponse struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	PremiumRequest *PremiumRequestInfo    `protobuf:"bytes,1,opt,name=premium_request,json=premiumRequest,proto3" json:"premium_request,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *CreatePremiumRequestResponse) Reset() {
+	*x = CreatePremiumRequestResponse{}
+	mi := &file_proto_user_user_proto_msgTypes[51]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreatePremiumRequestResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreatePremiumRequestResponse) ProtoMessage() {}
+
+func (x *CreatePremiumRequestResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_user_user_proto_msgTypes[51]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreatePremiumRequestResponse.ProtoReflect.Descriptor instead.
+func (*CreatePremiumRequestResponse) Descriptor() ([]byte, []int) {
+	return file_proto_user_user_proto_rawDescGZIP(), []int{51}
+}
+
+func (x *CreatePremiumRequestResponse) GetPremiumRequest() *PremiumRequestInfo {
+	if x != nil {
+		return x.PremiumRequest
+	}
+	return nil
+}
+
+type GetPremiumRequestByIDRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetPremiumRequestByIDRequest) Reset() {
+	*x = GetPremiumRequestByIDRequest{}
+	mi := &file_proto_user_user_proto_msgTypes[52]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetPremiumRequestByIDRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetPremiumRequestByIDRequest) ProtoMessage() {}
+
+func (x *GetPremiumRequestByIDRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_user_user_proto_msgTypes[52]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetPremiumRequestByIDRequest.ProtoReflect.Descriptor instead.
+func (*GetPremiumRequestByIDRequest) Descriptor() ([]byte, []int) {
+	return file_proto_user_user_proto_rawDescGZIP(), []int{52}
+}
+
+func (x *GetPremiumRequestByIDRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+type GetPremiumRequestByIDResponse struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	PremiumRequest *PremiumRequestInfo    `protobuf:"bytes,1,opt,name=premium_request,json=premiumRequest,proto3" json:"premium_request,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *GetPremiumRequestByIDResponse) Reset() {
+	*x = GetPremiumRequestByIDResponse{}
+	mi := &file_proto_user_user_proto_msgTypes[53]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetPremiumRequestByIDResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetPremiumRequestByIDResponse) ProtoMessage() {}
+
+func (x *GetPremiumRequestByIDResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_user_user_proto_msgTypes[53]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetPremiumRequestByIDResponse.ProtoReflect.Descriptor instead.
+func (*GetPremiumRequestByIDResponse) Descriptor() ([]byte, []int) {
+	return file_proto_user_user_proto_rawDescGZIP(), []int{53}
+}
+
+func (x *GetPremiumRequestByIDResponse) GetPremiumRequest() *PremiumRequestInfo {
+	if x != nil {
+		return x.PremiumRequest
+	}
+	return nil
+}
+
+type GetPremiumRequestsByUserIDRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetPremiumRequestsByUserIDRequest) Reset() {
+	*x = GetPremiumRequestsByUserIDRequest{}
+	mi := &file_proto_user_user_proto_msgTypes[54]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetPremiumRequestsByUserIDRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetPremiumRequestsByUserIDRequest) ProtoMessage() {}
+
+func (x *GetPremiumRequestsByUserIDRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_user_user_proto_msgTypes[54]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetPremiumRequestsByUserIDRequest.ProtoReflect.Descriptor instead.
+func (*GetPremiumRequestsByUserIDRequest) Descriptor() ([]byte, []int) {
+	return file_proto_user_user_proto_rawDescGZIP(), []int{54}
+}
+
+func (x *GetPremiumRequestsByUserIDRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+// Common response for lists of premium requests
+type GetPremiumRequestsResponse struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	PremiumRequests []*PremiumRequestInfo  `protobuf:"bytes,1,rep,name=premium_requests,json=premiumRequests,proto3" json:"premium_requests,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *GetPremiumRequestsResponse) Reset() {
+	*x = GetPremiumRequestsResponse{}
+	mi := &file_proto_user_user_proto_msgTypes[55]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetPremiumRequestsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetPremiumRequestsResponse) ProtoMessage() {}
+
+func (x *GetPremiumRequestsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_user_user_proto_msgTypes[55]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetPremiumRequestsResponse.ProtoReflect.Descriptor instead.
+func (*GetPremiumRequestsResponse) Descriptor() ([]byte, []int) {
+	return file_proto_user_user_proto_rawDescGZIP(), []int{55}
+}
+
+func (x *GetPremiumRequestsResponse) GetPremiumRequests() []*PremiumRequestInfo {
+	if x != nil {
+		return x.PremiumRequests
+	}
+	return nil
+}
+
+type GetPremiumRequestsByStatusRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Status        string                 `protobuf:"bytes,1,opt,name=status,proto3" json:"status,omitempty"` // e.g., "Pending", "Approved", "Rejected"
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetPremiumRequestsByStatusRequest) Reset() {
+	*x = GetPremiumRequestsByStatusRequest{}
+	mi := &file_proto_user_user_proto_msgTypes[56]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetPremiumRequestsByStatusRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetPremiumRequestsByStatusRequest) ProtoMessage() {}
+
+func (x *GetPremiumRequestsByStatusRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_user_user_proto_msgTypes[56]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetPremiumRequestsByStatusRequest.ProtoReflect.Descriptor instead.
+func (*GetPremiumRequestsByStatusRequest) Descriptor() ([]byte, []int) {
+	return file_proto_user_user_proto_rawDescGZIP(), []int{56}
+}
+
+func (x *GetPremiumRequestsByStatusRequest) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+type GetAllPremiumRequestsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetAllPremiumRequestsRequest) Reset() {
+	*x = GetAllPremiumRequestsRequest{}
+	mi := &file_proto_user_user_proto_msgTypes[57]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetAllPremiumRequestsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetAllPremiumRequestsRequest) ProtoMessage() {}
+
+func (x *GetAllPremiumRequestsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_user_user_proto_msgTypes[57]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetAllPremiumRequestsRequest.ProtoReflect.Descriptor instead.
+func (*GetAllPremiumRequestsRequest) Descriptor() ([]byte, []int) {
+	return file_proto_user_user_proto_rawDescGZIP(), []int{57}
+}
+
+type ApprovePremiumRequestRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"` // Admin User ID will be extracted from context/metadata on the server-side
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ApprovePremiumRequestRequest) Reset() {
+	*x = ApprovePremiumRequestRequest{}
+	mi := &file_proto_user_user_proto_msgTypes[58]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ApprovePremiumRequestRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ApprovePremiumRequestRequest) ProtoMessage() {}
+
+func (x *ApprovePremiumRequestRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_user_user_proto_msgTypes[58]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ApprovePremiumRequestRequest.ProtoReflect.Descriptor instead.
+func (*ApprovePremiumRequestRequest) Descriptor() ([]byte, []int) {
+	return file_proto_user_user_proto_rawDescGZIP(), []int{58}
+}
+
+func (x *ApprovePremiumRequestRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+type ApprovePremiumRequestResponse struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	PremiumRequest *PremiumRequestInfo    `protobuf:"bytes,1,opt,name=premium_request,json=premiumRequest,proto3" json:"premium_request,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *ApprovePremiumRequestResponse) Reset() {
+	*x = ApprovePremiumRequestResponse{}
+	mi := &file_proto_user_user_proto_msgTypes[59]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ApprovePremiumRequestResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ApprovePremiumRequestResponse) ProtoMessage() {}
+
+func (x *ApprovePremiumRequestResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_user_user_proto_msgTypes[59]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ApprovePremiumRequestResponse.ProtoReflect.Descriptor instead.
+func (*ApprovePremiumRequestResponse) Descriptor() ([]byte, []int) {
+	return file_proto_user_user_proto_rawDescGZIP(), []int{59}
+}
+
+func (x *ApprovePremiumRequestResponse) GetPremiumRequest() *PremiumRequestInfo {
+	if x != nil {
+		return x.PremiumRequest
+	}
+	return nil
+}
+
+type RejectPremiumRequestRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"` // Admin User ID will be extracted from context/metadata on the server-side
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RejectPremiumRequestRequest) Reset() {
+	*x = RejectPremiumRequestRequest{}
+	mi := &file_proto_user_user_proto_msgTypes[60]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RejectPremiumRequestRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RejectPremiumRequestRequest) ProtoMessage() {}
+
+func (x *RejectPremiumRequestRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_user_user_proto_msgTypes[60]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RejectPremiumRequestRequest.ProtoReflect.Descriptor instead.
+func (*RejectPremiumRequestRequest) Descriptor() ([]byte, []int) {
+	return file_proto_user_user_proto_rawDescGZIP(), []int{60}
+}
+
+func (x *RejectPremiumRequestRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+type RejectPremiumRequestResponse struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	PremiumRequest *PremiumRequestInfo    `protobuf:"bytes,1,opt,name=premium_request,json=premiumRequest,proto3" json:"premium_request,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *RejectPremiumRequestResponse) Reset() {
+	*x = RejectPremiumRequestResponse{}
+	mi := &file_proto_user_user_proto_msgTypes[61]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RejectPremiumRequestResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RejectPremiumRequestResponse) ProtoMessage() {}
+
+func (x *RejectPremiumRequestResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_user_user_proto_msgTypes[61]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RejectPremiumRequestResponse.ProtoReflect.Descriptor instead.
+func (*RejectPremiumRequestResponse) Descriptor() ([]byte, []int) {
+	return file_proto_user_user_proto_rawDescGZIP(), []int{61}
+}
+
+func (x *RejectPremiumRequestResponse) GetPremiumRequest() *PremiumRequestInfo {
+	if x != nil {
+		return x.PremiumRequest
+	}
+	return nil
 }
 
 var File_proto_user_user_proto protoreflect.FileDescriptor
@@ -3195,7 +3847,47 @@ const file_proto_user_user_proto_rawDesc = "" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\"=\n" +
 	"\x1cToggleAccountPrivacyResponse\x12\x1d\n" +
 	"\n" +
-	"is_private\x18\x01 \x01(\bR\tisPrivate2\xb9\x0e\n" +
+	"is_private\x18\x01 \x01(\bR\tisPrivate\"\x8a\x03\n" +
+	"\x12PremiumRequestInfo\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
+	"\auser_id\x18\x02 \x01(\tR\x06userId\x120\n" +
+	"\x14identity_card_number\x18\x03 \x01(\x05R\x12identityCardNumber\x12\x16\n" +
+	"\x06reason\x18\x04 \x01(\tR\x06reason\x12$\n" +
+	"\x0eface_image_url\x18\x05 \x01(\tR\ffaceImageUrl\x12\x16\n" +
+	"\x06status\x18\x06 \x01(\tR\x06status\x12>\n" +
+	"\n" +
+	"approve_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampH\x00R\tapproveAt\x88\x01\x01\x129\n" +
+	"\n" +
+	"created_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
+	"\n" +
+	"updated_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAtB\r\n" +
+	"\v_approve_at\"\xa6\x01\n" +
+	"\x1bCreatePremiumRequestRequest\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\x120\n" +
+	"\x14identity_card_number\x18\x02 \x01(\x05R\x12identityCardNumber\x12\x16\n" +
+	"\x06reason\x18\x03 \x01(\tR\x06reason\x12$\n" +
+	"\x0eface_image_url\x18\x04 \x01(\tR\ffaceImageUrl\"a\n" +
+	"\x1cCreatePremiumRequestResponse\x12A\n" +
+	"\x0fpremium_request\x18\x01 \x01(\v2\x18.user.PremiumRequestInfoR\x0epremiumRequest\".\n" +
+	"\x1cGetPremiumRequestByIDRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\"b\n" +
+	"\x1dGetPremiumRequestByIDResponse\x12A\n" +
+	"\x0fpremium_request\x18\x01 \x01(\v2\x18.user.PremiumRequestInfoR\x0epremiumRequest\"<\n" +
+	"!GetPremiumRequestsByUserIDRequest\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\"a\n" +
+	"\x1aGetPremiumRequestsResponse\x12C\n" +
+	"\x10premium_requests\x18\x01 \x03(\v2\x18.user.PremiumRequestInfoR\x0fpremiumRequests\";\n" +
+	"!GetPremiumRequestsByStatusRequest\x12\x16\n" +
+	"\x06status\x18\x01 \x01(\tR\x06status\"\x1e\n" +
+	"\x1cGetAllPremiumRequestsRequest\".\n" +
+	"\x1cApprovePremiumRequestRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\"b\n" +
+	"\x1dApprovePremiumRequestResponse\x12A\n" +
+	"\x0fpremium_request\x18\x01 \x01(\v2\x18.user.PremiumRequestInfoR\x0epremiumRequest\"-\n" +
+	"\x1bRejectPremiumRequestRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\"a\n" +
+	"\x1cRejectPremiumRequestResponse\x12A\n" +
+	"\x0fpremium_request\x18\x01 \x01(\v2\x18.user.PremiumRequestInfoR\x0epremiumRequest2\xec\x13\n" +
 	"\vUserService\x12E\n" +
 	"\fRegisterUser\x12\x19.user.RegisterUserRequest\x1a\x1a.user.RegisterUserResponse\x12W\n" +
 	"\x12FindUserByUsername\x12\x1f.user.FindUserByUsernameRequest\x1a .user.FindUserByUsernameResponse\x12E\n" +
@@ -3220,7 +3912,14 @@ const file_proto_user_user_proto_rawDesc = "" +
 	"\x15ToggleNotifyOnMention\x12\".user.ToggleNotifyOnMentionRequest\x1a#.user.ToggleNotifyOnMentionResponse\x12f\n" +
 	"\x17ToggleNotifyOnCommunity\x12$.user.ToggleNotifyOnCommunityRequest\x1a%.user.ToggleNotifyOnCommunityResponse\x12f\n" +
 	"\x17ToggleAccountActivation\x12$.user.ToggleAccountActivationRequest\x1a%.user.ToggleAccountActivationResponse\x12]\n" +
-	"\x14ToggleAccountPrivacy\x12!.user.ToggleAccountPrivacyRequest\x1a\".user.ToggleAccountPrivacyResponseB9Z7github.com/Acad600-TPA/WEB-PL-242/services/user-serviceb\x06proto3"
+	"\x14ToggleAccountPrivacy\x12!.user.ToggleAccountPrivacyRequest\x1a\".user.ToggleAccountPrivacyResponse\x12]\n" +
+	"\x14CreatePremiumRequest\x12!.user.CreatePremiumRequestRequest\x1a\".user.CreatePremiumRequestResponse\x12`\n" +
+	"\x15GetPremiumRequestByID\x12\".user.GetPremiumRequestByIDRequest\x1a#.user.GetPremiumRequestByIDResponse\x12g\n" +
+	"\x1aGetPremiumRequestsByUserID\x12'.user.GetPremiumRequestsByUserIDRequest\x1a .user.GetPremiumRequestsResponse\x12g\n" +
+	"\x1aGetPremiumRequestsByStatus\x12'.user.GetPremiumRequestsByStatusRequest\x1a .user.GetPremiumRequestsResponse\x12]\n" +
+	"\x15GetAllPremiumRequests\x12\".user.GetAllPremiumRequestsRequest\x1a .user.GetPremiumRequestsResponse\x12`\n" +
+	"\x15ApprovePremiumRequest\x12\".user.ApprovePremiumRequestRequest\x1a#.user.ApprovePremiumRequestResponse\x12]\n" +
+	"\x14RejectPremiumRequest\x12!.user.RejectPremiumRequestRequest\x1a\".user.RejectPremiumRequestResponseB9Z7github.com/Acad600-TPA/WEB-PL-242/services/user-serviceb\x06proto3"
 
 var (
 	file_proto_user_user_proto_rawDescOnce sync.Once
@@ -3234,66 +3933,79 @@ func file_proto_user_user_proto_rawDescGZIP() []byte {
 	return file_proto_user_user_proto_rawDescData
 }
 
-var file_proto_user_user_proto_msgTypes = make([]protoimpl.MessageInfo, 49)
+var file_proto_user_user_proto_msgTypes = make([]protoimpl.MessageInfo, 62)
 var file_proto_user_user_proto_goTypes = []any{
-	(*User)(nil),                            // 0: user.User
-	(*UserSettings)(nil),                    // 1: user.UserSettings
-	(*GetUserSettingsRequest)(nil),          // 2: user.GetUserSettingsRequest
-	(*GetUserSettingsResponse)(nil),         // 3: user.GetUserSettingsResponse
-	(*SecurityQuestionData)(nil),            // 4: user.SecurityQuestionData
-	(*RegisterUserRequest)(nil),             // 5: user.RegisterUserRequest
-	(*RegisterUserResponse)(nil),            // 6: user.RegisterUserResponse
-	(*FindUserByUsernameRequest)(nil),       // 7: user.FindUserByUsernameRequest
-	(*FindUserByUsernameResponse)(nil),      // 8: user.FindUserByUsernameResponse
-	(*FindUserByIdRequest)(nil),             // 9: user.FindUserByIdRequest
-	(*FindUserByIdResponse)(nil),            // 10: user.FindUserByIdResponse
-	(*FindUserByEmailRequest)(nil),          // 11: user.FindUserByEmailRequest
-	(*FindUserByEmailResponse)(nil),         // 12: user.FindUserByEmailResponse
-	(*GetAllUsersRequest)(nil),              // 13: user.GetAllUsersRequest
-	(*GetAllUsersResponse)(nil),             // 14: user.GetAllUsersResponse
-	(*SuggestedUser)(nil),                   // 15: user.SuggestedUser
-	(*GetSuggestedUsersRequest)(nil),        // 16: user.GetSuggestedUsersRequest
-	(*GetSuggestedUsersResponse)(nil),       // 17: user.GetSuggestedUsersResponse
-	(*GetUserProfileRequest)(nil),           // 18: user.GetUserProfileRequest
-	(*GetUserProfileResponse)(nil),          // 19: user.GetUserProfileResponse
-	(*UpdateUserRequest)(nil),               // 20: user.UpdateUserRequest
-	(*UpdateUserResponse)(nil),              // 21: user.UpdateUserResponse
-	(*ToggleFollowRequest)(nil),             // 22: user.ToggleFollowRequest
-	(*ToggleFollowResponse)(nil),            // 23: user.ToggleFollowResponse
-	(*ReportUserRequest)(nil),               // 24: user.ReportUserRequest
-	(*ReportUserResponse)(nil),              // 25: user.ReportUserResponse
-	(*ToggleBlockRequest)(nil),              // 26: user.ToggleBlockRequest
-	(*ToggleBlockResponse)(nil),             // 27: user.ToggleBlockResponse
-	(*UpdateUserPinnedItemRequest)(nil),     // 28: user.UpdateUserPinnedItemRequest
-	(*UpdateUserPinnedItemResponse)(nil),    // 29: user.UpdateUserPinnedItemResponse
-	(*UserSummary)(nil),                     // 30: user.UserSummary
-	(*GetUsersSummaryRequest)(nil),          // 31: user.GetUsersSummaryRequest
-	(*GetUsersSummaryResponse)(nil),         // 32: user.GetUsersSummaryResponse
-	(*CheckUsersBlockedRequest)(nil),        // 33: user.CheckUsersBlockedRequest
-	(*CheckUsersBlockedResponse)(nil),       // 34: user.CheckUsersBlockedResponse
-	(*ToggleNotifyOnLikeRequest)(nil),       // 35: user.ToggleNotifyOnLikeRequest
-	(*ToggleNotifyOnLikeResponse)(nil),      // 36: user.ToggleNotifyOnLikeResponse
-	(*ToggleNotifyOnRepostRequest)(nil),     // 37: user.ToggleNotifyOnRepostRequest
-	(*ToggleNotifyOnRepostResponse)(nil),    // 38: user.ToggleNotifyOnRepostResponse
-	(*ToggleNotifyOnFollowRequest)(nil),     // 39: user.ToggleNotifyOnFollowRequest
-	(*ToggleNotifyOnFollowResponse)(nil),    // 40: user.ToggleNotifyOnFollowResponse
-	(*ToggleNotifyOnMentionRequest)(nil),    // 41: user.ToggleNotifyOnMentionRequest
-	(*ToggleNotifyOnMentionResponse)(nil),   // 42: user.ToggleNotifyOnMentionResponse
-	(*ToggleNotifyOnCommunityRequest)(nil),  // 43: user.ToggleNotifyOnCommunityRequest
-	(*ToggleNotifyOnCommunityResponse)(nil), // 44: user.ToggleNotifyOnCommunityResponse
-	(*ToggleAccountActivationRequest)(nil),  // 45: user.ToggleAccountActivationRequest
-	(*ToggleAccountActivationResponse)(nil), // 46: user.ToggleAccountActivationResponse
-	(*ToggleAccountPrivacyRequest)(nil),     // 47: user.ToggleAccountPrivacyRequest
-	(*ToggleAccountPrivacyResponse)(nil),    // 48: user.ToggleAccountPrivacyResponse
-	(*timestamppb.Timestamp)(nil),           // 49: google.protobuf.Timestamp
+	(*User)(nil),                              // 0: user.User
+	(*UserSettings)(nil),                      // 1: user.UserSettings
+	(*GetUserSettingsRequest)(nil),            // 2: user.GetUserSettingsRequest
+	(*GetUserSettingsResponse)(nil),           // 3: user.GetUserSettingsResponse
+	(*SecurityQuestionData)(nil),              // 4: user.SecurityQuestionData
+	(*RegisterUserRequest)(nil),               // 5: user.RegisterUserRequest
+	(*RegisterUserResponse)(nil),              // 6: user.RegisterUserResponse
+	(*FindUserByUsernameRequest)(nil),         // 7: user.FindUserByUsernameRequest
+	(*FindUserByUsernameResponse)(nil),        // 8: user.FindUserByUsernameResponse
+	(*FindUserByIdRequest)(nil),               // 9: user.FindUserByIdRequest
+	(*FindUserByIdResponse)(nil),              // 10: user.FindUserByIdResponse
+	(*FindUserByEmailRequest)(nil),            // 11: user.FindUserByEmailRequest
+	(*FindUserByEmailResponse)(nil),           // 12: user.FindUserByEmailResponse
+	(*GetAllUsersRequest)(nil),                // 13: user.GetAllUsersRequest
+	(*GetAllUsersResponse)(nil),               // 14: user.GetAllUsersResponse
+	(*SuggestedUser)(nil),                     // 15: user.SuggestedUser
+	(*GetSuggestedUsersRequest)(nil),          // 16: user.GetSuggestedUsersRequest
+	(*GetSuggestedUsersResponse)(nil),         // 17: user.GetSuggestedUsersResponse
+	(*GetUserProfileRequest)(nil),             // 18: user.GetUserProfileRequest
+	(*GetUserProfileResponse)(nil),            // 19: user.GetUserProfileResponse
+	(*UpdateUserRequest)(nil),                 // 20: user.UpdateUserRequest
+	(*UpdateUserResponse)(nil),                // 21: user.UpdateUserResponse
+	(*ToggleFollowRequest)(nil),               // 22: user.ToggleFollowRequest
+	(*ToggleFollowResponse)(nil),              // 23: user.ToggleFollowResponse
+	(*ReportUserRequest)(nil),                 // 24: user.ReportUserRequest
+	(*ReportUserResponse)(nil),                // 25: user.ReportUserResponse
+	(*ToggleBlockRequest)(nil),                // 26: user.ToggleBlockRequest
+	(*ToggleBlockResponse)(nil),               // 27: user.ToggleBlockResponse
+	(*UpdateUserPinnedItemRequest)(nil),       // 28: user.UpdateUserPinnedItemRequest
+	(*UpdateUserPinnedItemResponse)(nil),      // 29: user.UpdateUserPinnedItemResponse
+	(*UserSummary)(nil),                       // 30: user.UserSummary
+	(*GetUsersSummaryRequest)(nil),            // 31: user.GetUsersSummaryRequest
+	(*GetUsersSummaryResponse)(nil),           // 32: user.GetUsersSummaryResponse
+	(*CheckUsersBlockedRequest)(nil),          // 33: user.CheckUsersBlockedRequest
+	(*CheckUsersBlockedResponse)(nil),         // 34: user.CheckUsersBlockedResponse
+	(*ToggleNotifyOnLikeRequest)(nil),         // 35: user.ToggleNotifyOnLikeRequest
+	(*ToggleNotifyOnLikeResponse)(nil),        // 36: user.ToggleNotifyOnLikeResponse
+	(*ToggleNotifyOnRepostRequest)(nil),       // 37: user.ToggleNotifyOnRepostRequest
+	(*ToggleNotifyOnRepostResponse)(nil),      // 38: user.ToggleNotifyOnRepostResponse
+	(*ToggleNotifyOnFollowRequest)(nil),       // 39: user.ToggleNotifyOnFollowRequest
+	(*ToggleNotifyOnFollowResponse)(nil),      // 40: user.ToggleNotifyOnFollowResponse
+	(*ToggleNotifyOnMentionRequest)(nil),      // 41: user.ToggleNotifyOnMentionRequest
+	(*ToggleNotifyOnMentionResponse)(nil),     // 42: user.ToggleNotifyOnMentionResponse
+	(*ToggleNotifyOnCommunityRequest)(nil),    // 43: user.ToggleNotifyOnCommunityRequest
+	(*ToggleNotifyOnCommunityResponse)(nil),   // 44: user.ToggleNotifyOnCommunityResponse
+	(*ToggleAccountActivationRequest)(nil),    // 45: user.ToggleAccountActivationRequest
+	(*ToggleAccountActivationResponse)(nil),   // 46: user.ToggleAccountActivationResponse
+	(*ToggleAccountPrivacyRequest)(nil),       // 47: user.ToggleAccountPrivacyRequest
+	(*ToggleAccountPrivacyResponse)(nil),      // 48: user.ToggleAccountPrivacyResponse
+	(*PremiumRequestInfo)(nil),                // 49: user.PremiumRequestInfo
+	(*CreatePremiumRequestRequest)(nil),       // 50: user.CreatePremiumRequestRequest
+	(*CreatePremiumRequestResponse)(nil),      // 51: user.CreatePremiumRequestResponse
+	(*GetPremiumRequestByIDRequest)(nil),      // 52: user.GetPremiumRequestByIDRequest
+	(*GetPremiumRequestByIDResponse)(nil),     // 53: user.GetPremiumRequestByIDResponse
+	(*GetPremiumRequestsByUserIDRequest)(nil), // 54: user.GetPremiumRequestsByUserIDRequest
+	(*GetPremiumRequestsResponse)(nil),        // 55: user.GetPremiumRequestsResponse
+	(*GetPremiumRequestsByStatusRequest)(nil), // 56: user.GetPremiumRequestsByStatusRequest
+	(*GetAllPremiumRequestsRequest)(nil),      // 57: user.GetAllPremiumRequestsRequest
+	(*ApprovePremiumRequestRequest)(nil),      // 58: user.ApprovePremiumRequestRequest
+	(*ApprovePremiumRequestResponse)(nil),     // 59: user.ApprovePremiumRequestResponse
+	(*RejectPremiumRequestRequest)(nil),       // 60: user.RejectPremiumRequestRequest
+	(*RejectPremiumRequestResponse)(nil),      // 61: user.RejectPremiumRequestResponse
+	(*timestamppb.Timestamp)(nil),             // 62: google.protobuf.Timestamp
 }
 var file_proto_user_user_proto_depIdxs = []int32{
-	49, // 0: user.User.date_of_birth:type_name -> google.protobuf.Timestamp
-	49, // 1: user.User.created_at:type_name -> google.protobuf.Timestamp
-	49, // 2: user.User.updated_at:type_name -> google.protobuf.Timestamp
-	49, // 3: user.User.last_login_at:type_name -> google.protobuf.Timestamp
+	62, // 0: user.User.date_of_birth:type_name -> google.protobuf.Timestamp
+	62, // 1: user.User.created_at:type_name -> google.protobuf.Timestamp
+	62, // 2: user.User.updated_at:type_name -> google.protobuf.Timestamp
+	62, // 3: user.User.last_login_at:type_name -> google.protobuf.Timestamp
 	1,  // 4: user.GetUserSettingsResponse.settings:type_name -> user.UserSettings
-	49, // 5: user.RegisterUserRequest.date_of_birth:type_name -> google.protobuf.Timestamp
+	62, // 5: user.RegisterUserRequest.date_of_birth:type_name -> google.protobuf.Timestamp
 	4,  // 6: user.RegisterUserRequest.security_question_data:type_name -> user.SecurityQuestionData
 	0,  // 7: user.RegisterUserResponse.user:type_name -> user.User
 	0,  // 8: user.FindUserByUsernameResponse.user:type_name -> user.User
@@ -3301,60 +4013,82 @@ var file_proto_user_user_proto_depIdxs = []int32{
 	0,  // 10: user.FindUserByEmailResponse.user:type_name -> user.User
 	0,  // 11: user.GetAllUsersResponse.users:type_name -> user.User
 	15, // 12: user.GetSuggestedUsersResponse.suggested_users:type_name -> user.SuggestedUser
-	49, // 13: user.GetUserProfileResponse.joined_at:type_name -> google.protobuf.Timestamp
-	49, // 14: user.GetUserProfileResponse.date_of_birth:type_name -> google.protobuf.Timestamp
-	49, // 15: user.UpdateUserRequest.date_of_birth:type_name -> google.protobuf.Timestamp
+	62, // 13: user.GetUserProfileResponse.joined_at:type_name -> google.protobuf.Timestamp
+	62, // 14: user.GetUserProfileResponse.date_of_birth:type_name -> google.protobuf.Timestamp
+	62, // 15: user.UpdateUserRequest.date_of_birth:type_name -> google.protobuf.Timestamp
 	19, // 16: user.UpdateUserResponse.user:type_name -> user.GetUserProfileResponse
 	30, // 17: user.GetUsersSummaryResponse.users:type_name -> user.UserSummary
-	5,  // 18: user.UserService.RegisterUser:input_type -> user.RegisterUserRequest
-	7,  // 19: user.UserService.FindUserByUsername:input_type -> user.FindUserByUsernameRequest
-	9,  // 20: user.UserService.FindUserById:input_type -> user.FindUserByIdRequest
-	11, // 21: user.UserService.FindUserByEmail:input_type -> user.FindUserByEmailRequest
-	13, // 22: user.UserService.GetAllUsers:input_type -> user.GetAllUsersRequest
-	16, // 23: user.UserService.GetSuggestedUsers:input_type -> user.GetSuggestedUsersRequest
-	18, // 24: user.UserService.GetUserProfile:input_type -> user.GetUserProfileRequest
-	20, // 25: user.UserService.UpdateUser:input_type -> user.UpdateUserRequest
-	28, // 26: user.UserService.UpdateUserPinnedItem:input_type -> user.UpdateUserPinnedItemRequest
-	22, // 27: user.UserService.ToggleFollow:input_type -> user.ToggleFollowRequest
-	24, // 28: user.UserService.ReportUser:input_type -> user.ReportUserRequest
-	26, // 29: user.UserService.ToggleBlock:input_type -> user.ToggleBlockRequest
-	31, // 30: user.UserService.GetUsersSummary:input_type -> user.GetUsersSummaryRequest
-	33, // 31: user.UserService.CheckUsersBlocked:input_type -> user.CheckUsersBlockedRequest
-	2,  // 32: user.UserService.GetUserSettings:input_type -> user.GetUserSettingsRequest
-	35, // 33: user.UserService.ToggleNotifyOnLike:input_type -> user.ToggleNotifyOnLikeRequest
-	37, // 34: user.UserService.ToggleNotifyOnRepost:input_type -> user.ToggleNotifyOnRepostRequest
-	39, // 35: user.UserService.ToggleNotifyOnFollow:input_type -> user.ToggleNotifyOnFollowRequest
-	41, // 36: user.UserService.ToggleNotifyOnMention:input_type -> user.ToggleNotifyOnMentionRequest
-	43, // 37: user.UserService.ToggleNotifyOnCommunity:input_type -> user.ToggleNotifyOnCommunityRequest
-	45, // 38: user.UserService.ToggleAccountActivation:input_type -> user.ToggleAccountActivationRequest
-	47, // 39: user.UserService.ToggleAccountPrivacy:input_type -> user.ToggleAccountPrivacyRequest
-	6,  // 40: user.UserService.RegisterUser:output_type -> user.RegisterUserResponse
-	8,  // 41: user.UserService.FindUserByUsername:output_type -> user.FindUserByUsernameResponse
-	10, // 42: user.UserService.FindUserById:output_type -> user.FindUserByIdResponse
-	12, // 43: user.UserService.FindUserByEmail:output_type -> user.FindUserByEmailResponse
-	32, // 44: user.UserService.GetAllUsers:output_type -> user.GetUsersSummaryResponse
-	17, // 45: user.UserService.GetSuggestedUsers:output_type -> user.GetSuggestedUsersResponse
-	19, // 46: user.UserService.GetUserProfile:output_type -> user.GetUserProfileResponse
-	21, // 47: user.UserService.UpdateUser:output_type -> user.UpdateUserResponse
-	29, // 48: user.UserService.UpdateUserPinnedItem:output_type -> user.UpdateUserPinnedItemResponse
-	23, // 49: user.UserService.ToggleFollow:output_type -> user.ToggleFollowResponse
-	25, // 50: user.UserService.ReportUser:output_type -> user.ReportUserResponse
-	27, // 51: user.UserService.ToggleBlock:output_type -> user.ToggleBlockResponse
-	32, // 52: user.UserService.GetUsersSummary:output_type -> user.GetUsersSummaryResponse
-	34, // 53: user.UserService.CheckUsersBlocked:output_type -> user.CheckUsersBlockedResponse
-	3,  // 54: user.UserService.GetUserSettings:output_type -> user.GetUserSettingsResponse
-	36, // 55: user.UserService.ToggleNotifyOnLike:output_type -> user.ToggleNotifyOnLikeResponse
-	38, // 56: user.UserService.ToggleNotifyOnRepost:output_type -> user.ToggleNotifyOnRepostResponse
-	40, // 57: user.UserService.ToggleNotifyOnFollow:output_type -> user.ToggleNotifyOnFollowResponse
-	42, // 58: user.UserService.ToggleNotifyOnMention:output_type -> user.ToggleNotifyOnMentionResponse
-	44, // 59: user.UserService.ToggleNotifyOnCommunity:output_type -> user.ToggleNotifyOnCommunityResponse
-	46, // 60: user.UserService.ToggleAccountActivation:output_type -> user.ToggleAccountActivationResponse
-	48, // 61: user.UserService.ToggleAccountPrivacy:output_type -> user.ToggleAccountPrivacyResponse
-	40, // [40:62] is the sub-list for method output_type
-	18, // [18:40] is the sub-list for method input_type
-	18, // [18:18] is the sub-list for extension type_name
-	18, // [18:18] is the sub-list for extension extendee
-	0,  // [0:18] is the sub-list for field type_name
+	62, // 18: user.PremiumRequestInfo.approve_at:type_name -> google.protobuf.Timestamp
+	62, // 19: user.PremiumRequestInfo.created_at:type_name -> google.protobuf.Timestamp
+	62, // 20: user.PremiumRequestInfo.updated_at:type_name -> google.protobuf.Timestamp
+	49, // 21: user.CreatePremiumRequestResponse.premium_request:type_name -> user.PremiumRequestInfo
+	49, // 22: user.GetPremiumRequestByIDResponse.premium_request:type_name -> user.PremiumRequestInfo
+	49, // 23: user.GetPremiumRequestsResponse.premium_requests:type_name -> user.PremiumRequestInfo
+	49, // 24: user.ApprovePremiumRequestResponse.premium_request:type_name -> user.PremiumRequestInfo
+	49, // 25: user.RejectPremiumRequestResponse.premium_request:type_name -> user.PremiumRequestInfo
+	5,  // 26: user.UserService.RegisterUser:input_type -> user.RegisterUserRequest
+	7,  // 27: user.UserService.FindUserByUsername:input_type -> user.FindUserByUsernameRequest
+	9,  // 28: user.UserService.FindUserById:input_type -> user.FindUserByIdRequest
+	11, // 29: user.UserService.FindUserByEmail:input_type -> user.FindUserByEmailRequest
+	13, // 30: user.UserService.GetAllUsers:input_type -> user.GetAllUsersRequest
+	16, // 31: user.UserService.GetSuggestedUsers:input_type -> user.GetSuggestedUsersRequest
+	18, // 32: user.UserService.GetUserProfile:input_type -> user.GetUserProfileRequest
+	20, // 33: user.UserService.UpdateUser:input_type -> user.UpdateUserRequest
+	28, // 34: user.UserService.UpdateUserPinnedItem:input_type -> user.UpdateUserPinnedItemRequest
+	22, // 35: user.UserService.ToggleFollow:input_type -> user.ToggleFollowRequest
+	24, // 36: user.UserService.ReportUser:input_type -> user.ReportUserRequest
+	26, // 37: user.UserService.ToggleBlock:input_type -> user.ToggleBlockRequest
+	31, // 38: user.UserService.GetUsersSummary:input_type -> user.GetUsersSummaryRequest
+	33, // 39: user.UserService.CheckUsersBlocked:input_type -> user.CheckUsersBlockedRequest
+	2,  // 40: user.UserService.GetUserSettings:input_type -> user.GetUserSettingsRequest
+	35, // 41: user.UserService.ToggleNotifyOnLike:input_type -> user.ToggleNotifyOnLikeRequest
+	37, // 42: user.UserService.ToggleNotifyOnRepost:input_type -> user.ToggleNotifyOnRepostRequest
+	39, // 43: user.UserService.ToggleNotifyOnFollow:input_type -> user.ToggleNotifyOnFollowRequest
+	41, // 44: user.UserService.ToggleNotifyOnMention:input_type -> user.ToggleNotifyOnMentionRequest
+	43, // 45: user.UserService.ToggleNotifyOnCommunity:input_type -> user.ToggleNotifyOnCommunityRequest
+	45, // 46: user.UserService.ToggleAccountActivation:input_type -> user.ToggleAccountActivationRequest
+	47, // 47: user.UserService.ToggleAccountPrivacy:input_type -> user.ToggleAccountPrivacyRequest
+	50, // 48: user.UserService.CreatePremiumRequest:input_type -> user.CreatePremiumRequestRequest
+	52, // 49: user.UserService.GetPremiumRequestByID:input_type -> user.GetPremiumRequestByIDRequest
+	54, // 50: user.UserService.GetPremiumRequestsByUserID:input_type -> user.GetPremiumRequestsByUserIDRequest
+	56, // 51: user.UserService.GetPremiumRequestsByStatus:input_type -> user.GetPremiumRequestsByStatusRequest
+	57, // 52: user.UserService.GetAllPremiumRequests:input_type -> user.GetAllPremiumRequestsRequest
+	58, // 53: user.UserService.ApprovePremiumRequest:input_type -> user.ApprovePremiumRequestRequest
+	60, // 54: user.UserService.RejectPremiumRequest:input_type -> user.RejectPremiumRequestRequest
+	6,  // 55: user.UserService.RegisterUser:output_type -> user.RegisterUserResponse
+	8,  // 56: user.UserService.FindUserByUsername:output_type -> user.FindUserByUsernameResponse
+	10, // 57: user.UserService.FindUserById:output_type -> user.FindUserByIdResponse
+	12, // 58: user.UserService.FindUserByEmail:output_type -> user.FindUserByEmailResponse
+	32, // 59: user.UserService.GetAllUsers:output_type -> user.GetUsersSummaryResponse
+	17, // 60: user.UserService.GetSuggestedUsers:output_type -> user.GetSuggestedUsersResponse
+	19, // 61: user.UserService.GetUserProfile:output_type -> user.GetUserProfileResponse
+	21, // 62: user.UserService.UpdateUser:output_type -> user.UpdateUserResponse
+	29, // 63: user.UserService.UpdateUserPinnedItem:output_type -> user.UpdateUserPinnedItemResponse
+	23, // 64: user.UserService.ToggleFollow:output_type -> user.ToggleFollowResponse
+	25, // 65: user.UserService.ReportUser:output_type -> user.ReportUserResponse
+	27, // 66: user.UserService.ToggleBlock:output_type -> user.ToggleBlockResponse
+	32, // 67: user.UserService.GetUsersSummary:output_type -> user.GetUsersSummaryResponse
+	34, // 68: user.UserService.CheckUsersBlocked:output_type -> user.CheckUsersBlockedResponse
+	3,  // 69: user.UserService.GetUserSettings:output_type -> user.GetUserSettingsResponse
+	36, // 70: user.UserService.ToggleNotifyOnLike:output_type -> user.ToggleNotifyOnLikeResponse
+	38, // 71: user.UserService.ToggleNotifyOnRepost:output_type -> user.ToggleNotifyOnRepostResponse
+	40, // 72: user.UserService.ToggleNotifyOnFollow:output_type -> user.ToggleNotifyOnFollowResponse
+	42, // 73: user.UserService.ToggleNotifyOnMention:output_type -> user.ToggleNotifyOnMentionResponse
+	44, // 74: user.UserService.ToggleNotifyOnCommunity:output_type -> user.ToggleNotifyOnCommunityResponse
+	46, // 75: user.UserService.ToggleAccountActivation:output_type -> user.ToggleAccountActivationResponse
+	48, // 76: user.UserService.ToggleAccountPrivacy:output_type -> user.ToggleAccountPrivacyResponse
+	51, // 77: user.UserService.CreatePremiumRequest:output_type -> user.CreatePremiumRequestResponse
+	53, // 78: user.UserService.GetPremiumRequestByID:output_type -> user.GetPremiumRequestByIDResponse
+	55, // 79: user.UserService.GetPremiumRequestsByUserID:output_type -> user.GetPremiumRequestsResponse
+	55, // 80: user.UserService.GetPremiumRequestsByStatus:output_type -> user.GetPremiumRequestsResponse
+	55, // 81: user.UserService.GetAllPremiumRequests:output_type -> user.GetPremiumRequestsResponse
+	59, // 82: user.UserService.ApprovePremiumRequest:output_type -> user.ApprovePremiumRequestResponse
+	61, // 83: user.UserService.RejectPremiumRequest:output_type -> user.RejectPremiumRequestResponse
+	55, // [55:84] is the sub-list for method output_type
+	26, // [26:55] is the sub-list for method input_type
+	26, // [26:26] is the sub-list for extension type_name
+	26, // [26:26] is the sub-list for extension extendee
+	0,  // [0:26] is the sub-list for field type_name
 }
 
 func init() { file_proto_user_user_proto_init() }
@@ -3364,13 +4098,14 @@ func file_proto_user_user_proto_init() {
 	}
 	file_proto_user_user_proto_msgTypes[19].OneofWrappers = []any{}
 	file_proto_user_user_proto_msgTypes[20].OneofWrappers = []any{}
+	file_proto_user_user_proto_msgTypes[49].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_user_user_proto_rawDesc), len(file_proto_user_user_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   49,
+			NumMessages:   62,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

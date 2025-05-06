@@ -19,28 +19,35 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	UserService_RegisterUser_FullMethodName            = "/user.UserService/RegisterUser"
-	UserService_FindUserByUsername_FullMethodName      = "/user.UserService/FindUserByUsername"
-	UserService_FindUserById_FullMethodName            = "/user.UserService/FindUserById"
-	UserService_FindUserByEmail_FullMethodName         = "/user.UserService/FindUserByEmail"
-	UserService_GetAllUsers_FullMethodName             = "/user.UserService/GetAllUsers"
-	UserService_GetSuggestedUsers_FullMethodName       = "/user.UserService/GetSuggestedUsers"
-	UserService_GetUserProfile_FullMethodName          = "/user.UserService/GetUserProfile"
-	UserService_UpdateUser_FullMethodName              = "/user.UserService/UpdateUser"
-	UserService_UpdateUserPinnedItem_FullMethodName    = "/user.UserService/UpdateUserPinnedItem"
-	UserService_ToggleFollow_FullMethodName            = "/user.UserService/ToggleFollow"
-	UserService_ReportUser_FullMethodName              = "/user.UserService/ReportUser"
-	UserService_ToggleBlock_FullMethodName             = "/user.UserService/ToggleBlock"
-	UserService_GetUsersSummary_FullMethodName         = "/user.UserService/GetUsersSummary"
-	UserService_CheckUsersBlocked_FullMethodName       = "/user.UserService/CheckUsersBlocked"
-	UserService_GetUserSettings_FullMethodName         = "/user.UserService/GetUserSettings"
-	UserService_ToggleNotifyOnLike_FullMethodName      = "/user.UserService/ToggleNotifyOnLike"
-	UserService_ToggleNotifyOnRepost_FullMethodName    = "/user.UserService/ToggleNotifyOnRepost"
-	UserService_ToggleNotifyOnFollow_FullMethodName    = "/user.UserService/ToggleNotifyOnFollow"
-	UserService_ToggleNotifyOnMention_FullMethodName   = "/user.UserService/ToggleNotifyOnMention"
-	UserService_ToggleNotifyOnCommunity_FullMethodName = "/user.UserService/ToggleNotifyOnCommunity"
-	UserService_ToggleAccountActivation_FullMethodName = "/user.UserService/ToggleAccountActivation"
-	UserService_ToggleAccountPrivacy_FullMethodName    = "/user.UserService/ToggleAccountPrivacy"
+	UserService_RegisterUser_FullMethodName               = "/user.UserService/RegisterUser"
+	UserService_FindUserByUsername_FullMethodName         = "/user.UserService/FindUserByUsername"
+	UserService_FindUserById_FullMethodName               = "/user.UserService/FindUserById"
+	UserService_FindUserByEmail_FullMethodName            = "/user.UserService/FindUserByEmail"
+	UserService_GetAllUsers_FullMethodName                = "/user.UserService/GetAllUsers"
+	UserService_GetSuggestedUsers_FullMethodName          = "/user.UserService/GetSuggestedUsers"
+	UserService_GetUserProfile_FullMethodName             = "/user.UserService/GetUserProfile"
+	UserService_UpdateUser_FullMethodName                 = "/user.UserService/UpdateUser"
+	UserService_UpdateUserPinnedItem_FullMethodName       = "/user.UserService/UpdateUserPinnedItem"
+	UserService_ToggleFollow_FullMethodName               = "/user.UserService/ToggleFollow"
+	UserService_ReportUser_FullMethodName                 = "/user.UserService/ReportUser"
+	UserService_ToggleBlock_FullMethodName                = "/user.UserService/ToggleBlock"
+	UserService_GetUsersSummary_FullMethodName            = "/user.UserService/GetUsersSummary"
+	UserService_CheckUsersBlocked_FullMethodName          = "/user.UserService/CheckUsersBlocked"
+	UserService_GetUserSettings_FullMethodName            = "/user.UserService/GetUserSettings"
+	UserService_ToggleNotifyOnLike_FullMethodName         = "/user.UserService/ToggleNotifyOnLike"
+	UserService_ToggleNotifyOnRepost_FullMethodName       = "/user.UserService/ToggleNotifyOnRepost"
+	UserService_ToggleNotifyOnFollow_FullMethodName       = "/user.UserService/ToggleNotifyOnFollow"
+	UserService_ToggleNotifyOnMention_FullMethodName      = "/user.UserService/ToggleNotifyOnMention"
+	UserService_ToggleNotifyOnCommunity_FullMethodName    = "/user.UserService/ToggleNotifyOnCommunity"
+	UserService_ToggleAccountActivation_FullMethodName    = "/user.UserService/ToggleAccountActivation"
+	UserService_ToggleAccountPrivacy_FullMethodName       = "/user.UserService/ToggleAccountPrivacy"
+	UserService_CreatePremiumRequest_FullMethodName       = "/user.UserService/CreatePremiumRequest"
+	UserService_GetPremiumRequestByID_FullMethodName      = "/user.UserService/GetPremiumRequestByID"
+	UserService_GetPremiumRequestsByUserID_FullMethodName = "/user.UserService/GetPremiumRequestsByUserID"
+	UserService_GetPremiumRequestsByStatus_FullMethodName = "/user.UserService/GetPremiumRequestsByStatus"
+	UserService_GetAllPremiumRequests_FullMethodName      = "/user.UserService/GetAllPremiumRequests"
+	UserService_ApprovePremiumRequest_FullMethodName      = "/user.UserService/ApprovePremiumRequest"
+	UserService_RejectPremiumRequest_FullMethodName       = "/user.UserService/RejectPremiumRequest"
 )
 
 // UserServiceClient is the client API for UserService service.
@@ -71,6 +78,14 @@ type UserServiceClient interface {
 	// --- Other Toggle RPCs ---
 	ToggleAccountActivation(ctx context.Context, in *ToggleAccountActivationRequest, opts ...grpc.CallOption) (*ToggleAccountActivationResponse, error)
 	ToggleAccountPrivacy(ctx context.Context, in *ToggleAccountPrivacyRequest, opts ...grpc.CallOption) (*ToggleAccountPrivacyResponse, error)
+	// --- Premium Request RPCs ---
+	CreatePremiumRequest(ctx context.Context, in *CreatePremiumRequestRequest, opts ...grpc.CallOption) (*CreatePremiumRequestResponse, error)
+	GetPremiumRequestByID(ctx context.Context, in *GetPremiumRequestByIDRequest, opts ...grpc.CallOption) (*GetPremiumRequestByIDResponse, error)
+	GetPremiumRequestsByUserID(ctx context.Context, in *GetPremiumRequestsByUserIDRequest, opts ...grpc.CallOption) (*GetPremiumRequestsResponse, error)
+	GetPremiumRequestsByStatus(ctx context.Context, in *GetPremiumRequestsByStatusRequest, opts ...grpc.CallOption) (*GetPremiumRequestsResponse, error)
+	GetAllPremiumRequests(ctx context.Context, in *GetAllPremiumRequestsRequest, opts ...grpc.CallOption) (*GetPremiumRequestsResponse, error)
+	ApprovePremiumRequest(ctx context.Context, in *ApprovePremiumRequestRequest, opts ...grpc.CallOption) (*ApprovePremiumRequestResponse, error)
+	RejectPremiumRequest(ctx context.Context, in *RejectPremiumRequestRequest, opts ...grpc.CallOption) (*RejectPremiumRequestResponse, error)
 }
 
 type userServiceClient struct {
@@ -301,6 +316,76 @@ func (c *userServiceClient) ToggleAccountPrivacy(ctx context.Context, in *Toggle
 	return out, nil
 }
 
+func (c *userServiceClient) CreatePremiumRequest(ctx context.Context, in *CreatePremiumRequestRequest, opts ...grpc.CallOption) (*CreatePremiumRequestResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CreatePremiumRequestResponse)
+	err := c.cc.Invoke(ctx, UserService_CreatePremiumRequest_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *userServiceClient) GetPremiumRequestByID(ctx context.Context, in *GetPremiumRequestByIDRequest, opts ...grpc.CallOption) (*GetPremiumRequestByIDResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetPremiumRequestByIDResponse)
+	err := c.cc.Invoke(ctx, UserService_GetPremiumRequestByID_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *userServiceClient) GetPremiumRequestsByUserID(ctx context.Context, in *GetPremiumRequestsByUserIDRequest, opts ...grpc.CallOption) (*GetPremiumRequestsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetPremiumRequestsResponse)
+	err := c.cc.Invoke(ctx, UserService_GetPremiumRequestsByUserID_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *userServiceClient) GetPremiumRequestsByStatus(ctx context.Context, in *GetPremiumRequestsByStatusRequest, opts ...grpc.CallOption) (*GetPremiumRequestsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetPremiumRequestsResponse)
+	err := c.cc.Invoke(ctx, UserService_GetPremiumRequestsByStatus_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *userServiceClient) GetAllPremiumRequests(ctx context.Context, in *GetAllPremiumRequestsRequest, opts ...grpc.CallOption) (*GetPremiumRequestsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetPremiumRequestsResponse)
+	err := c.cc.Invoke(ctx, UserService_GetAllPremiumRequests_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *userServiceClient) ApprovePremiumRequest(ctx context.Context, in *ApprovePremiumRequestRequest, opts ...grpc.CallOption) (*ApprovePremiumRequestResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ApprovePremiumRequestResponse)
+	err := c.cc.Invoke(ctx, UserService_ApprovePremiumRequest_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *userServiceClient) RejectPremiumRequest(ctx context.Context, in *RejectPremiumRequestRequest, opts ...grpc.CallOption) (*RejectPremiumRequestResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RejectPremiumRequestResponse)
+	err := c.cc.Invoke(ctx, UserService_RejectPremiumRequest_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // UserServiceServer is the server API for UserService service.
 // All implementations must embed UnimplementedUserServiceServer
 // for forward compatibility.
@@ -329,6 +414,14 @@ type UserServiceServer interface {
 	// --- Other Toggle RPCs ---
 	ToggleAccountActivation(context.Context, *ToggleAccountActivationRequest) (*ToggleAccountActivationResponse, error)
 	ToggleAccountPrivacy(context.Context, *ToggleAccountPrivacyRequest) (*ToggleAccountPrivacyResponse, error)
+	// --- Premium Request RPCs ---
+	CreatePremiumRequest(context.Context, *CreatePremiumRequestRequest) (*CreatePremiumRequestResponse, error)
+	GetPremiumRequestByID(context.Context, *GetPremiumRequestByIDRequest) (*GetPremiumRequestByIDResponse, error)
+	GetPremiumRequestsByUserID(context.Context, *GetPremiumRequestsByUserIDRequest) (*GetPremiumRequestsResponse, error)
+	GetPremiumRequestsByStatus(context.Context, *GetPremiumRequestsByStatusRequest) (*GetPremiumRequestsResponse, error)
+	GetAllPremiumRequests(context.Context, *GetAllPremiumRequestsRequest) (*GetPremiumRequestsResponse, error)
+	ApprovePremiumRequest(context.Context, *ApprovePremiumRequestRequest) (*ApprovePremiumRequestResponse, error)
+	RejectPremiumRequest(context.Context, *RejectPremiumRequestRequest) (*RejectPremiumRequestResponse, error)
 	mustEmbedUnimplementedUserServiceServer()
 }
 
@@ -404,6 +497,27 @@ func (UnimplementedUserServiceServer) ToggleAccountActivation(context.Context, *
 }
 func (UnimplementedUserServiceServer) ToggleAccountPrivacy(context.Context, *ToggleAccountPrivacyRequest) (*ToggleAccountPrivacyResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ToggleAccountPrivacy not implemented")
+}
+func (UnimplementedUserServiceServer) CreatePremiumRequest(context.Context, *CreatePremiumRequestRequest) (*CreatePremiumRequestResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method CreatePremiumRequest not implemented")
+}
+func (UnimplementedUserServiceServer) GetPremiumRequestByID(context.Context, *GetPremiumRequestByIDRequest) (*GetPremiumRequestByIDResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetPremiumRequestByID not implemented")
+}
+func (UnimplementedUserServiceServer) GetPremiumRequestsByUserID(context.Context, *GetPremiumRequestsByUserIDRequest) (*GetPremiumRequestsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetPremiumRequestsByUserID not implemented")
+}
+func (UnimplementedUserServiceServer) GetPremiumRequestsByStatus(context.Context, *GetPremiumRequestsByStatusRequest) (*GetPremiumRequestsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetPremiumRequestsByStatus not implemented")
+}
+func (UnimplementedUserServiceServer) GetAllPremiumRequests(context.Context, *GetAllPremiumRequestsRequest) (*GetPremiumRequestsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetAllPremiumRequests not implemented")
+}
+func (UnimplementedUserServiceServer) ApprovePremiumRequest(context.Context, *ApprovePremiumRequestRequest) (*ApprovePremiumRequestResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ApprovePremiumRequest not implemented")
+}
+func (UnimplementedUserServiceServer) RejectPremiumRequest(context.Context, *RejectPremiumRequestRequest) (*RejectPremiumRequestResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method RejectPremiumRequest not implemented")
 }
 func (UnimplementedUserServiceServer) mustEmbedUnimplementedUserServiceServer() {}
 func (UnimplementedUserServiceServer) testEmbeddedByValue()                     {}
@@ -822,6 +936,132 @@ func _UserService_ToggleAccountPrivacy_Handler(srv interface{}, ctx context.Cont
 	return interceptor(ctx, in, info, handler)
 }
 
+func _UserService_CreatePremiumRequest_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreatePremiumRequestRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserServiceServer).CreatePremiumRequest(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserService_CreatePremiumRequest_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserServiceServer).CreatePremiumRequest(ctx, req.(*CreatePremiumRequestRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _UserService_GetPremiumRequestByID_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetPremiumRequestByIDRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserServiceServer).GetPremiumRequestByID(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserService_GetPremiumRequestByID_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserServiceServer).GetPremiumRequestByID(ctx, req.(*GetPremiumRequestByIDRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _UserService_GetPremiumRequestsByUserID_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetPremiumRequestsByUserIDRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserServiceServer).GetPremiumRequestsByUserID(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserService_GetPremiumRequestsByUserID_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserServiceServer).GetPremiumRequestsByUserID(ctx, req.(*GetPremiumRequestsByUserIDRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _UserService_GetPremiumRequestsByStatus_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetPremiumRequestsByStatusRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserServiceServer).GetPremiumRequestsByStatus(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserService_GetPremiumRequestsByStatus_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserServiceServer).GetPremiumRequestsByStatus(ctx, req.(*GetPremiumRequestsByStatusRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _UserService_GetAllPremiumRequests_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetAllPremiumRequestsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserServiceServer).GetAllPremiumRequests(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserService_GetAllPremiumRequests_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserServiceServer).GetAllPremiumRequests(ctx, req.(*GetAllPremiumRequestsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _UserService_ApprovePremiumRequest_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ApprovePremiumRequestRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserServiceServer).ApprovePremiumRequest(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserService_ApprovePremiumRequest_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserServiceServer).ApprovePremiumRequest(ctx, req.(*ApprovePremiumRequestRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _UserService_RejectPremiumRequest_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RejectPremiumRequestRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserServiceServer).RejectPremiumRequest(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserService_RejectPremiumRequest_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserServiceServer).RejectPremiumRequest(ctx, req.(*RejectPremiumRequestRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // UserService_ServiceDesc is the grpc.ServiceDesc for UserService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -916,6 +1156,34 @@ var UserService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ToggleAccountPrivacy",
 			Handler:    _UserService_ToggleAccountPrivacy_Handler,
+		},
+		{
+			MethodName: "CreatePremiumRequest",
+			Handler:    _UserService_CreatePremiumRequest_Handler,
+		},
+		{
+			MethodName: "GetPremiumRequestByID",
+			Handler:    _UserService_GetPremiumRequestByID_Handler,
+		},
+		{
+			MethodName: "GetPremiumRequestsByUserID",
+			Handler:    _UserService_GetPremiumRequestsByUserID_Handler,
+		},
+		{
+			MethodName: "GetPremiumRequestsByStatus",
+			Handler:    _UserService_GetPremiumRequestsByStatus_Handler,
+		},
+		{
+			MethodName: "GetAllPremiumRequests",
+			Handler:    _UserService_GetAllPremiumRequests_Handler,
+		},
+		{
+			MethodName: "ApprovePremiumRequest",
+			Handler:    _UserService_ApprovePremiumRequest_Handler,
+		},
+		{
+			MethodName: "RejectPremiumRequest",
+			Handler:    _UserService_RejectPremiumRequest_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
