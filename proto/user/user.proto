@@ -282,6 +282,16 @@ message CheckUsersBlockedResponse {
   bool b_blocks_a = 2; // True if user_id_b blocks user_id_a
 }
 
+// Request to get summaries of users blocked by a specific user
+message GetBlockedUserSummariesRequest {
+  string user_id = 1; // The ID of the user whose blocked list is being requested
+}
+
+// Response containing summaries of blocked users
+message GetBlockedUserSummariesResponse {
+  repeated UserSummary blocked_users = 1;
+}
+
 // --- Specific Notification Toggle Messages ---
 
 message ToggleNotifyOnLikeRequest {
@@ -442,4 +452,6 @@ service UserService {
   rpc GetAllPremiumRequests(GetAllPremiumRequestsRequest) returns (GetPremiumRequestsResponse);
   rpc ApprovePremiumRequest(ApprovePremiumRequestRequest) returns (ApprovePremiumRequestResponse);
   rpc RejectPremiumRequest(RejectPremiumRequestRequest) returns (RejectPremiumRequestResponse);
+
+  rpc GetBlockedUserSummaries(GetBlockedUserSummariesRequest) returns (GetBlockedUserSummariesResponse);
 }

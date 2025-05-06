@@ -48,6 +48,7 @@ const (
 	UserService_GetAllPremiumRequests_FullMethodName      = "/user.UserService/GetAllPremiumRequests"
 	UserService_ApprovePremiumRequest_FullMethodName      = "/user.UserService/ApprovePremiumRequest"
 	UserService_RejectPremiumRequest_FullMethodName       = "/user.UserService/RejectPremiumRequest"
+	UserService_GetBlockedUserSummaries_FullMethodName    = "/user.UserService/GetBlockedUserSummaries"
 )
 
 // UserServiceClient is the client API for UserService service.
@@ -86,6 +87,7 @@ type UserServiceClient interface {
 	GetAllPremiumRequests(ctx context.Context, in *GetAllPremiumRequestsRequest, opts ...grpc.CallOption) (*GetPremiumRequestsResponse, error)
 	ApprovePremiumRequest(ctx context.Context, in *ApprovePremiumRequestRequest, opts ...grpc.CallOption) (*ApprovePremiumRequestResponse, error)
 	RejectPremiumRequest(ctx context.Context, in *RejectPremiumRequestRequest, opts ...grpc.CallOption) (*RejectPremiumRequestResponse, error)
+	GetBlockedUserSummaries(ctx context.Context, in *GetBlockedUserSummariesRequest, opts ...grpc.CallOption) (*GetBlockedUserSummariesResponse, error)
 }
 
 type userServiceClient struct {
@@ -386,6 +388,16 @@ func (c *userServiceClient) RejectPremiumRequest(ctx context.Context, in *Reject
 	return out, nil
 }
 
+func (c *userServiceClient) GetBlockedUserSummaries(ctx context.Context, in *GetBlockedUserSummariesRequest, opts ...grpc.CallOption) (*GetBlockedUserSummariesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetBlockedUserSummariesResponse)
+	err := c.cc.Invoke(ctx, UserService_GetBlockedUserSummaries_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // UserServiceServer is the server API for UserService service.
 // All implementations must embed UnimplementedUserServiceServer
 // for forward compatibility.
@@ -422,6 +434,7 @@ type UserServiceServer interface {
 	GetAllPremiumRequests(context.Context, *GetAllPremiumRequestsRequest) (*GetPremiumRequestsResponse, error)
 	ApprovePremiumRequest(context.Context, *ApprovePremiumRequestRequest) (*ApprovePremiumRequestResponse, error)
 	RejectPremiumRequest(context.Context, *RejectPremiumRequestRequest) (*RejectPremiumRequestResponse, error)
+	GetBlockedUserSummaries(context.Context, *GetBlockedUserSummariesRequest) (*GetBlockedUserSummariesResponse, error)
 	mustEmbedUnimplementedUserServiceServer()
 }
 
@@ -518,6 +531,9 @@ func (UnimplementedUserServiceServer) ApprovePremiumRequest(context.Context, *Ap
 }
 func (UnimplementedUserServiceServer) RejectPremiumRequest(context.Context, *RejectPremiumRequestRequest) (*RejectPremiumRequestResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method RejectPremiumRequest not implemented")
+}
+func (UnimplementedUserServiceServer) GetBlockedUserSummaries(context.Context, *GetBlockedUserSummariesRequest) (*GetBlockedUserSummariesResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetBlockedUserSummaries not implemented")
 }
 func (UnimplementedUserServiceServer) mustEmbedUnimplementedUserServiceServer() {}
 func (UnimplementedUserServiceServer) testEmbeddedByValue()                     {}
@@ -1062,6 +1078,24 @@ func _UserService_RejectPremiumRequest_Handler(srv interface{}, ctx context.Cont
 	return interceptor(ctx, in, info, handler)
 }
 
+func _UserService_GetBlockedUserSummaries_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetBlockedUserSummariesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserServiceServer).GetBlockedUserSummaries(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserService_GetBlockedUserSummaries_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserServiceServer).GetBlockedUserSummaries(ctx, req.(*GetBlockedUserSummariesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // UserService_ServiceDesc is the grpc.ServiceDesc for UserService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -1184,6 +1218,10 @@ var UserService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "RejectPremiumRequest",
 			Handler:    _UserService_RejectPremiumRequest_Handler,
+		},
+		{
+			MethodName: "GetBlockedUserSummaries",
+			Handler:    _UserService_GetBlockedUserSummaries_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
