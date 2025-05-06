@@ -577,6 +577,40 @@ func (h *ContentGRPCHandler) GetUserThreadsWithMedia(ctx context.Context, req *p
 	return grpcResp, nil
 }
 
+func (h *ContentGRPCHandler) GetUserBookmarkedThreads(ctx context.Context, req *pb.GetUserBookmarkedThreadsRequest) (*pb.GetUserBookmarkedThreadsResponse, error) {
+	h.logger.Info("Received GetUserBookmarkedThreads request", zap.String("userID", req.UserId))
+
+	if req.UserId == "" {
+		h.logger.Warn("GetUserBookmarkedThreads request missing user ID")
+		return nil, status.Error(codes.InvalidArgument, "user_id is required")
+	}
+
+	// Use req.UserId for both target and requesting user, as users view their own bookmarks.
+	serviceResp, err := h.contentService.GetUserBookmarkedThreads(ctx, req.UserId, req.UserId)
+	if err != nil {
+		h.logger.Error("Error calling GetUserBookmarkedThreads service", zap.Error(err), zap.String("userID", req.UserId))
+		return nil, status.Errorf(codes.Internal, "failed to get user bookmarked threads: %v", err)
+	}
+
+	pbThreads := make([]*pb.ThreadDisplay, 0, len(serviceResp))
+	for i := range serviceResp {
+		thread := &serviceResp[i] // Create a new pointer for each iteration
+		pbThread, err := convertThreadDTOToProto(thread)
+		if err != nil {
+			h.logger.Error("Failed to convert bookmarked thread DTO to proto", zap.Error(err), zap.String("threadID", thread.ID))
+			continue // Skip this thread if conversion fails
+		}
+		pbThreads = append(pbThreads, pbThread)
+	}
+
+	grpcResp := &pb.GetUserBookmarkedThreadsResponse{
+		Threads: pbThreads,
+	}
+
+	h.logger.Info("Successfully processed GetUserBookmarkedThreads request", zap.String("userID", req.UserId), zap.Int("bookmarkedThreadCount", len(pbThreads)))
+	return grpcResp, nil
+}
+
 // IsItemReply handles the gRPC request to check if an item is a reply.
 func (h *ContentGRPCHandler) IsItemReply(ctx context.Context, req *pb.IsItemReplyRequest) (*pb.IsItemReplyResponse, error) {
 	h.logger.Info("Received IsItemReply request", zap.String("itemID", req.ItemId))

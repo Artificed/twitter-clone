@@ -143,3 +143,8 @@ type GetUserLikedThreadsRequest struct {
 type GetUserThreadsWithMediaRequest struct {
 	TargetUserID string `uri:"user_id" binding:"required,uuid"` // From path parameter
 }
+
+type GetUserBookmarkedThreadsRequest struct {
+	TargetUserID     string `uri:"user_id" binding:"required,uuid"` // From path parameter
+	RequestingUserID string // Set internally from middleware/context
+}

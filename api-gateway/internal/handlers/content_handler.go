@@ -1029,3 +1029,66 @@ func (h *ContentHandler) DeleteThread(c *gin.Context) {
 
 	c.JSON(http.StatusOK, contentdto.DeleteThreadResponse{Message: "Thread deleted successfully"})
 }
+
+// GetUserBookmarkedThreads godoc
+// @Summary Get threads bookmarked by a user
+// @Description Retrieves all threads bookmarked by a specific user.
+// @Tags content, user-profile
+// @Accept json
+// @Produce json
+// @Param user_id path string true "Target User ID (UUID)"
+// @Success 200 {object} contentdto.GetUserBookmarkedThreadsResponse
+// @Failure 400 {object} map[string]string "error": "Invalid user ID format"
+// @Failure 500 {object} map[string]string "error": "Internal server error"
+// @Security BearerAuth
+// @Router /users/{user_id}/bookmarks [get]
+func (h *ContentHandler) GetUserBookmarkedThreads(c *gin.Context) {
+	var req contentdto.GetUserBookmarkedThreadsRequest
+	if err := c.ShouldBindUri(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid target user ID format: " + err.Error()})
+		return
+	}
+
+	userID, exists := c.Get("user_id")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "User ID not found in context"})
+		return
+	}
+	userIDStr, ok := userID.(string)
+	if !ok {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Invalid User ID format in context"})
+		return
+	}
+	req.RequestingUserID = userIDStr
+
+	if req.TargetUserID != req.RequestingUserID {
+		c.JSON(http.StatusForbidden, gin.H{"error": "You can only view your own bookmarked threads"})
+		return
+	}
+
+	grpcReq := &pb.GetUserBookmarkedThreadsRequest{
+		UserId: req.TargetUserID,
+	}
+
+	resp, err := h.contentClient.GetUserBookmarkedThreads(c.Request.Context(), grpcReq)
+	if err != nil {
+		log.Printf("gRPC GetUserBookmarkedThreads failed: %v", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch user bookmarked threads: " + err.Error()})
+		return
+	}
+
+	var bookmarkedThreadsDTO []contentdto.ThreadDisplay
+	for _, threadProto := range resp.Threads {
+		threadDTO, err := convertProtoToThreadDisplayDTO(threadProto)
+		if err != nil {
+			log.Printf("Error converting bookmarked thread proto to DTO: %v", err)
+			continue
+		}
+		bookmarkedThreadsDTO = append(bookmarkedThreadsDTO, *threadDTO)
+	}
+
+	httpResp := contentdto.GetUserBookmarkedThreadsResponse{
+		Threads: bookmarkedThreadsDTO,
+	}
+	c.JSON(http.StatusOK, httpResp)
+}

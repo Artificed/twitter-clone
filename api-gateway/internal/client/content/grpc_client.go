@@ -168,3 +168,21 @@ func (c *grpcClient) DeleteThread(ctx context.Context, req *pb.DeleteThreadReque
 	}
 	return res, nil
 }
+
+func (c *grpcClient) GetUserBookmarkedThreads(ctx context.Context, req *pb.GetUserBookmarkedThreadsRequest) (*pb.GetUserBookmarkedThreadsResponse, error) {
+	res, err := c.contentServiceClient.GetUserBookmarkedThreads(ctx, req)
+	if err != nil {
+		c.logger.Error("gRPC Client: GetUserBookmarkedThreads failed", zap.Error(err), zap.String("userID", req.UserId))
+		return nil, err
+	}
+	return res, nil
+}
+
+func (c *grpcClient) IsItemReply(ctx context.Context, req *pb.IsItemReplyRequest) (*pb.IsItemReplyResponse, error) {
+	res, err := c.contentServiceClient.IsItemReply(ctx, req)
+	if err != nil {
+		c.logger.Error("gRPC Client: IsItemReply failed", zap.Error(err), zap.String("itemID", req.ItemId))
+		return nil, err
+	}
+	return res, nil
+}

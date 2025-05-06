@@ -313,8 +313,8 @@ func (s *ContentService) mapThreadToDisplayDTO(ctx context.Context, thread model
 		IsRepostedByUser:   isRepostedByUser,
 		IsCommentedByUser:  isCommentedByUser,
 		Categories:         categoryNames,
-		ParentThreadID:     parentThreadIDStr, 
-		IsPinned:           false,      
+		ParentThreadID:     parentThreadIDStr,
+		IsPinned:           false,
 	}
 
 	dtoBytes, _ := json.Marshal(newThreadDisplay)
@@ -555,7 +555,7 @@ func (s *ContentService) GetUserPosts(ctx context.Context, targetUserIDStr strin
 	}
 
 	var threadDisplays []dto.ThreadDisplay
-	var pinnedThreadIndex = -1 
+	var pinnedThreadIndex = -1
 
 	for i, thread := range threads {
 		logger.Debug("Processing thread for GetUserPosts", zap.Int("index", i), zap.String("threadId", thread.ID.String()))
@@ -566,8 +566,8 @@ func (s *ContentService) GetUserPosts(ctx context.Context, targetUserIDStr strin
 		}
 		if displayDTO != nil {
 			if hasPinnedThread && thread.ID == pinnedThreadUUID {
-				displayDTO.IsPinned = true 
-				pinnedThreadIndex = len(threadDisplays) 
+				displayDTO.IsPinned = true
+				pinnedThreadIndex = len(threadDisplays)
 				logger.Debug("Marked thread as pinned", zap.String("threadId", thread.ID.String()))
 			}
 			threadDisplays = append(threadDisplays, *displayDTO)
@@ -614,7 +614,7 @@ func (s *ContentService) GetUserReplies(ctx context.Context, targetUserIDStr str
 	defer conn.Close()
 
 	findUserReq := &pbUser.FindUserByIdRequest{Id: targetUserIDStr}
-	findUserRes, err := userClient.FindUserById(ctx, findUserReq) 
+	findUserRes, err := userClient.FindUserById(ctx, findUserReq)
 	if err != nil {
 		st, ok := status.FromError(err)
 		if ok && st.Code() == codes.NotFound {
@@ -660,7 +660,7 @@ func (s *ContentService) GetUserReplies(ctx context.Context, targetUserIDStr str
 	}
 
 	var replyDisplays []dto.ThreadDisplay
-	var pinnedReplyIndex = -1 
+	var pinnedReplyIndex = -1
 
 	for i, reply := range replies {
 		logger.Debug("Processing reply for GetUserReplies", zap.Int("index", i), zap.String("replyId", reply.ID.String()))
@@ -671,7 +671,7 @@ func (s *ContentService) GetUserReplies(ctx context.Context, targetUserIDStr str
 		}
 		if displayDTO != nil {
 			if hasPinnedReply && reply.ID == pinnedReplyUUID {
-				displayDTO.IsPinned = true 
+				displayDTO.IsPinned = true
 				pinnedReplyIndex = len(replyDisplays)
 				logger.Debug("Marked reply as pinned", zap.String("replyId", reply.ID.String()))
 			}
@@ -764,6 +764,63 @@ func (s *ContentService) GetUserThreadsWithMedia(ctx context.Context, targetUser
 
 	logger.Info("GetUserThreadsWithMedia finished successfully", zap.String("targetUserId", targetUserIDStr), zap.Int("mediaCount", len(results)))
 	return results, nil
+}
+
+// GetUserBookmarkedThreads fetches all threads bookmarked by a specific user.
+func (s *ContentService) GetUserBookmarkedThreads(ctx context.Context, targetUserIDStr string, requestingUserIDStr string) ([]dto.ThreadDisplay, error) {
+	logger := logging.GetLogger()
+	logger.Info("GetUserBookmarkedThreads service called", zap.String("targetUserId", targetUserIDStr), zap.String("requestingUserId", requestingUserIDStr))
+
+	targetUserUUID, err := uuid.Parse(targetUserIDStr)
+	if err != nil {
+		logger.Error("Invalid target user ID format", zap.String("targetUserId", targetUserIDStr), zap.Error(err))
+		return nil, fmt.Errorf("invalid target user ID format: %w", err)
+	}
+
+	requestingUserUUID := uuid.Nil
+	if requestingUserIDStr != "" {
+		parsedUUID, err := uuid.Parse(requestingUserIDStr)
+		if err != nil {
+			logger.Warn("Invalid requesting user ID format, proceeding without user context for interactions", zap.String("requestingUserId", requestingUserIDStr), zap.Error(err))
+			// Continue with uuid.Nil, interactions like IsLikedByUser might be affected for the bookmarked threads if requestingUser is not the targetUser
+		} else {
+			requestingUserUUID = parsedUUID
+		}
+	}
+
+	bookmarkedThreadIDs, err := s.bookmarkRepo.FindThreadIDsByUserID(targetUserUUID)
+	if err != nil {
+		logger.Error("Failed to fetch bookmarked thread IDs from repository", zap.String("targetUserId", targetUserIDStr), zap.Error(err))
+		return nil, fmt.Errorf("failed to fetch bookmarked threads: %w", err)
+	}
+
+	if len(bookmarkedThreadIDs) == 0 {
+		logger.Info("User has not bookmarked any threads", zap.String("targetUserId", targetUserIDStr))
+		return []dto.ThreadDisplay{}, nil
+	}
+
+	threads, err := s.threadRepo.FindAllByIDs(bookmarkedThreadIDs)
+	if err != nil {
+		logger.Error("Failed to fetch bookmarked threads from repository using IDs", zap.String("targetUserId", targetUserIDStr), zap.Any("threadIds", bookmarkedThreadIDs), zap.Error(err))
+		return nil, fmt.Errorf("failed to fetch bookmarked threads: %w", err)
+	}
+
+	var threadDisplays []dto.ThreadDisplay
+	for i, thread := range threads {
+		logger.Debug("Processing bookmarked thread for GetUserBookmarkedThreads", zap.Int("index", i), zap.String("threadId", thread.ID.String()))
+		// Pass requestingUserUUID to mapThreadToDisplayDTO to correctly determine user-specific fields like IsLikedByUser, IsBookmarkedByUser for each thread.
+		displayDTO, err := s.mapThreadToDisplayDTO(ctx, thread, requestingUserUUID)
+		if err != nil {
+			logger.Error("Failed to map bookmarked thread to display DTO for GetUserBookmarkedThreads", zap.String("threadId", thread.ID.String()), zap.Error(err))
+			continue
+		}
+		if displayDTO != nil {
+			threadDisplays = append(threadDisplays, *displayDTO)
+		}
+	}
+
+	logger.Info("GetUserBookmarkedThreads service finished successfully", zap.String("targetUserId", targetUserIDStr), zap.Int("bookmarkedThreadCount", len(threadDisplays)))
+	return threadDisplays, nil
 }
 
 func (s *ContentService) DeleteThread(ctx context.Context, threadIDStr string, userIDStr string) error {

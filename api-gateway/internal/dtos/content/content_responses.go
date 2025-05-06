@@ -53,7 +53,7 @@ type ThreadDisplay struct {
 	IsCommentedByUser  bool          `json:"is_commented_by_user"`
 	Categories         []string      `json:"categories,omitempty"`
 	ParentThreadID     *string       `json:"parent_thread_id,omitempty"`
-	IsPinned           bool          `json:"is_pinned"`  
+	IsPinned           bool          `json:"is_pinned"`
 }
 
 type GetThreadDisplaysResponse struct {
@@ -145,4 +145,8 @@ type UserThreadMediaItemDTO struct {
 
 type GetUserThreadsWithMediaResponse struct {
 	Items []UserThreadMediaItemDTO `json:"items"`
+}
+
+type GetUserBookmarkedThreadsResponse struct {
+	Threads []ThreadDisplay `json:"threads"`
 }
