@@ -716,7 +716,6 @@ func (h *userHandler) CreatePremiumRequest(ctx context.Context, req *pb.CreatePr
 		return nil, status.Errorf(codes.InvalidArgument, "Invalid UserID format: %v", err)
 	}
 
-	// Validate other inputs
 	if req.GetIdentityCardNumber() == 0 {
 		logger.Error("Identity card number is required")
 		return nil, status.Errorf(codes.InvalidArgument, "Identity card number is required")
@@ -733,7 +732,7 @@ func (h *userHandler) CreatePremiumRequest(ctx context.Context, req *pb.CreatePr
 	createdReq, err := h.premiumRequestService.CreatePremiumRequest(
 		ctx,
 		userID,
-		int(req.GetIdentityCardNumber()), // Convert int32 to int
+		int(req.GetIdentityCardNumber()),
 		req.GetReason(),
 		req.GetFaceImageUrl(),
 	)
