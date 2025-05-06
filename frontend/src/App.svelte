@@ -15,6 +15,7 @@
   import SettingsPage from "./routes/settings/SettingsPage.svelte";
   import NotificationsPage from "./routes/notification/NotificationsPage.svelte";
     import BookmarksPage from "./routes/bookmarks/BookmarksPage.svelte";
+    import PremiumPage from "./routes/premium/PremiumPage.svelte";
 
   export let url = "";
 
@@ -89,6 +90,12 @@
   <Route path="/bookmarks">
     <MainLayout >
       <BookmarksPage />
+    </MainLayout>
+  </Route>
+
+  <Route path="/premium">
+    <MainLayout showRightSidebar={false}>
+      <PremiumPage />
     </MainLayout>
   </Route>
 
