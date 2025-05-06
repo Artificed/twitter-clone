@@ -184,7 +184,7 @@
   }
 
   .register-container {
-    background-color: var(--bg-color);
+    background-color: var(--primary-color);
     border-radius: var(--rounded-border-radius);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
     width: 100%;

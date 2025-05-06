@@ -16,6 +16,7 @@
   import NotificationsPage from "./routes/notification/NotificationsPage.svelte";
     import BookmarksPage from "./routes/bookmarks/BookmarksPage.svelte";
     import PremiumPage from "./routes/premium/PremiumPage.svelte";
+    import ForgotPage from "./routes/auth/forgot/ForgotPage.svelte";
 
   export let url = "";
 
@@ -31,12 +32,19 @@
   <Route path="/">
     <Landing />
   </Route>
+
   <Route path="/register">
     <Register />
   </Route>
+
   <Route path="/login">
     <Login />
   </Route>
+
+  <Route path="/forgot">
+    <ForgotPage />
+  </Route>
+
   <Route path="/auth/callback">
     <GoogleCallback />
   </Route>

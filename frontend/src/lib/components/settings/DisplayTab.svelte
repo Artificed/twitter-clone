@@ -4,20 +4,15 @@
 
   let { settings } = $props<{ settings: UserSettingsDto }>();
 
-  // Display settings
   let selectedFontSize = $state(settings.display_font_size);
   let selectedFontColor = $state(settings.display_font_color);
 
-  // Function to update display settings
   function updateDisplaySettings() {
-    // This is a placeholder. You would need to implement the actual API call
-    // to update display settings in your user service
     settings.display_font_size = selectedFontSize;
     settings.display_font_color = selectedFontColor;
     
-    // Apply the font changes immediately (this would be better handled with a store)
     document.documentElement.style.setProperty('--font-size', selectedFontSize);
-    document.documentElement.style.setProperty('--font-color', selectedFontColor);
+    document.documentElement.style.setProperty('--secondary-color', selectedFontColor);
     
     toastStore.show("Success", "Display settings updated", "success");
   }

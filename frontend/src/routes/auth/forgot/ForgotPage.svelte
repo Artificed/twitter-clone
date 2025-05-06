@@ -1,0 +1,107 @@
+<script lang="ts">
+  import { onMount } from "svelte";
+  import authService from "../../../lib/api/services/auth-service";
+  import { toastStore } from "../../../lib/stores/toastStore";
+  import EmailVerificationStep from "./components/EmailVerificationStep.svelte";
+  import SecurityQuestionStep from "./components/SecurityQuestionStep.svelte";
+  import ResetPasswordStep from "./components/ResetPasswordStep.svelte";
+
+  // Current step in the forgot password flow
+  let currentStep = $state(1);
+  
+  // Global state shared between steps
+  let email = $state("");
+  let securityQuestion = $state("");
+  let securityAnswer = $state("");
+  let isLoading = $state(false);
+  
+  // Check if user is already authenticated
+  onMount(async () => {
+    const status = await authService.checkAuthStatus();
+    if (status.isAuthenticated) {
+      authService.redirectAuthenticated();
+    }
+  });
+
+  // Move to the security question step after email verification
+  async function handleEmailVerified(verifiedEmail: string) {
+    email = verifiedEmail;
+    
+    try {
+      isLoading = true;
+      // Here we'd typically fetch the user's security question from the backend
+      // For demonstration, we'll simulate this with a delay
+      await new Promise(resolve => setTimeout(resolve, 500));
+      
+      // In a real implementation, this would come from your API
+      securityQuestion = "What was your childhood nickname?";
+      currentStep = 2;
+    } catch (error: unknown) {
+      if (error instanceof Error) {
+        toastStore.show("Error", error.message, "error");
+      } else {
+        toastStore.show("Error", "Failed to retrieve security question", "error");
+      }
+    } finally {
+      isLoading = false;
+    }
+  }
+
+  // Move to reset password step after security question verification
+  function handleSecurityAnswerVerified(answer: string) {
+    securityAnswer = answer;
+    currentStep = 3;
+  }
+
+  // Handle password reset completion
+  function handlePasswordReset() {
+    toastStore.show(
+      "Success",
+      "Your password has been reset successfully. You can now log in with your new password.",
+      "success"
+    );
+    // Redirect to login page after successful reset
+    window.location.href = "/auth/login";
+  }
+</script>
+
+<div class="page forgot-password-page">
+  <div class="forgot-password-container">
+    {#if currentStep === 1}
+      <EmailVerificationStep
+        onVerified={handleEmailVerified}
+      />
+    {:else if currentStep === 2}
+      <SecurityQuestionStep
+        {email}
+        {securityQuestion}
+        onVerified={handleSecurityAnswerVerified}
+      />
+    {:else if currentStep === 3}
+      <ResetPasswordStep
+        {email}
+        onComplete={handlePasswordReset}
+      />
+    {/if}
+  </div>
+</div>
+
+<style>
+  .forgot-password-page {
+    color: var(--text-color);
+    font-family: sans-serif;
+  }
+
+  .forgot-password-container {
+    background-color: var(--primary-color);
+    border-radius: var(--rounded-border-radius);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    width: 100%;
+    max-width: 500px;
+    padding: 2rem;
+    border: 1px solid var(--input-border-color);
+    transition:
+      background-color var(--transition-speed),
+      border-color var(--transition-speed);
+  }
+</style>
