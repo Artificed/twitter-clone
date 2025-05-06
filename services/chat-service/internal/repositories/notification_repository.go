@@ -4,7 +4,9 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/Acad600-TPA/WEB-PL-242/services/chat-service/internal/db"
 	"github.com/Acad600-TPA/WEB-PL-242/services/chat-service/internal/models"
+	"github.com/Acad600-TPA/WEB-PL-242/services/chat-service/pkg/logging"
 	"github.com/google/uuid"
 	"go.uber.org/zap"
 	"gorm.io/gorm"
@@ -25,10 +27,10 @@ type gormNotificationRepository struct {
 	logger *zap.Logger
 }
 
-func NewGormNotificationRepository(db *gorm.DB, logger *zap.Logger) NotificationRepository {
+func NewNotificationRepository() NotificationRepository {
 	return &gormNotificationRepository{
-		db:     db,
-		logger: logger,
+		db:     db.GetDB(),
+		logger: logging.GetLogger().Named("NotificationRepository"),
 	}
 }
 

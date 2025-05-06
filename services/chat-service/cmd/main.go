@@ -68,7 +68,10 @@ func main() {
 
 	chatService := services.NewChatService(chatRepo, messageRepo, userPbClient)
 
-	hub := websocket.NewHub(usrClient, chatRepo, messageRepo)
+	notificationRepo := repositories.NewNotificationRepository()
+	notificationService := services.NewNotificationService(notificationRepo, usrClient)
+
+	hub := websocket.NewHub(usrClient, chatRepo, messageRepo, notificationRepo, notificationService)
 	go hub.Run()
 
 	httpMux := http.NewServeMux()
@@ -93,7 +96,7 @@ func main() {
 
 	grpcServer := grpc.NewServer()
 
-	grpcHandler := handlers.NewGrpcHandler(chatService, usrClient, hub)
+	grpcHandler := handlers.NewGrpcHandler(chatService, notificationService, usrClient, hub)
 	pb.RegisterChatServiceServer(grpcServer, grpcHandler)
 
 	reflection.Register(grpcServer)

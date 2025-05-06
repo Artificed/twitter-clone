@@ -2,10 +2,12 @@ package handlers
 
 import (
 	"context"
+	"strings"
 	"time"
 
 	pb "github.com/Acad600-TPA/WEB-PL-242/proto/chat"
 	userClient "github.com/Acad600-TPA/WEB-PL-242/services/chat-service/internal/client/user"
+	"github.com/Acad600-TPA/WEB-PL-242/services/chat-service/internal/models"
 	dbModels "github.com/Acad600-TPA/WEB-PL-242/services/chat-service/internal/models"
 	"github.com/Acad600-TPA/WEB-PL-242/services/chat-service/internal/services"
 	"github.com/Acad600-TPA/WEB-PL-242/services/chat-service/internal/websocket"
@@ -15,24 +17,26 @@ import (
 	"google.golang.org/grpc/status"
 )
 
-type ChatGRPCHandler struct {
+type GrpcHandler struct {
 	pb.UnimplementedChatServiceServer
-	chatService *services.ChatService
-	userClient  userClient.Client
-	hub         *websocket.Hub
-	logger      *zap.Logger
+	chatService         *services.ChatService
+	notificationService *services.NotificationService
+	userClient          userClient.Client
+	hub                 *websocket.Hub
+	logger              *zap.Logger
 }
 
-func NewGrpcHandler(chatService *services.ChatService, userClient userClient.Client, hub *websocket.Hub) *ChatGRPCHandler {
-	return &ChatGRPCHandler{
-		chatService: chatService,
-		userClient:  userClient,
-		hub:         hub,
-		logger:      logging.GetLogger().Named("GrpcHandler"),
+func NewGrpcHandler(chatService *services.ChatService, notificationService *services.NotificationService, userClient userClient.Client, hub *websocket.Hub) *GrpcHandler {
+	return &GrpcHandler{
+		chatService:         chatService,
+		notificationService: notificationService,
+		userClient:          userClient,
+		hub:                 hub,
+		logger:              logging.GetLogger().Named("GrpcHandler"),
 	}
 }
 
-func (h *ChatGRPCHandler) GetChatParticipants(ctx context.Context, req *pb.GetChatParticipantsRequest) (*pb.GetChatParticipantsResponse, error) {
+func (h *GrpcHandler) GetChatParticipants(ctx context.Context, req *pb.GetChatParticipantsRequest) (*pb.GetChatParticipantsResponse, error) {
 	chatID := req.GetChatId()
 	h.logger.Info("gRPC GetChatParticipants called", zap.String("chatID", chatID))
 
@@ -94,7 +98,7 @@ func (h *ChatGRPCHandler) GetChatParticipants(ctx context.Context, req *pb.GetCh
 	return &pb.GetChatParticipantsResponse{Participants: responseParticipants}, nil
 }
 
-func (h *ChatGRPCHandler) SendMessage(ctx context.Context, req *pb.SendMessageRequest) (*pb.SendMessageResponse, error) {
+func (h *GrpcHandler) SendMessage(ctx context.Context, req *pb.SendMessageRequest) (*pb.SendMessageResponse, error) {
 	chatID := req.GetChatId()
 	senderID := req.GetSenderId()
 	mediaURL := req.GetMediaUrl()
@@ -171,10 +175,10 @@ func (h *ChatGRPCHandler) SendMessage(ctx context.Context, req *pb.SendMessageRe
 		h.logger.Error("Failed to get sender summary for broadcast", zap.Error(err), zap.String("senderID", senderID))
 	}
 
-	var wsSenderSummary *websocket.UserSummary
+	var wsSenderSummary *models.UserSummary
 	if len(senderSummaries) > 0 && senderSummaries[0] != nil {
 		s := senderSummaries[0]
-		wsSenderSummary = &websocket.UserSummary{
+		wsSenderSummary = &models.UserSummary{
 			ID:              s.Id,
 			Name:            s.Name,
 			Username:        s.Username,
@@ -183,7 +187,7 @@ func (h *ChatGRPCHandler) SendMessage(ctx context.Context, req *pb.SendMessageRe
 		}
 	} else {
 		h.logger.Warn("Sender summary not found for broadcast", zap.String("senderID", senderID))
-		wsSenderSummary = &websocket.UserSummary{ID: senderID, Username: "Unknown"}
+		wsSenderSummary = &models.UserSummary{ID: senderID, Username: "Unknown"}
 	}
 
 	h.hub.BroadcastNewMessage(ctx, savedMessage, wsSenderSummary)
@@ -191,5 +195,43 @@ func (h *ChatGRPCHandler) SendMessage(ctx context.Context, req *pb.SendMessageRe
 	return &pb.SendMessageResponse{
 		MessageId: savedMessage.ID,
 		Timestamp: savedMessage.CreatedAt.Format(time.RFC3339),
+	}, nil
+}
+
+func (h *GrpcHandler) TriggerNotification(ctx context.Context, req *pb.TriggerNotificationRequest) (*pb.TriggerNotificationResponse, error) {
+	h.logger.Info("Received TriggerNotification request",
+		zap.String("receiverID", req.ReceiverId),
+		zap.String("senderID", req.SenderId),
+		zap.String("type", req.Type),
+	)
+
+	notificationType := dbModels.NotificationType(req.Type)
+
+	createdNotification, err := h.notificationService.CreateNotification(
+		ctx,
+		req.ReceiverId,
+		req.SenderId,
+		notificationType,
+		req.Message,
+		req.ThreadId,
+		req.CommunityId,
+	)
+
+	if err != nil {
+		h.logger.Error("Notification service failed to create notification", zap.Error(err))
+		if strings.Contains(err.Error(), "invalid") && strings.Contains(err.Error(), "format") {
+			return nil, status.Errorf(codes.InvalidArgument, "Validation failed: %v", err)
+		}
+		if strings.Contains(err.Error(), "invalid notification type") {
+			return nil, status.Errorf(codes.InvalidArgument, "Validation failed: %v", err)
+		}
+		return nil, status.Errorf(codes.Internal, "Failed to create notification: %v", err)
+	}
+
+	go h.hub.BroadcastNewNotification(context.Background(), createdNotification)
+
+	return &pb.TriggerNotificationResponse{
+		NotificationId: createdNotification.ID,
+		Success:        true,
 	}, nil
 }

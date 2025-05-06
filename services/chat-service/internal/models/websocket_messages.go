@@ -1,10 +1,8 @@
-package websocket
+package models
 
 import (
 	"encoding/json"
 	"time"
-
-	"github.com/Acad600-TPA/WEB-PL-242/services/chat-service/internal/models"
 )
 
 const (
@@ -17,19 +15,23 @@ const (
 	MessageTypeDeleteChat    = "DELETE_CHAT"
 
 	// Server -> Client
-	MessageTypeNewMessage    = "NEW_MESSAGE"
-	MessageTypeMessages      = "MESSAGES"
-	MessageTypeMessageUnsent = "MESSAGE_UNSENT"
-	MessageTypeChatCreated   = "CHAT_CREATED"
-	MessageTypeError         = "ERROR"
-	MessageTypeUserInfo      = "USER_INFO"
-	MessageTypeChatsList     = "CHATS_LIST"
-	MessageTypeChatDeleted   = "CHAT_DELETED"
-
+	MessageTypeNewMessage         = "NEW_MESSAGE"
+	MessageTypeMessages           = "MESSAGES"
+	MessageTypeMessageUnsent      = "MESSAGE_UNSENT"
+	MessageTypeChatCreated        = "CHAT_CREATED"
+	MessageTypeError              = "ERROR"
+	MessageTypeUserInfo           = "USER_INFO"
+	MessageTypeChatsList          = "CHATS_LIST"
+	MessageTypeChatDeleted        = "CHAT_DELETED"
 	MessageTypeAddParticipant     = "ADD_PARTICIPANT"
 	MessageTypeRemoveParticipant  = "REMOVE_PARTICIPANT"
 	MessageTypeParticipantAdded   = "PARTICIPANT_ADDED"
 	MessageTypeParticipantRemoved = "PARTICIPANT_REMOVED"
+
+	// Notifications
+	MessageTypeNewNotification   = "NEW_NOTIFICATION"
+	MessageTypeGetNotifications  = "GET_NOTIFICATIONS"
+	MessageTypeNotificationsList = "NOTIFICATIONS_LIST"
 )
 
 type BaseMessage struct {
@@ -67,7 +69,7 @@ type DeleteChatPayload struct {
 }
 
 type NewMessagePayload struct {
-	models.Message
+	Message
 	Sender *UserSummary `json:"sender,omitempty"`
 }
 
@@ -84,7 +86,7 @@ type MessageUnsentPayload struct {
 }
 
 type ChatCreatedPayload struct {
-	models.Chat
+	Chat
 	Participants []*UserSummary `json:"participants,omitempty"`
 }
 
@@ -147,6 +149,22 @@ type ParticipantRemovedPayload struct {
 	ChatID string       `json:"chat_id"`
 	UserID string       `json:"user_id"`
 	Actor  *UserSummary `json:"actor"`
+}
+
+type GetNotificationsPayload struct{}
+
+type NotificationWithSender struct {
+    Notification
+    Sender *UserSummary `json:"sender,omitempty"`
+}
+
+type NotificationsListPayload struct {
+    Notifications []NotificationWithSender `json:"notifications"`
+}
+
+type NewNotificationPayload struct {
+    Notification
+    Sender *UserSummary `json:"sender,omitempty"`
 }
 
 func Marshal(messageType string, payload interface{}) ([]byte, error) {

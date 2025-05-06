@@ -13,8 +13,9 @@ import (
 	"github.com/Acad600-TPA/WEB-PL-242/services/chat-service/internal/api"
 	userClient "github.com/Acad600-TPA/WEB-PL-242/services/chat-service/internal/client/user" // Import models for message types
 	"github.com/Acad600-TPA/WEB-PL-242/services/chat-service/internal/dto"
-	dbModels "github.com/Acad600-TPA/WEB-PL-242/services/chat-service/internal/models" // Alias DB models
+	"github.com/Acad600-TPA/WEB-PL-242/services/chat-service/internal/models"
 	"github.com/Acad600-TPA/WEB-PL-242/services/chat-service/internal/repositories"
+	"github.com/Acad600-TPA/WEB-PL-242/services/chat-service/internal/services" // Import services
 	"github.com/Acad600-TPA/WEB-PL-242/services/chat-service/pkg/logging"
 	"github.com/google/uuid" // Add uuid
 	"go.uber.org/zap"
@@ -51,6 +52,12 @@ type Hub struct {
 
 	// Message Repository
 	messageRepo repositories.MessageRepository // Add message repo
+
+	// Notification Repository
+	notificationRepo repositories.NotificationRepository // Add notification repo
+
+	// Notification Service
+	notificationService *services.NotificationService // Add NotificationService dependency
 }
 
 // clientMessage wraps a message received from a client.
@@ -61,17 +68,19 @@ type clientMessage struct {
 
 // NewHub creates a new Hub instance.
 // Modify to accept repositories.
-func NewHub(usrClient userClient.Client, chatRepo repositories.ChatRepository, msgRepo repositories.MessageRepository) *Hub {
+func NewHub(usrClient userClient.Client, chatRepo repositories.ChatRepository, msgRepo repositories.MessageRepository, notifRepo repositories.NotificationRepository, notifService *services.NotificationService) *Hub { // Added notifRepo
 	logger := logging.GetLogger().Named("WebSocketHub")
 	return &Hub{
-		process:     make(chan *clientMessage, 256), // Buffered channel for processing
-		Register:    make(chan *Client),
-		Unregister:  make(chan *Client),
-		clients:     make(map[string]map[*Client]bool), // Initialize map
-		logger:      logger,
-		userClient:  usrClient,
-		chatRepo:    chatRepo, // Store chat repo
-		messageRepo: msgRepo,  // Store message repo
+		process:             make(chan *clientMessage, 256), // Buffered channel for processing
+		Register:            make(chan *Client),
+		Unregister:          make(chan *Client),
+		clients:             make(map[string]map[*Client]bool), // Initialize map
+		logger:              logger,
+		userClient:          usrClient,
+		chatRepo:            chatRepo,     // Store chat repo
+		messageRepo:         msgRepo,      // Store message repo
+		notificationRepo:    notifRepo,    // Store notification repo
+		notificationService: notifService, // Store service
 	}
 }
 
@@ -86,7 +95,8 @@ func (h *Hub) Run() {
 			h.unregisterClient(client)
 
 		case cm := <-h.process:
-			h.processMessage(cm.client, cm.message)
+			// Process message in a separate goroutine to avoid blocking the hub loop
+			go h.processMessage(cm.client, cm.message)
 
 			// Add a default case or timeout if needed, but usually the select blocks
 		}
@@ -126,7 +136,7 @@ func (h *Hub) unregisterClient(client *Client) {
 }
 
 func (h *Hub) processMessage(client *Client, messageData []byte) {
-	baseMsg, err := Unmarshal(messageData) // Use the Unmarshal helper from websocket_messages.go
+	baseMsg, err := models.Unmarshal(messageData) // Use the Unmarshal helper from websocket_messages.go
 	if err != nil {
 		h.logger.Error("Failed to unmarshal base message", zap.Error(err), zap.String("userID", client.UserID))
 		h.sendError(client, "Invalid message format", 0, "")
@@ -141,71 +151,82 @@ func (h *Hub) processMessage(client *Client, messageData []byte) {
 
 	// Handle message based on type
 	switch baseMsg.Type {
-	case MessageTypeSendMessage:
-		var payload SendMessagePayload
+	case models.MessageTypeSendMessage:
+		var payload models.SendMessagePayload
 		if err := json.Unmarshal(baseMsg.Payload, &payload); err != nil {
 			h.logger.Error("Failed to unmarshal SEND_MESSAGE payload", zap.Error(err), zap.String("userID", client.UserID))
-			h.sendError(client, "Invalid SEND_MESSAGE payload", 0, baseMsg.Type)
+			h.sendError(client, "Invalid SEND_MESSAGE payload", 0, models.MessageTypeSendMessage)
 			return
 		}
 		h.handleSendMessage(ctx, client, payload)
 
-	case MessageTypeGetMessages:
-		var payload GetMessagesPayload
+	case models.MessageTypeGetMessages:
+		var payload models.GetMessagesPayload
 		if err := json.Unmarshal(baseMsg.Payload, &payload); err != nil {
 			h.logger.Error("Failed to unmarshal GET_MESSAGES payload", zap.Error(err), zap.String("userID", client.UserID))
-			h.sendError(client, "Invalid GET_MESSAGES payload", 0, baseMsg.Type)
+			h.sendError(client, "Invalid GET_MESSAGES payload", 0, models.MessageTypeGetMessages)
 			return
 		}
 		h.handleGetMessages(ctx, client, payload)
 
-	case MessageTypeStartChat:
-		var payload StartChatPayload
+	case models.MessageTypeStartChat:
+		var payload models.StartChatPayload
 		if err := json.Unmarshal(baseMsg.Payload, &payload); err != nil {
 			h.logger.Error("Failed to unmarshal START_CHAT payload", zap.Error(err), zap.String("userID", client.UserID))
-			h.sendError(client, "Invalid START_CHAT payload", 0, baseMsg.Type)
+			h.sendError(client, "Invalid START_CHAT payload", 0, models.MessageTypeStartChat)
 			return
 		}
 		h.handleStartChat(ctx, client, payload)
 
-	case MessageTypeUnsendMessage:
-		var payload UnsendMessagePayload
+	case models.MessageTypeUnsendMessage:
+		var payload models.UnsendMessagePayload
 		if err := json.Unmarshal(baseMsg.Payload, &payload); err != nil {
 			h.logger.Error("Failed to unmarshal UNSEND_MESSAGE payload", zap.Error(err), zap.String("userID", client.UserID))
-			h.sendError(client, "Invalid UNSEND_MESSAGE payload", 0, baseMsg.Type)
+			h.sendError(client, "Invalid UNSEND_MESSAGE payload", 0, models.MessageTypeUnsendMessage)
 			return
 		}
 		h.handleUnsendMessage(ctx, client, payload)
 
-	case MessageTypeGetChats:
+	case models.MessageTypeGetChats:
 		h.handleGetChats(ctx, client)
 
-	case MessageTypeDeleteChat:
-		var payload DeleteChatPayload
+	case models.MessageTypeDeleteChat:
+		var payload models.DeleteChatPayload
 		if err := json.Unmarshal(baseMsg.Payload, &payload); err != nil {
 			h.logger.Error("Failed to unmarshal DELETE_CHAT payload", zap.Error(err), zap.String("userID", client.UserID))
-			h.sendError(client, "Invalid DELETE_CHAT payload", 0, baseMsg.Type)
+			h.sendError(client, "Invalid DELETE_CHAT payload", 0, models.MessageTypeDeleteChat)
 			return
 		}
 		h.handleDeleteChat(ctx, client, payload)
 
-	case MessageTypeAddParticipant:
-		var payload AddParticipantPayload
+	case models.MessageTypeAddParticipant:
+		var payload models.AddParticipantPayload
 		if err := json.Unmarshal(baseMsg.Payload, &payload); err != nil {
 			h.logger.Error("Failed to unmarshal ADD_PARTICIPANT payload", zap.Error(err), zap.String("userID", client.UserID))
-			h.sendError(client, "Invalid ADD_PARTICIPANT payload", 0, baseMsg.Type)
+			h.sendError(client, "Invalid ADD_PARTICIPANT payload", 0, models.MessageTypeAddParticipant)
 			return
 		}
 		h.handleAddParticipant(ctx, client, payload)
 
-	case MessageTypeRemoveParticipant:
-		var payload RemoveParticipantPayload
+	case models.MessageTypeRemoveParticipant:
+		var payload models.RemoveParticipantPayload
 		if err := json.Unmarshal(baseMsg.Payload, &payload); err != nil {
 			h.logger.Error("Failed to unmarshal REMOVE_PARTICIPANT payload", zap.Error(err), zap.String("userID", client.UserID))
-			h.sendError(client, "Invalid REMOVE_PARTICIPANT payload", 0, baseMsg.Type)
+			h.sendError(client, "Invalid REMOVE_PARTICIPANT payload", 0, models.MessageTypeRemoveParticipant)
 			return
 		}
 		h.handleRemoveParticipant(ctx, client, payload)
+
+	// --- Add Notification Handling ---
+	case models.MessageTypeGetNotifications:
+		var payload models.GetNotificationsPayload // Currently empty, but unmarshal anyway
+		if err := json.Unmarshal(baseMsg.Payload, &payload); err != nil {
+			h.logger.Error("Failed to unmarshal GET_NOTIFICATIONS payload", zap.Error(err), zap.String("userID", client.UserID))
+			h.sendError(client, "Invalid payload format", 0, models.MessageTypeGetNotifications)
+			return
+		}
+		h.handleGetNotifications(ctx, client, payload)
+	// --- End Notification Handling ---
 
 	default:
 		h.logger.Warn("Received unknown message type", zap.String("type", baseMsg.Type), zap.String("userID", client.UserID))
@@ -213,21 +234,21 @@ func (h *Hub) processMessage(client *Client, messageData []byte) {
 	}
 }
 
-func (h *Hub) handleSendMessage(ctx context.Context, sender *Client, payload SendMessagePayload) {
+func (h *Hub) handleSendMessage(ctx context.Context, sender *Client, payload models.SendMessagePayload) {
 	h.logger.Info("Handling SEND_MESSAGE", zap.String("chatID", payload.ChatID), zap.String("senderID", sender.UserID), zap.String("content", payload.Content)) // Log content
 
 	// 1. Validate IDs
 	// No need to parse UUIDs here if repository/DB handles string IDs
 	if payload.ChatID == "" || sender.UserID == "" {
 		h.logger.Error("Invalid ChatID or SenderID", zap.String("chatID", payload.ChatID), zap.String("senderID", sender.UserID))
-		h.sendError(sender, "Invalid chat or user ID", 0, MessageTypeSendMessage)
+		h.sendError(sender, "Invalid chat or user ID", 0, models.MessageTypeSendMessage)
 		return
 	}
 
 	// 2. Validate Content
 	if payload.Content == "" {
 		h.logger.Warn("Attempted to send empty message", zap.String("chatID", payload.ChatID), zap.String("senderID", sender.UserID))
-		h.sendError(sender, "Cannot send an empty message", 0, MessageTypeSendMessage)
+		h.sendError(sender, "Cannot send an empty message", 0, models.MessageTypeSendMessage)
 		return
 	}
 
@@ -238,20 +259,20 @@ func (h *Hub) handleSendMessage(ctx context.Context, sender *Client, payload Sen
 		h.logger.Error("Failed to send sentiment request", zap.Error(err), zap.String("chatID", payload.ChatID), zap.String("senderID", sender.UserID))
 		// Decide if this should be a user-facing error or just prevent sending
 		// Sending a generic error for now.
-		h.sendError(sender, "Failed to process message sentiment", 0, MessageTypeSendMessage)
+		h.sendError(sender, "Failed to process message sentiment", 0, models.MessageTypeSendMessage)
 		return
 	}
 	// Also check if the response object itself is nil, even if error is nil (defensive programming)
 	if sentimentResponse == nil {
 		h.logger.Error("Sentiment request returned nil response without error", zap.String("chatID", payload.ChatID), zap.String("senderID", sender.UserID))
-		h.sendError(sender, "Failed to process message sentiment (nil response)", 0, MessageTypeSendMessage)
+		h.sendError(sender, "Failed to process message sentiment (nil response)", 0, models.MessageTypeSendMessage)
 		return
 	}
 
 	// Now it's safe to access sentimentResponse fields
 	if sentimentResponse.PredictedCategoryCode == -1 {
 		h.logger.Warn("Attempted to send negative message", zap.String("chatID", payload.ChatID), zap.String("senderID", sender.UserID))
-		h.sendError(sender, "The message you sent is negative/harmful!", 0, MessageTypeSendMessage)
+		h.sendError(sender, "The message you sent is negative/harmful!", 0, models.MessageTypeSendMessage)
 		return
 	}
 
@@ -259,18 +280,18 @@ func (h *Hub) handleSendMessage(ctx context.Context, sender *Client, payload Sen
 	isParticipant, err := h.chatRepo.IsUserParticipant(ctx, payload.ChatID, sender.UserID)
 	if err != nil {
 		h.logger.Error("Failed to check participant status", zap.Error(err), zap.String("chatID", payload.ChatID), zap.String("userID", sender.UserID))
-		h.sendError(sender, "Failed to validate chat participation", 0, MessageTypeSendMessage)
+		h.sendError(sender, "Failed to validate chat participation", 0, models.MessageTypeSendMessage)
 		return
 	}
 	if !isParticipant {
 		h.logger.Warn("User attempted to send message to chat they are not part of", zap.String("chatID", payload.ChatID), zap.String("userID", sender.UserID))
-		h.sendError(sender, "You are not a participant in this chat", 0, MessageTypeSendMessage)
+		h.sendError(sender, "You are not a participant in this chat", 0, models.MessageTypeSendMessage)
 		return
 	}
 
 	// 4. Create Message Model for DB (Text Message)
 	// Use the updated models.Message struct
-	newMessage := &dbModels.Message{
+	newMessage := &models.Message{
 		// ID will be set by BeforeCreate hook or DB
 		ChatID:   payload.ChatID,
 		SenderID: sender.UserID,
@@ -282,7 +303,7 @@ func (h *Hub) handleSendMessage(ctx context.Context, sender *Client, payload Sen
 	savedMessage, err := h.messageRepo.SaveMessage(ctx, newMessage)
 	if err != nil {
 		h.logger.Error("Failed to save message", zap.Error(err), zap.String("chatID", payload.ChatID), zap.String("senderID", sender.UserID))
-		h.sendError(sender, "Failed to save message", 0, MessageTypeSendMessage)
+		h.sendError(sender, "Failed to save message", 0, models.MessageTypeSendMessage)
 		return
 	}
 	h.logger.Debug("Message saved successfully", zap.String("messageID", savedMessage.ID))
@@ -309,11 +330,11 @@ func (h *Hub) handleSendMessage(ctx context.Context, sender *Client, payload Sen
 		h.logger.Error("Failed to get sender summary for broadcast", zap.Error(err), zap.String("senderID", sender.UserID))
 	}
 
-	var senderSummary *UserSummary
+	var senderSummary *models.UserSummary
 
 	if len(senderSummaries) > 0 {
 		s := senderSummaries[0]
-		senderSummary = &UserSummary{
+		senderSummary = &models.UserSummary{
 			ID:              s.Id,
 			Name:            s.Name,
 			Username:        s.Username,
@@ -322,28 +343,28 @@ func (h *Hub) handleSendMessage(ctx context.Context, sender *Client, payload Sen
 		}
 	} else {
 		h.logger.Warn("Sender summary not found, message will lack sender details", zap.String("senderID", sender.UserID))
-		senderSummary = &UserSummary{ID: sender.UserID, Username: "Unknown"}
+		senderSummary = &models.UserSummary{ID: sender.UserID, Username: "Unknown"}
 	}
 
 	// 8. Construct Broadcast Payload using the helper function
 	// This now correctly handles nil Content/MediaURL/MediaType based on the model
-	broadcastPayload := NewMessagePayload{
+	broadcastPayload := models.NewMessagePayload{
 		Message: *savedMessage,
 		Sender:  senderSummary,
 	}
 
 	// 9. Broadcast to Chat Room
-	h.broadcastToChat(ctx, payload.ChatID, MessageTypeNewMessage, broadcastPayload)
+	h.broadcastToChat(ctx, payload.ChatID, models.MessageTypeNewMessage, broadcastPayload)
 
 	h.logger.Info("Successfully processed and broadcast SEND_MESSAGE", zap.String("messageID", savedMessage.ID), zap.String("chatID", payload.ChatID))
 }
 
-func (h *Hub) handleGetMessages(ctx context.Context, client *Client, payload GetMessagesPayload) {
+func (h *Hub) handleGetMessages(ctx context.Context, client *Client, payload models.GetMessagesPayload) {
 	h.logger.Info("Handling GET_MESSAGES", zap.String("chatID", payload.ChatID), zap.String("userID", client.UserID), zap.Timep("before", payload.Before))
 
 	if _, err := uuid.Parse(payload.ChatID); err != nil {
 		h.logger.Error("Invalid ChatID format", zap.String("chatID", payload.ChatID), zap.Error(err))
-		h.sendError(client, "Invalid chat ID format", 0, MessageTypeGetMessages)
+		h.sendError(client, "Invalid chat ID format", 0, models.MessageTypeGetMessages)
 		return
 	}
 
@@ -351,12 +372,12 @@ func (h *Hub) handleGetMessages(ctx context.Context, client *Client, payload Get
 	isParticipant, err := h.chatRepo.IsUserParticipant(ctx, payload.ChatID, client.UserID)
 	if err != nil {
 		h.logger.Error("Failed to check participant status for GET_MESSAGES", zap.Error(err), zap.String("chatID", payload.ChatID), zap.String("userID", client.UserID))
-		h.sendError(client, "Failed to validate chat participation", 0, MessageTypeGetMessages)
+		h.sendError(client, "Failed to validate chat participation", 0, models.MessageTypeGetMessages)
 		return
 	}
 	if !isParticipant {
 		h.logger.Warn("User attempted GET_MESSAGES for chat they are not part of", zap.String("chatID", payload.ChatID), zap.String("userID", client.UserID))
-		h.sendError(client, "You are not a participant in this chat", 0, MessageTypeGetMessages)
+		h.sendError(client, "You are not a participant in this chat", 0, models.MessageTypeGetMessages)
 		return
 	}
 
@@ -371,7 +392,7 @@ func (h *Hub) handleGetMessages(ctx context.Context, client *Client, payload Get
 		// Don't treat 'record not found' as a fatal error for fetching messages, just return empty list.
 		// if err != gorm.ErrRecordNotFound { // Uncomment if gorm is imported
 		h.logger.Error("Failed to get messages from repository", zap.Error(err), zap.String("chatID", payload.ChatID), zap.String("userID", client.UserID))
-		h.sendError(client, "Failed to retrieve messages", 0, MessageTypeGetMessages)
+		h.sendError(client, "Failed to retrieve messages", 0, models.MessageTypeGetMessages)
 		return
 		// }
 		// If record not found, dbMessages will be empty, which is fine.
@@ -388,7 +409,7 @@ func (h *Hub) handleGetMessages(ctx context.Context, client *Client, payload Get
 		uniqueSenderIDs = append(uniqueSenderIDs, id)
 	}
 
-	senderSummariesMap := make(map[string]*UserSummary)
+	senderSummariesMap := make(map[string]*models.UserSummary)
 	if len(uniqueSenderIDs) > 0 {
 		fetchedSummaries, err := h.userClient.GetUsersSummary(ctx, uniqueSenderIDs)
 		if err != nil {
@@ -396,7 +417,7 @@ func (h *Hub) handleGetMessages(ctx context.Context, client *Client, payload Get
 			h.logger.Error("Failed to get sender summaries for GET_MESSAGES", zap.Error(err), zap.Strings("senderIDs", uniqueSenderIDs))
 		} else {
 			for _, s := range fetchedSummaries {
-				senderSummariesMap[s.Id] = &UserSummary{ // Convert from userClient.UserSummary
+				senderSummariesMap[s.Id] = &models.UserSummary{
 					ID:              s.Id,
 					Name:            s.Name,
 					Username:        s.Username,
@@ -408,9 +429,9 @@ func (h *Hub) handleGetMessages(ctx context.Context, client *Client, payload Get
 	}
 
 	// --- Construct Payload ---
-	messagesPayload := make([]NewMessagePayload, len(dbMessages))
+	messagesPayload := make([]models.NewMessagePayload, len(dbMessages))
 	for i, msg := range dbMessages {
-		messagesPayload[i] = NewMessagePayload{
+		messagesPayload[i] = models.NewMessagePayload{
 			Message: *msg,
 			Sender:  senderSummariesMap[msg.SenderID], // Get summary from map, will be nil if fetch failed or user not found
 		}
@@ -419,36 +440,36 @@ func (h *Hub) handleGetMessages(ctx context.Context, client *Client, payload Get
 	// Determine if more messages might exist
 	hasMore := len(dbMessages) == limit
 
-	responsePayload := MessagesPayload{
+	responsePayload := models.MessagesPayload{
 		ChatID:   payload.ChatID,
 		Messages: messagesPayload,
 		HasMore:  hasMore,
 	}
 
 	// --- Send Response ---
-	h.sendToClient(client, MessageTypeMessages, responsePayload)
+	h.sendToClient(client, models.MessageTypeMessages, responsePayload)
 	h.logger.Debug("Sent MESSAGES payload to client", zap.String("chatID", payload.ChatID), zap.String("userID", client.UserID), zap.Int("messageCount", len(messagesPayload)), zap.Bool("hasMore", hasMore))
 }
 
-func (h *Hub) handleStartChat(ctx context.Context, initiator *Client, payload StartChatPayload) {
+func (h *Hub) handleStartChat(ctx context.Context, initiator *Client, payload models.StartChatPayload) {
 	initiatorID := initiator.UserID
 	h.logger.Info("Handling START_CHAT", zap.Strings("participantIDs", payload.ParticipantIDs), zap.Bool("isGroup", payload.IsGroup), zap.String("initiatorID", initiatorID))
 
 	// --- Validation ---
 	if len(payload.ParticipantIDs) < 1 { // Need at least the initiator
-		h.sendError(initiator, "At least one participant ID is required", 0, MessageTypeStartChat)
+		h.sendError(initiator, "At least one participant ID is required", 0, models.MessageTypeStartChat)
 		return
 	}
 	if payload.IsGroup && len(payload.ParticipantIDs) < 2 { // Groups need at least 2 people
-		h.sendError(initiator, "Group chats require at least two participants", 0, MessageTypeStartChat)
+		h.sendError(initiator, "Group chats require at least two participants", 0, models.MessageTypeStartChat)
 		return
 	}
 	if !payload.IsGroup && len(payload.ParticipantIDs) != 2 {
-		h.sendError(initiator, "Private chats must have exactly two participants", 0, MessageTypeStartChat)
+		h.sendError(initiator, "Private chats must have exactly two participants", 0, models.MessageTypeStartChat)
 		return
 	}
 	if payload.IsGroup && payload.GroupName == "" {
-		h.sendError(initiator, "Group name is required for group chats", 0, MessageTypeStartChat)
+		h.sendError(initiator, "Group name is required for group chats", 0, models.MessageTypeStartChat)
 		return
 	}
 
@@ -458,7 +479,7 @@ func (h *Hub) handleStartChat(ctx context.Context, initiator *Client, payload St
 	uniqueIDs := make(map[string]struct{}) // Check for duplicates
 	for i, idStr := range payload.ParticipantIDs {
 		if _, exists := uniqueIDs[idStr]; exists {
-			h.sendError(initiator, fmt.Sprintf("Duplicate participant ID found: %s", idStr), 0, MessageTypeStartChat)
+			h.sendError(initiator, fmt.Sprintf("Duplicate participant ID found: %s", idStr), 0, models.MessageTypeStartChat)
 			return
 		}
 		uniqueIDs[idStr] = struct{}{}
@@ -466,7 +487,7 @@ func (h *Hub) handleStartChat(ctx context.Context, initiator *Client, payload St
 		parsedID, err := uuid.Parse(idStr)
 		if err != nil {
 			h.logger.Error("Invalid participant UUID format", zap.String("participantID", idStr), zap.Error(err))
-			h.sendError(initiator, fmt.Sprintf("Invalid participant ID format: %s", idStr), 0, MessageTypeStartChat)
+			h.sendError(initiator, fmt.Sprintf("Invalid participant ID format: %s", idStr), 0, models.MessageTypeStartChat)
 			return
 		}
 		participantUUIDs[i] = parsedID
@@ -476,12 +497,12 @@ func (h *Hub) handleStartChat(ctx context.Context, initiator *Client, payload St
 	}
 
 	if !initiatorIncluded {
-		h.sendError(initiator, "Initiator must be included in the participant list", 0, MessageTypeStartChat)
+		h.sendError(initiator, "Initiator must be included in the participant list", 0, models.MessageTypeStartChat)
 		return
 	}
 
 	// --- Find or Create Chat ---
-	var chat *dbModels.Chat
+	var chat *models.Chat
 	var err error
 
 	if !payload.IsGroup && len(participantUUIDs) == 2 {
@@ -489,7 +510,7 @@ func (h *Hub) handleStartChat(ctx context.Context, initiator *Client, payload St
 		chat, err = h.chatRepo.FindPrivateChatByParticipants(ctx, participantUUIDs[0].String(), participantUUIDs[1].String())
 		if err != nil && err != gorm.ErrRecordNotFound { // Handle actual errors
 			h.logger.Error("Error finding private chat", zap.Error(err), zap.Strings("participantIDs", payload.ParticipantIDs))
-			h.sendError(initiator, "Failed to check for existing chat", 0, MessageTypeStartChat)
+			h.sendError(initiator, "Failed to check for existing chat", 0, models.MessageTypeStartChat)
 			return
 		}
 		if chat != nil {
@@ -504,7 +525,7 @@ func (h *Hub) handleStartChat(ctx context.Context, initiator *Client, payload St
 
 	// Create chat if it's a group or a new private chat
 	if chat == nil {
-		chatToCreate := &dbModels.Chat{
+		chatToCreate := &models.Chat{
 			IsGroup:       payload.IsGroup,
 			GroupName:     payload.GroupName,
 			GroupImageURL: "https://nhtfogyygmdmovhpbnta.supabase.co/storage/v1/object/public/tpa-web-files/banners/default-profile.png",
@@ -512,21 +533,21 @@ func (h *Hub) handleStartChat(ctx context.Context, initiator *Client, payload St
 		chat, err = h.chatRepo.CreateChat(ctx, chatToCreate, payload.ParticipantIDs)
 		if err != nil {
 			h.logger.Error("Failed to create chat", zap.Error(err), zap.Strings("participantIDs", payload.ParticipantIDs), zap.Bool("isGroup", payload.IsGroup))
-			h.sendError(initiator, "Failed to create chat", 0, MessageTypeStartChat)
+			h.sendError(initiator, "Failed to create chat", 0, models.MessageTypeStartChat)
 			return
 		}
 		h.logger.Info("Chat created successfully", zap.String("chatID", chat.ID), zap.Bool("isGroup", chat.IsGroup))
 	}
 
 	// --- Fetch Participant Summaries ---
-	participantSummariesMap := make(map[string]*UserSummary)
+	participantSummariesMap := make(map[string]*models.UserSummary)
 	fetchedSummaries, err := h.userClient.GetUsersSummary(ctx, payload.ParticipantIDs) // Use original string IDs
 	if err != nil {
 		// Log error but proceed, chat exists, payload will lack summaries
 		h.logger.Error("Failed to get participant summaries for START_CHAT response", zap.Error(err), zap.Strings("participantIDs", payload.ParticipantIDs))
 	} else {
 		for _, s := range fetchedSummaries {
-			participantSummariesMap[s.Id] = &UserSummary{ // Convert from userClient.UserSummary
+			participantSummariesMap[s.Id] = &models.UserSummary{
 				ID:              s.Id,
 				Name:            s.Name,
 				Username:        s.Username,
@@ -536,33 +557,33 @@ func (h *Hub) handleStartChat(ctx context.Context, initiator *Client, payload St
 		}
 	}
 
-	participantSummariesSlice := make([]*UserSummary, 0, len(participantSummariesMap))
+	participantSummariesSlice := make([]*models.UserSummary, 0, len(participantSummariesMap))
 	for _, summary := range participantSummariesMap {
 		participantSummariesSlice = append(participantSummariesSlice, summary)
 	}
 
-	responsePayload := ChatCreatedPayload{
+	responsePayload := models.ChatCreatedPayload{
 		Chat:         *chat,
 		Participants: participantSummariesSlice,
 	}
 
-	h.broadcastToChat(ctx, chat.ID, MessageTypeChatCreated, responsePayload)
+	h.broadcastToChat(ctx, chat.ID, models.MessageTypeChatCreated, responsePayload)
 	h.logger.Debug("Broadcasted CHAT_CREATED payload to participants", zap.String("chatID", chat.ID), zap.String("initiatorID", initiatorID))
 }
 
-func (h *Hub) handleUnsendMessage(ctx context.Context, client *Client, payload UnsendMessagePayload) {
+func (h *Hub) handleUnsendMessage(ctx context.Context, client *Client, payload models.UnsendMessagePayload) {
 	userID := client.UserID
 	h.logger.Info("Handling UNSEND_MESSAGE", zap.String("messageID", payload.MessageID), zap.String("chatID", payload.ChatID), zap.String("userID", userID))
 
 	// --- Validation ---
 	if _, err := uuid.Parse(payload.MessageID); err != nil {
 		h.logger.Error("Invalid MessageID format for UNSEND_MESSAGE", zap.String("messageID", payload.MessageID), zap.Error(err))
-		h.sendError(client, "Invalid message ID format", 0, MessageTypeUnsendMessage)
+		h.sendError(client, "Invalid message ID format", 0, models.MessageTypeUnsendMessage)
 		return
 	}
 	if _, err := uuid.Parse(payload.ChatID); err != nil {
 		h.logger.Error("Invalid ChatID format for UNSEND_MESSAGE", zap.String("chatID", payload.ChatID), zap.Error(err))
-		h.sendError(client, "Invalid chat ID format", 0, MessageTypeUnsendMessage)
+		h.sendError(client, "Invalid chat ID format", 0, models.MessageTypeUnsendMessage)
 		return
 	}
 
@@ -571,21 +592,21 @@ func (h *Hub) handleUnsendMessage(ctx context.Context, client *Client, payload U
 	if err != nil {
 		h.logger.Error("Failed to unsend message", zap.Error(err), zap.String("messageID", payload.MessageID), zap.String("userID", userID))
 
-		h.sendError(client, fmt.Sprintf("Failed to unsend message: %v", err), 0, MessageTypeUnsendMessage)
+		h.sendError(client, fmt.Sprintf("Failed to unsend message: %v", err), 0, models.MessageTypeUnsendMessage)
 		return
 	}
 
 	h.logger.Info("Message unsent successfully in DB", zap.String("messageID", payload.MessageID), zap.String("userID", userID))
 
 	// --- Construct Broadcast Payload ---
-	broadcastPayload := MessageUnsentPayload{
+	broadcastPayload := models.MessageUnsentPayload{
 		MessageID: payload.MessageID,
 		ChatID:    payload.ChatID,
 		UserID:    userID, // User who unsent the message
 	}
 
 	// --- Broadcast ---
-	h.broadcastToChat(ctx, payload.ChatID, MessageTypeMessageUnsent, broadcastPayload)
+	h.broadcastToChat(ctx, payload.ChatID, models.MessageTypeMessageUnsent, broadcastPayload)
 	h.logger.Debug("Broadcasted MESSAGE_UNSENT", zap.String("messageID", payload.MessageID), zap.String("chatID", payload.ChatID))
 
 	// No direct confirmation needed for the sender, they receive the broadcast like everyone else.
@@ -599,19 +620,19 @@ func (h *Hub) handleGetChats(ctx context.Context, client *Client) {
 	chats, err := h.chatRepo.FindChatsByUserID(ctx, userID)
 	if err != nil {
 		h.logger.Error("Failed to find chats by user ID in handleGetChats", zap.Error(err), zap.String("userID", userID))
-		h.sendError(client, "Failed to retrieve your chats", 500, MessageTypeGetChats)
+		h.sendError(client, "Failed to retrieve your chats", 500, models.MessageTypeGetChats)
 		return
 	}
 
-	chatSummaries := make([]ChatSummary, 0, len(chats))
+	chatSummaries := make([]models.ChatSummary, 0, len(chats))
 	allParticipantIDs := make(map[string]struct{})
-	participantsByChatID := make(map[string][]*dbModels.ChatParticipant)
+	participantsByChatID := make(map[string][]*models.ChatParticipant)
 
 	for _, chat := range chats {
 		participants, err := h.chatRepo.GetChatParticipants(ctx, chat.ID)
 		if err != nil {
 			h.logger.Error("Error fetching participants for chat in handleGetChats", zap.String("chatID", chat.ID), zap.Error(err), zap.String("userID", userID))
-			participants = []*dbModels.ChatParticipant{}
+			participants = []*models.ChatParticipant{}
 		}
 		participantsByChatID[chat.ID] = participants
 		for _, p := range participants {
@@ -626,14 +647,14 @@ func (h *Hub) handleGetChats(ctx context.Context, client *Client) {
 		participantIDSlice = append(participantIDSlice, id)
 	}
 
-	userSummariesMap := make(map[string]*UserSummary)
+	userSummariesMap := make(map[string]*models.UserSummary)
 	if len(participantIDSlice) > 0 {
 		fetchedSummaries, err := h.userClient.GetUsersSummary(ctx, participantIDSlice)
 		if err != nil {
 			h.logger.Error("Failed to get user summaries in handleGetChats", zap.Error(err), zap.Strings("userIDs", participantIDSlice))
 		} else {
 			for _, s := range fetchedSummaries {
-				userSummariesMap[s.Id] = &UserSummary{
+				userSummariesMap[s.Id] = &models.UserSummary{
 					ID:              s.Id,
 					Name:            s.Name,
 					Username:        s.Username,
@@ -646,7 +667,7 @@ func (h *Hub) handleGetChats(ctx context.Context, client *Client) {
 
 	for _, chat := range chats {
 		chatParticipants := participantsByChatID[chat.ID]
-		participantSummaries := make([]UserSummary, 0, len(chatParticipants))
+		participantSummaries := make([]models.UserSummary, 0, len(chatParticipants))
 		for _, p := range chatParticipants {
 			if p.UserID == "" {
 				continue
@@ -671,7 +692,7 @@ func (h *Hub) handleGetChats(ctx context.Context, client *Client) {
 			return &t
 		}
 
-		summary := ChatSummary{
+		summary := models.ChatSummary{
 			ID:                   chat.ID,
 			IsGroup:              chat.IsGroup,
 			GroupName:            stringPtr(chat.GroupName),
@@ -684,22 +705,22 @@ func (h *Hub) handleGetChats(ctx context.Context, client *Client) {
 		chatSummaries = append(chatSummaries, summary)
 	}
 
-	responsePayload := ChatsListPayload{
+	responsePayload := models.ChatsListPayload{
 		Chats: chatSummaries,
 	}
 
-	h.sendToClient(client, MessageTypeChatsList, responsePayload)
+	h.sendToClient(client, models.MessageTypeChatsList, responsePayload)
 	h.logger.Info("Sent CHATS_LIST to client", zap.String("userID", userID), zap.Int("chatCount", len(chatSummaries)))
 }
 
-func (h *Hub) handleDeleteChat(ctx context.Context, client *Client, payload DeleteChatPayload) {
+func (h *Hub) handleDeleteChat(ctx context.Context, client *Client, payload models.DeleteChatPayload) {
 	userID := client.UserID
 	chatID := payload.ChatID
 	h.logger.Info("Handling DELETE_CHAT", zap.String("chatID", chatID), zap.String("userID", userID))
 
 	if _, err := uuid.Parse(chatID); err != nil {
 		h.logger.Error("Invalid ChatID format for DELETE_CHAT", zap.String("chatID", chatID), zap.Error(err))
-		h.sendError(client, "Invalid chat ID format", 0, MessageTypeDeleteChat)
+		h.sendError(client, "Invalid chat ID format", 0, models.MessageTypeDeleteChat)
 		return
 	}
 
@@ -711,13 +732,13 @@ func (h *Hub) handleDeleteChat(ctx context.Context, client *Client, payload Dele
 	err = h.chatRepo.DeleteChat(ctx, chatID, userID)
 	if err != nil {
 		h.logger.Error("Failed to delete chat", zap.Error(err), zap.String("chatID", chatID), zap.String("userID", userID))
-		h.sendError(client, fmt.Sprintf("Failed to delete chat: %v", err), 0, MessageTypeDeleteChat)
+		h.sendError(client, fmt.Sprintf("Failed to delete chat: %v", err), 0, models.MessageTypeDeleteChat)
 		return
 	}
 
 	h.logger.Info("Chat deleted successfully in DB", zap.String("chatID", chatID), zap.String("userID", userID))
 
-	broadcastPayload := ChatDeletedPayload{
+	broadcastPayload := models.ChatDeletedPayload{
 		ChatID: chatID,
 		UserID: userID,
 	}
@@ -727,15 +748,80 @@ func (h *Hub) handleDeleteChat(ctx context.Context, client *Client, payload Dele
 		for i, p := range participantsBeforeDelete {
 			participantIDs[i] = p.UserID
 		}
-		h.broadcastToUserList(participantIDs, MessageTypeChatDeleted, broadcastPayload)
+		h.broadcastToUserList(participantIDs, models.MessageTypeChatDeleted, broadcastPayload)
 		h.logger.Debug("Broadcasted CHAT_DELETED to former participants", zap.String("chatID", chatID), zap.Int("participantCount", len(participantIDs)))
 	} else {
 		h.logger.Warn("No participants found before deletion (or fetch failed), skipping CHAT_DELETED broadcast", zap.String("chatID", chatID))
 	}
 }
 
+func (h *Hub) handleGetNotifications(ctx context.Context, client *Client, payload models.GetNotificationsPayload) {
+	userID := client.UserID
+	h.logger.Info("Handling GET_NOTIFICATIONS", zap.String("userID", userID))
+
+	// Use the NotificationService to get data (already includes sender info)
+	notificationsWithSenders, err := h.notificationService.GetNotificationsForUser(ctx, userID)
+	if err != nil {
+		// Service layer handles gorm.ErrRecordNotFound, returns empty slice
+		h.logger.Error("Failed to get notifications via service", zap.Error(err), zap.String("userID", userID))
+		h.sendError(client, "Failed to retrieve notifications", 0, models.MessageTypeGetNotifications)
+		return
+	}
+	h.logger.Debug("Fetched notifications via service", zap.Int("count", len(notificationsWithSenders)), zap.String("userID", userID))
+
+	// Construct Payload (Service already returned the correct structure)
+	responsePayload := models.NotificationsListPayload{
+		Notifications: notificationsWithSenders,
+		// HasMore: false, // Add if pagination is implemented
+	}
+
+	// --- Send Response ---
+	h.sendToClient(client, models.MessageTypeNotificationsList, responsePayload)
+	h.logger.Debug("Sent NOTIFICATIONS_LIST payload to client", zap.String("userID", userID), zap.Int("notificationCount", len(notificationsWithSenders)))
+}
+
+func (h *Hub) BroadcastNewNotification(ctx context.Context, notification *models.Notification) {
+	receiverID := notification.ReceiverID
+	senderID := notification.SenderID
+
+	h.logger.Info("Broadcasting new notification via Hub method",
+		zap.String("notificationID", notification.ID),
+		zap.String("receiverID", receiverID),
+		zap.String("senderID", senderID),
+		zap.String("type", string(notification.Type)))
+
+	var senderSummary *models.UserSummary
+	if senderID != "" {
+		summaries, err := h.userClient.GetUsersSummary(ctx, []string{senderID})
+		if err != nil || len(summaries) == 0 {
+			h.logger.Warn("Failed to get sender summary for notification broadcast, creating placeholder", zap.Error(err), zap.String("senderID", senderID))
+			senderSummary = &models.UserSummary{ID: senderID, Username: "Unknown"}
+		} else {
+			s := summaries[0]
+			senderSummary = &models.UserSummary{
+				ID:              s.Id,
+				Name:            s.Name,
+				Username:        s.Username,
+				ProfileImageURL: s.ProfileImageUrl,
+				IsVerified:      s.IsVerified,
+			}
+		}
+	} else {
+		h.logger.Debug("No sender ID for this notification type, sender summary will be nil", zap.String("notificationID", notification.ID), zap.String("type", string(notification.Type)))
+	}
+
+	broadcastPayload := models.NewNotificationPayload{
+		Notification: *notification,
+		Sender:       senderSummary,
+	}
+
+	h.broadcastToUserList([]string{receiverID}, models.MessageTypeNewNotification, broadcastPayload)
+
+	h.logger.Debug("BroadcastNewNotification finished", zap.String("notificationID", notification.ID), zap.String("receiverID", receiverID))
+}
+
 func (h *Hub) sendToClient(client *Client, messageType string, payload interface{}) {
-	msgBytes, err := Marshal(messageType, payload)
+	msgBytes, err := models.Marshal(messageType, payload)
 	if err != nil {
 		h.logger.Error("Failed to marshal message for client", zap.Error(err), zap.String("type", messageType), zap.String("userID", client.UserID))
 		return
@@ -768,7 +854,7 @@ func (h *Hub) broadcastToChat(ctx context.Context, chatID string, messageType st
 	}
 
 	// 2. Marshal the message ONCE.
-	marshaledMsg, err := Marshal(messageType, payload)
+	marshaledMsg, err := models.Marshal(messageType, payload)
 	if err != nil {
 		h.logger.Error("Failed to marshal message for broadcast", zap.Error(err), zap.String("chatID", chatID), zap.String("type", messageType))
 		return
@@ -806,25 +892,25 @@ func (h *Hub) broadcastToChat(ctx context.Context, chatID string, messageType st
 	h.logger.Debug("Broadcast finished", zap.String("chatID", chatID), zap.String("type", messageType), zap.Int("participants", len(participantIDs)), zap.Int("sentToConnections", sentToCount))
 }
 
-func (h *Hub) BroadcastNewMessage(ctx context.Context, savedMessage *dbModels.Message, senderSummary *UserSummary) {
+func (h *Hub) BroadcastNewMessage(ctx context.Context, savedMessage *models.Message, senderSummary *models.UserSummary) {
 	chatID := savedMessage.ChatID
 	h.logger.Info("Broadcasting new message via Hub method", zap.String("messageID", savedMessage.ID), zap.String("chatID", chatID))
 
 	if senderSummary == nil {
 		h.logger.Warn("Sender summary is nil for BroadcastNewMessage, creating placeholder", zap.String("senderID", savedMessage.SenderID))
-		senderSummary = &UserSummary{ID: savedMessage.SenderID, Username: "Unknown"}
+		senderSummary = &models.UserSummary{ID: savedMessage.SenderID, Username: "Unknown"}
 	}
 
-	broadcastPayload := NewMessagePayload{
+	broadcastPayload := models.NewMessagePayload{
 		Message: *savedMessage,
 		Sender:  senderSummary,
 	}
 
-	h.broadcastToChat(ctx, chatID, MessageTypeNewMessage, broadcastPayload)
+	h.broadcastToChat(ctx, chatID, models.MessageTypeNewMessage, broadcastPayload)
 	h.logger.Debug("BroadcastNewMessage finished", zap.String("messageID", savedMessage.ID), zap.String("chatID", chatID))
 }
 
-func (h *Hub) handleAddParticipant(ctx context.Context, actor *Client, payload AddParticipantPayload) {
+func (h *Hub) handleAddParticipant(ctx context.Context, actor *Client, payload models.AddParticipantPayload) {
 	actorID := actor.UserID
 	chatID := payload.ChatID
 	userIDToAdd := payload.UserID
@@ -832,15 +918,15 @@ func (h *Hub) handleAddParticipant(ctx context.Context, actor *Client, payload A
 
 	// --- Validation ---
 	if _, err := uuid.Parse(chatID); err != nil {
-		h.sendError(actor, "Invalid chat ID format", 0, MessageTypeAddParticipant)
+		h.sendError(actor, "Invalid chat ID format", 0, models.MessageTypeAddParticipant)
 		return
 	}
 	if _, err := uuid.Parse(userIDToAdd); err != nil {
-		h.sendError(actor, "Invalid user ID format for user to add", 0, MessageTypeAddParticipant)
+		h.sendError(actor, "Invalid user ID format for user to add", 0, models.MessageTypeAddParticipant)
 		return
 	}
 	if actorID == userIDToAdd {
-		h.sendError(actor, "Cannot add yourself to a chat", 0, MessageTypeAddParticipant)
+		h.sendError(actor, "Cannot add yourself to a chat", 0, models.MessageTypeAddParticipant)
 		return
 	}
 
@@ -848,12 +934,12 @@ func (h *Hub) handleAddParticipant(ctx context.Context, actor *Client, payload A
 	isActorParticipant, err := h.chatRepo.IsUserParticipant(ctx, chatID, actorID)
 	if err != nil {
 		h.logger.Error("Failed to check actor participant status for ADD_PARTICIPANT", zap.Error(err), zap.String("chatID", chatID), zap.String("actorID", actorID))
-		h.sendError(actor, "Failed to validate your participation", 0, MessageTypeAddParticipant)
+		h.sendError(actor, "Failed to validate your participation", 0, models.MessageTypeAddParticipant)
 		return
 	}
 	if !isActorParticipant {
 		h.logger.Warn("Non-participant attempted ADD_PARTICIPANT", zap.String("chatID", chatID), zap.String("actorID", actorID))
-		h.sendError(actor, "You must be a participant to add others", 0, MessageTypeAddParticipant)
+		h.sendError(actor, "You must be a participant to add others", 0, models.MessageTypeAddParticipant)
 		return
 	}
 
@@ -861,7 +947,7 @@ func (h *Hub) handleAddParticipant(ctx context.Context, actor *Client, payload A
 	if err != nil {
 		h.logger.Error("Failed to add participant via repository", zap.Error(err), zap.String("chatID", chatID), zap.String("userIDToAdd", userIDToAdd))
 		// Check for specific errors if needed (e.g., already exists)
-		h.sendError(actor, fmt.Sprintf("Failed to add participant: %v", err), 0, MessageTypeAddParticipant)
+		h.sendError(actor, fmt.Sprintf("Failed to add participant: %v", err), 0, models.MessageTypeAddParticipant)
 		return
 	}
 
@@ -873,10 +959,10 @@ func (h *Hub) handleAddParticipant(ctx context.Context, actor *Client, payload A
 		h.logger.Error("Failed to get user summaries for PARTICIPANT_ADDED broadcast", zap.Error(err), zap.Strings("userIDs", idsToFetch))
 	}
 
-	var addedUserSummary *UserSummary
-	var actorSummary *UserSummary
+	var addedUserSummary *models.UserSummary
+	var actorSummary *models.UserSummary
 	for _, s := range summaries {
-		summary := &UserSummary{
+		summary := &models.UserSummary{
 			ID:              s.Id,
 			Name:            s.Name,
 			Username:        s.Username,
@@ -898,7 +984,7 @@ func (h *Hub) handleAddParticipant(ctx context.Context, actor *Client, payload A
 	}
 
 	// --- Construct Broadcast Payload ---
-	broadcastPayload := ParticipantAddedPayload{
+	broadcastPayload := models.ParticipantAddedPayload{
 		ChatID: chatID,
 		User:   addedUserSummary,
 		Actor:  actorSummary,
@@ -906,36 +992,36 @@ func (h *Hub) handleAddParticipant(ctx context.Context, actor *Client, payload A
 
 	// --- Broadcast ---
 	// Broadcast to all current participants *including* the newly added one
-	h.broadcastToChat(ctx, chatID, MessageTypeParticipantAdded, broadcastPayload)
+	h.broadcastToChat(ctx, chatID, models.MessageTypeParticipantAdded, broadcastPayload)
 	h.logger.Debug("Broadcasted PARTICIPANT_ADDED", zap.String("chatID", chatID), zap.String("addedUserID", userIDToAdd), zap.String("actorID", actorID))
 
 	// No direct confirmation needed for the actor, they receive the broadcast.
 }
 
-func (h *Hub) handleRemoveParticipant(ctx context.Context, actor *Client, payload RemoveParticipantPayload) {
+func (h *Hub) handleRemoveParticipant(ctx context.Context, actor *Client, payload models.RemoveParticipantPayload) {
 	actorID := actor.UserID
 	chatID := payload.ChatID
 	userIDToRemove := payload.UserID
 	h.logger.Info("Handling REMOVE_PARTICIPANT", zap.String("chatID", chatID), zap.String("userIDToRemove", userIDToRemove), zap.String("actorID", actorID))
 
 	if _, err := uuid.Parse(chatID); err != nil {
-		h.sendError(actor, "Invalid chat ID format", 0, MessageTypeRemoveParticipant)
+		h.sendError(actor, "Invalid chat ID format", 0, models.MessageTypeRemoveParticipant)
 		return
 	}
 	if _, err := uuid.Parse(userIDToRemove); err != nil {
-		h.sendError(actor, "Invalid user ID format for user to remove", 0, MessageTypeRemoveParticipant)
+		h.sendError(actor, "Invalid user ID format for user to remove", 0, models.MessageTypeRemoveParticipant)
 		return
 	}
 
 	isActorParticipant, err := h.chatRepo.IsUserParticipant(ctx, chatID, actorID)
 	if err != nil {
 		h.logger.Error("Failed to check actor participant status for REMOVE_PARTICIPANT", zap.Error(err), zap.String("chatID", chatID), zap.String("actorID", actorID))
-		h.sendError(actor, "Failed to validate your participation", 0, MessageTypeRemoveParticipant)
+		h.sendError(actor, "Failed to validate your participation", 0, models.MessageTypeRemoveParticipant)
 		return
 	}
 	if !isActorParticipant {
 		h.logger.Warn("Non-participant attempted REMOVE_PARTICIPANT", zap.String("chatID", chatID), zap.String("actorID", actorID))
-		h.sendError(actor, "You must be a participant to remove others", 0, MessageTypeRemoveParticipant)
+		h.sendError(actor, "You must be a participant to remove others", 0, models.MessageTypeRemoveParticipant)
 		return
 	}
 
@@ -947,7 +1033,7 @@ func (h *Hub) handleRemoveParticipant(ctx context.Context, actor *Client, payloa
 	err = h.chatRepo.RemoveParticipant(ctx, chatID, userIDToRemove)
 	if err != nil {
 		h.logger.Error("Failed to remove participant via repository", zap.Error(err), zap.String("chatID", chatID), zap.String("userIDToRemove", userIDToRemove))
-		h.sendError(actor, fmt.Sprintf("Failed to remove participant: %v", err), 0, MessageTypeRemoveParticipant)
+		h.sendError(actor, fmt.Sprintf("Failed to remove participant: %v", err), 0, models.MessageTypeRemoveParticipant)
 		return
 	}
 
@@ -955,12 +1041,12 @@ func (h *Hub) handleRemoveParticipant(ctx context.Context, actor *Client, payloa
 
 	// --- Fetch Actor Summary for Broadcast ---
 	summaries, err := h.userClient.GetUsersSummary(ctx, []string{actorID})
-	var actorSummary *UserSummary
+	var actorSummary *models.UserSummary
 	if err != nil || len(summaries) == 0 {
 		h.logger.Error("Failed to get actor summary for PARTICIPANT_REMOVED broadcast", zap.Error(err), zap.String("actorID", actorID))
 	} else {
 		s := summaries[0]
-		actorSummary = &UserSummary{
+		actorSummary = &models.UserSummary{
 			ID:              s.Id,
 			Name:            s.Name,
 			Username:        s.Username,
@@ -970,7 +1056,7 @@ func (h *Hub) handleRemoveParticipant(ctx context.Context, actor *Client, payloa
 	}
 
 	// --- Construct Broadcast Payload ---
-	broadcastPayload := ParticipantRemovedPayload{
+	broadcastPayload := models.ParticipantRemovedPayload{
 		ChatID: chatID,
 		UserID: userIDToRemove, // ID of the user who was removed
 		Actor:  actorSummary,
@@ -984,7 +1070,7 @@ func (h *Hub) handleRemoveParticipant(ctx context.Context, actor *Client, payloa
 		for i, p := range participantsBeforeRemove {
 			participantIDsBeforeRemove[i] = p.UserID
 		}
-		h.broadcastToUserList(participantIDsBeforeRemove, MessageTypeParticipantRemoved, broadcastPayload)
+		h.broadcastToUserList(participantIDsBeforeRemove, models.MessageTypeParticipantRemoved, broadcastPayload)
 		h.logger.Debug("Broadcasted PARTICIPANT_REMOVED", zap.String("chatID", chatID), zap.String("removedUserID", userIDToRemove), zap.String("actorID", actorID), zap.Int("broadcastTargets", len(participantIDsBeforeRemove)))
 	} else {
 		h.logger.Warn("No participants found before removal (or fetch failed), skipping PARTICIPANT_REMOVED broadcast", zap.String("chatID", chatID))
@@ -999,7 +1085,7 @@ func (h *Hub) broadcastToUserList(userIDs []string, messageType string, payload 
 		return
 	}
 
-	marshaledMsg, err := Marshal(messageType, payload)
+	marshaledMsg, err := models.Marshal(messageType, payload)
 	if err != nil {
 		h.logger.Error("Failed to marshal message for user list broadcast", zap.Error(err), zap.String("type", messageType))
 		return
@@ -1028,10 +1114,10 @@ func (h *Hub) broadcastToUserList(userIDs []string, messageType string, payload 
 }
 
 func (h *Hub) sendError(client *Client, message string, code int, refType string) {
-	errPayload := ErrorPayload{
+	errPayload := models.ErrorPayload{
 		Message: message,
 		Code:    code,
 		RefType: refType,
 	}
-	h.sendToClient(client, MessageTypeError, errPayload)
+	h.sendToClient(client, models.MessageTypeError, errPayload)
 }

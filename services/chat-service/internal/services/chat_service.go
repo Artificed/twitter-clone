@@ -8,7 +8,6 @@ import (
 	user "github.com/Acad600-TPA/WEB-PL-242/proto/user"
 	"github.com/Acad600-TPA/WEB-PL-242/services/chat-service/internal/models"
 	"github.com/Acad600-TPA/WEB-PL-242/services/chat-service/internal/repositories"
-	"github.com/Acad600-TPA/WEB-PL-242/services/chat-service/internal/websocket"
 	"github.com/Acad600-TPA/WEB-PL-242/services/chat-service/pkg/logging"
 	"go.uber.org/zap"
 )
@@ -30,7 +29,7 @@ func NewChatService(chatRepo repositories.ChatRepository, messageRepo repositori
 	}
 }
 
-func (s *ChatService) GetUserChats(ctx context.Context, userID string) ([]websocket.ChatSummary, error) {
+func (s *ChatService) GetUserChats(ctx context.Context, userID string) ([]models.ChatSummary, error) {
 	s.logger.Debug("GetUserChats called", zap.String("userID", userID))
 
 	chats, err := s.chatRepo.FindChatsByUserID(ctx, userID)
@@ -41,12 +40,12 @@ func (s *ChatService) GetUserChats(ctx context.Context, userID string) ([]websoc
 
 	if len(chats) == 0 {
 		s.logger.Debug("No chats found for user", zap.String("userID", userID))
-		return []websocket.ChatSummary{}, nil
+		return []models.ChatSummary{}, nil
 	}
 
 	s.logger.Debug("Found chats for user", zap.Int("count", len(chats)), zap.String("userID", userID))
 
-	chatSummaries := make([]websocket.ChatSummary, 0, len(chats))
+	chatSummaries := make([]models.ChatSummary, 0, len(chats))
 	allParticipantIDs := make(map[string]struct{})
 
 	participantsByChatID := make(map[string][]*models.ChatParticipant)
@@ -96,7 +95,7 @@ func (s *ChatService) GetUserChats(ctx context.Context, userID string) ([]websoc
 
 	for _, chat := range chats {
 		chatParticipants := participantsByChatID[chat.ID]
-		participantSummaries := make([]websocket.UserSummary, 0, len(chatParticipants))
+		participantSummaries := make([]models.UserSummary, 0, len(chatParticipants))
 
 		for _, p := range chatParticipants {
 			if p.UserID == "" {
@@ -104,7 +103,7 @@ func (s *ChatService) GetUserChats(ctx context.Context, userID string) ([]websoc
 			}
 			userIDStr := p.UserID
 			if summaryProto, ok := userSummariesMap[userIDStr]; ok && summaryProto != nil {
-				participantSummaries = append(participantSummaries, websocket.UserSummary{
+				participantSummaries = append(participantSummaries, models.UserSummary{
 					ID:              summaryProto.Id,
 					Name:            summaryProto.Name,
 					Username:        summaryProto.Username,
@@ -116,7 +115,7 @@ func (s *ChatService) GetUserChats(ctx context.Context, userID string) ([]websoc
 			}
 		}
 
-		summary := websocket.ChatSummary{
+		summary := models.ChatSummary{
 			ID:                   chat.ID,
 			IsGroup:              chat.IsGroup,
 			GroupName:            &chat.GroupName,
