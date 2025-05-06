@@ -40,4 +40,6 @@ type Client interface {
 	GetAllPremiumRequests(ctx context.Context, req *pb.GetAllPremiumRequestsRequest) (*pb.GetPremiumRequestsResponse, error)
 	ApprovePremiumRequest(ctx context.Context, req *pb.ApprovePremiumRequestRequest) (*pb.ApprovePremiumRequestResponse, error)
 	RejectPremiumRequest(ctx context.Context, req *pb.RejectPremiumRequestRequest) (*pb.RejectPremiumRequestResponse, error)
+
+	GetBlockedUserSummaries(ctx context.Context, req *pb.GetBlockedUserSummariesRequest) (*pb.GetBlockedUserSummariesResponse, error)
 }

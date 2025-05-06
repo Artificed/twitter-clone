@@ -453,3 +453,18 @@ func (c *grpcClient) RejectPremiumRequest(ctx context.Context, req *pb.RejectPre
 	fmt.Printf("gRPC Client: Successfully called RejectPremiumRequest for ID %s\n", req.GetId())
 	return res, nil
 }
+
+func (c *grpcClient) GetBlockedUserSummaries(ctx context.Context, req *pb.GetBlockedUserSummariesRequest) (*pb.GetBlockedUserSummariesResponse, error) {
+	res, err := c.userServiceClient.GetBlockedUserSummaries(ctx, req)
+	if err != nil {
+		st, ok := status.FromError(err)
+		if ok {
+			fmt.Printf("gRPC Client: GetBlockedUserSummaries failed with code %s: %v\n", st.Code(), st.Message())
+		} else {
+			fmt.Printf("gRPC Client: GetBlockedUserSummaries failed with non-gRPC error: %v\n", err)
+		}
+		return nil, err
+	}
+	fmt.Printf("gRPC Client: Successfully called GetBlockedUserSummaries for user %s\n", req.GetUserId())
+	return res, nil
+}
