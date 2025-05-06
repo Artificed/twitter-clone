@@ -313,6 +313,142 @@ func (x *SendMessageResponse) GetTimestamp() string {
 	return ""
 }
 
+type TriggerNotificationRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ReceiverId    string                 `protobuf:"bytes,1,opt,name=receiver_id,json=receiverId,proto3" json:"receiver_id,omitempty"`
+	SenderId      string                 `protobuf:"bytes,2,opt,name=sender_id,json=senderId,proto3" json:"sender_id,omitempty"`
+	Type          string                 `protobuf:"bytes,3,opt,name=type,proto3" json:"type,omitempty"`
+	Message       *string                `protobuf:"bytes,4,opt,name=message,proto3,oneof" json:"message,omitempty"`
+	ThreadId      *string                `protobuf:"bytes,5,opt,name=thread_id,json=threadId,proto3,oneof" json:"thread_id,omitempty"`
+	CommunityId   *string                `protobuf:"bytes,6,opt,name=community_id,json=communityId,proto3,oneof" json:"community_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TriggerNotificationRequest) Reset() {
+	*x = TriggerNotificationRequest{}
+	mi := &file_proto_chat_chat_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TriggerNotificationRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TriggerNotificationRequest) ProtoMessage() {}
+
+func (x *TriggerNotificationRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_chat_chat_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TriggerNotificationRequest.ProtoReflect.Descriptor instead.
+func (*TriggerNotificationRequest) Descriptor() ([]byte, []int) {
+	return file_proto_chat_chat_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *TriggerNotificationRequest) GetReceiverId() string {
+	if x != nil {
+		return x.ReceiverId
+	}
+	return ""
+}
+
+func (x *TriggerNotificationRequest) GetSenderId() string {
+	if x != nil {
+		return x.SenderId
+	}
+	return ""
+}
+
+func (x *TriggerNotificationRequest) GetType() string {
+	if x != nil {
+		return x.Type
+	}
+	return ""
+}
+
+func (x *TriggerNotificationRequest) GetMessage() string {
+	if x != nil && x.Message != nil {
+		return *x.Message
+	}
+	return ""
+}
+
+func (x *TriggerNotificationRequest) GetThreadId() string {
+	if x != nil && x.ThreadId != nil {
+		return *x.ThreadId
+	}
+	return ""
+}
+
+func (x *TriggerNotificationRequest) GetCommunityId() string {
+	if x != nil && x.CommunityId != nil {
+		return *x.CommunityId
+	}
+	return ""
+}
+
+type TriggerNotificationResponse struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	NotificationId string                 `protobuf:"bytes,1,opt,name=notification_id,json=notificationId,proto3" json:"notification_id,omitempty"`
+	Success        bool                   `protobuf:"varint,2,opt,name=success,proto3" json:"success,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *TriggerNotificationResponse) Reset() {
+	*x = TriggerNotificationResponse{}
+	mi := &file_proto_chat_chat_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TriggerNotificationResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TriggerNotificationResponse) ProtoMessage() {}
+
+func (x *TriggerNotificationResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_chat_chat_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TriggerNotificationResponse.ProtoReflect.Descriptor instead.
+func (*TriggerNotificationResponse) Descriptor() ([]byte, []int) {
+	return file_proto_chat_chat_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *TriggerNotificationResponse) GetNotificationId() string {
+	if x != nil {
+		return x.NotificationId
+	}
+	return ""
+}
+
+func (x *TriggerNotificationResponse) GetSuccess() bool {
+	if x != nil {
+		return x.Success
+	}
+	return false
+}
+
 var File_proto_chat_chat_proto protoreflect.FileDescriptor
 
 const file_proto_chat_chat_proto_rawDesc = "" +
@@ -341,10 +477,27 @@ const file_proto_chat_chat_proto_rawDesc = "" +
 	"\x13SendMessageResponse\x12\x1d\n" +
 	"\n" +
 	"message_id\x18\x01 \x01(\tR\tmessageId\x12\x1c\n" +
-	"\ttimestamp\x18\x02 \x01(\tR\ttimestamp2\xad\x01\n" +
+	"\ttimestamp\x18\x02 \x01(\tR\ttimestamp\"\x82\x02\n" +
+	"\x1aTriggerNotificationRequest\x12\x1f\n" +
+	"\vreceiver_id\x18\x01 \x01(\tR\n" +
+	"receiverId\x12\x1b\n" +
+	"\tsender_id\x18\x02 \x01(\tR\bsenderId\x12\x12\n" +
+	"\x04type\x18\x03 \x01(\tR\x04type\x12\x1d\n" +
+	"\amessage\x18\x04 \x01(\tH\x00R\amessage\x88\x01\x01\x12 \n" +
+	"\tthread_id\x18\x05 \x01(\tH\x01R\bthreadId\x88\x01\x01\x12&\n" +
+	"\fcommunity_id\x18\x06 \x01(\tH\x02R\vcommunityId\x88\x01\x01B\n" +
+	"\n" +
+	"\b_messageB\f\n" +
+	"\n" +
+	"_thread_idB\x0f\n" +
+	"\r_community_id\"`\n" +
+	"\x1bTriggerNotificationResponse\x12'\n" +
+	"\x0fnotification_id\x18\x01 \x01(\tR\x0enotificationId\x12\x18\n" +
+	"\asuccess\x18\x02 \x01(\bR\asuccess2\x89\x02\n" +
 	"\vChatService\x12Z\n" +
 	"\x13GetChatParticipants\x12 .chat.GetChatParticipantsRequest\x1a!.chat.GetChatParticipantsResponse\x12B\n" +
-	"\vSendMessage\x12\x18.chat.SendMessageRequest\x1a\x19.chat.SendMessageResponseB.Z,github.com/Acad600-TPA/WEB-PL-242/proto/chatb\x06proto3"
+	"\vSendMessage\x12\x18.chat.SendMessageRequest\x1a\x19.chat.SendMessageResponse\x12Z\n" +
+	"\x13TriggerNotification\x12 .chat.TriggerNotificationRequest\x1a!.chat.TriggerNotificationResponseB.Z,github.com/Acad600-TPA/WEB-PL-242/proto/chatb\x06proto3"
 
 var (
 	file_proto_chat_chat_proto_rawDescOnce sync.Once
@@ -358,22 +511,26 @@ func file_proto_chat_chat_proto_rawDescGZIP() []byte {
 	return file_proto_chat_chat_proto_rawDescData
 }
 
-var file_proto_chat_chat_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
+var file_proto_chat_chat_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
 var file_proto_chat_chat_proto_goTypes = []any{
 	(*GetChatParticipantsRequest)(nil),  // 0: chat.GetChatParticipantsRequest
 	(*GetChatParticipantsResponse)(nil), // 1: chat.GetChatParticipantsResponse
 	(*UserSummary)(nil),                 // 2: chat.UserSummary
 	(*SendMessageRequest)(nil),          // 3: chat.SendMessageRequest
 	(*SendMessageResponse)(nil),         // 4: chat.SendMessageResponse
+	(*TriggerNotificationRequest)(nil),  // 5: chat.TriggerNotificationRequest
+	(*TriggerNotificationResponse)(nil), // 6: chat.TriggerNotificationResponse
 }
 var file_proto_chat_chat_proto_depIdxs = []int32{
 	2, // 0: chat.GetChatParticipantsResponse.participants:type_name -> chat.UserSummary
 	0, // 1: chat.ChatService.GetChatParticipants:input_type -> chat.GetChatParticipantsRequest
 	3, // 2: chat.ChatService.SendMessage:input_type -> chat.SendMessageRequest
-	1, // 3: chat.ChatService.GetChatParticipants:output_type -> chat.GetChatParticipantsResponse
-	4, // 4: chat.ChatService.SendMessage:output_type -> chat.SendMessageResponse
-	3, // [3:5] is the sub-list for method output_type
-	1, // [1:3] is the sub-list for method input_type
+	5, // 3: chat.ChatService.TriggerNotification:input_type -> chat.TriggerNotificationRequest
+	1, // 4: chat.ChatService.GetChatParticipants:output_type -> chat.GetChatParticipantsResponse
+	4, // 5: chat.ChatService.SendMessage:output_type -> chat.SendMessageResponse
+	6, // 6: chat.ChatService.TriggerNotification:output_type -> chat.TriggerNotificationResponse
+	4, // [4:7] is the sub-list for method output_type
+	1, // [1:4] is the sub-list for method input_type
 	1, // [1:1] is the sub-list for extension type_name
 	1, // [1:1] is the sub-list for extension extendee
 	0, // [0:1] is the sub-list for field type_name
@@ -385,13 +542,14 @@ func file_proto_chat_chat_proto_init() {
 		return
 	}
 	file_proto_chat_chat_proto_msgTypes[3].OneofWrappers = []any{}
+	file_proto_chat_chat_proto_msgTypes[5].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_chat_chat_proto_rawDesc), len(file_proto_chat_chat_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   5,
+			NumMessages:   7,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

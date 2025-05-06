@@ -21,6 +21,7 @@ const _ = grpc.SupportPackageIsVersion9
 const (
 	ChatService_GetChatParticipants_FullMethodName = "/chat.ChatService/GetChatParticipants"
 	ChatService_SendMessage_FullMethodName         = "/chat.ChatService/SendMessage"
+	ChatService_TriggerNotification_FullMethodName = "/chat.ChatService/TriggerNotification"
 )
 
 // ChatServiceClient is the client API for ChatService service.
@@ -29,6 +30,7 @@ const (
 type ChatServiceClient interface {
 	GetChatParticipants(ctx context.Context, in *GetChatParticipantsRequest, opts ...grpc.CallOption) (*GetChatParticipantsResponse, error)
 	SendMessage(ctx context.Context, in *SendMessageRequest, opts ...grpc.CallOption) (*SendMessageResponse, error)
+	TriggerNotification(ctx context.Context, in *TriggerNotificationRequest, opts ...grpc.CallOption) (*TriggerNotificationResponse, error)
 }
 
 type chatServiceClient struct {
@@ -59,12 +61,23 @@ func (c *chatServiceClient) SendMessage(ctx context.Context, in *SendMessageRequ
 	return out, nil
 }
 
+func (c *chatServiceClient) TriggerNotification(ctx context.Context, in *TriggerNotificationRequest, opts ...grpc.CallOption) (*TriggerNotificationResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(TriggerNotificationResponse)
+	err := c.cc.Invoke(ctx, ChatService_TriggerNotification_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // ChatServiceServer is the server API for ChatService service.
 // All implementations must embed UnimplementedChatServiceServer
 // for forward compatibility.
 type ChatServiceServer interface {
 	GetChatParticipants(context.Context, *GetChatParticipantsRequest) (*GetChatParticipantsResponse, error)
 	SendMessage(context.Context, *SendMessageRequest) (*SendMessageResponse, error)
+	TriggerNotification(context.Context, *TriggerNotificationRequest) (*TriggerNotificationResponse, error)
 	mustEmbedUnimplementedChatServiceServer()
 }
 
@@ -80,6 +93,9 @@ func (UnimplementedChatServiceServer) GetChatParticipants(context.Context, *GetC
 }
 func (UnimplementedChatServiceServer) SendMessage(context.Context, *SendMessageRequest) (*SendMessageResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method SendMessage not implemented")
+}
+func (UnimplementedChatServiceServer) TriggerNotification(context.Context, *TriggerNotificationRequest) (*TriggerNotificationResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method TriggerNotification not implemented")
 }
 func (UnimplementedChatServiceServer) mustEmbedUnimplementedChatServiceServer() {}
 func (UnimplementedChatServiceServer) testEmbeddedByValue()                     {}
@@ -138,6 +154,24 @@ func _ChatService_SendMessage_Handler(srv interface{}, ctx context.Context, dec 
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ChatService_TriggerNotification_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(TriggerNotificationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ChatServiceServer).TriggerNotification(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ChatService_TriggerNotification_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ChatServiceServer).TriggerNotification(ctx, req.(*TriggerNotificationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // ChatService_ServiceDesc is the grpc.ServiceDesc for ChatService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -152,6 +186,10 @@ var ChatService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "SendMessage",
 			Handler:    _ChatService_SendMessage_Handler,
+		},
+		{
+			MethodName: "TriggerNotification",
+			Handler:    _ChatService_TriggerNotification_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

@@ -7,6 +7,7 @@ option go_package = "github.com/Acad600-TPA/WEB-PL-242/proto/chat";
 service ChatService {
   rpc GetChatParticipants(GetChatParticipantsRequest) returns (GetChatParticipantsResponse);
   rpc SendMessage(SendMessageRequest) returns (SendMessageResponse);
+  rpc TriggerNotification(TriggerNotificationRequest) returns (TriggerNotificationResponse);
 }
 
 message GetChatParticipantsRequest {
@@ -36,4 +37,18 @@ message SendMessageRequest {
 message SendMessageResponse {
   string message_id = 1; 
   string timestamp = 2; 
+}
+
+message TriggerNotificationRequest {
+  string receiver_id = 1;
+  string sender_id = 2;
+  string type = 3;
+  optional string message = 4;
+  optional string thread_id = 5;
+  optional string community_id = 6;
+}
+
+message TriggerNotificationResponse {
+  string notification_id = 1;
+  bool success = 2;
 }
