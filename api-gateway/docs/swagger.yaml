@@ -161,6 +161,13 @@ definitions:
           $ref: '#/definitions/contentdto.TrendingHashtagDTO'
         type: array
     type: object
+  contentdto.GetUserBookmarkedThreadsResponse:
+    properties:
+      threads:
+        items:
+          $ref: '#/definitions/contentdto.ThreadDisplay'
+        type: array
+    type: object
   contentdto.GetUserLikedThreadsResponse:
     properties:
       threads:
@@ -419,6 +426,11 @@ definitions:
       username:
         type: string
     type: object
+  userdto.GetUserSettingsResponse:
+    properties:
+      settings:
+        $ref: '#/definitions/userdto.UserSettingsDTO'
+    type: object
   userdto.RegisterUserResponse:
     properties:
       banner_image_url:
@@ -492,6 +504,16 @@ definitions:
       username:
         type: string
     type: object
+  userdto.ToggleAccountActivationResponse:
+    properties:
+      is_active:
+        type: boolean
+    type: object
+  userdto.ToggleAccountPrivacyResponse:
+    properties:
+      is_private:
+        type: boolean
+    type: object
   userdto.ToggleBlockResponse:
     properties:
       is_blocking:
@@ -500,6 +522,31 @@ definitions:
   userdto.ToggleFollowResponse:
     properties:
       is_following:
+        type: boolean
+    type: object
+  userdto.ToggleNotifyOnCommunityResponse:
+    properties:
+      is_enabled:
+        type: boolean
+    type: object
+  userdto.ToggleNotifyOnFollowResponse:
+    properties:
+      is_enabled:
+        type: boolean
+    type: object
+  userdto.ToggleNotifyOnLikeResponse:
+    properties:
+      is_enabled:
+        type: boolean
+    type: object
+  userdto.ToggleNotifyOnMentionResponse:
+    properties:
+      is_enabled:
+        type: boolean
+    type: object
+  userdto.ToggleNotifyOnRepostResponse:
+    properties:
+      is_enabled:
         type: boolean
     type: object
   userdto.UpdateUserPinnedItemRequest:
@@ -514,6 +561,27 @@ definitions:
     properties:
       message:
         type: string
+    type: object
+  userdto.UserSettingsDTO:
+    properties:
+      display_font_color:
+        type: string
+      display_font_size:
+        type: string
+      is_active:
+        type: boolean
+      is_private:
+        type: boolean
+      notify_on_community:
+        type: boolean
+      notify_on_follow:
+        type: boolean
+      notify_on_like:
+        type: boolean
+      notify_on_mention:
+        type: boolean
+      notify_on_repost:
+        type: boolean
     type: object
   userdto.UserSummaryDTO:
     properties:
@@ -1576,6 +1644,42 @@ paths:
       tags:
       - users
       - relationships
+  /users/{user_id}/bookmarks:
+    get:
+      consumes:
+      - application/json
+      description: Retrieves all threads bookmarked by a specific user.
+      parameters:
+      - description: Target User ID (UUID)
+        in: path
+        name: user_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/contentdto.GetUserBookmarkedThreadsResponse'
+        "400":
+          description: 'error": "Invalid user ID format'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 'error": "Internal server error'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get threads bookmarked by a user
+      tags:
+      - content
+      - user-profile
   /users/{user_id}/likes:
     get:
       consumes:
@@ -1995,6 +2099,280 @@ paths:
       summary: Pin or Unpin Item for Current User
       tags:
       - users
+  /users/me/settings:
+    get:
+      description: Retrieves the settings for the currently authenticated user.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/userdto.GetUserSettingsResponse'
+        "401":
+          description: 'error": "Unauthorized'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 'error": "Internal server error'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "503":
+          description: 'error": "User service unavailable'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get Current User Settings
+      tags:
+      - users
+      - settings
+  /users/me/settings/activation:
+    patch:
+      description: Toggles the active status of the current user's account.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/userdto.ToggleAccountActivationResponse'
+        "401":
+          description: 'error": "Unauthorized'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 'error": "Internal server error'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "503":
+          description: 'error": "User service unavailable'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Toggle Account Activation Status
+      tags:
+      - users
+      - settings
+  /users/me/settings/notify/community:
+    patch:
+      description: Toggles the notification setting for community events for the current
+        user.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/userdto.ToggleNotifyOnCommunityResponse'
+        "401":
+          description: 'error": "Unauthorized'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 'error": "Internal server error'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "503":
+          description: 'error": "User service unavailable'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Toggle 'Notify on Community' Setting
+      tags:
+      - users
+      - settings
+  /users/me/settings/notify/follow:
+    patch:
+      description: Toggles the notification setting for follows for the current user.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/userdto.ToggleNotifyOnFollowResponse'
+        "401":
+          description: 'error": "Unauthorized'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 'error": "Internal server error'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "503":
+          description: 'error": "User service unavailable'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Toggle 'Notify on Follow' Setting
+      tags:
+      - users
+      - settings
+  /users/me/settings/notify/like:
+    patch:
+      description: Toggles the notification setting for likes for the current user.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/userdto.ToggleNotifyOnLikeResponse'
+        "401":
+          description: 'error": "Unauthorized'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 'error": "Internal server error'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "503":
+          description: 'error": "User service unavailable'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Toggle 'Notify on Like' Setting
+      tags:
+      - users
+      - settings
+  /users/me/settings/notify/mention:
+    patch:
+      description: Toggles the notification setting for mentions for the current user.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/userdto.ToggleNotifyOnMentionResponse'
+        "401":
+          description: 'error": "Unauthorized'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 'error": "Internal server error'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "503":
+          description: 'error": "User service unavailable'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Toggle 'Notify on Mention' Setting
+      tags:
+      - users
+      - settings
+  /users/me/settings/notify/repost:
+    patch:
+      description: Toggles the notification setting for reposts for the current user.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/userdto.ToggleNotifyOnRepostResponse'
+        "401":
+          description: 'error": "Unauthorized'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 'error": "Internal server error'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "503":
+          description: 'error": "User service unavailable'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Toggle 'Notify on Repost' Setting
+      tags:
+      - users
+      - settings
+  /users/me/settings/privacy:
+    patch:
+      description: Toggles the privacy setting (public/private) of the current user's
+        account.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/userdto.ToggleAccountPrivacyResponse'
+        "401":
+          description: 'error": "Unauthorized'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 'error": "Internal server error'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "503":
+          description: 'error": "User service unavailable'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Toggle Account Privacy Setting
+      tags:
+      - users
+      - settings
   /users/suggested:
     get:
       description: Retrieves a list of suggested users, typically based on follower

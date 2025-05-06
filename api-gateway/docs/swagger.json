@@ -1681,6 +1681,430 @@
                 }
             }
         },
+        "/users/me/settings": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Retrieves the settings for the currently authenticated user.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "users",
+                    "settings"
+                ],
+                "summary": "Get Current User Settings",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/userdto.GetUserSettingsResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "error\": \"Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "error\": \"Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "error\": \"User service unavailable",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/users/me/settings/activation": {
+            "patch": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Toggles the active status of the current user's account.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "users",
+                    "settings"
+                ],
+                "summary": "Toggle Account Activation Status",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/userdto.ToggleAccountActivationResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "error\": \"Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "error\": \"Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "error\": \"User service unavailable",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/users/me/settings/notify/community": {
+            "patch": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Toggles the notification setting for community events for the current user.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "users",
+                    "settings"
+                ],
+                "summary": "Toggle 'Notify on Community' Setting",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/userdto.ToggleNotifyOnCommunityResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "error\": \"Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "error\": \"Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "error\": \"User service unavailable",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/users/me/settings/notify/follow": {
+            "patch": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Toggles the notification setting for follows for the current user.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "users",
+                    "settings"
+                ],
+                "summary": "Toggle 'Notify on Follow' Setting",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/userdto.ToggleNotifyOnFollowResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "error\": \"Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "error\": \"Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "error\": \"User service unavailable",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/users/me/settings/notify/like": {
+            "patch": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Toggles the notification setting for likes for the current user.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "users",
+                    "settings"
+                ],
+                "summary": "Toggle 'Notify on Like' Setting",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/userdto.ToggleNotifyOnLikeResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "error\": \"Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "error\": \"Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "error\": \"User service unavailable",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/users/me/settings/notify/mention": {
+            "patch": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Toggles the notification setting for mentions for the current user.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "users",
+                    "settings"
+                ],
+                "summary": "Toggle 'Notify on Mention' Setting",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/userdto.ToggleNotifyOnMentionResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "error\": \"Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "error\": \"Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "error\": \"User service unavailable",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/users/me/settings/notify/repost": {
+            "patch": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Toggles the notification setting for reposts for the current user.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "users",
+                    "settings"
+                ],
+                "summary": "Toggle 'Notify on Repost' Setting",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/userdto.ToggleNotifyOnRepostResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "error\": \"Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "error\": \"Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "error\": \"User service unavailable",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/users/me/settings/privacy": {
+            "patch": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Toggles the privacy setting (public/private) of the current user's account.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "users",
+                    "settings"
+                ],
+                "summary": "Toggle Account Privacy Setting",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/userdto.ToggleAccountPrivacyResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "error\": \"Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "error\": \"Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "error\": \"User service unavailable",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/users/suggested": {
             "get": {
                 "description": "Retrieves a list of suggested users, typically based on follower count or other criteria.",
@@ -1980,6 +2404,62 @@
                     },
                     "503": {
                         "description": "error\": \"User service unavailable",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/users/{user_id}/bookmarks": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Retrieves all threads bookmarked by a specific user.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "content",
+                    "user-profile"
+                ],
+                "summary": "Get threads bookmarked by a user",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Target User ID (UUID)",
+                        "name": "user_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/contentdto.GetUserBookmarkedThreadsResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "error\": \"Invalid user ID format",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "error\": \"Internal server error",
                         "schema": {
                             "type": "object",
                             "additionalProperties": {
@@ -2545,6 +3025,17 @@
                 }
             }
         },
+        "contentdto.GetUserBookmarkedThreadsResponse": {
+            "type": "object",
+            "properties": {
+                "threads": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/contentdto.ThreadDisplay"
+                    }
+                }
+            }
+        },
         "contentdto.GetUserLikedThreadsResponse": {
             "type": "object",
             "properties": {
@@ -2939,6 +3430,14 @@
                 }
             }
         },
+        "userdto.GetUserSettingsResponse": {
+            "type": "object",
+            "properties": {
+                "settings": {
+                    "$ref": "#/definitions/userdto.UserSettingsDTO"
+                }
+            }
+        },
         "userdto.RegisterUserResponse": {
             "type": "object",
             "properties": {
@@ -3050,6 +3549,22 @@
                 }
             }
         },
+        "userdto.ToggleAccountActivationResponse": {
+            "type": "object",
+            "properties": {
+                "is_active": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "userdto.ToggleAccountPrivacyResponse": {
+            "type": "object",
+            "properties": {
+                "is_private": {
+                    "type": "boolean"
+                }
+            }
+        },
         "userdto.ToggleBlockResponse": {
             "type": "object",
             "properties": {
@@ -3062,6 +3577,46 @@
             "type": "object",
             "properties": {
                 "is_following": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "userdto.ToggleNotifyOnCommunityResponse": {
+            "type": "object",
+            "properties": {
+                "is_enabled": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "userdto.ToggleNotifyOnFollowResponse": {
+            "type": "object",
+            "properties": {
+                "is_enabled": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "userdto.ToggleNotifyOnLikeResponse": {
+            "type": "object",
+            "properties": {
+                "is_enabled": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "userdto.ToggleNotifyOnMentionResponse": {
+            "type": "object",
+            "properties": {
+                "is_enabled": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "userdto.ToggleNotifyOnRepostResponse": {
+            "type": "object",
+            "properties": {
+                "is_enabled": {
                     "type": "boolean"
                 }
             }
@@ -3080,6 +3635,38 @@
             "properties": {
                 "message": {
                     "type": "string"
+                }
+            }
+        },
+        "userdto.UserSettingsDTO": {
+            "type": "object",
+            "properties": {
+                "display_font_color": {
+                    "type": "string"
+                },
+                "display_font_size": {
+                    "type": "string"
+                },
+                "is_active": {
+                    "type": "boolean"
+                },
+                "is_private": {
+                    "type": "boolean"
+                },
+                "notify_on_community": {
+                    "type": "boolean"
+                },
+                "notify_on_follow": {
+                    "type": "boolean"
+                },
+                "notify_on_like": {
+                    "type": "boolean"
+                },
+                "notify_on_mention": {
+                    "type": "boolean"
+                },
+                "notify_on_repost": {
+                    "type": "boolean"
                 }
             }
         },
