@@ -1,17 +1,30 @@
 <script lang="ts">
     import type { UserSummaryDto } from "$lib/api/dtos/user/response/summary";
+    import userService from "$lib/api/services/user-service";
   import { toastStore } from "$lib/stores/toastStore";
+  import { createEventDispatcher } from "svelte";
 
   let { blockedUsers = [], isLoading = false } = $props<{
     blockedUsers: UserSummaryDto[];
     isLoading: boolean;
   }>();
 
-  function handleUnblockUser(userId: string) {
-    // This is a placeholder. You would need to implement the actual API call
-    // to unblock a user in your user service
-    blockedUsers = blockedUsers.filter(user => user.id !== userId);
-    toastStore.show("Success", "User unblocked", "success");
+  const dispatch = createEventDispatcher<{ userunblocked: string }>();
+
+  async function handleUnblockUser(userId: string) {
+    try {
+      const response = await userService.toggleBlock({ target_user_id: userId });
+      if (response.statusCode >= 200 && response.statusCode < 300) {
+        toastStore.show("Success", "User unblocked", "success");
+        dispatch("userunblocked", userId);
+      } else {
+        const errorMsg = response.error || "Failed to unblock user.";
+        toastStore.show("Error", errorMsg, "error");
+      }
+    } catch (e: unknown) {
+      const errorMsg = e instanceof Error ? e.message : "An unexpected error occurred while unblocking.";
+      toastStore.show("Error", errorMsg, "error");
+    }
   }
 </script>
 
@@ -34,13 +47,13 @@
       {#each blockedUsers as user, index(user)}
         <div class="blocked-user-item">
           <div class="user-info">
-            <img src={user.profileImageUrl || "https://via.placeholder.com/40"} alt={user.username} class="user-avatar" />
+            <img src={user.profile_image_url || "https://via.placeholder.com/40"} alt={user.username} class="user-avatar" />
             <div class="user-details">
               <span class="user-name">{user.name}</span>
               <span class="user-handle">@{user.username}</span>
             </div>
           </div>
-          <button class="unblock-button" onclick={() => handleUnblockUser(user.id)}>
+          <button class="unblock-button" onclick={() => handleUnblockUser(user.user_id)}>
             Unblock
           </button>
         </div>

@@ -143,7 +143,14 @@
       {:else if activeTab === "account"}
         <AccountTab settings={settings} />
       {:else if activeTab === "blocked"}
-        <BlockedTab blockedUsers={blockedUsers} isLoading={isLoadingBlockedUsers} />
+        <BlockedTab 
+          blockedUsers={blockedUsers} 
+          isLoading={isLoadingBlockedUsers} 
+          on:userunblocked={(event) => {
+            const unblockedUserId = event.detail;
+            blockedUsers = blockedUsers.filter(user => user.user_id !== unblockedUserId);
+          }}
+        />
       {:else if activeTab === "notifications"}
         <NotificationsTab settings={settings} />
       {/if}
