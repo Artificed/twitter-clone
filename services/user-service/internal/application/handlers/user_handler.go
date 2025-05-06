@@ -763,3 +763,35 @@ func (h *userHandler) CreatePremiumRequest(ctx context.Context, req *pb.CreatePr
 	logger.Info("Premium request created successfully", zap.String("requestID", createdReq.ID.String()))
 	return &pb.CreatePremiumRequestResponse{PremiumRequest: pbPremiumRequest}, nil
 }
+
+func (h *userHandler) GetBlockedUserSummaries(ctx context.Context, req *pb.GetBlockedUserSummariesRequest) (*pb.GetBlockedUserSummariesResponse, error) {
+	logger := logging.GetLogger()
+	userID := req.GetUserId()
+	logger.Debug("GetBlockedUserSummaries handler called", zap.String("userID", userID))
+
+	if userID == "" {
+		logger.Error("GetBlockedUserSummaries handler: UserID is required")
+		return nil, status.Errorf(codes.InvalidArgument, "UserID is required")
+	}
+
+	summaries, err := h.userService.GetBlockedUserSummaries(ctx, userID)
+	if err != nil {
+		logger.Error("GetBlockedUserSummaries handler: Error calling userService.GetBlockedUserSummaries", zap.Error(err), zap.String("userID", userID))
+		return nil, err
+	}
+
+	pbSummaries := make([]*pb.UserSummary, len(summaries))
+	for i, summary := range summaries {
+		pbSummaries[i] = &pb.UserSummary{
+			Id:              summary.ID.String(),
+			Name:            summary.Name,
+			Username:        summary.Username,
+			Email:           summary.Email,
+			ProfileImageUrl: summary.ProfileImageURL,
+			IsVerified:      summary.IsVerified,
+		}
+	}
+
+	logger.Debug("GetBlockedUserSummaries handler success", zap.Int("count", len(pbSummaries)), zap.String("userID", userID))
+	return &pb.GetBlockedUserSummariesResponse{BlockedUsers: pbSummaries}, nil
+}

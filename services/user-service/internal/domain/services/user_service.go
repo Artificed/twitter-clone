@@ -48,4 +48,6 @@ type UserService interface {
 	// --- Other Toggle Methods ---
 	ToggleAccountActivation(ctx context.Context, userID string) (bool, error)
 	ToggleAccountPrivacy(ctx context.Context, userID string) (bool, error)
+
+	GetBlockedUserSummaries(ctx context.Context, userID string) ([]*dtos.UserSummary, error)
 }

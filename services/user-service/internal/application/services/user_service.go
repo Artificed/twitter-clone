@@ -918,3 +918,41 @@ func (s *UserService) ToggleAccountPrivacy(ctx context.Context, userID string) (
 	logger.Info("Successfully toggled account privacy status", zap.String("userID", userID), zap.Bool("newState", newState))
 	return newState, nil
 }
+
+func (s *UserService) GetBlockedUserSummaries(ctx context.Context, userID string) ([]*dtos.UserSummary, error) {
+	logger := logging.GetLogger()
+	logger.Debug("GetBlockedUserSummaries service called", zap.String("userID", userID))
+
+	parsedUserID, err := uuid.Parse(userID)
+	if err != nil {
+		logger.Error("Invalid UUID format for userID", zap.String("userID", userID), zap.Error(err))
+		return nil, status.Errorf(codes.InvalidArgument, "invalid format for userID: %v", err)
+	}
+
+	blockedUserIDs, err := s.blockRepository.GetBlockedUserIDs(parsedUserID)
+	if err != nil {
+		logger.Error("Failed to get blocked user IDs from repository", zap.Error(err), zap.String("userID", userID))
+		return nil, status.Errorf(codes.Internal, "failed to retrieve blocked users: %v", err)
+	}
+
+	if len(blockedUserIDs) == 0 {
+		logger.Debug("No users blocked by user", zap.String("userID", userID))
+		return []*dtos.UserSummary{}, nil
+	}
+
+	// Convert UUIDs to strings for GetUsersSummary
+	stringUserIDs := make([]string, len(blockedUserIDs))
+	for i, uid := range blockedUserIDs {
+		stringUserIDs[i] = uid.String()
+	}
+
+	summaries, err := s.GetUsersSummary(ctx, stringUserIDs)
+	if err != nil {
+		// GetUsersSummary already logs and returns status.Error
+		logger.Error("Failed to get user summaries for blocked users", zap.Error(err), zap.String("userID", userID), zap.Strings("blockedUserIDs", stringUserIDs))
+		return nil, err // Propagate the error from GetUsersSummary
+	}
+
+	logger.Debug("Successfully retrieved blocked user summaries", zap.Int("count", len(summaries)), zap.String("userID", userID))
+	return summaries, nil
+}
