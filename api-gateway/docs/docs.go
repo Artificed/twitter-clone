@@ -1599,6 +1599,59 @@ const docTemplate = `{
                 }
             }
         },
+        "/users/me/blocked-users": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Retrieves a list of user summaries for all users blocked by the currently authenticated user.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "users",
+                    "relationships"
+                ],
+                "summary": "Get Summaries of Blocked Users",
+                "responses": {
+                    "200": {
+                        "description": "Successfully retrieved blocked user summaries",
+                        "schema": {
+                            "$ref": "#/definitions/userdto.GetBlockedUserSummariesResponseDTO"
+                        }
+                    },
+                    "401": {
+                        "description": "error\": \"Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "error\": \"Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "error\": \"User service unavailable",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/users/me/pin": {
             "patch": {
                 "security": [
@@ -1664,6 +1717,94 @@ const docTemplate = `{
                     },
                     "500": {
                         "description": "error\": \"Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "error\": \"User service unavailable",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/users/me/premium/request": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Allows an authenticated user to submit a request to become a premium user.",
+                "consumes": [
+                    "multipart/form-data"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "users",
+                    "premium"
+                ],
+                "summary": "Create a new premium request",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Identity Card Number",
+                        "name": "identity_card_number",
+                        "in": "formData",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Reason for requesting premium",
+                        "name": "reason",
+                        "in": "formData",
+                        "required": true
+                    },
+                    {
+                        "type": "file",
+                        "description": "Face Image for verification",
+                        "name": "face_image",
+                        "in": "formData",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Premium request created successfully",
+                        "schema": {
+                            "$ref": "#/definitions/userdto.CreatePremiumRequestResponseDTO"
+                        }
+                    },
+                    "400": {
+                        "description": "error\": \"Invalid request payload, missing fields, or gRPC InvalidArgument",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "error\": \"Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "error\": \"Internal server error (e.g., image upload failed)",
                         "schema": {
                             "type": "object",
                             "additionalProperties": {
@@ -3315,6 +3456,14 @@ const docTemplate = `{
                 }
             }
         },
+        "userdto.CreatePremiumRequestResponseDTO": {
+            "type": "object",
+            "properties": {
+                "premium_request": {
+                    "$ref": "#/definitions/userdto.PremiumRequestInfoDTO"
+                }
+            }
+        },
         "userdto.FindUserByIdResponse": {
             "type": "object",
             "properties": {
@@ -3347,6 +3496,17 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "users": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/userdto.UserSummaryDTO"
+                    }
+                }
+            }
+        },
+        "userdto.GetBlockedUserSummariesResponseDTO": {
+            "type": "object",
+            "properties": {
+                "blocked_users": {
                     "type": "array",
                     "items": {
                         "$ref": "#/definitions/userdto.UserSummaryDTO"
@@ -3437,6 +3597,40 @@ const docTemplate = `{
             "properties": {
                 "settings": {
                     "$ref": "#/definitions/userdto.UserSettingsDTO"
+                }
+            }
+        },
+        "userdto.PremiumRequestInfoDTO": {
+            "type": "object",
+            "properties": {
+                "approve_at": {
+                    "description": "Pointer to allow null",
+                    "type": "string"
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "face_image_url": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "identity_card_number": {
+                    "type": "integer"
+                },
+                "reason": {
+                    "type": "string"
+                },
+                "status": {
+                    "description": "e.g., \"Pending\", \"Approved\", \"Rejected\"",
+                    "type": "string"
+                },
+                "updated_at": {
+                    "type": "string"
+                },
+                "user_id": {
+                    "type": "string"
                 }
             }
         },

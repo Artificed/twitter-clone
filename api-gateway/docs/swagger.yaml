@@ -347,6 +347,11 @@ definitions:
       userId:
         type: string
     type: object
+  userdto.CreatePremiumRequestResponseDTO:
+    properties:
+      premium_request:
+        $ref: '#/definitions/userdto.PremiumRequestInfoDTO'
+    type: object
   userdto.FindUserByIdResponse:
     properties:
       id:
@@ -368,6 +373,13 @@ definitions:
   userdto.GetAllUsersResponse:
     properties:
       users:
+        items:
+          $ref: '#/definitions/userdto.UserSummaryDTO'
+        type: array
+    type: object
+  userdto.GetBlockedUserSummariesResponseDTO:
+    properties:
+      blocked_users:
         items:
           $ref: '#/definitions/userdto.UserSummaryDTO'
         type: array
@@ -430,6 +442,29 @@ definitions:
     properties:
       settings:
         $ref: '#/definitions/userdto.UserSettingsDTO'
+    type: object
+  userdto.PremiumRequestInfoDTO:
+    properties:
+      approve_at:
+        description: Pointer to allow null
+        type: string
+      created_at:
+        type: string
+      face_image_url:
+        type: string
+      id:
+        type: string
+      identity_card_number:
+        type: integer
+      reason:
+        type: string
+      status:
+        description: e.g., "Pending", "Approved", "Rejected"
+        type: string
+      updated_at:
+        type: string
+      user_id:
+        type: string
     type: object
   userdto.RegisterUserResponse:
     properties:
@@ -2043,6 +2078,41 @@ paths:
       summary: Update Current User Profile
       tags:
       - users
+  /users/me/blocked-users:
+    get:
+      description: Retrieves a list of user summaries for all users blocked by the
+        currently authenticated user.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Successfully retrieved blocked user summaries
+          schema:
+            $ref: '#/definitions/userdto.GetBlockedUserSummariesResponseDTO'
+        "401":
+          description: 'error": "Unauthorized'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 'error": "Internal server error'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "503":
+          description: 'error": "User service unavailable'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get Summaries of Blocked Users
+      tags:
+      - users
+      - relationships
   /users/me/pin:
     patch:
       consumes:
@@ -2099,6 +2169,66 @@ paths:
       summary: Pin or Unpin Item for Current User
       tags:
       - users
+  /users/me/premium/request:
+    post:
+      consumes:
+      - multipart/form-data
+      description: Allows an authenticated user to submit a request to become a premium
+        user.
+      parameters:
+      - description: Identity Card Number
+        in: formData
+        name: identity_card_number
+        required: true
+        type: integer
+      - description: Reason for requesting premium
+        in: formData
+        name: reason
+        required: true
+        type: string
+      - description: Face Image for verification
+        in: formData
+        name: face_image
+        required: true
+        type: file
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Premium request created successfully
+          schema:
+            $ref: '#/definitions/userdto.CreatePremiumRequestResponseDTO'
+        "400":
+          description: 'error": "Invalid request payload, missing fields, or gRPC
+            InvalidArgument'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: 'error": "Unauthorized'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 'error": "Internal server error (e.g., image upload failed)'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "503":
+          description: 'error": "User service unavailable'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Create a new premium request
+      tags:
+      - users
+      - premium
   /users/me/settings:
     get:
       description: Retrieves the settings for the currently authenticated user.

@@ -213,3 +213,7 @@ type ApprovePremiumRequestResponseDTO struct {
 type RejectPremiumRequestResponseDTO struct {
 	PremiumRequest PremiumRequestInfoDTO `json:"premium_request"`
 }
+
+type GetBlockedUserSummariesResponseDTO struct {
+	BlockedUsers []*UserSummaryDTO `json:"blocked_users"`
+}

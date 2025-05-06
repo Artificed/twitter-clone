@@ -11,9 +11,11 @@ import (
 	authdto "github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/dtos/auth"
 	userdto "github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/dtos/user"
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/utils"
+	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/pkg/logging"
 	authpb "github.com/Acad600-TPA/WEB-PL-242/proto/auth"
 	userpb "github.com/Acad600-TPA/WEB-PL-242/proto/user"
 	"github.com/gin-gonic/gin"
+	"go.uber.org/zap"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/timestamppb"
@@ -1407,4 +1409,103 @@ func (h *UserHandler) CreatePremiumRequestHandler(c *gin.Context) {
 	c.JSON(http.StatusCreated, response)
 }
 
-// --- Other Handler Implementations ---
+func (h *UserHandler) GetBlockedUserSummaries(ctx context.Context, req *userpb.GetBlockedUserSummariesRequest) (*userpb.GetBlockedUserSummariesResponse, error) {
+	logger := logging.GetLogger().Named("GetBlockedUserSummariesHandler")
+	logger.Debug("Handler called", zap.String("userID", req.GetUserId()))
+
+	if req.GetUserId() == "" {
+		logger.Error("UserID is required")
+		return nil, status.Errorf(codes.InvalidArgument, "UserID is required")
+	}
+
+	resp, err := h.userClient.GetBlockedUserSummaries(ctx, req)
+	if err != nil {
+		logger.Error("Failed to get blocked user summaries via client", zap.Error(err), zap.String("userID", req.GetUserId()))
+		return nil, err
+	}
+
+	logger.Info("Successfully retrieved blocked user summaries", zap.Int("count", len(resp.GetBlockedUsers())), zap.String("userID", req.GetUserId()))
+	return resp, nil
+}
+
+// GetBlockedUserSummariesAPI godoc
+// @Summary Get Summaries of Blocked Users
+// @Description Retrieves a list of user summaries for all users blocked by the currently authenticated user.
+// @Tags users, relationships
+// @Produce json
+// @Security BearerAuth
+// @Success 200 {object} userdto.GetBlockedUserSummariesResponseDTO "Successfully retrieved blocked user summaries"
+// @Failure 401 {object} map[string]string "error": "Unauthorized"
+// @Failure 500 {object} map[string]string "error": "Internal server error"
+// @Failure 503 {object} map[string]string "error": "User service unavailable"
+// @Router /users/me/blocked-users [get]
+func (h *UserHandler) GetBlockedUserSummariesAPI(c *gin.Context) {
+	logger := logging.GetLogger().Named("GetBlockedUserSummariesAPI")
+
+	userIDRaw, exists := c.Get("user_id")
+	if !exists {
+		logger.Error("Unauthorized: User ID not found in context")
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized: User ID not found in context"})
+		return
+	}
+	userID, ok := userIDRaw.(string)
+	if !ok {
+		logger.Error("Internal error: User ID has unexpected type", zap.Any("userIDRaw", userIDRaw))
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal error: User ID has unexpected type"})
+		return
+	}
+
+	logger.Debug("API handler called", zap.String("userID", userID))
+
+	grpcReq := &userpb.GetBlockedUserSummariesRequest{
+		UserId: userID,
+	}
+
+	// Call the internal handler method that communicates with the gRPC client
+	// This reuses the logic already defined, which calls h.userClient.GetBlockedUserSummaries
+	grpcResp, err := h.GetBlockedUserSummaries(c.Request.Context(), grpcReq)
+	if err != nil {
+		// Error handling is already done by the gRPC client and the internal GetBlockedUserSummaries method
+		// which should return appropriate gRPC status errors. We just need to map them to HTTP responses.
+		st, ok := status.FromError(err)
+		if ok {
+			switch st.Code() {
+			case codes.InvalidArgument:
+				logger.Error("InvalidArgument error from service", zap.Error(err), zap.String("userID", userID))
+				c.JSON(http.StatusBadRequest, gin.H{"error": st.Message()})
+			case codes.Unauthenticated: // Should be caught by middleware, but good to handle
+				logger.Error("Unauthenticated error from service", zap.Error(err), zap.String("userID", userID))
+				c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+			case codes.Unavailable:
+				logger.Error("User service unavailable", zap.Error(err), zap.String("userID", userID))
+				c.JSON(http.StatusServiceUnavailable, gin.H{"error": "User service is temporarily unavailable"})
+			default:
+				logger.Error("Unexpected gRPC error from service", zap.Error(err), zap.String("userID", userID))
+				c.JSON(http.StatusInternalServerError, gin.H{"error": "An unexpected error occurred: " + st.Message()})
+			}
+		} else {
+			logger.Error("Non-gRPC error from service call", zap.Error(err), zap.String("userID", userID))
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "An internal server error occurred"})
+		}
+		return
+	}
+
+	// Map gRPC response to DTO
+	blockedUsersDTO := make([]*userdto.UserSummaryDTO, 0, len(grpcResp.BlockedUsers))
+	for _, summaryProto := range grpcResp.BlockedUsers {
+		blockedUsersDTO = append(blockedUsersDTO, &userdto.UserSummaryDTO{
+			UserID:          summaryProto.Id,
+			Name:            summaryProto.Name,
+			Username:        summaryProto.Username,
+			ProfileImageURL: summaryProto.ProfileImageUrl,
+			IsVerified:      summaryProto.IsVerified,
+		})
+	}
+
+	responseDTO := userdto.GetBlockedUserSummariesResponseDTO {
+		BlockedUsers: blockedUsersDTO,
+	}
+
+	logger.Info("Successfully retrieved and mapped blocked user summaries", zap.Int("count", len(blockedUsersDTO)), zap.String("userID", userID))
+	c.JSON(http.StatusOK, responseDTO)
+}

@@ -123,10 +123,12 @@ func NewRouter(userHandler *handlers.UserHandler, authHandler *handlers.AuthHand
 			userRoutes.POST("/:target_user_id/toggle-block", userHandler.ToggleBlock)
 			userRoutes.POST("/:target_user_id/report", userHandler.ReportUser)
 
-			premiumRoutes := userRoutes.Group("/me/premium") 
+			premiumRoutes := userRoutes.Group("/me/premium")
 			{
 				premiumRoutes.POST("/request", userHandler.CreatePremiumRequestHandler)
 			}
+
+			userRoutes.GET("/me/blocked-users", userHandler.GetBlockedUserSummariesAPI)
 		}
 
 		chatRoutes := protected.Group("/chats")
