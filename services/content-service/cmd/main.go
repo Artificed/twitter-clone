@@ -6,6 +6,7 @@ import (
 
 	pb "github.com/Acad600-TPA/WEB-PL-242/proto/content"
 	"github.com/Acad600-TPA/WEB-PL-242/services/content-service/config"
+	"github.com/Acad600-TPA/WEB-PL-242/services/content-service/internal/client"
 	"github.com/Acad600-TPA/WEB-PL-242/services/content-service/internal/db"
 	"github.com/Acad600-TPA/WEB-PL-242/services/content-service/internal/handlers"
 	"github.com/Acad600-TPA/WEB-PL-242/services/content-service/internal/repositories"
@@ -38,9 +39,16 @@ func main() {
 	categoryRepo := repositories.NewThreadCategoryRepository(dbInstance)
 	pollRepo := repositories.NewPollRepository(dbInstance)
 	pollOptionRepo := repositories.NewPollOptionRepository(dbInstance)
-	pollVoteRepo := repositories.NewPollVoteRepository(dbInstance) 
+	pollVoteRepo := repositories.NewPollVoteRepository(dbInstance)
 	bookmarkRepo := repositories.NewBookmarkRepository(dbInstance)
 	categoryMappingRepo := repositories.NewThreadCategoryMappingRepository(dbInstance)
+
+	userClient, conn, err := client.NewUserServiceClient()
+	if err != nil {
+		log.Println("Can't connect to User Service")
+	}
+	defer conn.Close()
+	log.Println("Successfully connected to User Service")
 
 	contentService := services.NewContentService(
 		*threadRepo,
@@ -70,6 +78,7 @@ func main() {
 		*categoryRepo,
 		*pollRepo,
 		*pollOptionRepo,
+		userClient, 
 	)
 	interactionService := services.NewInteractionService(
 		likeRepo,

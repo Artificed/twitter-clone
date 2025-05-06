@@ -31,6 +31,7 @@ type ThreadService struct {
 	categoryRepo      repositories.ThreadCategoryRepository
 	pollRepo          repositories.PollRepository
 	pollOptionRepo    repositories.PollOptionRepository
+	userClient        userpb.UserServiceClient
 }
 
 func NewThreadService(
@@ -44,6 +45,7 @@ func NewThreadService(
 	categoryRepo repositories.ThreadCategoryRepository,
 	pollRepo repositories.PollRepository,
 	pollOptionRepo repositories.PollOptionRepository,
+	userClient userpb.UserServiceClient,
 ) *ThreadService {
 	return &ThreadService{
 		db:                db,
@@ -56,6 +58,7 @@ func NewThreadService(
 		categoryRepo:      categoryRepo,
 		pollRepo:          pollRepo,
 		pollOptionRepo:    pollOptionRepo,
+		userClient:        userClient,
 	}
 }
 
@@ -249,20 +252,91 @@ func (s *ThreadService) createPoll(thread *models.Thread, pollInput *requests.Po
 	return nil
 }
 
+func (s *ThreadService) processMentions(ctx context.Context, thread *models.Thread, senderId string) error {
+	if s.userClient == nil {
+		fmt.Println("Warning: User client not initialized in ThreadService during processMentions")
+		return fmt.Errorf("user client is not initialized")
+	}
+	mentionRegex := regexp.MustCompile(`@[a-zA-Z0-9_]+`)
+	potentialMentions := mentionRegex.FindAllString(thread.Content, -1)
+
+	if len(potentialMentions) == 0 {
+		return nil
+	}
+
+	var validMentionedUserIDs []uuid.UUID
+	var accumulatedErrors []string
+
+	for _, mention := range potentialMentions {
+		username := strings.TrimPrefix(mention, "@")
+		if username == "" {
+			continue
+		}
+
+		req := &userpb.FindUserByUsernameRequest{Username: username}
+		res, err := s.userClient.FindUserByUsername(context.Background(), req)
+
+		if err != nil {
+			st, ok := status.FromError(err)
+			if ok && st.Code() == codes.NotFound {
+				fmt.Printf("Mentioned username '%s' not found in user service.\n", username)
+			} else {
+				errMsg := fmt.Sprintf("Error when trying to find user by username '%s': %v", username, err)
+				fmt.Println(errMsg)
+				accumulatedErrors = append(accumulatedErrors, errMsg)
+			}
+			continue
+		}
+
+		if res.GetUser() != nil && res.GetUser().GetId() != "" {
+			mentionedUserID, err := uuid.Parse(res.GetUser().GetId())
+			if err != nil {
+				errMsg := fmt.Sprintf("Invalid user ID format ('%s') for username '%s': %v", res.GetUser().GetId(), username, err)
+				fmt.Println(errMsg)
+				accumulatedErrors = append(accumulatedErrors, errMsg)
+				continue
+			}
+
+			validMentionedUserIDs = append(validMentionedUserIDs, mentionedUserID)
+			fmt.Printf("Successfully validated mentioned user: %s, ID: %s\n", username, mentionedUserID.String())
+		} else {
+			fmt.Printf("Mentioned username '%s' was found by user service but GetUser() is nil or ID is empty.\n", username)
+		}
+	}
+
+	if len(accumulatedErrors) > 0 {
+		fmt.Printf("Warning: Encountered %d errors while processing mentions for thread %s: %s\n", len(accumulatedErrors), thread.ID, strings.Join(accumulatedErrors, "; "))
+	}
+
+	if len(validMentionedUserIDs) > 0 {
+		fmt.Printf("Successfully processed %d valid mentions for thread %s.\n", len(validMentionedUserIDs), thread.ID)
+
+		err := client.TriggerNotification(ctx, thread.UserID.String(), senderId, "Mention", "Your have been mentioned in a thread!", thread.ID.String(), "")
+
+		if err != nil {
+			return fmt.Errorf("failed to trigger notification: %w", err)
+		}
+
+		for _, userId := range validMentionedUserIDs {
+			err := client.TriggerNotification(ctx, userId.String(), senderId, "Mention", "Your have been mentioned in a thread!", thread.ID.String(), "")
+
+			if err != nil {
+				return fmt.Errorf("failed to trigger notification: %w", err)
+			}
+		}
+	}
+
+	return nil
+}
+
 func (s *ThreadService) CreateThread(ctx context.Context, request *requests.CreateThreadRequest) (*responses.CreateThreadResponse, error) {
 	userID, err := uuid.Parse(request.UserID)
 	if err != nil {
 		return nil, fmt.Errorf("invalid user ID format: %w", err)
 	}
 
-	userClient, conn, err := client.NewUserServiceClient()
-	if err != nil {
-		return nil, fmt.Errorf("failed to connect to user service: %v", err)
-	}
-	defer conn.Close()
-
 	req := &userpb.FindUserByIdRequest{Id: request.UserID}
-	res, err := userClient.FindUserById(context.Background(), req)
+	res, err := s.userClient.FindUserById(context.Background(), req)
 	if err != nil {
 		st, ok := status.FromError(err)
 		if ok && st.Code() == codes.NotFound {
@@ -348,6 +422,11 @@ func (s *ThreadService) CreateThread(ctx context.Context, request *requests.Crea
 	err = s.createPoll(createdThread, request.Poll, replyPermission)
 	if err != nil {
 		fmt.Printf("Warning: Error creating poll for thread %s: %v\n", createdThread.ID, err)
+	}
+
+	err = s.processMentions(ctx, createdThread, request.UserID)
+	if err != nil {
+		fmt.Printf("Warning: Error processing mentions for thread %s: %v\n", createdThread.ID, err)
 	}
 
 	response := &responses.CreateThreadResponse{
