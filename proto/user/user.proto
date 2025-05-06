@@ -255,8 +255,9 @@ message UserSummary {
   string id = 1;
   string name = 2;
   string username = 3;
-  string profile_image_url = 4;
-  bool is_verified = 5;
+  string email = 4;
+  string profile_image_url = 5;
+  bool is_verified = 6;
 }
 
 // Request to get summaries for multiple users

@@ -151,7 +151,7 @@ func (r *userRepository) GetUsersSummary(ctx context.Context, userIDs []string) 
 	// Select only the required fields from the User model
 	// Use Model(&models.User{}) to specify the table
 	result := r.db.WithContext(ctx).Model(&models.User{}).
-		Select("id, name, username, profile_image as profile_image_url, is_verified").
+		Select("id, name, username, email, profile_image as profile_image_url, is_verified").
 		Where("id IN ?", userIDs).
 		Find(&summaries) // Scan directly into the UserSummary slice
 

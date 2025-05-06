@@ -548,6 +548,7 @@ func (h *userHandler) GetUsersSummary(ctx context.Context, req *pb.GetUsersSumma
 			Id:              summary.ID.String(),
 			Name:            summary.Name,
 			Username:        summary.Username,
+			Email:           summary.Email,
 			ProfileImageUrl: summary.ProfileImageURL,
 			IsVerified:      summary.IsVerified,
 		}

@@ -20,9 +20,10 @@ type UserWithFollowerCount struct {
 }
 
 type UserSummary struct {
-    ID             uuid.UUID `json:"id"`
-    Name           string    `json:"name"`
-    Username       string    `json:"username"`
-    ProfileImageURL string    `json:"profile_image_url"`
-    IsVerified     bool      `json:"is_verified"`
+	ID              uuid.UUID `json:"id"`
+	Name            string    `json:"name"`
+	Username        string    `json:"username"`
+	Email           string    `json:"email"`
+	ProfileImageURL string    `json:"profile_image_url"`
+	IsVerified      bool      `json:"is_verified"`
 }
