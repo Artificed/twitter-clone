@@ -2,20 +2,16 @@
     import { toastStore } from "$lib/stores/toastStore";
     import userService from "$lib/api/services/user-service";
 
-  // Props using $props() rune
   const { email, securityQuestion, onVerified } = $props<{
     email: string;
     securityQuestion: string;
     onVerified: (answer: string) => void;
   }>();
 
-  // Local state using runes
   let securityAnswer = $state("");
   let isLoading = $state(false);
   let errors = $state<Record<string, string>>({});
-  let formError = $state<string | null>(null);
 
-  // Validate input fields
   function validate() {
     const newErrors: Record<string, string> = {};
     
@@ -27,10 +23,8 @@
     return Object.keys(newErrors).length === 0;
   }
 
-  // Handle form submission
   async function handleSubmit(event: SubmitEvent) {
     event.preventDefault();
-    formError = null;
     
     if (!validate()) {
       return;
@@ -42,17 +36,14 @@
       const response = await userService.verifySecurityAnswer({ email, answer: securityAnswer });
 
       if (response.statusCode === 200 && response.payload.verified) {
-        // Notify parent component that security answer is verified
         onVerified(securityAnswer);
       } else {
         throw new Error(response.payload.message || "Incorrect security answer. Please try again.");
       }
     } catch (error: unknown) {
       if (error instanceof Error) {
-        formError = error.message;
         toastStore.show("Error", error.message, "error");
       } else {
-        formError = "An unexpected error occurred";
         toastStore.show("Error", "An unexpected error occurred", "error");
       }
     } finally {
@@ -67,11 +58,7 @@
     Please answer your security question to reset your password for 
     <strong>{email}</strong>
   </p>
-  
-  {#if formError}
-    <p class="error-message form-error">{formError}</p>
-  {/if}
-  
+
   <div class="form-group">
     <label for="securityQuestion">Security Question</label>
     <div class="security-question-display">{securityQuestion}</div>
@@ -203,16 +190,6 @@
     color: var(--error-color);
     font-size: 0.875rem;
     margin-top: 0.25rem;
-  }
-  
-  .form-error {
-    text-align: center;
-    margin-bottom: 1rem;
-    padding: 0.75rem;
-    background-color: var(--toast-error-bg-color);
-    border: 1px solid var(--toast-error-border-color);
-    color: var(--toast-error-text-color);
-    border-radius: var(--rounded-border-radius);
   }
 
   .links {

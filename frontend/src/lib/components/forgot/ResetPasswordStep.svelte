@@ -2,51 +2,42 @@
     import { toastStore } from "$lib/stores/toastStore";
     import userService from "$lib/api/services/user-service";
 
-  // Props using $props() rune
   const { email, onComplete } = $props<{
     email: string;
     onComplete: () => void;
   }>();
 
-  // Local state using runes
   let password = $state("");
   let confirmPassword = $state("");
   let isLoading = $state(false);
-  let errors = $state<Record<string, string>>({});
-  let formError = $state<string | null>(null);
 
-  // Password validation
   function validate() {
-    const newErrors: Record<string, string> = {};
-    
-    // Password validation rules
     if (password.length < 8) {
-      newErrors.password = "Password must be at least 8 characters long.";
-    } else {
-      let passwordChecks = 0;
-      if (/[A-Z]/.test(password)) passwordChecks++;
-      if (/[a-z]/.test(password)) passwordChecks++;
-      if (/[0-9]/.test(password)) passwordChecks++;
-      if (/[^A-Za-z0-9]/.test(password)) passwordChecks++;
+      toastStore.show("Error", "Password must be at least 8 characters long.", "error");
+      return false;
+    }
+    
+    let passwordChecks = 0;
+    if (/[A-Z]/.test(password)) passwordChecks++;
+    if (/[a-z]/.test(password)) passwordChecks++;
+    if (/[0-9]/.test(password)) passwordChecks++;
+    if (/[^A-Za-z0-9]/.test(password)) passwordChecks++;
 
-      if (passwordChecks < 4) {
-        newErrors.password = "Password must include uppercase, lowercase, number, and symbol.";
-      }
+    if (passwordChecks < 4) {
+      toastStore.show("Error", "Password must include uppercase, lowercase, number, and symbol.", "error");
+      return false;
     }
     
-    // Confirm password matches
     if (password !== confirmPassword) {
-      newErrors.confirmPassword = "Passwords do not match.";
+      toastStore.show("Error", "Passwords do not match.", "error");
+      return false;
     }
     
-    errors = newErrors;
-    return Object.keys(newErrors).length === 0;
+    return true;
   }
 
-  // Handle form submission
   async function handleSubmit(event: SubmitEvent) {
     event.preventDefault();
-    formError = null;
     
     if (!validate()) {
       return;
@@ -58,18 +49,16 @@
       const response = await userService.updatePassword({ email, new_password: password });
       
       if (response.statusCode === 200 && response.payload.success) {
-        // Password reset successful
         onComplete();
+      } else if (response.statusCode === 400) {
+        throw new Error("Password must not be the same as your old one!");
       } else {
-        // Handle specific errors, e.g., password same as old, or other validation issues from backend
-        throw new Error(response.payload.message || response.error || "Failed to reset password.");
+        throw new Error("Failed to reset password.");
       }
     } catch (error: unknown) {
       if (error instanceof Error) {
-        formError = error.message;
         toastStore.show("Error", error.message, "error");
       } else {
-        formError = "An unexpected error occurred";
         toastStore.show("Error", "An unexpected error occurred", "error");
       }
     } finally {
@@ -121,10 +110,6 @@
     Please create a strong password for your account.
   </p>
   
-  {#if formError}
-    <p class="error-message form-error">{formError}</p>
-  {/if}
-  
   <div class="form-group">
     <label for="password">New Password</label>
     <input
@@ -132,17 +117,11 @@
       id="password"
       bind:value={password}
       required
-      aria-invalid={!!errors.password}
-      aria-describedby={errors.password ? "password-error" : undefined}
       placeholder="Enter new password"
     />
-    {#if errors.password}
-      <p class="error-message" id="password-error">{errors.password}</p>
-    {:else}
-      <p class="password-requirements">
-        Password must be at least 8 characters with uppercase, lowercase, number, and symbol.
-      </p>
-    {/if}
+    <p class="password-requirements">
+      Password must be at least 8 characters with uppercase, lowercase, number, and symbol.
+    </p>
   </div>
   
   <div class="form-group">
@@ -152,13 +131,8 @@
       id="confirmPassword"
       bind:value={confirmPassword}
       required
-      aria-invalid={!!errors.confirmPassword}
-      aria-describedby={errors.confirmPassword ? "confirmPassword-error" : undefined}
       placeholder="Confirm new password"
     />
-    {#if errors.confirmPassword}
-      <p class="error-message" id="confirmPassword-error">{errors.confirmPassword}</p>
-    {/if}
   </div>
   
   <button type="submit" class="submit-btn" disabled={isLoading}>
@@ -223,14 +197,6 @@
     box-shadow: 0 0 0 2px rgba(9, 9, 11, 0.1);
   }
 
-  input[aria-invalid="true"] {
-    border-color: var(--error-color);
-  }
-  
-  input[aria-invalid="true"]:focus {
-    box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.2);
-  }
-  
   .password-requirements {
     font-size: 0.8rem;
     color: var(--gray-color);
@@ -261,22 +227,6 @@
 
   .submit-btn:not(:disabled):hover {
     opacity: 0.9;
-  }
-
-  .error-message {
-    color: var(--error-color);
-    font-size: 0.875rem;
-    margin-top: 0.25rem;
-  }
-  
-  .form-error {
-    text-align: center;
-    margin-bottom: 1rem;
-    padding: 0.75rem;
-    background-color: var(--toast-error-bg-color);
-    border: 1px solid var(--toast-error-border-color);
-    color: var(--toast-error-text-color);
-    border-radius: var(--rounded-border-radius);
   }
 
   .links {

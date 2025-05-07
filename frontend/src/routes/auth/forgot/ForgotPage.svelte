@@ -25,7 +25,6 @@
     }
   });
 
-  // Move to the security question step after email verification
   async function handleEmailVerified(verifiedEmail: string, returnedUserId?: string) {
     email = verifiedEmail;
     if (!returnedUserId) {
@@ -37,7 +36,6 @@
     
     try {
       isLoading = true;
-      // Use the actual userId (UUID) to fetch the security question
       const response = await userService.getSecurityQuestionByUserId({ user_id: userId }); 
 
       if (response.statusCode === 200 && response.payload.security_question) {
@@ -47,39 +45,32 @@
         throw new Error(response.error || "Failed to retrieve security question.");
       }
     } catch (error: unknown) {
-      if (error instanceof Error) {
-        toastStore.show("Error", error.message, "error");
-      } else {
-        toastStore.show("Error", "Failed to retrieve security question", "error");
-      }
+      toastStore.show("Error", "Failed to retrieve security question", "error");
     } finally {
       isLoading = false;
     }
   }
 
-  // Move to reset password step after security question verification
   function handleSecurityAnswerVerified(answer: string) {
     securityAnswer = answer;
     currentStep = 3;
   }
 
-  // Handle password reset completion
   function handlePasswordReset() {
     toastStore.show(
       "Success",
       "Your password has been reset successfully. You can now log in with your new password.",
       "success"
     );
-    // Redirect to login page after successful reset
     window.location.href = "/auth/login";
   }
 </script>
 
 <div class="page forgot-password-page">
   <div class="forgot-password-container">
-    {#if isLoading && currentStep === 1} <!-- Show global loading for step 1 email verification and question fetch -->
+    {#if isLoading && currentStep === 1} 
       <div class="loading-container">
-        <p>Loading...</p> <!-- Replace with a proper spinner if available -->
+        <p>Loading...</p> 
       </div>
     {:else if currentStep === 1}
       <EmailVerificationStep
