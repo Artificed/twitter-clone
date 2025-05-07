@@ -281,6 +281,7 @@
     isLoading={isLoadingCurrentTab}
     onPageChange={handlePageChange}
     onPageSizeChange={handlePageSizeChange}
+    showJoinButton={activeTab === 'all'}
   />
 </div>
 

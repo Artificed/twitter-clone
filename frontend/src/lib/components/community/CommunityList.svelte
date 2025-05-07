@@ -10,7 +10,8 @@
     totalItems = 0, 
     isLoading = false, 
     onPageChange, 
-    onPageSizeChange 
+    onPageSizeChange,
+    showJoinButton = true // Added showJoinButton prop
   } = $props<{
     communities?: CommunityPreview[];
     pageSize?: number;
@@ -20,6 +21,7 @@
     isLoading?: boolean;
     onPageChange: (page: number) => void;
     onPageSizeChange: (size: number) => void;
+    showJoinButton?: boolean;
   }>();
   
   const pageSizeOptions = [25, 30, 35];
@@ -66,7 +68,7 @@
   {:else}
     <div class="communities-container">
       {#each communities as community, index(community)}
-        <CommunityPreviewComponent {community} />
+        <CommunityPreviewComponent {community} {showJoinButton} />
       {/each}
     </div>
     
