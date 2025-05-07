@@ -1,9 +1,21 @@
 package db
 
-// import "github.com/Acad600-TPA/WEB-PL-242/services/community-service/internal/models"
+import (
+	"log"
+
+	"github.com/Acad600-TPA/WEB-PL-242/services/community-service/internal/models"
+)
 
 func Migrate() {
-	db := GetDB()
-
-	db.AutoMigrate()
+	err := GetDB().AutoMigrate(
+		&models.CommunityCategory{},
+		&models.Community{},
+		&models.CommunityCategoryMapping{},
+		&models.CommunityMember{},
+		&models.CommunityJoinRequest{},
+	)
+	if err != nil {
+		log.Fatalf("Failed to migrate database: %v", err)
+	}
+	log.Println("Database migration completed successfully.")
 }

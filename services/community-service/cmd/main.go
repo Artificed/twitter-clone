@@ -19,7 +19,7 @@ func main() {
 	log.Println("Migration attempted.")
 
 	log.Println("Attempting database seeding...")
-	db.Seed()
+	db.SeedData()
 	log.Println("Seeding attempted.")
 
 	// dbInstance := db.GetDB()
