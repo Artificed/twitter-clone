@@ -156,6 +156,29 @@ services:
       timeout: 3s
       retries: 5
 
+  community-db:
+    image: postgres:17
+    container_name: community-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${COMMUNITY_POSTGRES_DB}
+      POSTGRES_USER: ${COMMUNITY_POSTGRES_USER}
+      POSTGRES_PASSWORD: ${COMMUNITY_POSTGRES_PASSWORD}
+      PGPORT: 5432
+    volumes:
+      - community-db-data:/var/lib/postgresql/data
+    ports:
+      - "${COMMUNITY_POSTGRES_PORT}:5432"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${COMMUNITY_POSTGRES_USER} -d ${COMMUNITY_POSTGRES_DB}",
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
   auth-service:
     build:
       context: .
@@ -295,6 +318,7 @@ services:
 volumes:
   user-db-data:
   content-db-data:
+  community-db-data:
   chat-db-data:
   rabbitmq_data:
   redis_data:
