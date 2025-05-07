@@ -11,7 +11,7 @@ import (
 type CommunityService struct {
 	communityRepo            repositories.CommunityRepository
 	categoryRepo             repositories.CommunityCategoryRepository
-	communityJoinRequestRepo repositories.CommunityJoinRequestRepository 
+	communityJoinRequestRepo repositories.CommunityJoinRequestRepository
 	logger                   *zap.Logger
 }
 
@@ -24,7 +24,7 @@ func NewCommunityService(
 	return &CommunityService{
 		communityRepo:            communityRepo,
 		categoryRepo:             categoryRepo,
-		communityJoinRequestRepo: communityJoinRequestRepo, 
+		communityJoinRequestRepo: communityJoinRequestRepo,
 		logger:                   logger,
 	}
 }
@@ -177,4 +177,42 @@ func (s *CommunityService) CreateJoinRequest(userID, communityID uuid.UUID) (uui
 
 	s.logger.Info("Successfully created join request", zap.String("requestID", joinRequest.ID.String()))
 	return joinRequest.ID, nil
+}
+
+// Add a method to fetch community details and member count
+func (s *CommunityService) GetCommunityDetails(communityID uuid.UUID) (*dtos.CommunityDetailsDTO, error) {
+	s.logger.Info("GetCommunityDetails called in service", zap.String("communityID", communityID.String()))
+
+	community, memberCount, err := s.communityRepo.GetCommunityDetailsWithMemberCount(communityID)
+	if err != nil {
+		s.logger.Error("Error fetching community details from repository", zap.Error(err), zap.String("communityID", communityID.String()))
+		return nil, err
+	}
+
+	if community == nil {
+		s.logger.Warn("Community not found", zap.String("communityID", communityID.String()))
+		return nil, nil
+	}
+
+	categories, err := s.categoryRepo.GetByCommunityID(communityID)
+	if err != nil {
+		s.logger.Error("Error fetching categories for community", zap.Error(err), zap.String("communityID", communityID.String()))
+		categories = []*models.CommunityCategory{} // Default to empty if error
+	}
+
+	detailsDTO := &dtos.CommunityDetailsDTO{
+		ID:          community.ID,
+		Name:        community.Name,
+		Description: community.Description,
+		LogoURL:     community.LogoURL,
+		BannerURL:   community.BannerURL,
+		Rules:       community.Rules,
+		CreatedAt:   community.CreatedAt,
+		UpdatedAt:   community.UpdatedAt,
+		Categories:  categories,
+		MemberCount: memberCount,
+	}
+
+	s.logger.Info("Successfully fetched community details", zap.String("communityID", communityID.String()))
+	return detailsDTO, nil
 }

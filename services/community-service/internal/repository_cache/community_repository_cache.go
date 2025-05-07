@@ -230,6 +230,40 @@ func (c *communityRepositoryCache) FindPendingJoinRequestByUserID(userID uuid.UU
 	return paginated, total, nil
 }
 
+func (c *communityRepositoryCache) GetCommunityDetailsWithMemberCount(communityID uuid.UUID) (*models.Community, int64, error) {
+	key := c.generateCacheKey("details_with_member_count", communityID.String())
+	val, err := c.cache.Get(c.ctx, key).Bytes()
+	if err == nil {
+		var cachedResult struct {
+			Community   *models.Community
+			MemberCount int64
+		}
+		if json.Unmarshal(val, &cachedResult) == nil {
+			return cachedResult.Community, cachedResult.MemberCount, nil
+		}
+	}
+
+	community, memberCount, err := c.repo.GetCommunityDetailsWithMemberCount(communityID)
+	if err != nil {
+		return nil, 0, err
+	}
+
+	if community != nil {
+		jsonData, jsonErr := json.Marshal(struct {
+			Community   *models.Community
+			MemberCount int64
+		}{
+			Community:   community,
+			MemberCount: memberCount,
+		})
+		if jsonErr == nil {
+			c.cache.Set(c.ctx, key, jsonData, c.ttl)
+		}
+	}
+
+	return community, memberCount, nil
+}
+
 func paginate(data []*models.Community, limit, offset int) []*models.Community {
 	start := offset
 	end := offset + limit

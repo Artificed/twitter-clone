@@ -221,6 +221,53 @@ func (h *CommunityGRPCHandler) CreateJoinRequest(ctx context.Context, req *pb.Cr
 	}, nil
 }
 
+func (h *CommunityGRPCHandler) GetCommunityDetails(ctx context.Context, req *pb.GetCommunityDetailsRequest) (*pb.GetCommunityDetailsResponse, error) {
+	h.logger.Info("GetCommunityDetails RPC called", zap.String("communityID", req.GetCommunityId()))
+
+	communityID, err := uuid.Parse(req.GetCommunityId())
+	if err != nil {
+		h.logger.Error("Invalid community ID format", zap.Error(err), zap.String("communityID", req.GetCommunityId()))
+		return nil, status.Errorf(codes.InvalidArgument, "Invalid community ID format: %v", err)
+	}
+
+	detailsDTO, err := h.communityService.GetCommunityDetails(communityID)
+	if err != nil {
+		h.logger.Error("Failed to get community details from service", zap.Error(err), zap.String("communityID", req.GetCommunityId()))
+		return nil, status.Errorf(codes.Internal, "Failed to get community details: %v", err)
+	}
+
+	if detailsDTO == nil {
+		h.logger.Warn("Community not found", zap.String("communityID", req.GetCommunityId()))
+		return nil, status.Errorf(codes.NotFound, "Community not found")
+	}
+
+	categoryProtos := make([]*pb.CategoryProto, len(detailsDTO.Categories))
+	for i, category := range detailsDTO.Categories {
+		categoryProtos[i] = &pb.CategoryProto{
+			Id:   category.ID.String(),
+			Name: category.CategoryName,
+		}
+	}
+
+	response := &pb.GetCommunityDetailsResponse{
+		Community: &pb.Community{
+			Id:          detailsDTO.ID.String(),
+			Name:        detailsDTO.Name,
+			Description: detailsDTO.Description,
+			LogoUrl:     detailsDTO.LogoURL,
+			BannerUrl:   detailsDTO.BannerURL,
+			Rules:       detailsDTO.Rules,
+			CreatedAt:   timestamppb.New(detailsDTO.CreatedAt),
+			UpdatedAt:   timestamppb.New(detailsDTO.UpdatedAt),
+			Categories:  categoryProtos,
+		},
+		MemberCount: detailsDTO.MemberCount,
+	}
+
+	h.logger.Info("Successfully retrieved community details", zap.String("communityID", req.GetCommunityId()))
+	return response, nil
+}
+
 // mapCommunityToProto converts a models.Community to a pb.Community.
 // This helper can be expanded or moved if used in multiple places.
 // This function might need to be updated or replaced if GetJoinedCommunities now directly uses CommunityPreviewDTO for its primary mapping logic.

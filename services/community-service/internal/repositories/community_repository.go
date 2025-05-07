@@ -17,6 +17,7 @@ type CommunityRepository interface {
 	FindManyByIDs(ids []uuid.UUID, limit, offset int) ([]*models.Community, int64, error)
 	FindJoinedByUserID(userID uuid.UUID, limit, offset int) ([]*models.Community, int64, error)             // New method
 	FindPendingJoinRequestByUserID(userID uuid.UUID, limit, offset int) ([]*models.Community, int64, error) // New method for pending requests
+	GetCommunityDetailsWithMemberCount(communityID uuid.UUID) (*models.Community, int64, error)             // New method to fetch community details and member count
 }
 
 type communityRepository struct {
@@ -131,4 +132,29 @@ func (r *communityRepository) FindPendingJoinRequestByUserID(userID uuid.UUID, l
 
 	err = dbQuery.Limit(limit).Offset(offset).Order("communities.created_at DESC").Find(&communities).Error
 	return communities, total, err
+}
+
+// Add a method to fetch community details and member count
+func (r *communityRepository) GetCommunityDetailsWithMemberCount(communityID uuid.UUID) (*models.Community, int64, error) {
+	var community models.Community
+	var memberCount int64
+
+	err := r.db.Model(&models.Community{}).
+		Where("id = ?", communityID).
+		First(&community).Error
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, 0, nil
+		}
+		return nil, 0, err
+	}
+
+	err = r.db.Model(&models.CommunityMember{}).
+		Where("community_id = ?", communityID).
+		Count(&memberCount).Error
+	if err != nil {
+		return nil, 0, err
+	}
+
+	return &community, memberCount, nil
 }
