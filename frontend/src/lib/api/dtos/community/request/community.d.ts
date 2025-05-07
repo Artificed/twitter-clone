@@ -11,4 +11,8 @@ export interface GetAllCommunitiesRequest extends PaginationRequest {}
 
 export interface GetAllCommunityCategoriesRequest {}
 
+export interface CreateJoinRequestRequest {
+  community_id: string;
+}
+
 export {};

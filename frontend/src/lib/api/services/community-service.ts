@@ -4,12 +4,14 @@ import type {
   GetJoinedCommunitiesRequest,
   GetPendingJoinCommunitiesRequest,
   GetAllCommunitiesRequest,
+  CreateJoinRequestRequest,
 } from "../dtos/community/request/community.d";
 import type {
   GetJoinedCommunitiesResponse,
   GetPendingJoinCommunitiesResponse,
   GetAllCommunitiesResponse,
   GetAllCommunityCategoriesResponse,
+  CreateJoinRequestResponse,
 } from "../dtos/community/response/community.d";
 
 const getJoinedCommunities = async (
@@ -65,11 +67,21 @@ const getAllCommunityCategories = async (
   return apiClient.get<GetAllCommunityCategoriesResponse>("/communities/categories");
 };
 
+const createJoinRequest = async (
+  payload: CreateJoinRequestRequest,
+): Promise<Response<CreateJoinRequestResponse>> => {
+  return apiClient.post<CreateJoinRequestResponse, CreateJoinRequestRequest>(
+    "/communities/join-request",
+    payload,
+  );
+};
+
 const communityService = {
   getJoinedCommunities,
   getPendingJoinCommunities,
   getAllCommunities,
   getAllCommunityCategories,
+  createJoinRequest,
 };
 
 export default communityService;

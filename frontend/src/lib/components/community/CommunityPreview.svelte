@@ -1,5 +1,8 @@
 <script lang="ts">
   import type { CommunityPreview as CommunityPreviewType } from "$lib/api/dtos/community/response/community.d";
+  import communityService from "$lib/api/services/community-service";
+  import type { CreateJoinRequestRequest } from "$lib/api/dtos/community/request/community.d";
+    import { toastStore } from "$lib/stores/toastStore";
   
   let { community, showJoinButton = true } = $props<{
     community: CommunityPreviewType;
@@ -10,9 +13,25 @@
     window.location.href = `/communities/details/${community.id}`;
   }
   
-  function handleJoinRequest(e: MouseEvent) {
+  async function handleJoinRequest(e: MouseEvent) {
     e.stopPropagation();
-    alert(`Join request sent to ${community.name}`);
+
+    const payload: CreateJoinRequestRequest = {
+      community_id: community.id,
+    };
+
+    try {
+      const response = await communityService.createJoinRequest(payload);
+      console.log(response)
+      if (response.payload.request_id) {
+        toastStore.show("Success", "Request sent successfully!", "success");
+      } else {
+        toastStore.show("Error", "Failed to send join request!", "error");
+      }
+    } catch (error) {
+      console.error("Error sending join request:", error);
+      alert("An error occurred while sending the join request.");
+    }
   }
   
   function handleImageError(event: Event & { currentTarget: EventTarget & HTMLImageElement }) {

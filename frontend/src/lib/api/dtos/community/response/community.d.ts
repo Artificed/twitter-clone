@@ -28,4 +28,8 @@ export interface GetAllCommunityCategoriesResponse {
   categories: Category[];
 }
 
+export interface CreateJoinRequestResponse {
+  request_id: string;
+}
+
 export {};
