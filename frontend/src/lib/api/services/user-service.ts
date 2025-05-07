@@ -31,6 +31,8 @@ import type {
 } from "../dtos/user/response/settings";
 import type { CreatePremiumRequestDto } from "../dtos/user/request/premium";
 import type { CreatePremiumRequestResponseDto } from "../dtos/user/response/premium";
+import type { GetSecurityQuestionByUserIdRequestParams, UpdatePasswordRequestBody, VerifyEmailRequestParams, VerifySecurityAnswerRequestBody } from "../dtos/user/request/forgot";
+import type { GetSecurityQuestionByUserIdResponse, UpdatePasswordResponse, VerifyEmailResponse, VerifySecurityAnswerResponse } from "../dtos/user/response/forgot";
 
 const getAllUsers = async (): Promise<Response<GetAllUsersResponse>> => {
   return apiClient.get<GetAllUsersResponse>("/users/all");
@@ -167,6 +169,40 @@ const getBlockedUserSummaries = async (): Promise<Response<GetBlockedUserSummari
   return apiClient.get<GetBlockedUserSummariesResponse>("/users/me/blocked-users");
 }
 
+const getSecurityQuestionByUserId = async (
+  params: GetSecurityQuestionByUserIdRequestParams,
+): Promise<Response<GetSecurityQuestionByUserIdResponse>> => {
+  return apiClient.get<GetSecurityQuestionByUserIdResponse>(
+    `/${params.user_id}/security-question`,
+  );
+};
+
+const verifyEmail = async (
+  params: VerifyEmailRequestParams,
+): Promise<Response<VerifyEmailResponse>> => {
+  return apiClient.get<VerifyEmailResponse>(
+    `/users/verify-email?email=${params.email}`,
+  );
+};
+
+const verifySecurityAnswer = async (
+  body: VerifySecurityAnswerRequestBody,
+): Promise<Response<VerifySecurityAnswerResponse>> => {
+  return apiClient.post<VerifySecurityAnswerResponse, VerifySecurityAnswerRequestBody>(
+    "/users/verify-security-answer",
+    body,
+  );
+};
+
+const updatePassword = async (
+  body: UpdatePasswordRequestBody,
+): Promise<Response<UpdatePasswordResponse>> => {
+  return apiClient.patch<UpdatePasswordResponse, UpdatePasswordRequestBody>(
+    "/users/update-password",
+    body,
+  );
+};
+
 const userService = {
   getAllUsers,
   getSuggestedUsers,
@@ -185,7 +221,11 @@ const userService = {
   toggleNotifyOnMention,
   toggleNotifyOnCommunity,
   createPremiumRequest,
-  getBlockedUserSummaries
+  getBlockedUserSummaries,
+  getSecurityQuestionByUserId,
+  verifyEmail,
+  verifySecurityAnswer,
+  updatePassword,
 };
 
 export default userService;

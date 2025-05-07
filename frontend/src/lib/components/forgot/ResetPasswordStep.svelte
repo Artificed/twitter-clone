@@ -1,5 +1,6 @@
 <script lang="ts">
     import { toastStore } from "$lib/stores/toastStore";
+    import userService from "$lib/api/services/user-service";
 
   // Props using $props() rune
   const { email, onComplete } = $props<{
@@ -54,20 +55,15 @@
     isLoading = true;
     
     try {
-      // In a real app, call API to reset password
-      // For now, simulate with timeout
-      await new Promise(resolve => setTimeout(resolve, 800));
+      const response = await userService.updatePassword({ email, new_password: password });
       
-      // Check if new password is different from old one
-      // In a real implementation, authService would have a resetPassword method
-      const isSameAsOld = false; // Simulated check
-      
-      if (isSameAsOld) {
-        throw new Error("New password cannot be the same as your old password.");
+      if (response.statusCode === 200 && response.payload.success) {
+        // Password reset successful
+        onComplete();
+      } else {
+        // Handle specific errors, e.g., password same as old, or other validation issues from backend
+        throw new Error(response.payload.message || response.error || "Failed to reset password.");
       }
-      
-      // Password reset successful
-      onComplete();
     } catch (error: unknown) {
       if (error instanceof Error) {
         formError = error.message;

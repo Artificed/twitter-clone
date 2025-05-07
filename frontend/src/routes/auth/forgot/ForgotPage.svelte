@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import authService from "../../../lib/api/services/auth-service";
+  import userService from "../../../lib/api/services/user-service";
   import { toastStore } from "../../../lib/stores/toastStore";
     import EmailVerificationStep from "$lib/components/forgot/EmailVerificationStep.svelte";
     import SecurityQuestionStep from "$lib/components/forgot/SecurityQuestionStep.svelte";
@@ -29,13 +30,14 @@
     
     try {
       isLoading = true;
-      // Here we'd typically fetch the user's security question from the backend
-      // For demonstration, we'll simulate this with a delay
-      await new Promise(resolve => setTimeout(resolve, 500));
-      
-      // In a real implementation, this would come from your API
-      securityQuestion = "What was your childhood nickname?";
-      currentStep = 2;
+      const response = await userService.getSecurityQuestionByUserId({ user_id: email }); 
+
+      if (response.statusCode === 200 && response.payload.security_question) {
+        securityQuestion = response.payload.security_question.question;
+        currentStep = 2;
+      } else {
+        throw new Error(response.error || "Failed to retrieve security question.");
+      }
     } catch (error: unknown) {
       if (error instanceof Error) {
         toastStore.show("Error", error.message, "error");
@@ -67,7 +69,11 @@
 
 <div class="page forgot-password-page">
   <div class="forgot-password-container">
-    {#if currentStep === 1}
+    {#if isLoading && currentStep === 1} <!-- Show global loading for step 1 email verification and question fetch -->
+      <div class="loading-container">
+        <p>Loading...</p> <!-- Replace with a proper spinner if available -->
+      </div>
+    {:else if currentStep === 1}
       <EmailVerificationStep
         onVerified={handleEmailVerified}
       />
@@ -103,5 +109,12 @@
     transition:
       background-color var(--transition-speed),
       border-color var(--transition-speed);
+  }
+
+  .loading-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 200px; /* Adjust as needed */
   }
 </style>

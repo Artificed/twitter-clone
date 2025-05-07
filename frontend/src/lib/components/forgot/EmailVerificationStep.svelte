@@ -1,5 +1,6 @@
 <script lang="ts">
     import { toastStore } from "$lib/stores/toastStore";
+    import userService from "$lib/api/services/user-service";
 
   const { onVerified } = $props<{
     onVerified: (email: string) => void;
@@ -8,14 +9,14 @@
   let email = $state("");
   let isLoading = $state(false);
   let errors = $state<Record<string, string>>({});
-  let formError = $state<string | null>(null);
   
   function validate() {
     const newErrors: Record<string, string> = {};
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     
     if (!email || !emailRegex.test(email)) {
-      newErrors.email = "Please enter a valid email address.";
+      toastStore.show("Error", "Please enter a valid email address.", "error");
+      return;
     }
     
     errors = newErrors;
@@ -24,7 +25,6 @@
 
   async function handleSubmit(event: SubmitEvent) {
     event.preventDefault();
-    formError = null;
     
     if (!validate()) {
       return;
@@ -33,30 +33,20 @@
     isLoading = true;
     
     try {
-      // In a real app, this would call an API to verify the email exists and is not banned
-      // For now, we'll simulate a request with a timeout
-      await new Promise(resolve => setTimeout(resolve, 800));
-      
-      const emailExists = true; 
-      const isBanned = false; // Simulated check
-      
-      if (!emailExists) {
-        throw new Error("No account associated with this email address");
+      const response = await userService.verifyEmail({ email });
+      if (response.statusCode === 200 && response.payload.exists) {
+        onVerified(email);
+      } else if (response.statusCode === 404) {
+        throw new Error(response.payload.message || "No account associated with this email address.");
+      } else if (response.statusCode === 403) { 
+        throw new Error(response.payload.message || "This account has been banned. Please contact support.");
+      } else {
+        throw new Error(response.error || "Failed to verify email. Please try again.");
       }
-      
-      if (isBanned) {
-        throw new Error("This account has been banned. Please contact support.");
-      }
-      
-      
-      // Notify parent component that email is verified
-      onVerified(email);
     } catch (error: unknown) {
       if (error instanceof Error) {
-        formError = error.message;
         toastStore.show("Error", error.message, "error");
       } else {
-        formError = "An unexpected error occurred";
         toastStore.show("Error", "An unexpected error occurred", "error");
       }
     } finally {
@@ -68,10 +58,6 @@
 <form onsubmit={handleSubmit} novalidate>
   <h2>Reset Your Password</h2>
   <p class="subtitle">Enter your email address to start the password reset process</p>
-  
-  {#if formError}
-    <p class="error-message form-error">{formError}</p>
-  {/if}
   
   <div class="form-group">
     <label for="email">Email</label>
@@ -188,16 +174,6 @@
     color: var(--error-color);
     font-size: 0.875rem;
     margin-top: 0.25rem;
-  }
-  
-  .form-error {
-    text-align: center;
-    margin-bottom: 1rem;
-    padding: 0.75rem;
-    background-color: var(--toast-error-bg-color);
-    border: 1px solid var(--toast-error-border-color);
-    color: var(--toast-error-text-color);
-    border-radius: var(--rounded-border-radius);
   }
 
   .links {

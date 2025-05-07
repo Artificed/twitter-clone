@@ -1,5 +1,6 @@
 <script lang="ts">
     import { toastStore } from "$lib/stores/toastStore";
+    import userService from "$lib/api/services/user-service";
 
   // Props using $props() rune
   const { email, securityQuestion, onVerified } = $props<{
@@ -38,20 +39,14 @@
     isLoading = true;
     
     try {
-      // In a real app, call API to verify security answer
-      // For now, simulate with timeout
-      await new Promise(resolve => setTimeout(resolve, 800));
-      
-      // Check if security answer is correct
-      // In a real implementation, authService would have a verifySecurityAnswer method
-      const isAnswerCorrect = true; // Simulated check
-      
-      if (!isAnswerCorrect) {
-        throw new Error("Incorrect security answer. Please try again.");
+      const response = await userService.verifySecurityAnswer({ email, answer: securityAnswer });
+
+      if (response.statusCode === 200 && response.payload.verified) {
+        // Notify parent component that security answer is verified
+        onVerified(securityAnswer);
+      } else {
+        throw new Error(response.payload.message || "Incorrect security answer. Please try again.");
       }
-      
-      // Notify parent component that security answer is verified
-      onVerified(securityAnswer);
     } catch (error: unknown) {
       if (error instanceof Error) {
         formError = error.message;
