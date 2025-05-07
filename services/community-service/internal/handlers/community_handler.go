@@ -60,17 +60,64 @@ func (h *CommunityGRPCHandler) GetJoinedCommunities(ctx context.Context, req *pb
 				Name: cat.CategoryName,
 			}
 		}
-		communityProtos[i] = &pb.Community{ 
+		communityProtos[i] = &pb.Community{
 			Id:          cp.ID.String(),
 			Name:        cp.Name,
 			Description: cp.Description,
 			LogoUrl:     cp.LogoURL,
-			Categories: categoryProtos,
+			Categories:  categoryProtos,
 		}
 	}
 
 	h.logger.Info("Successfully retrieved joined communities with previews", zap.Int("count", len(communityProtos)), zap.Int64("total", total))
 	return &pb.GetJoinedCommunitiesResponse{
+		Communities: communityProtos,
+		Total:       total,
+	}, nil
+}
+
+// GetAllCommunities retrieves a paginated list of all available communities.
+// It calls the CommunityService's GetAllCommunityPreviews method to fetch the data.
+// Pagination parameters (limit and offset) are taken from the request.
+// It returns a GetAllCommunitiesResponse containing the list of communities (with categories) and the total count, or an error.
+func (h *CommunityGRPCHandler) GetAllCommunities(ctx context.Context, req *pb.GetAllCommunitiesRequest) (*pb.GetAllCommunitiesResponse, error) {
+	h.logger.Info("GetAllCommunities RPC called", zap.Int32("limit", req.GetLimit()), zap.Int32("offset", req.GetOffset()))
+
+	limit := int(req.GetLimit())
+	offset := int(req.GetOffset())
+
+	if limit <= 0 {
+		limit = 25 // Default limit
+	}
+
+	communityPreviews, total, err := h.communityService.GetAllCommunityPreviews(limit, offset)
+	if err != nil {
+		h.logger.Error("Failed to get all community previews from service", zap.Error(err))
+		return nil, status.Errorf(codes.Internal, "Failed to get all communities: %v", err)
+	}
+
+	communityProtos := make([]*pb.Community, len(communityPreviews))
+	for i, cp := range communityPreviews {
+		categoryProtos := make([]*pb.CategoryProto, len(cp.Categories))
+		for j, cat := range cp.Categories {
+			categoryProtos[j] = &pb.CategoryProto{
+				Id:   cat.ID.String(),
+				Name: cat.CategoryName,
+			}
+		}
+		communityProtos[i] = &pb.Community{
+			Id:          cp.ID.String(),
+			Name:        cp.Name,
+			Description: cp.Description,
+			LogoUrl:     cp.LogoURL,
+			// BannerUrl, Rules, CreatedAt, UpdatedAt are not in CommunityPreviewDTO.
+			// If these are needed, they must be added to CommunityPreviewDTO and populated in the service.
+			Categories: categoryProtos,
+		}
+	}
+
+	h.logger.Info("Successfully retrieved all community previews", zap.Int("count", len(communityProtos)), zap.Int64("total", total))
+	return &pb.GetAllCommunitiesResponse{
 		Communities: communityProtos,
 		Total:       total,
 	}, nil

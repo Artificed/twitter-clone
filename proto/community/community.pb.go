@@ -136,6 +136,112 @@ func (x *GetJoinedCommunitiesResponse) GetTotal() int64 {
 	return 0
 }
 
+// Request message for getting all communities
+type GetAllCommunitiesRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Limit         int32                  `protobuf:"varint,1,opt,name=limit,proto3" json:"limit,omitempty"`   // Number of communities per page
+	Offset        int32                  `protobuf:"varint,2,opt,name=offset,proto3" json:"offset,omitempty"` // Offset for pagination
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetAllCommunitiesRequest) Reset() {
+	*x = GetAllCommunitiesRequest{}
+	mi := &file_proto_community_community_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetAllCommunitiesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetAllCommunitiesRequest) ProtoMessage() {}
+
+func (x *GetAllCommunitiesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_community_community_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetAllCommunitiesRequest.ProtoReflect.Descriptor instead.
+func (*GetAllCommunitiesRequest) Descriptor() ([]byte, []int) {
+	return file_proto_community_community_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *GetAllCommunitiesRequest) GetLimit() int32 {
+	if x != nil {
+		return x.Limit
+	}
+	return 0
+}
+
+func (x *GetAllCommunitiesRequest) GetOffset() int32 {
+	if x != nil {
+		return x.Offset
+	}
+	return 0
+}
+
+// Response message for all communities
+type GetAllCommunitiesResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Communities   []*Community           `protobuf:"bytes,1,rep,name=communities,proto3" json:"communities,omitempty"`
+	Total         int64                  `protobuf:"varint,2,opt,name=total,proto3" json:"total,omitempty"` // Total number of available communities
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetAllCommunitiesResponse) Reset() {
+	*x = GetAllCommunitiesResponse{}
+	mi := &file_proto_community_community_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetAllCommunitiesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetAllCommunitiesResponse) ProtoMessage() {}
+
+func (x *GetAllCommunitiesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_community_community_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetAllCommunitiesResponse.ProtoReflect.Descriptor instead.
+func (*GetAllCommunitiesResponse) Descriptor() ([]byte, []int) {
+	return file_proto_community_community_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *GetAllCommunitiesResponse) GetCommunities() []*Community {
+	if x != nil {
+		return x.Communities
+	}
+	return nil
+}
+
+func (x *GetAllCommunitiesResponse) GetTotal() int64 {
+	if x != nil {
+		return x.Total
+	}
+	return 0
+}
+
 // Proto message for a community category
 type CategoryProto struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -147,7 +253,7 @@ type CategoryProto struct {
 
 func (x *CategoryProto) Reset() {
 	*x = CategoryProto{}
-	mi := &file_proto_community_community_proto_msgTypes[2]
+	mi := &file_proto_community_community_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -159,7 +265,7 @@ func (x *CategoryProto) String() string {
 func (*CategoryProto) ProtoMessage() {}
 
 func (x *CategoryProto) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_community_community_proto_msgTypes[2]
+	mi := &file_proto_community_community_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -172,7 +278,7 @@ func (x *CategoryProto) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CategoryProto.ProtoReflect.Descriptor instead.
 func (*CategoryProto) Descriptor() ([]byte, []int) {
-	return file_proto_community_community_proto_rawDescGZIP(), []int{2}
+	return file_proto_community_community_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *CategoryProto) GetId() string {
@@ -206,7 +312,7 @@ type Community struct {
 
 func (x *Community) Reset() {
 	*x = Community{}
-	mi := &file_proto_community_community_proto_msgTypes[3]
+	mi := &file_proto_community_community_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -218,7 +324,7 @@ func (x *Community) String() string {
 func (*Community) ProtoMessage() {}
 
 func (x *Community) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_community_community_proto_msgTypes[3]
+	mi := &file_proto_community_community_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -231,7 +337,7 @@ func (x *Community) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Community.ProtoReflect.Descriptor instead.
 func (*Community) Descriptor() ([]byte, []int) {
-	return file_proto_community_community_proto_rawDescGZIP(), []int{3}
+	return file_proto_community_community_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *Community) GetId() string {
@@ -308,6 +414,12 @@ const file_proto_community_community_proto_rawDesc = "" +
 	"\x06offset\x18\x03 \x01(\x05R\x06offset\"l\n" +
 	"\x1cGetJoinedCommunitiesResponse\x126\n" +
 	"\vcommunities\x18\x01 \x03(\v2\x14.community.CommunityR\vcommunities\x12\x14\n" +
+	"\x05total\x18\x02 \x01(\x03R\x05total\"H\n" +
+	"\x18GetAllCommunitiesRequest\x12\x14\n" +
+	"\x05limit\x18\x01 \x01(\x05R\x05limit\x12\x16\n" +
+	"\x06offset\x18\x02 \x01(\x05R\x06offset\"i\n" +
+	"\x19GetAllCommunitiesResponse\x126\n" +
+	"\vcommunities\x18\x01 \x03(\v2\x14.community.CommunityR\vcommunities\x12\x14\n" +
 	"\x05total\x18\x02 \x01(\x03R\x05total\"3\n" +
 	"\rCategoryProto\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
@@ -326,9 +438,10 @@ const file_proto_community_community_proto_rawDesc = "" +
 	"updated_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x128\n" +
 	"\n" +
 	"categories\x18\t \x03(\v2\x18.community.CategoryProtoR\n" +
-	"categories2{\n" +
+	"categories2\xdb\x01\n" +
 	"\x10CommunityService\x12g\n" +
-	"\x14GetJoinedCommunities\x12&.community.GetJoinedCommunitiesRequest\x1a'.community.GetJoinedCommunitiesResponseB>Z<github.com/Acad600-TPA/WEB-PL-242/services/community-serviceb\x06proto3"
+	"\x14GetJoinedCommunities\x12&.community.GetJoinedCommunitiesRequest\x1a'.community.GetJoinedCommunitiesResponse\x12^\n" +
+	"\x11GetAllCommunities\x12#.community.GetAllCommunitiesRequest\x1a$.community.GetAllCommunitiesResponseB>Z<github.com/Acad600-TPA/WEB-PL-242/services/community-serviceb\x06proto3"
 
 var (
 	file_proto_community_community_proto_rawDescOnce sync.Once
@@ -342,26 +455,31 @@ func file_proto_community_community_proto_rawDescGZIP() []byte {
 	return file_proto_community_community_proto_rawDescData
 }
 
-var file_proto_community_community_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
+var file_proto_community_community_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
 var file_proto_community_community_proto_goTypes = []any{
 	(*GetJoinedCommunitiesRequest)(nil),  // 0: community.GetJoinedCommunitiesRequest
 	(*GetJoinedCommunitiesResponse)(nil), // 1: community.GetJoinedCommunitiesResponse
-	(*CategoryProto)(nil),                // 2: community.CategoryProto
-	(*Community)(nil),                    // 3: community.Community
-	(*timestamppb.Timestamp)(nil),        // 4: google.protobuf.Timestamp
+	(*GetAllCommunitiesRequest)(nil),     // 2: community.GetAllCommunitiesRequest
+	(*GetAllCommunitiesResponse)(nil),    // 3: community.GetAllCommunitiesResponse
+	(*CategoryProto)(nil),                // 4: community.CategoryProto
+	(*Community)(nil),                    // 5: community.Community
+	(*timestamppb.Timestamp)(nil),        // 6: google.protobuf.Timestamp
 }
 var file_proto_community_community_proto_depIdxs = []int32{
-	3, // 0: community.GetJoinedCommunitiesResponse.communities:type_name -> community.Community
-	4, // 1: community.Community.created_at:type_name -> google.protobuf.Timestamp
-	4, // 2: community.Community.updated_at:type_name -> google.protobuf.Timestamp
-	2, // 3: community.Community.categories:type_name -> community.CategoryProto
-	0, // 4: community.CommunityService.GetJoinedCommunities:input_type -> community.GetJoinedCommunitiesRequest
-	1, // 5: community.CommunityService.GetJoinedCommunities:output_type -> community.GetJoinedCommunitiesResponse
-	5, // [5:6] is the sub-list for method output_type
-	4, // [4:5] is the sub-list for method input_type
-	4, // [4:4] is the sub-list for extension type_name
-	4, // [4:4] is the sub-list for extension extendee
-	0, // [0:4] is the sub-list for field type_name
+	5, // 0: community.GetJoinedCommunitiesResponse.communities:type_name -> community.Community
+	5, // 1: community.GetAllCommunitiesResponse.communities:type_name -> community.Community
+	6, // 2: community.Community.created_at:type_name -> google.protobuf.Timestamp
+	6, // 3: community.Community.updated_at:type_name -> google.protobuf.Timestamp
+	4, // 4: community.Community.categories:type_name -> community.CategoryProto
+	0, // 5: community.CommunityService.GetJoinedCommunities:input_type -> community.GetJoinedCommunitiesRequest
+	2, // 6: community.CommunityService.GetAllCommunities:input_type -> community.GetAllCommunitiesRequest
+	1, // 7: community.CommunityService.GetJoinedCommunities:output_type -> community.GetJoinedCommunitiesResponse
+	3, // 8: community.CommunityService.GetAllCommunities:output_type -> community.GetAllCommunitiesResponse
+	7, // [7:9] is the sub-list for method output_type
+	5, // [5:7] is the sub-list for method input_type
+	5, // [5:5] is the sub-list for extension type_name
+	5, // [5:5] is the sub-list for extension extendee
+	0, // [0:5] is the sub-list for field type_name
 }
 
 func init() { file_proto_community_community_proto_init() }
@@ -375,7 +493,7 @@ func file_proto_community_community_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_community_community_proto_rawDesc), len(file_proto_community_community_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   4,
+			NumMessages:   6,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

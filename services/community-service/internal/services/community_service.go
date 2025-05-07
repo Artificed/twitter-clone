@@ -5,19 +5,19 @@ import (
 	"github.com/Acad600-TPA/WEB-PL-242/services/community-service/internal/models"
 	"github.com/Acad600-TPA/WEB-PL-242/services/community-service/internal/repositories"
 	"github.com/google/uuid"
-	"go.uber.org/zap" 
+	"go.uber.org/zap"
 )
 
 type CommunityService struct {
 	communityRepo repositories.CommunityRepository
 	categoryRepo  repositories.CommunityCategoryRepository
-	logger        *zap.Logger 
+	logger        *zap.Logger
 }
 
 func NewCommunityService(
 	communityRepo repositories.CommunityRepository,
 	categoryRepo repositories.CommunityCategoryRepository,
-	logger *zap.Logger, 
+	logger *zap.Logger,
 ) *CommunityService {
 	return &CommunityService{
 		communityRepo: communityRepo,
@@ -84,4 +84,34 @@ func (s *CommunityService) GetCommunityPreviewByID(communityID uuid.UUID) (*dtos
 
 	s.logger.Info("Successfully retrieved community preview by ID", zap.String("communityID", communityID.String()))
 	return previewDTO, nil
+}
+
+func (s *CommunityService) GetAllCommunityPreviews(limit, offset int) ([]*dtos.CommunityPreviewDTO, int64, error) {
+	s.logger.Info("GetAllCommunityPreviews called in service", zap.Int("limit", limit), zap.Int("offset", offset))
+	allCommunities, total, err := s.communityRepo.FindAll(limit, offset)
+	if err != nil {
+		s.logger.Error("Error finding all communities in repo", zap.Error(err))
+		return nil, 0, err
+	}
+
+	communityPreviews := make([]*dtos.CommunityPreviewDTO, 0, len(allCommunities))
+	for _, community := range allCommunities {
+		categories, err := s.categoryRepo.GetByCommunityID(community.ID)
+		if err != nil {
+			s.logger.Error("Error getting categories for community in repo", zap.Error(err), zap.String("communityID", community.ID.String()))
+			categories = []*models.CommunityCategory{}
+		}
+
+		preview := &dtos.CommunityPreviewDTO{
+			ID:          community.ID,
+			Name:        community.Name,
+			Description: community.Description,
+			LogoURL:     community.LogoURL,
+			Categories:  categories,
+		}
+		communityPreviews = append(communityPreviews, preview)
+	}
+
+	s.logger.Info("Successfully retrieved all community previews", zap.Int("count", len(communityPreviews)), zap.Int64("total", total))
+	return communityPreviews, total, nil
 }

@@ -20,6 +20,7 @@ const _ = grpc.SupportPackageIsVersion9
 
 const (
 	CommunityService_GetJoinedCommunities_FullMethodName = "/community.CommunityService/GetJoinedCommunities"
+	CommunityService_GetAllCommunities_FullMethodName    = "/community.CommunityService/GetAllCommunities"
 )
 
 // CommunityServiceClient is the client API for CommunityService service.
@@ -27,6 +28,7 @@ const (
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type CommunityServiceClient interface {
 	GetJoinedCommunities(ctx context.Context, in *GetJoinedCommunitiesRequest, opts ...grpc.CallOption) (*GetJoinedCommunitiesResponse, error)
+	GetAllCommunities(ctx context.Context, in *GetAllCommunitiesRequest, opts ...grpc.CallOption) (*GetAllCommunitiesResponse, error)
 }
 
 type communityServiceClient struct {
@@ -47,11 +49,22 @@ func (c *communityServiceClient) GetJoinedCommunities(ctx context.Context, in *G
 	return out, nil
 }
 
+func (c *communityServiceClient) GetAllCommunities(ctx context.Context, in *GetAllCommunitiesRequest, opts ...grpc.CallOption) (*GetAllCommunitiesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetAllCommunitiesResponse)
+	err := c.cc.Invoke(ctx, CommunityService_GetAllCommunities_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // CommunityServiceServer is the server API for CommunityService service.
 // All implementations must embed UnimplementedCommunityServiceServer
 // for forward compatibility.
 type CommunityServiceServer interface {
 	GetJoinedCommunities(context.Context, *GetJoinedCommunitiesRequest) (*GetJoinedCommunitiesResponse, error)
+	GetAllCommunities(context.Context, *GetAllCommunitiesRequest) (*GetAllCommunitiesResponse, error)
 	mustEmbedUnimplementedCommunityServiceServer()
 }
 
@@ -64,6 +77,9 @@ type UnimplementedCommunityServiceServer struct{}
 
 func (UnimplementedCommunityServiceServer) GetJoinedCommunities(context.Context, *GetJoinedCommunitiesRequest) (*GetJoinedCommunitiesResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetJoinedCommunities not implemented")
+}
+func (UnimplementedCommunityServiceServer) GetAllCommunities(context.Context, *GetAllCommunitiesRequest) (*GetAllCommunitiesResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetAllCommunities not implemented")
 }
 func (UnimplementedCommunityServiceServer) mustEmbedUnimplementedCommunityServiceServer() {}
 func (UnimplementedCommunityServiceServer) testEmbeddedByValue()                          {}
@@ -104,6 +120,24 @@ func _CommunityService_GetJoinedCommunities_Handler(srv interface{}, ctx context
 	return interceptor(ctx, in, info, handler)
 }
 
+func _CommunityService_GetAllCommunities_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetAllCommunitiesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CommunityServiceServer).GetAllCommunities(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CommunityService_GetAllCommunities_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CommunityServiceServer).GetAllCommunities(ctx, req.(*GetAllCommunitiesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // CommunityService_ServiceDesc is the grpc.ServiceDesc for CommunityService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -114,6 +148,10 @@ var CommunityService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetJoinedCommunities",
 			Handler:    _CommunityService_GetJoinedCommunities_Handler,
+		},
+		{
+			MethodName: "GetAllCommunities",
+			Handler:    _CommunityService_GetAllCommunities_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
