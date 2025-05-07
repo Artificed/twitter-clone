@@ -156,6 +156,31 @@ services:
       timeout: 3s
       retries: 5
 
+  community-service:
+    build:
+      context: .
+      dockerfile: ./services/community-service/Dockerfile
+    container_name: community-service
+    depends_on:
+      user-service:
+        condition: service_healthy
+      community-db:
+        condition: service_healthy
+    restart: unless-stopped
+    environment:
+      DATABASE_HOST: community-db
+      DATABASE_PORT: 5432
+      DATABASE_NAME: ${COMMUNITY_POSTGRES_DB}
+      DATABASE_USER: ${COMMUNITY_POSTGRES_USER}
+      DATABASE_PASSWORD: ${COMMUNITY_POSTGRES_PASSWORD}
+      GRPC_PORT: ${COMMUNITY_SERVICE_GRPC_PORT}
+      USER_SERVER_GRPC_PORT: ${USER_SERVICE_GRPC_PORT}
+      CONTENT_SERVER_GRPC_PORT: ${CONTENT_SERVICE_GRPC_PORT}
+      USER_SERVICE_ADDRESS: user-service:${USER_SERVICE_GRPC_PORT}
+      CONTENT_SERVICE_ADDRESS: content-service:${CONTENT_SERVICE_GRPC_PORT}
+    ports:
+      - "${COMMUNITY_SERVICE_GRPC_PORT}:${COMMUNITY_SERVICE_GRPC_PORT}"
+
   community-db:
     image: postgres:17
     container_name: community-db
