@@ -84,6 +84,96 @@ message CreateJoinRequestResponse {
   string request_id = 1; // UUID of the created join request
 }
 
+message GetCommunityDetailsRequest {
+  string community_id = 1; 
+}
+
+message GetCommunityDetailsResponse {
+  Community community = 1;
+  int64 member_count = 2;
+}
+
+message GetCommunityMembersRequest {
+  string community_id = 1; 
+  int32 limit = 2;        
+  int32 offset = 3;       
+}
+
+message MemberSummary {
+  string id = 1;
+  string name = 2;
+  string username = 3;
+  string email = 4;
+  string profile_image_url = 5;
+  bool is_verified = 6;
+  string role = 7;
+  int32 follow_count = 8;
+}
+
+message GetCommunityMembersResponse {
+  repeated MemberSummary members = 1;
+  int64 total = 2;          
+}
+
+message PromoteMemberRequest {
+  string community_id = 1;
+  string user_id = 2;  
+}
+
+message PromoteMemberResponse {
+  string status = 1; 
+}
+
+message DemoteModeratorRequest {
+  string community_id = 1; 
+  string user_id = 2;     
+}
+
+message DemoteModeratorResponse {
+  string status = 1;
+}
+
+message GetTopMembersRequest {
+  string community_id = 1; 
+}
+
+message GetTopMembersResponse {
+  repeated MemberSummary top_members = 1;
+}
+
+message GetCommunityAboutRequest {
+  string community_id = 1; // UUID of the community
+}
+
+message GetCommunityAboutResponse {
+  string creator_name = 1;
+  google.protobuf.Timestamp creation_date = 2;
+  string rules = 3;
+  repeated MemberSummary moderators = 4;
+}
+
+message UserSummary {
+   string id = 1;
+   string name = 2;
+   string username = 3;
+   string email = 4;
+   string profile_image_url = 5;
+   bool is_verified = 6;
+}
+
+message JoinRequest {
+   Community community = 1;
+   UserSummary user_summary = 2;
+}
+
+message GetJoinRequestsRequest {
+  string community_id = 1; // UUID of the community
+}
+
+message GetJoinRequestsResponse {
+  repeated JoinRequest join_requests = 1;
+}
+
 service CommunityService {
   rpc GetJoinedCommunities(GetJoinedCommunitiesRequest) returns (GetJoinedCommunitiesResponse); 
   rpc GetAllCommunities(GetAllCommunitiesRequest) returns (GetAllCommunitiesResponse); // New RPC for getting all communities
