@@ -451,7 +451,6 @@ definitions:
   userdto.PremiumRequestInfoDTO:
     properties:
       approve_at:
-        description: Pointer to allow null
         type: string
       created_at:
         type: string
@@ -464,7 +463,6 @@ definitions:
       reason:
         type: string
       status:
-        description: e.g., "Pending", "Approved", "Rejected"
         type: string
       updated_at:
         type: string
@@ -532,9 +530,6 @@ definitions:
   userdto.SecurityQuestionDTO:
     properties:
       created_at:
-        description: |-
-          Answer is intentionally omitted for security reasons in GET responses.
-          Answer    string    `json:"answer"`
         type: string
       id:
         type: string
@@ -603,6 +598,23 @@ definitions:
   userdto.ToggleNotifyOnRepostResponse:
     properties:
       is_enabled:
+        type: boolean
+    type: object
+  userdto.UpdatePasswordRequest:
+    properties:
+      email:
+        type: string
+      new_password:
+        type: string
+    required:
+    - email
+    - new_password
+    type: object
+  userdto.UpdatePasswordResponse:
+    properties:
+      message:
+        type: string
+      success:
         type: boolean
     type: object
   userdto.UpdateUserPinnedItemRequest:
@@ -2634,6 +2646,55 @@ paths:
       summary: Get Suggested Users
       tags:
       - users
+  /users/update-password:
+    patch:
+      consumes:
+      - application/json
+      description: Allows a user to update their password using their email and new
+        password.
+      parameters:
+      - description: Email and new password
+        in: body
+        name: updatePasswordRequest
+        required: true
+        schema:
+          $ref: '#/definitions/userdto.UpdatePasswordRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Password updated successfully
+          schema:
+            $ref: '#/definitions/userdto.UpdatePasswordResponse'
+        "400":
+          description: 'error": "Invalid request payload" or "Email and new password
+            are required" or gRPC InvalidArgument'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: 'error": "User not found with this email" // From gRPC NotFound'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 'error": "Internal server error'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "503":
+          description: 'error": "User service unavailable'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Update User Password
+      tags:
+      - users
+      - security
   /users/verify-email:
     get:
       consumes:

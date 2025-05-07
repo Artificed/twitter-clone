@@ -2305,6 +2305,77 @@ const docTemplate = `{
                 }
             }
         },
+        "/users/update-password": {
+            "patch": {
+                "description": "Allows a user to update their password using their email and new password.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "users",
+                    "security"
+                ],
+                "summary": "Update User Password",
+                "parameters": [
+                    {
+                        "description": "Email and new password",
+                        "name": "updatePasswordRequest",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/userdto.UpdatePasswordRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Password updated successfully",
+                        "schema": {
+                            "$ref": "#/definitions/userdto.UpdatePasswordResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "error\": \"Invalid request payload\" or \"Email and new password are required\" or gRPC InvalidArgument",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "error\": \"User not found with this email\" // From gRPC NotFound",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "error\": \"Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "error\": \"User service unavailable",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/users/verify-email": {
             "get": {
                 "description": "Checks if a user account with the given email already exists.",
@@ -3800,7 +3871,6 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "approve_at": {
-                    "description": "Pointer to allow null",
                     "type": "string"
                 },
                 "created_at": {
@@ -3819,7 +3889,6 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "status": {
-                    "description": "e.g., \"Pending\", \"Approved\", \"Rejected\"",
                     "type": "string"
                 },
                 "updated_at": {
@@ -3922,7 +3991,6 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "created_at": {
-                    "description": "Answer is intentionally omitted for security reasons in GET responses.\nAnswer    string    ` + "`" + `json:\"answer\"` + "`" + `",
                     "type": "string"
                 },
                 "id": {
@@ -4030,6 +4098,32 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "is_enabled": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "userdto.UpdatePasswordRequest": {
+            "type": "object",
+            "required": [
+                "email",
+                "new_password"
+            ],
+            "properties": {
+                "email": {
+                    "type": "string"
+                },
+                "new_password": {
+                    "type": "string"
+                }
+            }
+        },
+        "userdto.UpdatePasswordResponse": {
+            "type": "object",
+            "properties": {
+                "message": {
+                    "type": "string"
+                },
+                "success": {
                     "type": "boolean"
                 }
             }
