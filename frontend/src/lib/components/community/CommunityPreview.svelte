@@ -131,7 +131,8 @@
     display: inline-block;
     padding: 4px 8px;
     border-radius: 9999px;
-    background-color: var(--dark-gray-color);
+    background-color: transparent;
+    border: 1px solid var(--secondary-color);
     color: white;
     font-size: 12px;
     font-weight: 500;
