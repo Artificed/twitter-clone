@@ -9,8 +9,10 @@ import (
 
 	"github.com/Acad600-TPA/WEB-PL-242/services/community-service/internal/models"
 	"github.com/Acad600-TPA/WEB-PL-242/services/community-service/internal/repositories"
+	"github.com/Acad600-TPA/WEB-PL-242/services/community-service/pkg/logging"
 	"github.com/google/uuid"
 	"github.com/redis/go-redis/v9"
+	"go.uber.org/zap"
 )
 
 const (
@@ -48,10 +50,20 @@ func (c *communityJoinRequestRepositoryCache) generateCacheKey(parts ...string) 
 }
 
 func (c *communityJoinRequestRepositoryCache) Create(request *models.CommunityJoinRequest) error {
+	logger := logging.GetLogger()
 	err := c.repo.Create(request)
 	if err == nil {
+		logger.Debug("Join request created successfully", zap.String("requestID", request.ID.String()), zap.String("userID", request.UserID.String()), zap.String("communityID", request.CommunityID.String()))
+
 		// Invalidate relevant list caches
 		c.invalidateListCachesForRequest(request.CommunityID, request.UserID, request.Status)
+
+		// Invalidate the cache for pending join requests for the user
+		if request.Status == "Pending" {
+			cacheKey := c.generateCacheKey("pending_join_request_by_user", request.UserID.String())
+			logger.Debug("Invalidating cache for pending join requests", zap.String("cacheKey", cacheKey))
+			c.cache.Del(c.ctx, cacheKey)
+		}
 	}
 	return err
 }

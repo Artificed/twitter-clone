@@ -194,6 +194,33 @@ func (h *CommunityGRPCHandler) GetAllCommunityCategories(ctx context.Context, re
 	}, nil
 }
 
+func (h *CommunityGRPCHandler) CreateJoinRequest(ctx context.Context, req *pb.CreateJoinRequestRequest) (*pb.CreateJoinRequestResponse, error) {
+	h.logger.Info("CreateJoinRequest RPC called", zap.String("userID", req.GetUserId()), zap.String("communityID", req.GetCommunityId()))
+
+	userID, err := uuid.Parse(req.GetUserId())
+	if err != nil {
+		h.logger.Error("Invalid user ID format", zap.Error(err), zap.String("userID", req.GetUserId()))
+		return nil, status.Errorf(codes.InvalidArgument, "Invalid user ID format: %v", err)
+	}
+
+	communityID, err := uuid.Parse(req.GetCommunityId())
+	if err != nil {
+		h.logger.Error("Invalid community ID format", zap.Error(err), zap.String("communityID", req.GetCommunityId()))
+		return nil, status.Errorf(codes.InvalidArgument, "Invalid community ID format: %v", err)
+	}
+
+	requestID, err := h.communityService.CreateJoinRequest(userID, communityID)
+	if err != nil {
+		h.logger.Error("Failed to create join request", zap.Error(err), zap.String("userID", req.GetUserId()), zap.String("communityID", req.GetCommunityId()))
+		return nil, status.Errorf(codes.Internal, "Failed to create join request: %v", err)
+	}
+
+	h.logger.Info("Successfully created join request", zap.String("requestID", requestID.String()))
+	return &pb.CreateJoinRequestResponse{
+		RequestId: requestID.String(),
+	}, nil
+}
+
 // mapCommunityToProto converts a models.Community to a pb.Community.
 // This helper can be expanded or moved if used in multiple places.
 // This function might need to be updated or replaced if GetJoinedCommunities now directly uses CommunityPreviewDTO for its primary mapping logic.

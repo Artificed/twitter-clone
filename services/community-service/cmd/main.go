@@ -10,9 +10,8 @@ import (
 	"github.com/Acad600-TPA/WEB-PL-242/services/community-service/internal/db"
 	"github.com/Acad600-TPA/WEB-PL-242/services/community-service/internal/handlers"
 	"github.com/Acad600-TPA/WEB-PL-242/services/community-service/internal/repositories"
-	cs_repo_cache "github.com/Acad600-TPA/WEB-PL-242/services/community-service/internal/repository_cache"
 	"github.com/Acad600-TPA/WEB-PL-242/services/community-service/internal/services"
-	"github.com/Acad600-TPA/WEB-PL-242/services/community-service/pkg/cache"
+	// "github.com/Acad600-TPA/WEB-PL-242/services/community-service/pkg/cache"
 	"github.com/Acad600-TPA/WEB-PL-242/services/community-service/pkg/logging"
 	"go.uber.org/zap"
 	"google.golang.org/grpc"
@@ -45,19 +44,21 @@ func main() {
 	db.SeedData(userClient)
 	log.Println("Seeding attempted.")
 
-	redisClient := cache.GetRedisClient()
+	// redisClient := cache.GetRedisClient()
 
 	// Initialize base repositories
 	baseCommunityRepo := repositories.NewCommunityRepository(dbInstance)
 	baseCommunityCategoryRepo := repositories.NewCommunityCategoryRepository(dbInstance)
+	baseCommunityJoinRequestRepo := repositories.NewCommunityJoinRequestRepository(dbInstance) // Added join request repository
 
 	// Initialize cached repositories
 	// Using 0 for TTL will use the default TTL in the cache constructor
-	cachedCommunityRepo := cs_repo_cache.NewCommunityRepositoryCache(baseCommunityRepo, redisClient, 0)
-	cachedCommunityCategoryRepo := cs_repo_cache.NewCommunityCategoryRepositoryCache(baseCommunityCategoryRepo, redisClient, 0)
+	// cachedCommunityRepo := cs_repo_cache.NewCommunityRepositoryCache(baseCommunityRepo, redisClient, 0)
+	// cachedCommunityCategoryRepo := cs_repo_cache.NewCommunityCategoryRepositoryCache(baseCommunityCategoryRepo, redisClient, 0)
+	// cachedCommunityJoinRequestRepo := cs_repo_cache.NewCommunityJoinRequestRepositoryCache(baseCommunityJoinRequestRepo, redisClient, 0) // Added cached join request repository
 
 	// Initialize service with cached repositories and logger
-	communityService := services.NewCommunityService(cachedCommunityRepo, cachedCommunityCategoryRepo, logger) // Pass logger instance
+	communityService := services.NewCommunityService(baseCommunityRepo, baseCommunityCategoryRepo, baseCommunityJoinRequestRepo, logger) // Pass join request repository
 
 	communityGRPCHandler := handlers.NewCommunityGRPCHandler(
 		*communityService,

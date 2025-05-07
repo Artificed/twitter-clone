@@ -73,9 +73,21 @@ message Community {
   repeated CategoryProto categories = 9; // Added categories
 }
 
+// Request message for creating a join request
+message CreateJoinRequestRequest {
+  string user_id = 1; // UUID of the user
+  string community_id = 2; // UUID of the community
+}
+
+// Response message for creating a join request
+message CreateJoinRequestResponse {
+  string request_id = 1; // UUID of the created join request
+}
+
 service CommunityService {
   rpc GetJoinedCommunities(GetJoinedCommunitiesRequest) returns (GetJoinedCommunitiesResponse); 
   rpc GetAllCommunities(GetAllCommunitiesRequest) returns (GetAllCommunitiesResponse); // New RPC for getting all communities
   rpc GetPendingJoinRequestCommunities(GetPendingJoinRequestCommunitiesRequest) returns (GetPendingJoinRequestCommunitiesResponse); // New RPC for pending join requests
   rpc GetAllCommunityCategories(GetAllCommunityCategoriesRequest) returns (GetAllCommunityCategoriesResponse); // New RPC for getting all categories
+  rpc CreateJoinRequest(CreateJoinRequestRequest) returns (CreateJoinRequestResponse); // New RPC for creating a join request
 }

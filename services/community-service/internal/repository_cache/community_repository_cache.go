@@ -10,8 +10,10 @@ import (
 
 	"github.com/Acad600-TPA/WEB-PL-242/services/community-service/internal/models"
 	"github.com/Acad600-TPA/WEB-PL-242/services/community-service/internal/repositories"
+	"github.com/Acad600-TPA/WEB-PL-242/services/community-service/pkg/logging"
 	"github.com/google/uuid"
 	"github.com/redis/go-redis/v9"
+	"go.uber.org/zap"
 )
 
 const (
@@ -194,23 +196,48 @@ func (c *communityRepositoryCache) FindJoinedByUserID(userID uuid.UUID, limit, o
 }
 
 func (c *communityRepositoryCache) FindPendingJoinRequestByUserID(userID uuid.UUID, limit, offset int) ([]*models.Community, int64, error) {
-	key := c.generateCacheKey("pending_join_request_by_user", userID.String(), fmt.Sprintf("limit:%d", limit), fmt.Sprintf("offset:%d", offset))
+	logger := logging.GetLogger()
+
+	key := c.generateCacheKey("pending_join_request_by_user", userID.String())
+	logger.Debug("Fetching pending join requests from cache", zap.String("cacheKey", key))
+
 	val, err := c.cache.Get(c.ctx, key).Bytes()
+	var allRequests []*models.Community
 	if err == nil {
-		var cachedResult CachedListResult[*models.Community]
-		if json.Unmarshal(val, &cachedResult) == nil {
-			return cachedResult.Items, cachedResult.Total, nil
+		if json.Unmarshal(val, &allRequests) == nil {
+			logger.Debug("Cache hit for pending join requests", zap.String("cacheKey", key))
+			total := int64(len(allRequests))
+			paginated := paginate(allRequests, limit, offset)
+			return paginated, total, nil
 		}
 	}
 
-	items, total, err := c.repo.FindPendingJoinRequestByUserID(userID, limit, offset)
+	logger.Debug("Cache miss for pending join requests", zap.String("cacheKey", key))
+	allRequests, total, err := c.repo.FindPendingJoinRequestByUserID(userID, 0, 0) // Fetch all data
 	if err != nil {
 		return nil, 0, err
 	}
 
-	jsonData, jsonErr := json.Marshal(CachedListResult[*models.Community]{Items: items, Total: total})
+	jsonData, jsonErr := json.Marshal(allRequests)
 	if jsonErr == nil {
 		c.cache.Set(c.ctx, key, jsonData, c.ttl)
+		logger.Debug("Cached pending join requests", zap.String("cacheKey", key))
+	} else {
+		logger.Error("Error marshaling pending join requests for cache", zap.Error(jsonErr))
 	}
-	return items, total, nil
+
+	paginated := paginate(allRequests, limit, offset)
+	return paginated, total, nil
+}
+
+func paginate(data []*models.Community, limit, offset int) []*models.Community {
+	start := offset
+	end := offset + limit
+	if start > len(data) {
+		return []*models.Community{}
+	}
+	if end > len(data) {
+		end = len(data)
+	}
+	return data[start:end]
 }

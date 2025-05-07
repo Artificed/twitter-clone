@@ -9,20 +9,23 @@ import (
 )
 
 type CommunityService struct {
-	communityRepo repositories.CommunityRepository
-	categoryRepo  repositories.CommunityCategoryRepository
-	logger        *zap.Logger
+	communityRepo            repositories.CommunityRepository
+	categoryRepo             repositories.CommunityCategoryRepository
+	communityJoinRequestRepo repositories.CommunityJoinRequestRepository 
+	logger                   *zap.Logger
 }
 
 func NewCommunityService(
 	communityRepo repositories.CommunityRepository,
 	categoryRepo repositories.CommunityCategoryRepository,
+	communityJoinRequestRepo repositories.CommunityJoinRequestRepository,
 	logger *zap.Logger,
 ) *CommunityService {
 	return &CommunityService{
-		communityRepo: communityRepo,
-		categoryRepo:  categoryRepo,
-		logger:        logger,
+		communityRepo:            communityRepo,
+		categoryRepo:             categoryRepo,
+		communityJoinRequestRepo: communityJoinRequestRepo, 
+		logger:                   logger,
 	}
 }
 
@@ -155,4 +158,23 @@ func (s *CommunityService) GetAllCommunityCategories() ([]*models.CommunityCateg
 	}
 	s.logger.Info("Successfully retrieved all community categories", zap.Int("count", len(categories)))
 	return categories, nil
+}
+
+func (s *CommunityService) CreateJoinRequest(userID, communityID uuid.UUID) (uuid.UUID, error) {
+	s.logger.Info("CreateJoinRequest called in service", zap.String("userID", userID.String()), zap.String("communityID", communityID.String()))
+
+	joinRequest := &models.CommunityJoinRequest{
+		UserID:      userID,
+		CommunityID: communityID,
+		Status:      "Pending",
+	}
+
+	err := s.communityJoinRequestRepo.Create(joinRequest)
+	if err != nil {
+		s.logger.Error("Failed to create join request in repository", zap.Error(err), zap.String("userID", userID.String()), zap.String("communityID", communityID.String()))
+		return uuid.Nil, err
+	}
+
+	s.logger.Info("Successfully created join request", zap.String("requestID", joinRequest.ID.String()))
+	return joinRequest.ID, nil
 }
