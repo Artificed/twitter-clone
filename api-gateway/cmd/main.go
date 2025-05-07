@@ -36,6 +36,7 @@ import (
 	_ "github.com/Acad600-TPA/WEB-PL-242/api-gateway/docs"
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/client/auth"
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/client/chat"
+	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/client/community"
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/client/content"
 	userclient "github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/client/user"
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/handlers"
@@ -110,14 +111,28 @@ func main() {
 	log.Println("Connected to Chat Service.")
 
 	chatGrpcClient := chat.NewChatGRPCClient(chatConn)
-	// Pass the logger to NewChatHandler
-	chatHttpHandler := handlers.NewChatHandler(cfg, chatGrpcClient, logger) // Pass cfg, client, and logger
+	chatHttpHandler := handlers.NewChatHandler(cfg, chatGrpcClient, logger)
+
+	log.Printf("Attempting to connect to Community Service at %s", cfg.CommunityServiceAddress)
+	communityConn, err := grpc.NewClient(
+		cfg.CommunityServiceAddress,
+		grpc.WithTransportCredentials(insecure.NewCredentials()),
+	)
+	if err != nil {
+		logger.Fatal("Failed to connect to Community service", zap.Error(err))
+	}
+	defer communityConn.Close()
+	log.Println("Connected to Community Service.")
+
+	communityGrpcClient := community.NewCommunityGRPCClient(communityConn)
+	communityHttpHandler := handlers.NewCommunityHandler(communityGrpcClient)
 
 	httpRouter := router.NewRouter(
 		userHttpHandler,
 		authHttpHandler,
 		contentHttpHandler,
 		chatHttpHandler,
+		communityHttpHandler,
 		authGrpcClient,
 		authPbGrpcClient,
 	)

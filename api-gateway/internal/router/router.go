@@ -6,11 +6,13 @@ import (
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/client/auth"
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/handlers"
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/middleware"
+	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/pkg/logging"
 	auth_service "github.com/Acad600-TPA/WEB-PL-242/proto/auth"
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
 	swaggerFiles "github.com/swaggo/files"
 	ginSwagger "github.com/swaggo/gin-swagger"
+	"go.uber.org/zap"
 )
 
 // @title API Gateway
@@ -29,7 +31,7 @@ import (
 // @in header
 // @name X-Refresh-Token
 // @description The refresh token. Used primarily for the /auth/refresh endpoint.
-func NewRouter(userHandler *handlers.UserHandler, authHandler *handlers.AuthHandler, contentHandler *handlers.ContentHandler, chatHandler *handlers.ChatHandler, authClient auth.Client, authServiceClient auth_service.AuthServiceClient) *gin.Engine {
+func NewRouter(userHandler *handlers.UserHandler, authHandler *handlers.AuthHandler, contentHandler *handlers.ContentHandler, chatHandler *handlers.ChatHandler, communityHandler *handlers.CommunityHandler, authClient auth.Client, authServiceClient auth_service.AuthServiceClient) *gin.Engine {
 	router := gin.Default()
 
 	conf := config.GetInstance()
@@ -133,6 +135,24 @@ func NewRouter(userHandler *handlers.UserHandler, authHandler *handlers.AuthHand
 			}
 
 			userRoutes.GET("/me/blocked-users", userHandler.GetBlockedUserSummariesAPI)
+		}
+
+		communityRoutes := protected.Group("/communities")
+		{
+			communityRoutes.Use(func(c *gin.Context) {
+				logger := logging.GetLogger() 
+				logger.Info("Community route hit",
+					zap.String("path", c.Request.URL.Path),
+					zap.String("method", c.Request.Method),
+					zap.String("authorization_header", c.GetHeader("Authorization")),
+				)
+				c.Next()
+			})
+
+			communityRoutes.GET("/joined", communityHandler.GetJoinedCommunities)
+			communityRoutes.GET("/pending", communityHandler.GetPendingJoinCommunities)
+			communityRoutes.GET("/all", communityHandler.GetAllCommunities)
+			communityRoutes.GET("/categories", communityHandler.GetAllCommunityCategories)
 		}
 
 		chatRoutes := protected.Group("/chats")

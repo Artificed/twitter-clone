@@ -7,10 +7,11 @@ import (
 type Config struct {
 	GatewayHttpPort string
 
-	UserServiceAddress    string
-	AuthServiceAddress    string
-	ContentServiceAddress string
-	ChatServiceAddress    string
+	UserServiceAddress      string
+	AuthServiceAddress      string
+	ContentServiceAddress   string
+	ChatServiceAddress      string
+	CommunityServiceAddress string
 
 	ChatWebsocketAddress string
 
@@ -40,17 +41,22 @@ func GetInstance() *Config {
 	}
 
 	config = &Config{
-		FrontendUrl:           getEnv("FRONTEND_URL"),
-		UserServiceAddress:    getEnv("USER_SERVICE_GRPC_ADDRESS"),
-		AuthServiceAddress:    getEnv("AUTH_SERVICE_GRPC_ADDRESS"),
-		ContentServiceAddress: getEnv("CONTENT_SERVICE_GRPC_ADDRESS"),
-		ChatServiceAddress:    getEnv("CHAT_SERVICE_GRPC_ADDRESS"),
-		ChatWebsocketAddress:  getEnv("CHAT_WEBSOCKET_ADDRESS"),
-		GatewayHttpPort:       getEnv("GATEWAY_HTTP_PORT"),
-		ApiBaseUrl:            "http://localhost:" + getEnv("GATEWAY_HTTP_PORT"),
-		SupabaseUrl:           getEnv("SUPABASE_URL"),
-		SupabaseKey:           getEnv("SUPABASE_KEY"),
-		SupabaseBucket:        getEnv("SUPABASE_BUCKET"),
+		GatewayHttpPort: getEnv("GATEWAY_HTTP_PORT"),
+
+		UserServiceAddress:      getEnv("USER_SERVICE_GRPC_ADDRESS"),
+		AuthServiceAddress:      getEnv("AUTH_SERVICE_GRPC_ADDRESS"),
+		ContentServiceAddress:   getEnv("CONTENT_SERVICE_GRPC_ADDRESS"),
+		ChatServiceAddress:      getEnv("CHAT_SERVICE_GRPC_ADDRESS"),
+		CommunityServiceAddress: getEnv("COMMUNITY_SERVICE_GRPC_ADDRESS"),
+
+		ChatWebsocketAddress: getEnv("CHAT_WEBSOCKET_ADDRESS"),
+
+		FrontendUrl: getEnv("FRONTEND_URL"),
+		ApiBaseUrl:  "http://localhost:" + getEnv("GATEWAY_HTTP_PORT"),
+
+		SupabaseUrl:    getEnv("SUPABASE_URL"),
+		SupabaseKey:    getEnv("SUPABASE_KEY"),
+		SupabaseBucket: getEnv("SUPABASE_BUCKET"),
 	}
 
 	return config
