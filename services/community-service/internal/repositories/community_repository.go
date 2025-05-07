@@ -122,13 +122,13 @@ func (r *communityRepository) FindPendingJoinRequestByUserID(userID uuid.UUID, l
 
 	dbQuery := r.db.Model(&models.Community{}).
 		Joins("JOIN community_join_requests cjr ON cjr.community_id = communities.id").
-		Where("cjr.user_id = ? AND cjr.status = ?", userID, "Pending") // Assuming "Pending" is the status string
+		Where("cjr.user_id = ? AND LOWER(cjr.status) = ?", userID, "pending")
 
 	err := dbQuery.Count(&total).Error
 	if err != nil {
 		return nil, 0, err
 	}
 
-	err = dbQuery.Limit(limit).Offset(offset).Order("communities.created_at DESC").Find(&communities).Error // Added ordering
+	err = dbQuery.Limit(limit).Offset(offset).Order("communities.created_at DESC").Find(&communities).Error
 	return communities, total, err
 }

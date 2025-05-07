@@ -139,6 +139,7 @@ func (h *CommunityGRPCHandler) GetPendingJoinRequestCommunities(ctx context.Cont
 		limit = 25 // Default limit
 	}
 
+	// Ensure the repository query uses case-insensitive status comparison
 	communityPreviews, total, err := h.communityService.GetPendingJoinRequestCommunitiesByUserID(userID, limit, offset)
 	if err != nil {
 		h.logger.Error("Failed to get pending join request communities from service", zap.Error(err), zap.String("userID", req.GetUserId()))

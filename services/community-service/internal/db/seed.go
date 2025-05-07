@@ -267,11 +267,14 @@ func SeedData(userClient userClient.Client) {
 
 	if len(communities) > 0 && len(userUUIDs) > 0 {
 		var joinRequests []models.CommunityJoinRequest
-		statuses := []string{"pending", "approved", "rejected"}
-		for i := 0; i < 5; i++ {
+		statuses := []string{"Pending", "Approved", "Rejected"}
+		assignedRequests := make(map[string]bool) 
+
+		for i := 0; i < 500; i++ { 
 			if len(communities) == 0 || len(userUUIDs) == 0 {
 				break
 			}
+
 			communityIndexSlice, err := faker.RandomInt(0, len(communities)-1, 1)
 			if err != nil {
 				logger.Fatal("Failed to generate communityIndex for join requests", zap.Error(err))
@@ -290,13 +293,20 @@ func SeedData(userClient userClient.Client) {
 			}
 			statusIndex := statusIndexSlice[0]
 
+			key := userUUIDs[userIndex].String() + "-" + communities[communityIndex].ID.String()
+			if assignedRequests[key] {
+				continue 
+			}
+
 			request := models.CommunityJoinRequest{
 				CommunityID: communities[communityIndex].ID,
 				UserID:      userUUIDs[userIndex],
 				Status:      statuses[statusIndex],
 			}
 			joinRequests = append(joinRequests, request)
+			assignedRequests[key] = true
 		}
+
 		if len(joinRequests) > 0 {
 			if err := db.Create(&joinRequests).Error; err != nil {
 				logger.Fatal("Failed to seed community join requests", zap.Error(err))

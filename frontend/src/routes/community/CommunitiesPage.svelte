@@ -120,6 +120,8 @@
         page: currentPage,
         limit: pageSize
       });
+
+      console.log(response)
       
       if (response.statusCode === 200) {
         pendingCommunities = response.payload.communities;
