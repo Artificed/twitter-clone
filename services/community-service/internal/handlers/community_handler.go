@@ -123,6 +123,53 @@ func (h *CommunityGRPCHandler) GetAllCommunities(ctx context.Context, req *pb.Ge
 	}, nil
 }
 
+func (h *CommunityGRPCHandler) GetPendingJoinRequestCommunities(ctx context.Context, req *pb.GetPendingJoinRequestCommunitiesRequest) (*pb.GetPendingJoinRequestCommunitiesResponse, error) {
+	h.logger.Info("GetPendingJoinRequestCommunities RPC called", zap.String("userID", req.GetUserId()), zap.Int32("limit", req.GetLimit()), zap.Int32("offset", req.GetOffset()))
+
+	userID, err := uuid.Parse(req.GetUserId())
+	if err != nil {
+		h.logger.Error("Invalid user ID format", zap.Error(err), zap.String("userID", req.GetUserId()))
+		return nil, status.Errorf(codes.InvalidArgument, "Invalid user ID format: %v", err)
+	}
+
+	limit := int(req.GetLimit())
+	offset := int(req.GetOffset())
+
+	if limit <= 0 {
+		limit = 25 // Default limit
+	}
+
+	communityPreviews, total, err := h.communityService.GetPendingJoinRequestCommunitiesByUserID(userID, limit, offset)
+	if err != nil {
+		h.logger.Error("Failed to get pending join request communities from service", zap.Error(err), zap.String("userID", req.GetUserId()))
+		return nil, status.Errorf(codes.Internal, "Failed to get pending join request communities: %v", err)
+	}
+
+	communityProtos := make([]*pb.Community, len(communityPreviews))
+	for i, cp := range communityPreviews {
+		categoryProtos := make([]*pb.CategoryProto, len(cp.Categories))
+		for j, cat := range cp.Categories {
+			categoryProtos[j] = &pb.CategoryProto{
+				Id:   cat.ID.String(),
+				Name: cat.CategoryName,
+			}
+		}
+		communityProtos[i] = &pb.Community{
+			Id:          cp.ID.String(),
+			Name:        cp.Name,
+			Description: cp.Description,
+			LogoUrl:     cp.LogoURL,
+			Categories:  categoryProtos,
+		}
+	}
+
+	h.logger.Info("Successfully retrieved pending join request communities with previews", zap.Int("count", len(communityProtos)), zap.Int64("total", total))
+	return &pb.GetPendingJoinRequestCommunitiesResponse{
+		Communities: communityProtos,
+		Total:       total,
+	}, nil
+}
+
 // mapCommunityToProto converts a models.Community to a pb.Community.
 // This helper can be expanded or moved if used in multiple places.
 // This function might need to be updated or replaced if GetJoinedCommunities now directly uses CommunityPreviewDTO for its primary mapping logic.

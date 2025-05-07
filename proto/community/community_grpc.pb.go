@@ -19,8 +19,9 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	CommunityService_GetJoinedCommunities_FullMethodName = "/community.CommunityService/GetJoinedCommunities"
-	CommunityService_GetAllCommunities_FullMethodName    = "/community.CommunityService/GetAllCommunities"
+	CommunityService_GetJoinedCommunities_FullMethodName             = "/community.CommunityService/GetJoinedCommunities"
+	CommunityService_GetAllCommunities_FullMethodName                = "/community.CommunityService/GetAllCommunities"
+	CommunityService_GetPendingJoinRequestCommunities_FullMethodName = "/community.CommunityService/GetPendingJoinRequestCommunities"
 )
 
 // CommunityServiceClient is the client API for CommunityService service.
@@ -29,6 +30,7 @@ const (
 type CommunityServiceClient interface {
 	GetJoinedCommunities(ctx context.Context, in *GetJoinedCommunitiesRequest, opts ...grpc.CallOption) (*GetJoinedCommunitiesResponse, error)
 	GetAllCommunities(ctx context.Context, in *GetAllCommunitiesRequest, opts ...grpc.CallOption) (*GetAllCommunitiesResponse, error)
+	GetPendingJoinRequestCommunities(ctx context.Context, in *GetPendingJoinRequestCommunitiesRequest, opts ...grpc.CallOption) (*GetPendingJoinRequestCommunitiesResponse, error)
 }
 
 type communityServiceClient struct {
@@ -59,12 +61,23 @@ func (c *communityServiceClient) GetAllCommunities(ctx context.Context, in *GetA
 	return out, nil
 }
 
+func (c *communityServiceClient) GetPendingJoinRequestCommunities(ctx context.Context, in *GetPendingJoinRequestCommunitiesRequest, opts ...grpc.CallOption) (*GetPendingJoinRequestCommunitiesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetPendingJoinRequestCommunitiesResponse)
+	err := c.cc.Invoke(ctx, CommunityService_GetPendingJoinRequestCommunities_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // CommunityServiceServer is the server API for CommunityService service.
 // All implementations must embed UnimplementedCommunityServiceServer
 // for forward compatibility.
 type CommunityServiceServer interface {
 	GetJoinedCommunities(context.Context, *GetJoinedCommunitiesRequest) (*GetJoinedCommunitiesResponse, error)
 	GetAllCommunities(context.Context, *GetAllCommunitiesRequest) (*GetAllCommunitiesResponse, error)
+	GetPendingJoinRequestCommunities(context.Context, *GetPendingJoinRequestCommunitiesRequest) (*GetPendingJoinRequestCommunitiesResponse, error)
 	mustEmbedUnimplementedCommunityServiceServer()
 }
 
@@ -80,6 +93,9 @@ func (UnimplementedCommunityServiceServer) GetJoinedCommunities(context.Context,
 }
 func (UnimplementedCommunityServiceServer) GetAllCommunities(context.Context, *GetAllCommunitiesRequest) (*GetAllCommunitiesResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetAllCommunities not implemented")
+}
+func (UnimplementedCommunityServiceServer) GetPendingJoinRequestCommunities(context.Context, *GetPendingJoinRequestCommunitiesRequest) (*GetPendingJoinRequestCommunitiesResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetPendingJoinRequestCommunities not implemented")
 }
 func (UnimplementedCommunityServiceServer) mustEmbedUnimplementedCommunityServiceServer() {}
 func (UnimplementedCommunityServiceServer) testEmbeddedByValue()                          {}
@@ -138,6 +154,24 @@ func _CommunityService_GetAllCommunities_Handler(srv interface{}, ctx context.Co
 	return interceptor(ctx, in, info, handler)
 }
 
+func _CommunityService_GetPendingJoinRequestCommunities_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetPendingJoinRequestCommunitiesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CommunityServiceServer).GetPendingJoinRequestCommunities(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CommunityService_GetPendingJoinRequestCommunities_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CommunityServiceServer).GetPendingJoinRequestCommunities(ctx, req.(*GetPendingJoinRequestCommunitiesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // CommunityService_ServiceDesc is the grpc.ServiceDesc for CommunityService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -152,6 +186,10 @@ var CommunityService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetAllCommunities",
 			Handler:    _CommunityService_GetAllCommunities_Handler,
+		},
+		{
+			MethodName: "GetPendingJoinRequestCommunities",
+			Handler:    _CommunityService_GetPendingJoinRequestCommunities_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

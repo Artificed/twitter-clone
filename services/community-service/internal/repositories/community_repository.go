@@ -15,7 +15,8 @@ type CommunityRepository interface {
 	FindAll(limit, offset int) ([]*models.Community, int64, error)
 	Search(query string, limit, offset int) ([]*models.Community, int64, error)
 	FindManyByIDs(ids []uuid.UUID, limit, offset int) ([]*models.Community, int64, error)
-	FindJoinedByUserID(userID uuid.UUID, limit, offset int) ([]*models.Community, int64, error) // New method
+	FindJoinedByUserID(userID uuid.UUID, limit, offset int) ([]*models.Community, int64, error)             // New method
+	FindPendingJoinRequestByUserID(userID uuid.UUID, limit, offset int) ([]*models.Community, int64, error) // New method for pending requests
 }
 
 type communityRepository struct {
@@ -112,5 +113,22 @@ func (r *communityRepository) FindJoinedByUserID(userID uuid.UUID, limit, offset
 	}
 
 	err = dbQuery.Limit(limit).Offset(offset).Find(&communities).Error
+	return communities, total, err
+}
+
+func (r *communityRepository) FindPendingJoinRequestByUserID(userID uuid.UUID, limit, offset int) ([]*models.Community, int64, error) {
+	var communities []*models.Community
+	var total int64
+
+	dbQuery := r.db.Model(&models.Community{}).
+		Joins("JOIN community_join_requests cjr ON cjr.community_id = communities.id").
+		Where("cjr.user_id = ? AND cjr.status = ?", userID, "Pending") // Assuming "Pending" is the status string
+
+	err := dbQuery.Count(&total).Error
+	if err != nil {
+		return nil, 0, err
+	}
+
+	err = dbQuery.Limit(limit).Offset(offset).Order("communities.created_at DESC").Find(&communities).Error // Added ordering
 	return communities, total, err
 }

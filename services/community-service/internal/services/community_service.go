@@ -56,6 +56,36 @@ func (s *CommunityService) GetJoinedCommunitiesByUserID(userID uuid.UUID, limit,
 	return communityPreviews, total, nil
 }
 
+func (s *CommunityService) GetPendingJoinRequestCommunitiesByUserID(userID uuid.UUID, limit, offset int) ([]*dtos.CommunityPreviewDTO, int64, error) {
+	s.logger.Info("GetPendingJoinRequestCommunitiesByUserID called in service", zap.String("userID", userID.String()), zap.Int("limit", limit), zap.Int("offset", offset))
+	pendingCommunities, total, err := s.communityRepo.FindPendingJoinRequestByUserID(userID, limit, offset)
+	if err != nil {
+		s.logger.Error("Error finding pending join request communities by user ID in repo", zap.Error(err), zap.String("userID", userID.String()))
+		return nil, 0, err
+	}
+
+	communityPreviews := make([]*dtos.CommunityPreviewDTO, 0, len(pendingCommunities))
+	for _, community := range pendingCommunities {
+		categories, err := s.categoryRepo.GetByCommunityID(community.ID)
+		if err != nil {
+			s.logger.Error("Error getting categories for community in repo", zap.Error(err), zap.String("communityID", community.ID.String()))
+			categories = []*models.CommunityCategory{} // Default to empty if error
+		}
+
+		preview := &dtos.CommunityPreviewDTO{
+			ID:          community.ID,
+			Name:        community.Name,
+			Description: community.Description,
+			LogoURL:     community.LogoURL,
+			Categories:  categories,
+		}
+		communityPreviews = append(communityPreviews, preview)
+	}
+
+	s.logger.Info("Successfully retrieved pending join request community previews", zap.Int("count", len(communityPreviews)), zap.Int64("total", total))
+	return communityPreviews, total, nil
+}
+
 func (s *CommunityService) GetCommunityPreviewByID(communityID uuid.UUID) (*dtos.CommunityPreviewDTO, error) {
 	s.logger.Info("GetCommunityPreviewByID called in service", zap.String("communityID", communityID.String()))
 	community, err := s.communityRepo.GetByID(communityID)

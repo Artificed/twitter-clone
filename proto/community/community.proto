@@ -31,6 +31,19 @@ message GetAllCommunitiesResponse {
   int64 total = 2; // Total number of available communities
 }
 
+// Request message for getting communities with pending join requests for a user
+message GetPendingJoinRequestCommunitiesRequest {
+  string user_id = 1; // UUID of the user
+  int32 limit = 2;    // Number of communities per page
+  int32 offset = 3;   // Offset for pagination
+}
+
+// Response message for communities with pending join requests for a user
+message GetPendingJoinRequestCommunitiesResponse {
+  repeated Community communities = 1;
+  int64 total = 2; // Total number of communities with pending join requests for the user
+}
+
 // Proto message for a community category
 message CategoryProto {
   string id = 1;
@@ -53,4 +66,5 @@ message Community {
 service CommunityService {
   rpc GetJoinedCommunities(GetJoinedCommunitiesRequest) returns (GetJoinedCommunitiesResponse); 
   rpc GetAllCommunities(GetAllCommunitiesRequest) returns (GetAllCommunitiesResponse); // New RPC for getting all communities
+  rpc GetPendingJoinRequestCommunities(GetPendingJoinRequestCommunitiesRequest) returns (GetPendingJoinRequestCommunitiesResponse); // New RPC for pending join requests
 }

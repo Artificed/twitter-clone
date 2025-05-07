@@ -242,6 +242,120 @@ func (x *GetAllCommunitiesResponse) GetTotal() int64 {
 	return 0
 }
 
+// Request message for getting communities with pending join requests for a user
+type GetPendingJoinRequestCommunitiesRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"` // UUID of the user
+	Limit         int32                  `protobuf:"varint,2,opt,name=limit,proto3" json:"limit,omitempty"`                // Number of communities per page
+	Offset        int32                  `protobuf:"varint,3,opt,name=offset,proto3" json:"offset,omitempty"`              // Offset for pagination
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetPendingJoinRequestCommunitiesRequest) Reset() {
+	*x = GetPendingJoinRequestCommunitiesRequest{}
+	mi := &file_proto_community_community_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetPendingJoinRequestCommunitiesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetPendingJoinRequestCommunitiesRequest) ProtoMessage() {}
+
+func (x *GetPendingJoinRequestCommunitiesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_community_community_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetPendingJoinRequestCommunitiesRequest.ProtoReflect.Descriptor instead.
+func (*GetPendingJoinRequestCommunitiesRequest) Descriptor() ([]byte, []int) {
+	return file_proto_community_community_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *GetPendingJoinRequestCommunitiesRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *GetPendingJoinRequestCommunitiesRequest) GetLimit() int32 {
+	if x != nil {
+		return x.Limit
+	}
+	return 0
+}
+
+func (x *GetPendingJoinRequestCommunitiesRequest) GetOffset() int32 {
+	if x != nil {
+		return x.Offset
+	}
+	return 0
+}
+
+// Response message for communities with pending join requests for a user
+type GetPendingJoinRequestCommunitiesResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Communities   []*Community           `protobuf:"bytes,1,rep,name=communities,proto3" json:"communities,omitempty"`
+	Total         int64                  `protobuf:"varint,2,opt,name=total,proto3" json:"total,omitempty"` // Total number of communities with pending join requests for the user
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetPendingJoinRequestCommunitiesResponse) Reset() {
+	*x = GetPendingJoinRequestCommunitiesResponse{}
+	mi := &file_proto_community_community_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetPendingJoinRequestCommunitiesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetPendingJoinRequestCommunitiesResponse) ProtoMessage() {}
+
+func (x *GetPendingJoinRequestCommunitiesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_community_community_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetPendingJoinRequestCommunitiesResponse.ProtoReflect.Descriptor instead.
+func (*GetPendingJoinRequestCommunitiesResponse) Descriptor() ([]byte, []int) {
+	return file_proto_community_community_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *GetPendingJoinRequestCommunitiesResponse) GetCommunities() []*Community {
+	if x != nil {
+		return x.Communities
+	}
+	return nil
+}
+
+func (x *GetPendingJoinRequestCommunitiesResponse) GetTotal() int64 {
+	if x != nil {
+		return x.Total
+	}
+	return 0
+}
+
 // Proto message for a community category
 type CategoryProto struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -253,7 +367,7 @@ type CategoryProto struct {
 
 func (x *CategoryProto) Reset() {
 	*x = CategoryProto{}
-	mi := &file_proto_community_community_proto_msgTypes[4]
+	mi := &file_proto_community_community_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -265,7 +379,7 @@ func (x *CategoryProto) String() string {
 func (*CategoryProto) ProtoMessage() {}
 
 func (x *CategoryProto) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_community_community_proto_msgTypes[4]
+	mi := &file_proto_community_community_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -278,7 +392,7 @@ func (x *CategoryProto) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CategoryProto.ProtoReflect.Descriptor instead.
 func (*CategoryProto) Descriptor() ([]byte, []int) {
-	return file_proto_community_community_proto_rawDescGZIP(), []int{4}
+	return file_proto_community_community_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *CategoryProto) GetId() string {
@@ -312,7 +426,7 @@ type Community struct {
 
 func (x *Community) Reset() {
 	*x = Community{}
-	mi := &file_proto_community_community_proto_msgTypes[5]
+	mi := &file_proto_community_community_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -324,7 +438,7 @@ func (x *Community) String() string {
 func (*Community) ProtoMessage() {}
 
 func (x *Community) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_community_community_proto_msgTypes[5]
+	mi := &file_proto_community_community_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -337,7 +451,7 @@ func (x *Community) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Community.ProtoReflect.Descriptor instead.
 func (*Community) Descriptor() ([]byte, []int) {
-	return file_proto_community_community_proto_rawDescGZIP(), []int{5}
+	return file_proto_community_community_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *Community) GetId() string {
@@ -420,6 +534,13 @@ const file_proto_community_community_proto_rawDesc = "" +
 	"\x06offset\x18\x02 \x01(\x05R\x06offset\"i\n" +
 	"\x19GetAllCommunitiesResponse\x126\n" +
 	"\vcommunities\x18\x01 \x03(\v2\x14.community.CommunityR\vcommunities\x12\x14\n" +
+	"\x05total\x18\x02 \x01(\x03R\x05total\"p\n" +
+	"'GetPendingJoinRequestCommunitiesRequest\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x14\n" +
+	"\x05limit\x18\x02 \x01(\x05R\x05limit\x12\x16\n" +
+	"\x06offset\x18\x03 \x01(\x05R\x06offset\"x\n" +
+	"(GetPendingJoinRequestCommunitiesResponse\x126\n" +
+	"\vcommunities\x18\x01 \x03(\v2\x14.community.CommunityR\vcommunities\x12\x14\n" +
 	"\x05total\x18\x02 \x01(\x03R\x05total\"3\n" +
 	"\rCategoryProto\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
@@ -438,10 +559,11 @@ const file_proto_community_community_proto_rawDesc = "" +
 	"updated_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x128\n" +
 	"\n" +
 	"categories\x18\t \x03(\v2\x18.community.CategoryProtoR\n" +
-	"categories2\xdb\x01\n" +
+	"categories2\xe9\x02\n" +
 	"\x10CommunityService\x12g\n" +
 	"\x14GetJoinedCommunities\x12&.community.GetJoinedCommunitiesRequest\x1a'.community.GetJoinedCommunitiesResponse\x12^\n" +
-	"\x11GetAllCommunities\x12#.community.GetAllCommunitiesRequest\x1a$.community.GetAllCommunitiesResponseB>Z<github.com/Acad600-TPA/WEB-PL-242/services/community-serviceb\x06proto3"
+	"\x11GetAllCommunities\x12#.community.GetAllCommunitiesRequest\x1a$.community.GetAllCommunitiesResponse\x12\x8b\x01\n" +
+	" GetPendingJoinRequestCommunities\x122.community.GetPendingJoinRequestCommunitiesRequest\x1a3.community.GetPendingJoinRequestCommunitiesResponseB>Z<github.com/Acad600-TPA/WEB-PL-242/services/community-serviceb\x06proto3"
 
 var (
 	file_proto_community_community_proto_rawDescOnce sync.Once
@@ -455,31 +577,36 @@ func file_proto_community_community_proto_rawDescGZIP() []byte {
 	return file_proto_community_community_proto_rawDescData
 }
 
-var file_proto_community_community_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
+var file_proto_community_community_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
 var file_proto_community_community_proto_goTypes = []any{
-	(*GetJoinedCommunitiesRequest)(nil),  // 0: community.GetJoinedCommunitiesRequest
-	(*GetJoinedCommunitiesResponse)(nil), // 1: community.GetJoinedCommunitiesResponse
-	(*GetAllCommunitiesRequest)(nil),     // 2: community.GetAllCommunitiesRequest
-	(*GetAllCommunitiesResponse)(nil),    // 3: community.GetAllCommunitiesResponse
-	(*CategoryProto)(nil),                // 4: community.CategoryProto
-	(*Community)(nil),                    // 5: community.Community
-	(*timestamppb.Timestamp)(nil),        // 6: google.protobuf.Timestamp
+	(*GetJoinedCommunitiesRequest)(nil),              // 0: community.GetJoinedCommunitiesRequest
+	(*GetJoinedCommunitiesResponse)(nil),             // 1: community.GetJoinedCommunitiesResponse
+	(*GetAllCommunitiesRequest)(nil),                 // 2: community.GetAllCommunitiesRequest
+	(*GetAllCommunitiesResponse)(nil),                // 3: community.GetAllCommunitiesResponse
+	(*GetPendingJoinRequestCommunitiesRequest)(nil),  // 4: community.GetPendingJoinRequestCommunitiesRequest
+	(*GetPendingJoinRequestCommunitiesResponse)(nil), // 5: community.GetPendingJoinRequestCommunitiesResponse
+	(*CategoryProto)(nil),                            // 6: community.CategoryProto
+	(*Community)(nil),                                // 7: community.Community
+	(*timestamppb.Timestamp)(nil),                    // 8: google.protobuf.Timestamp
 }
 var file_proto_community_community_proto_depIdxs = []int32{
-	5, // 0: community.GetJoinedCommunitiesResponse.communities:type_name -> community.Community
-	5, // 1: community.GetAllCommunitiesResponse.communities:type_name -> community.Community
-	6, // 2: community.Community.created_at:type_name -> google.protobuf.Timestamp
-	6, // 3: community.Community.updated_at:type_name -> google.protobuf.Timestamp
-	4, // 4: community.Community.categories:type_name -> community.CategoryProto
-	0, // 5: community.CommunityService.GetJoinedCommunities:input_type -> community.GetJoinedCommunitiesRequest
-	2, // 6: community.CommunityService.GetAllCommunities:input_type -> community.GetAllCommunitiesRequest
-	1, // 7: community.CommunityService.GetJoinedCommunities:output_type -> community.GetJoinedCommunitiesResponse
-	3, // 8: community.CommunityService.GetAllCommunities:output_type -> community.GetAllCommunitiesResponse
-	7, // [7:9] is the sub-list for method output_type
-	5, // [5:7] is the sub-list for method input_type
-	5, // [5:5] is the sub-list for extension type_name
-	5, // [5:5] is the sub-list for extension extendee
-	0, // [0:5] is the sub-list for field type_name
+	7, // 0: community.GetJoinedCommunitiesResponse.communities:type_name -> community.Community
+	7, // 1: community.GetAllCommunitiesResponse.communities:type_name -> community.Community
+	7, // 2: community.GetPendingJoinRequestCommunitiesResponse.communities:type_name -> community.Community
+	8, // 3: community.Community.created_at:type_name -> google.protobuf.Timestamp
+	8, // 4: community.Community.updated_at:type_name -> google.protobuf.Timestamp
+	6, // 5: community.Community.categories:type_name -> community.CategoryProto
+	0, // 6: community.CommunityService.GetJoinedCommunities:input_type -> community.GetJoinedCommunitiesRequest
+	2, // 7: community.CommunityService.GetAllCommunities:input_type -> community.GetAllCommunitiesRequest
+	4, // 8: community.CommunityService.GetPendingJoinRequestCommunities:input_type -> community.GetPendingJoinRequestCommunitiesRequest
+	1, // 9: community.CommunityService.GetJoinedCommunities:output_type -> community.GetJoinedCommunitiesResponse
+	3, // 10: community.CommunityService.GetAllCommunities:output_type -> community.GetAllCommunitiesResponse
+	5, // 11: community.CommunityService.GetPendingJoinRequestCommunities:output_type -> community.GetPendingJoinRequestCommunitiesResponse
+	9, // [9:12] is the sub-list for method output_type
+	6, // [6:9] is the sub-list for method input_type
+	6, // [6:6] is the sub-list for extension type_name
+	6, // [6:6] is the sub-list for extension extendee
+	0, // [0:6] is the sub-list for field type_name
 }
 
 func init() { file_proto_community_community_proto_init() }
@@ -493,7 +620,7 @@ func file_proto_community_community_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_community_community_proto_rawDesc), len(file_proto_community_community_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   6,
+			NumMessages:   8,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

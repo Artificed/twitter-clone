@@ -192,3 +192,25 @@ func (c *communityRepositoryCache) FindJoinedByUserID(userID uuid.UUID, limit, o
 	}
 	return items, total, nil
 }
+
+func (c *communityRepositoryCache) FindPendingJoinRequestByUserID(userID uuid.UUID, limit, offset int) ([]*models.Community, int64, error) {
+	key := c.generateCacheKey("pending_join_request_by_user", userID.String(), fmt.Sprintf("limit:%d", limit), fmt.Sprintf("offset:%d", offset))
+	val, err := c.cache.Get(c.ctx, key).Bytes()
+	if err == nil {
+		var cachedResult CachedListResult[*models.Community]
+		if json.Unmarshal(val, &cachedResult) == nil {
+			return cachedResult.Items, cachedResult.Total, nil
+		}
+	}
+
+	items, total, err := c.repo.FindPendingJoinRequestByUserID(userID, limit, offset)
+	if err != nil {
+		return nil, 0, err
+	}
+
+	jsonData, jsonErr := json.Marshal(CachedListResult[*models.Community]{Items: items, Total: total})
+	if jsonErr == nil {
+		c.cache.Set(c.ctx, key, jsonData, c.ttl)
+	}
+	return items, total, nil
+}
