@@ -1,0 +1,172 @@
+package repositories
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"sort"
+	"strings"
+	"time"
+
+	"github.com/Acad600-TPA/WEB-PL-242/services/community-service/internal/models"
+	"github.com/Acad600-TPA/WEB-PL-242/services/community-service/internal/repositories"
+	"github.com/google/uuid"
+	"github.com/redis/go-redis/v9"
+)
+
+const (
+	defaultCommunityCacheTTL = 5 * time.Minute
+	communityRepoPrefix      = "community-service:repository:community"
+)
+
+// CachedListResult is a generic struct for caching list results with a total count.
+// This might be defined in a more shared package if used by many cache decorators.
+// For now, defining it here. If you have a shared spot, this can be removed.
+type CachedListResult[T any] struct {
+	Items []T
+	Total int64
+}
+
+type communityRepositoryCache struct {
+	repo  repositories.CommunityRepository
+	cache *redis.Client
+	ttl   time.Duration
+	ctx   context.Context
+}
+
+func NewCommunityRepositoryCache(repo repositories.CommunityRepository, redisClient *redis.Client, ttl time.Duration) repositories.CommunityRepository {
+	if ttl == 0 {
+		ttl = defaultCommunityCacheTTL
+	}
+	return &communityRepositoryCache{
+		repo:  repo,
+		cache: redisClient,
+		ttl:   ttl,
+		ctx:   context.Background(),
+	}
+}
+
+func (c *communityRepositoryCache) generateCacheKey(parts ...string) string {
+	return fmt.Sprintf("%s:%s", communityRepoPrefix, strings.Join(parts, ":"))
+}
+
+func (c *communityRepositoryCache) Create(community *models.Community) error {
+	err := c.repo.Create(community)
+	if err == nil {
+		// Invalidation: After creating a new community, any cached lists
+		// (like FindAll or Search results) might be stale.
+		// A simple strategy is to clear all list caches for communities.
+		// e.g., c.clearListCaches() - this method would need to be implemented
+		// to delete keys matching patterns like "communityRepoPrefix:all:*"
+		// and "communityRepoPrefix:search:*"
+		// For now, we are not implementing broad pattern deletion here.
+	}
+	return err
+}
+
+func (c *communityRepositoryCache) GetByID(id uuid.UUID) (*models.Community, error) {
+	key := c.generateCacheKey("id", id.String())
+	val, err := c.cache.Get(c.ctx, key).Bytes()
+	if err == nil {
+		var community models.Community
+		if json.Unmarshal(val, &community) == nil {
+			return &community, nil
+		}
+	}
+
+	community, err := c.repo.GetByID(id)
+	if err != nil {
+		return nil, err
+	}
+	if community != nil {
+		jsonData, jsonErr := json.Marshal(community)
+		if jsonErr == nil {
+			c.cache.Set(c.ctx, key, jsonData, c.ttl)
+		}
+	}
+	return community, nil
+}
+
+func (c *communityRepositoryCache) Update(community *models.Community) error {
+	err := c.repo.Update(community)
+	if err == nil {
+		key := c.generateCacheKey("id", community.ID.String())
+		c.cache.Del(c.ctx, key)
+		// Also, invalidate list caches as this update might affect them.
+	}
+	return err
+}
+
+func (c *communityRepositoryCache) FindAll(limit, offset int) ([]*models.Community, int64, error) {
+	key := c.generateCacheKey("all", fmt.Sprintf("limit:%d", limit), fmt.Sprintf("offset:%d", offset))
+	val, err := c.cache.Get(c.ctx, key).Bytes()
+	if err == nil {
+		var cachedResult CachedListResult[*models.Community]
+		if json.Unmarshal(val, &cachedResult) == nil {
+			return cachedResult.Items, cachedResult.Total, nil
+		}
+	}
+
+	items, total, err := c.repo.FindAll(limit, offset)
+	if err != nil {
+		return nil, 0, err
+	}
+
+	jsonData, jsonErr := json.Marshal(CachedListResult[*models.Community]{Items: items, Total: total})
+	if jsonErr == nil {
+		c.cache.Set(c.ctx, key, jsonData, c.ttl)
+	}
+	return items, total, nil
+}
+
+func (c *communityRepositoryCache) Search(query string, limit, offset int) ([]*models.Community, int64, error) {
+	// Consider hashing the 'query' for shorter and more consistent cache keys if it can be very long.
+	key := c.generateCacheKey("search", query, fmt.Sprintf("limit:%d", limit), fmt.Sprintf("offset:%d", offset))
+	val, err := c.cache.Get(c.ctx, key).Bytes()
+	if err == nil {
+		var cachedResult CachedListResult[*models.Community]
+		if json.Unmarshal(val, &cachedResult) == nil {
+			return cachedResult.Items, cachedResult.Total, nil
+		}
+	}
+
+	items, total, err := c.repo.Search(query, limit, offset)
+	if err != nil {
+		return nil, 0, err
+	}
+
+	jsonData, jsonErr := json.Marshal(CachedListResult[*models.Community]{Items: items, Total: total})
+	if jsonErr == nil {
+		c.cache.Set(c.ctx, key, jsonData, c.ttl)
+	}
+	return items, total, nil
+}
+
+func (c *communityRepositoryCache) FindManyByIDs(ids []uuid.UUID, limit, offset int) ([]*models.Community, int64, error) {
+	idsStr := make([]string, len(ids))
+	for i, id := range ids {
+		idsStr[i] = id.String()
+	}
+	sort.Strings(idsStr) // Ensure cache key consistency
+	idsKeyPart := strings.Join(idsStr, ",")
+
+	key := c.generateCacheKey("by_ids", idsKeyPart, fmt.Sprintf("limit:%d", limit), fmt.Sprintf("offset:%d", offset))
+	val, err := c.cache.Get(c.ctx, key).Bytes()
+	if err == nil {
+		var cachedResult CachedListResult[*models.Community]
+		if json.Unmarshal(val, &cachedResult) == nil {
+			return cachedResult.Items, cachedResult.Total, nil
+		}
+	}
+
+	items, total, err := c.repo.FindManyByIDs(ids, limit, offset)
+	if err != nil {
+		return nil, 0, err
+	}
+
+	jsonData, jsonErr := json.Marshal(CachedListResult[*models.Community]{Items: items, Total: total})
+	if jsonErr == nil {
+		c.cache.Set(c.ctx, key, jsonData, c.ttl)
+	}
+	return items, total, nil
+}
