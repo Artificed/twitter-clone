@@ -29,3 +29,8 @@ type GetAllCommunitiesRequest struct {
 type GetAllCommunityCategoriesRequest struct {
 	// No parameters needed for now
 }
+
+// CreateJoinRequestRequest defines the payload for creating a join request.
+type CreateJoinRequestRequest struct {
+	CommunityID string `json:"community_id" binding:"required"`
+}

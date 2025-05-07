@@ -240,3 +240,55 @@ func (h *CommunityHandler) GetAllCommunityCategories(c *gin.Context) {
 		Categories: convertProtoCategoriesToDTO(resp.Categories),
 	})
 }
+
+// CreateJoinRequest godoc
+// @Summary Create a join request for a community
+// @Description Allows an authenticated user to create a join request for a specific community.
+// @Tags community
+// @Accept json
+// @Produce json
+// @Param request body communitydto.CreateJoinRequestRequest true "Join Request Payload"
+// @Success 200 {object} communitydto.CreateJoinRequestResponse
+// @Failure 400 {object} map[string]string "error: Invalid request payload"
+// @Failure 401 {object} map[string]string "error: User ID not found in context or invalid"
+// @Failure 500 {object} map[string]string "error: Failed to create join request"
+// @Security BearerAuth
+// @Router /communities/join-request [post]
+func (h *CommunityHandler) CreateJoinRequest(c *gin.Context) {
+	userID, exists := c.Get("user_id")
+	if !exists {
+		h.logger.Warn("User ID not found in context for CreateJoinRequest")
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "User ID not found in context"})
+		return
+	}
+
+	userIDStr, ok := userID.(string)
+	if !ok {
+		h.logger.Error("Invalid User ID format in context for CreateJoinRequest", zap.Any("userID", userID))
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid User ID format in context"})
+		return
+	}
+
+	var req communitydto.CreateJoinRequestRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		h.logger.Error("Invalid request payload for CreateJoinRequest", zap.Error(err))
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request payload"})
+		return
+	}
+
+	grpcReq := &pb.CreateJoinRequestRequest{
+		UserId:      userIDStr,
+		CommunityId: req.CommunityID,
+	}
+
+	resp, err := h.communityClient.CreateJoinRequest(c.Request.Context(), grpcReq)
+	if err != nil {
+		h.logger.Error("Failed to create join request via gRPC", zap.Error(err), zap.String("userID", userIDStr), zap.String("communityID", req.CommunityID))
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to create join request"})
+		return
+	}
+
+	c.JSON(http.StatusOK, communitydto.CreateJoinRequestResponse{
+		RequestID: resp.RequestId,
+	})
+}

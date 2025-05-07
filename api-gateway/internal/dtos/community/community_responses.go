@@ -55,3 +55,8 @@ type GetAllCommunitiesResponse struct {
 type GetAllCommunityCategoriesResponse struct {
 	Categories []CategoryDTO `json:"categories"`
 }
+
+// CreateJoinRequestResponse defines the response for creating a join request.
+type CreateJoinRequestResponse struct {
+	RequestID string `json:"request_id"`
+}

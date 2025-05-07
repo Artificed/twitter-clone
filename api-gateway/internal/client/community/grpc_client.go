@@ -57,3 +57,12 @@ func (c *grpcClient) GetAllCommunityCategories(ctx context.Context, req *pb.GetA
 	}
 	return res, nil
 }
+
+func (c *grpcClient) CreateJoinRequest(ctx context.Context, req *pb.CreateJoinRequestRequest) (*pb.CreateJoinRequestResponse, error) {
+	res, err := c.communityServiceClient.CreateJoinRequest(ctx, req)
+	if err != nil {
+		c.logger.Error("gRPC Client: CreateJoinRequest failed", zap.Error(err), zap.String("user_id", req.GetUserId()), zap.String("community_id", req.GetCommunityId()))
+		return nil, err
+	}
+	return res, nil
+}

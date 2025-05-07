@@ -141,6 +141,7 @@ func NewRouter(userHandler *handlers.UserHandler, authHandler *handlers.AuthHand
 			communityRoutes.GET("/pending", communityHandler.GetPendingJoinCommunities)
 			communityRoutes.GET("/all", communityHandler.GetAllCommunities)
 			communityRoutes.GET("/categories", communityHandler.GetAllCommunityCategories)
+			communityRoutes.POST("/join-request", communityHandler.CreateJoinRequest)
 		}
 
 		chatRoutes := protected.Group("/chats")
