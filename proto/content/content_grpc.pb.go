@@ -19,24 +19,27 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	ContentService_GetThreadDisplays_FullMethodName        = "/content.ContentService/GetThreadDisplays"
-	ContentService_GetCategories_FullMethodName            = "/content.ContentService/GetCategories"
-	ContentService_CreateThread_FullMethodName             = "/content.ContentService/CreateThread"
-	ContentService_GetTrendingHashtags_FullMethodName      = "/content.ContentService/GetTrendingHashtags"
-	ContentService_GetThreadDetails_FullMethodName         = "/content.ContentService/GetThreadDetails"
-	ContentService_DeleteThread_FullMethodName             = "/content.ContentService/DeleteThread"
-	ContentService_LikeThread_FullMethodName               = "/content.ContentService/LikeThread"
-	ContentService_UnlikeThread_FullMethodName             = "/content.ContentService/UnlikeThread"
-	ContentService_RepostThread_FullMethodName             = "/content.ContentService/RepostThread"
-	ContentService_UnrepostThread_FullMethodName           = "/content.ContentService/UnrepostThread"
-	ContentService_BookmarkThread_FullMethodName           = "/content.ContentService/BookmarkThread"
-	ContentService_UnbookmarkThread_FullMethodName         = "/content.ContentService/UnbookmarkThread"
-	ContentService_GetUserPosts_FullMethodName             = "/content.ContentService/GetUserPosts"
-	ContentService_GetUserReplies_FullMethodName           = "/content.ContentService/GetUserReplies"
-	ContentService_GetUserLikedThreads_FullMethodName      = "/content.ContentService/GetUserLikedThreads"
-	ContentService_GetUserThreadsWithMedia_FullMethodName  = "/content.ContentService/GetUserThreadsWithMedia"
-	ContentService_IsItemReply_FullMethodName              = "/content.ContentService/IsItemReply"
-	ContentService_GetUserBookmarkedThreads_FullMethodName = "/content.ContentService/GetUserBookmarkedThreads"
+	ContentService_GetThreadDisplays_FullMethodName         = "/content.ContentService/GetThreadDisplays"
+	ContentService_GetCategories_FullMethodName             = "/content.ContentService/GetCategories"
+	ContentService_CreateThread_FullMethodName              = "/content.ContentService/CreateThread"
+	ContentService_GetTrendingHashtags_FullMethodName       = "/content.ContentService/GetTrendingHashtags"
+	ContentService_GetThreadDetails_FullMethodName          = "/content.ContentService/GetThreadDetails"
+	ContentService_DeleteThread_FullMethodName              = "/content.ContentService/DeleteThread"
+	ContentService_LikeThread_FullMethodName                = "/content.ContentService/LikeThread"
+	ContentService_UnlikeThread_FullMethodName              = "/content.ContentService/UnlikeThread"
+	ContentService_RepostThread_FullMethodName              = "/content.ContentService/RepostThread"
+	ContentService_UnrepostThread_FullMethodName            = "/content.ContentService/UnrepostThread"
+	ContentService_BookmarkThread_FullMethodName            = "/content.ContentService/BookmarkThread"
+	ContentService_UnbookmarkThread_FullMethodName          = "/content.ContentService/UnbookmarkThread"
+	ContentService_GetUserPosts_FullMethodName              = "/content.ContentService/GetUserPosts"
+	ContentService_GetUserReplies_FullMethodName            = "/content.ContentService/GetUserReplies"
+	ContentService_GetUserLikedThreads_FullMethodName       = "/content.ContentService/GetUserLikedThreads"
+	ContentService_GetUserThreadsWithMedia_FullMethodName   = "/content.ContentService/GetUserThreadsWithMedia"
+	ContentService_IsItemReply_FullMethodName               = "/content.ContentService/IsItemReply"
+	ContentService_GetUserBookmarkedThreads_FullMethodName  = "/content.ContentService/GetUserBookmarkedThreads"
+	ContentService_GetTopCommunityThreads_FullMethodName    = "/content.ContentService/GetTopCommunityThreads"
+	ContentService_GetCommunityMediaItem_FullMethodName     = "/content.ContentService/GetCommunityMediaItem"
+	ContentService_GetLatestCommunityThreads_FullMethodName = "/content.ContentService/GetLatestCommunityThreads"
 )
 
 // ContentServiceClient is the client API for ContentService service.
@@ -61,6 +64,9 @@ type ContentServiceClient interface {
 	GetUserThreadsWithMedia(ctx context.Context, in *GetUserThreadsWithMediaRequest, opts ...grpc.CallOption) (*GetUserThreadsWithMediaResponse, error)
 	IsItemReply(ctx context.Context, in *IsItemReplyRequest, opts ...grpc.CallOption) (*IsItemReplyResponse, error)
 	GetUserBookmarkedThreads(ctx context.Context, in *GetUserBookmarkedThreadsRequest, opts ...grpc.CallOption) (*GetUserBookmarkedThreadsResponse, error)
+	GetTopCommunityThreads(ctx context.Context, in *GetTopCommunityThreadsRequest, opts ...grpc.CallOption) (*GetTopCommunityThreadsResponse, error)
+	GetCommunityMediaItem(ctx context.Context, in *GetCommunityMediaItemRequest, opts ...grpc.CallOption) (*GetCommunityMediaItemResponse, error)
+	GetLatestCommunityThreads(ctx context.Context, in *GetLatestCommunityThreadsRequest, opts ...grpc.CallOption) (*GetLatestCommunityThreadsResponse, error)
 }
 
 type contentServiceClient struct {
@@ -251,6 +257,36 @@ func (c *contentServiceClient) GetUserBookmarkedThreads(ctx context.Context, in 
 	return out, nil
 }
 
+func (c *contentServiceClient) GetTopCommunityThreads(ctx context.Context, in *GetTopCommunityThreadsRequest, opts ...grpc.CallOption) (*GetTopCommunityThreadsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetTopCommunityThreadsResponse)
+	err := c.cc.Invoke(ctx, ContentService_GetTopCommunityThreads_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *contentServiceClient) GetCommunityMediaItem(ctx context.Context, in *GetCommunityMediaItemRequest, opts ...grpc.CallOption) (*GetCommunityMediaItemResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetCommunityMediaItemResponse)
+	err := c.cc.Invoke(ctx, ContentService_GetCommunityMediaItem_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *contentServiceClient) GetLatestCommunityThreads(ctx context.Context, in *GetLatestCommunityThreadsRequest, opts ...grpc.CallOption) (*GetLatestCommunityThreadsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetLatestCommunityThreadsResponse)
+	err := c.cc.Invoke(ctx, ContentService_GetLatestCommunityThreads_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // ContentServiceServer is the server API for ContentService service.
 // All implementations must embed UnimplementedContentServiceServer
 // for forward compatibility.
@@ -273,6 +309,9 @@ type ContentServiceServer interface {
 	GetUserThreadsWithMedia(context.Context, *GetUserThreadsWithMediaRequest) (*GetUserThreadsWithMediaResponse, error)
 	IsItemReply(context.Context, *IsItemReplyRequest) (*IsItemReplyResponse, error)
 	GetUserBookmarkedThreads(context.Context, *GetUserBookmarkedThreadsRequest) (*GetUserBookmarkedThreadsResponse, error)
+	GetTopCommunityThreads(context.Context, *GetTopCommunityThreadsRequest) (*GetTopCommunityThreadsResponse, error)
+	GetCommunityMediaItem(context.Context, *GetCommunityMediaItemRequest) (*GetCommunityMediaItemResponse, error)
+	GetLatestCommunityThreads(context.Context, *GetLatestCommunityThreadsRequest) (*GetLatestCommunityThreadsResponse, error)
 	mustEmbedUnimplementedContentServiceServer()
 }
 
@@ -336,6 +375,15 @@ func (UnimplementedContentServiceServer) IsItemReply(context.Context, *IsItemRep
 }
 func (UnimplementedContentServiceServer) GetUserBookmarkedThreads(context.Context, *GetUserBookmarkedThreadsRequest) (*GetUserBookmarkedThreadsResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetUserBookmarkedThreads not implemented")
+}
+func (UnimplementedContentServiceServer) GetTopCommunityThreads(context.Context, *GetTopCommunityThreadsRequest) (*GetTopCommunityThreadsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetTopCommunityThreads not implemented")
+}
+func (UnimplementedContentServiceServer) GetCommunityMediaItem(context.Context, *GetCommunityMediaItemRequest) (*GetCommunityMediaItemResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetCommunityMediaItem not implemented")
+}
+func (UnimplementedContentServiceServer) GetLatestCommunityThreads(context.Context, *GetLatestCommunityThreadsRequest) (*GetLatestCommunityThreadsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetLatestCommunityThreads not implemented")
 }
 func (UnimplementedContentServiceServer) mustEmbedUnimplementedContentServiceServer() {}
 func (UnimplementedContentServiceServer) testEmbeddedByValue()                        {}
@@ -682,6 +730,60 @@ func _ContentService_GetUserBookmarkedThreads_Handler(srv interface{}, ctx conte
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ContentService_GetTopCommunityThreads_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetTopCommunityThreadsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ContentServiceServer).GetTopCommunityThreads(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ContentService_GetTopCommunityThreads_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ContentServiceServer).GetTopCommunityThreads(ctx, req.(*GetTopCommunityThreadsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ContentService_GetCommunityMediaItem_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetCommunityMediaItemRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ContentServiceServer).GetCommunityMediaItem(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ContentService_GetCommunityMediaItem_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ContentServiceServer).GetCommunityMediaItem(ctx, req.(*GetCommunityMediaItemRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ContentService_GetLatestCommunityThreads_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetLatestCommunityThreadsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ContentServiceServer).GetLatestCommunityThreads(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ContentService_GetLatestCommunityThreads_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ContentServiceServer).GetLatestCommunityThreads(ctx, req.(*GetLatestCommunityThreadsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // ContentService_ServiceDesc is the grpc.ServiceDesc for ContentService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -760,6 +862,18 @@ var ContentService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetUserBookmarkedThreads",
 			Handler:    _ContentService_GetUserBookmarkedThreads_Handler,
+		},
+		{
+			MethodName: "GetTopCommunityThreads",
+			Handler:    _ContentService_GetTopCommunityThreads_Handler,
+		},
+		{
+			MethodName: "GetCommunityMediaItem",
+			Handler:    _ContentService_GetCommunityMediaItem_Handler,
+		},
+		{
+			MethodName: "GetLatestCommunityThreads",
+			Handler:    _ContentService_GetLatestCommunityThreads_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

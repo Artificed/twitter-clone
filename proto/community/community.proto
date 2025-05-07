@@ -84,6 +84,8 @@ message CreateJoinRequestResponse {
   string request_id = 1; // UUID of the created join request
 }
 
+// MAKE SERVICE FUNCTIONS FOR EVEERYTHING BELOW THIS
+
 message GetCommunityDetailsRequest {
   string community_id = 1; 
 }
@@ -167,7 +169,7 @@ message JoinRequest {
 }
 
 message GetJoinRequestsRequest {
-  string community_id = 1; // UUID of the community
+  string community_id = 1;
 }
 
 message GetJoinRequestsResponse {
@@ -180,4 +182,11 @@ service CommunityService {
   rpc GetPendingJoinRequestCommunities(GetPendingJoinRequestCommunitiesRequest) returns (GetPendingJoinRequestCommunitiesResponse); // New RPC for pending join requests
   rpc GetAllCommunityCategories(GetAllCommunityCategoriesRequest) returns (GetAllCommunityCategoriesResponse); // New RPC for getting all categories
   rpc CreateJoinRequest(CreateJoinRequestRequest) returns (CreateJoinRequestResponse); // New RPC for creating a join request
+  rpc GetTopMembers(GetTopMembersRequest) returns (GetTopMembersResponse); // New RPC for fetching top members
+  rpc GetCommunityAbout(GetCommunityAboutRequest) returns (GetCommunityAboutResponse);
+  rpc GetJoinRequests(GetJoinRequestsRequest) returns (GetJoinRequestsResponse);
+  rpc GetCommunityDetails(GetCommunityDetailsRequest) returns (GetCommunityDetailsResponse); // RPC for fetching community details
+  rpc GetCommunityMembers(GetCommunityMembersRequest) returns (GetCommunityMembersResponse); // RPC for fetching community members
+  rpc PromoteMember(PromoteMemberRequest) returns (PromoteMemberResponse); // RPC for promoting a member to moderator
+  rpc DemoteModerator(DemoteModeratorRequest) returns (DemoteModeratorResponse); // RPC for demoting a moderator to member
 }

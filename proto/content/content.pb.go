@@ -3187,7 +3187,7 @@ const file_proto_content_content_proto_rawDesc = "" +
 	"\x05limit\x18\x02 \x01(\x05R\x05limit\x12\x16\n" +
 	"\x06offset\x18\x03 \x01(\x05R\x06offset\"Z\n" +
 	"\x1dGetCommunityMediaItemResponse\x129\n" +
-	"\x06medias\x18\x01 \x03(\v2!.content.CommunityThreadMediaItemR\x06medias2\x9c\f\n" +
+	"\x06medias\x18\x01 \x03(\v2!.content.CommunityThreadMediaItemR\x06medias2\xe3\x0e\n" +
 	"\x0eContentService\x12Z\n" +
 	"\x11GetThreadDisplays\x12!.content.GetThreadDisplaysRequest\x1a\".content.GetThreadDisplaysResponse\x12N\n" +
 	"\rGetCategories\x12\x1d.content.GetCategoriesRequest\x1a\x1e.content.GetCategoriesResponse\x12K\n" +
@@ -3207,7 +3207,10 @@ const file_proto_content_content_proto_rawDesc = "" +
 	"\x13GetUserLikedThreads\x12#.content.GetUserLikedThreadsRequest\x1a$.content.GetUserLikedThreadsResponse\x12l\n" +
 	"\x17GetUserThreadsWithMedia\x12'.content.GetUserThreadsWithMediaRequest\x1a(.content.GetUserThreadsWithMediaResponse\x12H\n" +
 	"\vIsItemReply\x12\x1b.content.IsItemReplyRequest\x1a\x1c.content.IsItemReplyResponse\x12o\n" +
-	"\x18GetUserBookmarkedThreads\x12(.content.GetUserBookmarkedThreadsRequest\x1a).content.GetUserBookmarkedThreadsResponseB<Z:github.com/Acad600-TPA/WEB-PL-242/services/content-serviceb\x06proto3"
+	"\x18GetUserBookmarkedThreads\x12(.content.GetUserBookmarkedThreadsRequest\x1a).content.GetUserBookmarkedThreadsResponse\x12i\n" +
+	"\x16GetTopCommunityThreads\x12&.content.GetTopCommunityThreadsRequest\x1a'.content.GetTopCommunityThreadsResponse\x12f\n" +
+	"\x15GetCommunityMediaItem\x12%.content.GetCommunityMediaItemRequest\x1a&.content.GetCommunityMediaItemResponse\x12r\n" +
+	"\x19GetLatestCommunityThreads\x12).content.GetLatestCommunityThreadsRequest\x1a*.content.GetLatestCommunityThreadsResponseB<Z:github.com/Acad600-TPA/WEB-PL-242/services/content-serviceb\x06proto3"
 
 var (
 	file_proto_content_content_proto_rawDescOnce sync.Once
@@ -3324,26 +3327,32 @@ var file_proto_content_content_proto_depIdxs = []int32{
 	43, // 39: content.ContentService.GetUserThreadsWithMedia:input_type -> content.GetUserThreadsWithMediaRequest
 	45, // 40: content.ContentService.IsItemReply:input_type -> content.IsItemReplyRequest
 	47, // 41: content.ContentService.GetUserBookmarkedThreads:input_type -> content.GetUserBookmarkedThreadsRequest
-	7,  // 42: content.ContentService.GetThreadDisplays:output_type -> content.GetThreadDisplaysResponse
-	10, // 43: content.ContentService.GetCategories:output_type -> content.GetCategoriesResponse
-	15, // 44: content.ContentService.CreateThread:output_type -> content.CreateThreadResponse
-	18, // 45: content.ContentService.GetTrendingHashtags:output_type -> content.GetTrendingHashtagsResponse
-	23, // 46: content.ContentService.GetThreadDetails:output_type -> content.GetThreadDetailsResponse
-	20, // 47: content.ContentService.DeleteThread:output_type -> content.DeleteThreadResponse
-	25, // 48: content.ContentService.LikeThread:output_type -> content.LikeThreadResponse
-	27, // 49: content.ContentService.UnlikeThread:output_type -> content.UnlikeThreadResponse
-	29, // 50: content.ContentService.RepostThread:output_type -> content.RepostThreadResponse
-	31, // 51: content.ContentService.UnrepostThread:output_type -> content.UnrepostThreadResponse
-	33, // 52: content.ContentService.BookmarkThread:output_type -> content.BookmarkThreadResponse
-	35, // 53: content.ContentService.UnbookmarkThread:output_type -> content.UnbookmarkThreadResponse
-	37, // 54: content.ContentService.GetUserPosts:output_type -> content.GetUserPostsResponse
-	39, // 55: content.ContentService.GetUserReplies:output_type -> content.GetUserRepliesResponse
-	41, // 56: content.ContentService.GetUserLikedThreads:output_type -> content.GetUserLikedThreadsResponse
-	44, // 57: content.ContentService.GetUserThreadsWithMedia:output_type -> content.GetUserThreadsWithMediaResponse
-	46, // 58: content.ContentService.IsItemReply:output_type -> content.IsItemReplyResponse
-	48, // 59: content.ContentService.GetUserBookmarkedThreads:output_type -> content.GetUserBookmarkedThreadsResponse
-	42, // [42:60] is the sub-list for method output_type
-	24, // [24:42] is the sub-list for method input_type
+	49, // 42: content.ContentService.GetTopCommunityThreads:input_type -> content.GetTopCommunityThreadsRequest
+	54, // 43: content.ContentService.GetCommunityMediaItem:input_type -> content.GetCommunityMediaItemRequest
+	51, // 44: content.ContentService.GetLatestCommunityThreads:input_type -> content.GetLatestCommunityThreadsRequest
+	7,  // 45: content.ContentService.GetThreadDisplays:output_type -> content.GetThreadDisplaysResponse
+	10, // 46: content.ContentService.GetCategories:output_type -> content.GetCategoriesResponse
+	15, // 47: content.ContentService.CreateThread:output_type -> content.CreateThreadResponse
+	18, // 48: content.ContentService.GetTrendingHashtags:output_type -> content.GetTrendingHashtagsResponse
+	23, // 49: content.ContentService.GetThreadDetails:output_type -> content.GetThreadDetailsResponse
+	20, // 50: content.ContentService.DeleteThread:output_type -> content.DeleteThreadResponse
+	25, // 51: content.ContentService.LikeThread:output_type -> content.LikeThreadResponse
+	27, // 52: content.ContentService.UnlikeThread:output_type -> content.UnlikeThreadResponse
+	29, // 53: content.ContentService.RepostThread:output_type -> content.RepostThreadResponse
+	31, // 54: content.ContentService.UnrepostThread:output_type -> content.UnrepostThreadResponse
+	33, // 55: content.ContentService.BookmarkThread:output_type -> content.BookmarkThreadResponse
+	35, // 56: content.ContentService.UnbookmarkThread:output_type -> content.UnbookmarkThreadResponse
+	37, // 57: content.ContentService.GetUserPosts:output_type -> content.GetUserPostsResponse
+	39, // 58: content.ContentService.GetUserReplies:output_type -> content.GetUserRepliesResponse
+	41, // 59: content.ContentService.GetUserLikedThreads:output_type -> content.GetUserLikedThreadsResponse
+	44, // 60: content.ContentService.GetUserThreadsWithMedia:output_type -> content.GetUserThreadsWithMediaResponse
+	46, // 61: content.ContentService.IsItemReply:output_type -> content.IsItemReplyResponse
+	48, // 62: content.ContentService.GetUserBookmarkedThreads:output_type -> content.GetUserBookmarkedThreadsResponse
+	50, // 63: content.ContentService.GetTopCommunityThreads:output_type -> content.GetTopCommunityThreadsResponse
+	55, // 64: content.ContentService.GetCommunityMediaItem:output_type -> content.GetCommunityMediaItemResponse
+	52, // 65: content.ContentService.GetLatestCommunityThreads:output_type -> content.GetLatestCommunityThreadsResponse
+	45, // [45:66] is the sub-list for method output_type
+	24, // [24:45] is the sub-list for method input_type
 	24, // [24:24] is the sub-list for extension type_name
 	24, // [24:24] is the sub-list for extension extendee
 	0,  // [0:24] is the sub-list for field type_name

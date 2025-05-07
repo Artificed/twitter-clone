@@ -1535,7 +1535,7 @@ func (x *JoinRequest) GetUserSummary() *UserSummary {
 
 type GetJoinRequestsRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	CommunityId   string                 `protobuf:"bytes,1,opt,name=community_id,json=communityId,proto3" json:"community_id,omitempty"` // UUID of the community
+	CommunityId   string                 `protobuf:"bytes,1,opt,name=community_id,json=communityId,proto3" json:"community_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1735,13 +1735,20 @@ const file_proto_community_community_proto_rawDesc = "" +
 	"\x16GetJoinRequestsRequest\x12!\n" +
 	"\fcommunity_id\x18\x01 \x01(\tR\vcommunityId\"V\n" +
 	"\x17GetJoinRequestsResponse\x12;\n" +
-	"\rjoin_requests\x18\x01 \x03(\v2\x16.community.JoinRequestR\fjoinRequests2\xc1\x04\n" +
+	"\rjoin_requests\x18\x01 \x03(\v2\x16.community.JoinRequestR\fjoinRequests2\xc9\t\n" +
 	"\x10CommunityService\x12g\n" +
 	"\x14GetJoinedCommunities\x12&.community.GetJoinedCommunitiesRequest\x1a'.community.GetJoinedCommunitiesResponse\x12^\n" +
 	"\x11GetAllCommunities\x12#.community.GetAllCommunitiesRequest\x1a$.community.GetAllCommunitiesResponse\x12\x8b\x01\n" +
 	" GetPendingJoinRequestCommunities\x122.community.GetPendingJoinRequestCommunitiesRequest\x1a3.community.GetPendingJoinRequestCommunitiesResponse\x12v\n" +
 	"\x19GetAllCommunityCategories\x12+.community.GetAllCommunityCategoriesRequest\x1a,.community.GetAllCommunityCategoriesResponse\x12^\n" +
-	"\x11CreateJoinRequest\x12#.community.CreateJoinRequestRequest\x1a$.community.CreateJoinRequestResponseB>Z<github.com/Acad600-TPA/WEB-PL-242/services/community-serviceb\x06proto3"
+	"\x11CreateJoinRequest\x12#.community.CreateJoinRequestRequest\x1a$.community.CreateJoinRequestResponse\x12R\n" +
+	"\rGetTopMembers\x12\x1f.community.GetTopMembersRequest\x1a .community.GetTopMembersResponse\x12^\n" +
+	"\x11GetCommunityAbout\x12#.community.GetCommunityAboutRequest\x1a$.community.GetCommunityAboutResponse\x12X\n" +
+	"\x0fGetJoinRequests\x12!.community.GetJoinRequestsRequest\x1a\".community.GetJoinRequestsResponse\x12d\n" +
+	"\x13GetCommunityDetails\x12%.community.GetCommunityDetailsRequest\x1a&.community.GetCommunityDetailsResponse\x12d\n" +
+	"\x13GetCommunityMembers\x12%.community.GetCommunityMembersRequest\x1a&.community.GetCommunityMembersResponse\x12R\n" +
+	"\rPromoteMember\x12\x1f.community.PromoteMemberRequest\x1a .community.PromoteMemberResponse\x12X\n" +
+	"\x0fDemoteModerator\x12!.community.DemoteModeratorRequest\x1a\".community.DemoteModeratorResponseB>Z<github.com/Acad600-TPA/WEB-PL-242/services/community-serviceb\x06proto3"
 
 var (
 	file_proto_community_community_proto_rawDescOnce sync.Once
@@ -1809,13 +1816,27 @@ var file_proto_community_community_proto_depIdxs = []int32{
 	4,  // 17: community.CommunityService.GetPendingJoinRequestCommunities:input_type -> community.GetPendingJoinRequestCommunitiesRequest
 	6,  // 18: community.CommunityService.GetAllCommunityCategories:input_type -> community.GetAllCommunityCategoriesRequest
 	10, // 19: community.CommunityService.CreateJoinRequest:input_type -> community.CreateJoinRequestRequest
-	1,  // 20: community.CommunityService.GetJoinedCommunities:output_type -> community.GetJoinedCommunitiesResponse
-	3,  // 21: community.CommunityService.GetAllCommunities:output_type -> community.GetAllCommunitiesResponse
-	5,  // 22: community.CommunityService.GetPendingJoinRequestCommunities:output_type -> community.GetPendingJoinRequestCommunitiesResponse
-	7,  // 23: community.CommunityService.GetAllCommunityCategories:output_type -> community.GetAllCommunityCategoriesResponse
-	11, // 24: community.CommunityService.CreateJoinRequest:output_type -> community.CreateJoinRequestResponse
-	20, // [20:25] is the sub-list for method output_type
-	15, // [15:20] is the sub-list for method input_type
+	21, // 20: community.CommunityService.GetTopMembers:input_type -> community.GetTopMembersRequest
+	23, // 21: community.CommunityService.GetCommunityAbout:input_type -> community.GetCommunityAboutRequest
+	27, // 22: community.CommunityService.GetJoinRequests:input_type -> community.GetJoinRequestsRequest
+	12, // 23: community.CommunityService.GetCommunityDetails:input_type -> community.GetCommunityDetailsRequest
+	14, // 24: community.CommunityService.GetCommunityMembers:input_type -> community.GetCommunityMembersRequest
+	17, // 25: community.CommunityService.PromoteMember:input_type -> community.PromoteMemberRequest
+	19, // 26: community.CommunityService.DemoteModerator:input_type -> community.DemoteModeratorRequest
+	1,  // 27: community.CommunityService.GetJoinedCommunities:output_type -> community.GetJoinedCommunitiesResponse
+	3,  // 28: community.CommunityService.GetAllCommunities:output_type -> community.GetAllCommunitiesResponse
+	5,  // 29: community.CommunityService.GetPendingJoinRequestCommunities:output_type -> community.GetPendingJoinRequestCommunitiesResponse
+	7,  // 30: community.CommunityService.GetAllCommunityCategories:output_type -> community.GetAllCommunityCategoriesResponse
+	11, // 31: community.CommunityService.CreateJoinRequest:output_type -> community.CreateJoinRequestResponse
+	22, // 32: community.CommunityService.GetTopMembers:output_type -> community.GetTopMembersResponse
+	24, // 33: community.CommunityService.GetCommunityAbout:output_type -> community.GetCommunityAboutResponse
+	28, // 34: community.CommunityService.GetJoinRequests:output_type -> community.GetJoinRequestsResponse
+	13, // 35: community.CommunityService.GetCommunityDetails:output_type -> community.GetCommunityDetailsResponse
+	16, // 36: community.CommunityService.GetCommunityMembers:output_type -> community.GetCommunityMembersResponse
+	18, // 37: community.CommunityService.PromoteMember:output_type -> community.PromoteMemberResponse
+	20, // 38: community.CommunityService.DemoteModerator:output_type -> community.DemoteModeratorResponse
+	27, // [27:39] is the sub-list for method output_type
+	15, // [15:27] is the sub-list for method input_type
 	15, // [15:15] is the sub-list for extension type_name
 	15, // [15:15] is the sub-list for extension extendee
 	0,  // [0:15] is the sub-list for field type_name
