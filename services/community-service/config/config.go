@@ -13,11 +13,14 @@ type Config struct {
 
 	GRPCPort string
 
+	RedisHost string
+	RedisPort string
+
 	UserServerGRPCPort string
 	UserServiceAddress string
 
 	ContentServerGRPCPort string
-	ContentServiceAddress  string
+	ContentServiceAddress string
 }
 
 var config *Config
@@ -45,6 +48,9 @@ func GetInstance() *Config {
 		PostgresDB:       getEnv("DATABASE_NAME"),
 
 		GRPCPort: getEnv("GRPC_PORT"),
+
+		RedisHost: getEnv("REDIS_HOST"),
+		RedisPort: getEnv("REDIS_PORT"),
 
 		UserServerGRPCPort: getEnv("USER_SERVER_GRPC_PORT"),
 		UserServiceAddress: getEnv("USER_SERVICE_ADDRESS"),
