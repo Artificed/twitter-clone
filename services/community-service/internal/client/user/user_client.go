@@ -14,6 +14,7 @@ import (
 
 type Client interface {
 	GetUsersSummary(ctx context.Context, userIDs []string) ([]*pb.UserSummary, error)
+	GetAllUsers(ctx context.Context) ([]*pb.UserSummary, error) // Added GetAllUsers
 	Close() error
 }
 
@@ -64,10 +65,26 @@ func (c *client) GetUsersSummary(ctx context.Context, userIDs []string) ([]*pb.U
 	res, err := c.client.GetUsersSummary(ctx, req)
 	if err != nil {
 		c.logger.Error("GetUsersSummary RPC failed", zap.Error(err), zap.Strings("userIDs", userIDs))
-		// Consider mapping gRPC status codes to internal errors if needed
 		return nil, fmt.Errorf("gRPC GetUsersSummary failed: %w", err)
 	}
 
 	c.logger.Debug("GetUsersSummary RPC successful", zap.Int("count", len(res.GetUsers())), zap.Strings("userIDs", userIDs))
+	return res.GetUsers(), nil
+}
+
+func (c *client) GetAllUsers(ctx context.Context) ([]*pb.UserSummary, error) {
+	c.logger.Debug("Calling GetAllUsers RPC")
+
+	ctx, cancel := context.WithTimeout(ctx, 10*time.Second) 
+	defer cancel()
+
+	req := &pb.GetAllUsersRequest{} 
+	res, err := c.client.GetAllUsers(ctx, req)
+	if err != nil {
+		c.logger.Error("GetAllUsers RPC failed", zap.Error(err))
+		return nil, fmt.Errorf("gRPC GetAllUsers failed: %w", err)
+	}
+
+	c.logger.Debug("GetAllUsers RPC successful", zap.Int("count", len(res.GetUsers())))
 	return res.GetUsers(), nil
 }

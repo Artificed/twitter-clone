@@ -1,7 +1,11 @@
 package db
 
 import (
-	"log"
+	"context"
+
+	userClient "github.com/Acad600-TPA/WEB-PL-242/services/community-service/internal/client/user"
+	"github.com/Acad600-TPA/WEB-PL-242/services/community-service/pkg/logging"
+	"go.uber.org/zap"
 
 	"github.com/Acad600-TPA/WEB-PL-242/services/community-service/internal/models"
 	"github.com/go-faker/faker/v4"
@@ -9,10 +13,8 @@ import (
 	"gorm.io/gorm"
 )
 
-// Helper function to truncate strings to a max length
 func truncateString(str string, maxLength int) string {
 	if len(str) > maxLength {
-		// Consider rune-based truncation for multi-byte character safety if needed
 		return str[:maxLength]
 	}
 	return str
@@ -24,15 +26,23 @@ func isSeeded(db *gorm.DB) bool {
 	return count > 0
 }
 
-func SeedData() {
-	db := GetDB()
+func SeedData(userClient userClient.Client) {
+	logger := logging.GetLogger()
+	users, err := userClient.GetAllUsers(context.Background())
 
-	if isSeeded(db) {
-		log.Println("Database already seeded. Skipping seeding process.")
+	if err != nil {
+		logger.Error("Failed to get all users for seeding", zap.Error(err))
 		return
 	}
 
-	log.Println("Seeding database...")
+	db := GetDB()
+
+	if isSeeded(db) {
+		logger.Info("Database already seeded. Skipping seeding process.")
+		return
+	}
+
+	logger.Info("Seeding database...")
 
 	var categories []models.CommunityCategory
 	predefinedCategories := []string{
@@ -64,9 +74,9 @@ func SeedData() {
 		categories = append(categories, category)
 	}
 	if err := db.Create(&categories).Error; err != nil {
-		log.Fatalf("Failed to seed community categories: %v", err)
+		logger.Fatal("Failed to seed community categories", zap.Error(err))
 	}
-	log.Println("Seeded Community Categories.")
+	logger.Info("Seeded Community Categories.")
 
 	predefinedCommunityNames := []string{
 		"Tech Innovators Hub",
@@ -121,7 +131,7 @@ func SeedData() {
 		"Generative Art Collective",
 	}
 	var communities []models.Community
-	for i := 0; i < 200; i++ {
+	for i := 0; i < 100; i++ {
 		baseName := predefinedCommunityNames[i%len(predefinedCommunityNames)]
 		prefix := faker.Word()
 		communityName := prefix + " " + baseName
@@ -137,16 +147,16 @@ func SeedData() {
 		communities = append(communities, community)
 	}
 	if err := db.Create(&communities).Error; err != nil {
-		log.Fatalf("Failed to seed communities: %v", err)
+		logger.Fatal("Failed to seed communities", zap.Error(err))
 	}
-	log.Println("Seeded Communities.")
+	logger.Info("Seeded Communities.")
 
 	var mappings []models.CommunityCategoryMapping
 	if len(categories) > 0 && len(communities) > 0 {
 		for _, community := range communities {
 			numMappingsSlice, err := faker.RandomInt(1, 3, 1)
 			if err != nil {
-				log.Fatalf("Failed to generate numMappings: %v", err)
+				logger.Fatal("Failed to generate numMappings", zap.Error(err))
 			}
 			numMappings := numMappingsSlice[0]
 			assignedCategories := make(map[string]bool)
@@ -156,7 +166,7 @@ func SeedData() {
 				}
 				categoryIndexSlice, err := faker.RandomInt(0, len(categories)-1, 1)
 				if err != nil {
-					log.Fatalf("Failed to generate categoryIndex: %v", err)
+					logger.Fatal("Failed to generate categoryIndex", zap.Error(err))
 				}
 				categoryIndex := categoryIndexSlice[0]
 				categoryID := categories[categoryIndex].ID
@@ -172,45 +182,48 @@ func SeedData() {
 		}
 		if len(mappings) > 0 {
 			if err := db.Create(&mappings).Error; err != nil {
-				log.Fatalf("Failed to seed community category mappings: %v", err)
+				logger.Fatal("Failed to seed community category mappings", zap.Error(err))
 			}
-			log.Println("Seeded Community Category Mappings.")
+			logger.Info("Seeded Community Category Mappings.")
 		}
 	} else {
-		log.Println("Skipping community category mappings due to no categories or communities.")
+		logger.Info("Skipping community category mappings due to no categories or communities.")
 	}
 
-	userUUIDs := make([]uuid.UUID, 5)
-	for i := 0; i < 5; i++ {
-		parsedUUID, err := uuid.Parse(faker.UUIDHyphenated())
-		if err != nil {
-			log.Fatalf("Failed to generate and parse fake UUID for seeding: %v", err)
+	userUUIDs := make([]uuid.UUID, 0)
+	if users != nil {
+		for _, u := range users {
+			parsedUUID, err := uuid.Parse(u.Id)
+			if err != nil {
+				logger.Warn("Failed to parse user UUID during seeding, skipping user", zap.String("userID", u.Id), zap.Error(err))
+				continue
+			}
+			userUUIDs = append(userUUIDs, parsedUUID)
 		}
-		userUUIDs[i] = parsedUUID
 	}
 
 	if len(communities) > 0 && len(userUUIDs) > 0 {
 		var members []models.CommunityMember
 		roles := []string{"admin", "moderator", "member"}
 		for _, community := range communities {
-			numMembersSlice, err := faker.RandomInt(1, 5, 1)
+			numMembersSlice, err := faker.RandomInt(50, 150, 1)
 			if err != nil {
-				log.Fatalf("Failed to generate numMembers: %v", err)
+				logger.Fatal("Failed to generate numMembers", zap.Error(err))
 			}
 			numMembers := numMembersSlice[0]
 			for i := 0; i < numMembers; i++ {
 				if len(userUUIDs) == 0 {
 					break
-				} // Should not happen
+				}
 				userIndexSlice, err := faker.RandomInt(0, len(userUUIDs)-1, 1)
 				if err != nil {
-					log.Fatalf("Failed to generate userIndex for members: %v", err)
+					logger.Fatal("Failed to generate userIndex for members", zap.Error(err))
 				}
 				userIndex := userIndexSlice[0]
 
 				roleIndexSlice, err := faker.RandomInt(0, len(roles)-1, 1)
 				if err != nil {
-					log.Fatalf("Failed to generate roleIndex for members: %v", err)
+					logger.Fatal("Failed to generate roleIndex for members", zap.Error(err))
 				}
 				roleIndex := roleIndexSlice[0]
 
@@ -224,12 +237,12 @@ func SeedData() {
 		}
 		if len(members) > 0 {
 			if err := db.Create(&members).Error; err != nil {
-				log.Fatalf("Failed to seed community members: %v", err)
+				logger.Fatal("Failed to seed community members", zap.Error(err))
 			}
-			log.Println("Seeded Community Members.")
+			logger.Info("Seeded Community Members.")
 		}
 	} else {
-		log.Println("Skipping community members seeding due to no communities or generated user UUIDs.")
+		logger.Info("Skipping community members seeding due to no communities or (valid/available) user UUIDs.")
 	}
 
 	if len(communities) > 0 && len(userUUIDs) > 0 {
@@ -241,19 +254,19 @@ func SeedData() {
 			}
 			communityIndexSlice, err := faker.RandomInt(0, len(communities)-1, 1)
 			if err != nil {
-				log.Fatalf("Failed to generate communityIndex for join requests: %v", err)
+				logger.Fatal("Failed to generate communityIndex for join requests", zap.Error(err))
 			}
 			communityIndex := communityIndexSlice[0]
 
 			userIndexSlice, err := faker.RandomInt(0, len(userUUIDs)-1, 1)
 			if err != nil {
-				log.Fatalf("Failed to generate userIndex for join requests: %v", err)
+				logger.Fatal("Failed to generate userIndex for join requests", zap.Error(err))
 			}
 			userIndex := userIndexSlice[0]
 
 			statusIndexSlice, err := faker.RandomInt(0, len(statuses)-1, 1)
 			if err != nil {
-				log.Fatalf("Failed to generate statusIndex for join requests: %v", err)
+				logger.Fatal("Failed to generate statusIndex for join requests", zap.Error(err))
 			}
 			statusIndex := statusIndexSlice[0]
 
@@ -266,13 +279,13 @@ func SeedData() {
 		}
 		if len(joinRequests) > 0 {
 			if err := db.Create(&joinRequests).Error; err != nil {
-				log.Fatalf("Failed to seed community join requests: %v", err)
+				logger.Fatal("Failed to seed community join requests", zap.Error(err))
 			}
-			log.Println("Seeded Community Join Requests.")
+			logger.Info("Seeded Community Join Requests.")
 		}
 	} else {
-		log.Println("Skipping community join requests seeding due to no communities or generated user UUIDs.")
+		logger.Info("Skipping community join requests seeding due to no communities or (valid/available) user UUIDs.")
 	}
 
-	log.Println("Database seeding completed successfully.")
+	logger.Info("Database seeding completed successfully.")
 }

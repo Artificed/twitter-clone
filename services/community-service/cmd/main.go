@@ -27,21 +27,21 @@ func main() {
 	db.Migrate()
 	log.Println("Migration attempted.")
 
-	log.Println("Attempting database seeding...")
-	db.SeedData()
-	log.Println("Seeding attempted.")
-
 	dbInstance := db.GetDB()
 
-	usrClient, err := userClient.NewClient(conf.UserServiceAddress)
+	userClient, err := userClient.NewClient(conf.UserServiceAddress)
 	if err != nil {
 		logger.Fatal("Failed to create abstracted user client", zap.Error(err), zap.String("address", conf.UserServiceAddress))
 	}
 	defer func() {
-		if err := usrClient.Close(); err != nil {
+		if err := userClient.Close(); err != nil {
 			logger.Error("Error closing abstracted User Service client connection", zap.Error(err))
 		}
 	}()
+
+	log.Println("Attempting database seeding...")
+	db.SeedData(userClient)
+	log.Println("Seeding attempted.")
 
 	communityRepo := repositories.NewCommunityRepository(dbInstance)
 	communityService := services.NewCommunityService(communityRepo)
