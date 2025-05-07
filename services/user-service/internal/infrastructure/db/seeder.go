@@ -46,7 +46,7 @@ func SeedUsers(db *gorm.DB, numUsers int) error {
 		userID := uuid.New()
 		name := faker.Name()
 		username := faker.Username()
-		email := faker.Email()
+		email := faker.Word() + "@gmail.com"
 		bio := faker.Paragraph()
 		gender := faker.Gender()
 		dateOfBirthStr := faker.Date()

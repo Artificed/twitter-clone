@@ -56,7 +56,7 @@ const getAllCommunities = async (
   }
   const queryString = queryParams.toString();
   return apiClient.get<GetAllCommunitiesResponse>(
-    `/communities${queryString ? `?${queryString}` : ""}`,
+    `/communities/all${queryString ? `?${queryString}` : ""}`,
   );
 };
 

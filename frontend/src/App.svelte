@@ -17,6 +17,7 @@
     import BookmarksPage from "./routes/bookmarks/BookmarksPage.svelte";
     import PremiumPage from "./routes/premium/PremiumPage.svelte";
     import ForgotPage from "./routes/auth/forgot/ForgotPage.svelte";
+    import CommunitiesPage from "./routes/community/CommunitiesPage.svelte";
 
   export let url = "";
 
@@ -104,6 +105,12 @@
   <Route path="/premium">
     <MainLayout showRightSidebar={false}>
       <PremiumPage />
+    </MainLayout>
+  </Route>
+
+  <Route path="/communities">
+    <MainLayout >
+      <CommunitiesPage />
     </MainLayout>
   </Route>
 
