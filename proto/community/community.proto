@@ -1,0 +1,8 @@
+syntax = "proto3";
+
+package community;
+
+option go_package = "github.com/Acad600-TPA/WEB-PL-242/services/community-service";
+
+service CommunityService {
+}
