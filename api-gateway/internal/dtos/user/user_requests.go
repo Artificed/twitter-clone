@@ -148,24 +148,16 @@ func ParseCreatePremiumRequest(c *gin.Context) (*CreatePremiumRequestRequest, er
 	return &req, nil
 }
 
-// Note: For ApprovePremiumRequest and RejectPremiumRequest,
-// the premium request ID will typically come from the URL path parameter,
-// and the admin's UserID from the auth context (middleware).
-// Thus, they might not require a specific request body DTO.
-// If a reason for rejection is needed via body, a simple DTO like:
-// type RejectPremiumRequestPayload struct {
-//   Reason string `json:"reason"`
-// }
-// could be used. For now, assuming ID from path is sufficient.
-
-// VerifyEmailRequest defines the structure for verifying if an email exists.
-// The email is expected as a query parameter.
 type VerifyEmailRequest struct {
 	Email string `form:"email" binding:"required,email"`
 }
 
-// VerifySecurityAnswerRequestDTO defines the structure for verifying a security question answer.
 type VerifySecurityAnswerRequestDTO struct {
 	Email  string `json:"email" binding:"required,email"`
 	Answer string `json:"answer" binding:"required"`
+}
+
+type UpdatePasswordRequest struct {
+	Email  string `json:"email" binding:"required,email"`
+	NewPassword string `json:"new_password" binding:"required"`
 }

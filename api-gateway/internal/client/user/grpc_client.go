@@ -479,3 +479,18 @@ func (c *grpcClient) GetSecurityQuestionByUserID(ctx context.Context, req *pbsec
 	}
 	return resp, nil
 }
+
+func (c *grpcClient) UpdatePassword(ctx context.Context, req *pb.UpdatePasswordRequest) (*pb.UpdatePasswordResponse, error) {
+	res, err := c.userServiceClient.UpdatePassword(ctx, req)
+	if err != nil {
+		st, ok := status.FromError(err)
+		if ok {
+			fmt.Printf("gRPC Client: UpdatePassword failed with code %s: %v\n", st.Code(), st.Message())
+		} else {
+			fmt.Printf("gRPC Client: UpdatePassword failed with non-gRPC error: %v\n", err)
+		}
+		return nil, err
+	}
+	fmt.Printf("gRPC Client: Successfully called UpdatePassword for email %s\n", req.GetEmail())
+	return res, nil
+}

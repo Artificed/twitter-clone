@@ -56,6 +56,7 @@ func NewRouter(userHandler *handlers.UserHandler, authHandler *handlers.AuthHand
 		guestRoutes.GET("/:user_id/security-question", userHandler.GetSecurityQuestionByUserID)
 		router.GET("/users/verify-email", userHandler.VerifyEmail)
 		router.POST("/users/verify-security-answer", userHandler.VerifySecurityAnswer)
+		router.PATCH("/users/update-password", userHandler.UpdatePassword)
 	}
 
 	router.GET("/find-user-by-username/:username", userHandler.FindUserByUsername)

@@ -1749,3 +1749,69 @@ func (h *UserHandler) VerifySecurityAnswer(c *gin.Context) {
 		})
 	}
 }
+
+// UpdatePassword godoc
+// @Summary Update User Password
+// @Description Allows a user to update their password using their email and new password.
+// @Tags users, security
+// @Accept json
+// @Produce json
+// @Param updatePasswordRequest body userdto.UpdatePasswordRequest true "Email and new password"
+// @Success 200 {object} userdto.UpdatePasswordResponse "Password updated successfully"
+// @Failure 400 {object} map[string]string "error": "Invalid request payload" or "Email and new password are required" or gRPC InvalidArgument
+// @Failure 404 {object} map[string]string "error": "User not found with this email" // From gRPC NotFound
+// @Failure 500 {object} map[string]string "error": "Internal server error"
+// @Failure 503 {object} map[string]string "error": "User service unavailable"
+// @Router /users/update-password [patch]
+func (h *UserHandler) UpdatePassword(c *gin.Context) {
+	logger := logging.GetLogger().Named("UpdatePasswordHandler_API")
+
+	var req userdto.UpdatePasswordRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		logger.Error("Failed to bind JSON request", zap.Error(err))
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request payload: " + err.Error()})
+		return
+	}
+
+	logger.Debug("Handler called", zap.String("email", req.Email))
+
+	if req.Email == "" || req.NewPassword == "" {
+		logger.Error("Email and new password are required")
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Email and new password are required"})
+		return
+	}
+
+	grpcReq := &userpb.UpdatePasswordRequest{
+		Email:       req.Email,
+		NewPassword: req.NewPassword,
+	}
+
+	grpcResp, err := h.userClient.UpdatePassword(c.Request.Context(), grpcReq)
+	if err != nil {
+		logger.Error("gRPC call to UpdatePassword failed", zap.String("email", req.Email), zap.Error(err))
+		st, ok := status.FromError(err)
+		if ok {
+			switch st.Code() {
+			case codes.InvalidArgument:
+				c.JSON(http.StatusBadRequest, gin.H{"error": st.Message()})
+			case codes.NotFound:
+				c.JSON(http.StatusNotFound, gin.H{"error": st.Message()})
+			case codes.Unavailable:
+				c.JSON(http.StatusServiceUnavailable, gin.H{"error": "User service unavailable: " + st.Message()})
+			default:
+				c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to update password: " + st.Message()})
+			}
+		} else {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error while updating password"})
+		}
+		return
+	}
+
+	response := userdto.UpdatePasswordResponse{
+		Success: grpcResp.Success,
+		Message: grpcResp.Message,
+	}
+
+	logger.Info("Password updated successfully via API", zap.String("email", req.Email))
+	c.JSON(http.StatusOK, response)
+}
