@@ -2,9 +2,9 @@
   import { onMount } from "svelte";
   import authService from "../../../lib/api/services/auth-service";
   import { toastStore } from "../../../lib/stores/toastStore";
-  import EmailVerificationStep from "./components/EmailVerificationStep.svelte";
-  import SecurityQuestionStep from "./components/SecurityQuestionStep.svelte";
-  import ResetPasswordStep from "./components/ResetPasswordStep.svelte";
+    import EmailVerificationStep from "$lib/components/forgot/EmailVerificationStep.svelte";
+    import SecurityQuestionStep from "$lib/components/forgot/SecurityQuestionStep.svelte";
+    import ResetPasswordStep from "$lib/components/forgot/ResetPasswordStep.svelte";
 
   // Current step in the forgot password flow
   let currentStep = $state(1);

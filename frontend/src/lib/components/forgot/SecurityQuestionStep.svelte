@@ -1,42 +1,25 @@
 <script lang="ts">
-  import { toastStore } from "../../../../lib/stores/toastStore";
-  import authService from "../../../../lib/api/services/auth-service";
+    import { toastStore } from "$lib/stores/toastStore";
 
   // Props using $props() rune
-  const { email, onComplete } = $props<{
+  const { email, securityQuestion, onVerified } = $props<{
     email: string;
-    onComplete: () => void;
+    securityQuestion: string;
+    onVerified: (answer: string) => void;
   }>();
 
   // Local state using runes
-  let password = $state("");
-  let confirmPassword = $state("");
+  let securityAnswer = $state("");
   let isLoading = $state(false);
   let errors = $state<Record<string, string>>({});
   let formError = $state<string | null>(null);
 
-  // Password validation
+  // Validate input fields
   function validate() {
     const newErrors: Record<string, string> = {};
     
-    // Password validation rules
-    if (password.length < 8) {
-      newErrors.password = "Password must be at least 8 characters long.";
-    } else {
-      let passwordChecks = 0;
-      if (/[A-Z]/.test(password)) passwordChecks++;
-      if (/[a-z]/.test(password)) passwordChecks++;
-      if (/[0-9]/.test(password)) passwordChecks++;
-      if (/[^A-Za-z0-9]/.test(password)) passwordChecks++;
-
-      if (passwordChecks < 4) {
-        newErrors.password = "Password must include uppercase, lowercase, number, and symbol.";
-      }
-    }
-    
-    // Confirm password matches
-    if (password !== confirmPassword) {
-      newErrors.confirmPassword = "Passwords do not match.";
+    if (!securityAnswer) {
+      newErrors.securityAnswer = "Security answer is required.";
     }
     
     errors = newErrors;
@@ -55,20 +38,20 @@
     isLoading = true;
     
     try {
-      // In a real app, call API to reset password
+      // In a real app, call API to verify security answer
       // For now, simulate with timeout
       await new Promise(resolve => setTimeout(resolve, 800));
       
-      // Check if new password is different from old one
-      // In a real implementation, authService would have a resetPassword method
-      const isSameAsOld = false; // Simulated check
+      // Check if security answer is correct
+      // In a real implementation, authService would have a verifySecurityAnswer method
+      const isAnswerCorrect = true; // Simulated check
       
-      if (isSameAsOld) {
-        throw new Error("New password cannot be the same as your old password.");
+      if (!isAnswerCorrect) {
+        throw new Error("Incorrect security answer. Please try again.");
       }
       
-      // Password reset successful
-      onComplete();
+      // Notify parent component that security answer is verified
+      onVerified(securityAnswer);
     } catch (error: unknown) {
       if (error instanceof Error) {
         formError = error.message;
@@ -81,49 +64,13 @@
       isLoading = false;
     }
   }
-
-  function getPasswordStrength(password: string): { score: number; feedback: string } {
-    if (!password) {
-      return { score: 0, feedback: "No password entered" };
-    }
-    
-    let score = 0;
-    const feedback = [];
-    
-    if (password.length >= 8) {
-      score += 1;
-    } else {
-      feedback.push("Password is too short");
-    }
-    
-    if (/[A-Z]/.test(password)) score += 1;
-    else feedback.push("Add uppercase letters");
-    
-    if (/[a-z]/.test(password)) score += 1;
-    else feedback.push("Add lowercase letters");
-    
-    if (/[0-9]/.test(password)) score += 1;
-    else feedback.push("Add numbers");
-    
-    if (/[^A-Za-z0-9]/.test(password)) score += 1;
-    else feedback.push("Add symbols");
-    
-    return { 
-      score, 
-      feedback: feedback.length > 0 ? feedback.join(", ") : "Strong password" 
-    };
-  }
-
-  $effect(() => {
-    if (!password) return;
-    const { score, feedback } = getPasswordStrength(password);
-  });
 </script>
 
 <form onsubmit={handleSubmit} novalidate>
-  <h2>Create New Password</h2>
+  <h2>Verify Your Identity</h2>
   <p class="subtitle">
-    Please create a strong password for your account.
+    Please answer your security question to reset your password for 
+    <strong>{email}</strong>
   </p>
   
   {#if formError}
@@ -131,51 +78,35 @@
   {/if}
   
   <div class="form-group">
-    <label for="password">New Password</label>
-    <input
-      type="password"
-      id="password"
-      bind:value={password}
-      required
-      aria-invalid={!!errors.password}
-      aria-describedby={errors.password ? "password-error" : undefined}
-      placeholder="Enter new password"
-    />
-    {#if errors.password}
-      <p class="error-message" id="password-error">{errors.password}</p>
-    {:else}
-      <p class="password-requirements">
-        Password must be at least 8 characters with uppercase, lowercase, number, and symbol.
-      </p>
-    {/if}
+    <label for="securityQuestion">Security Question</label>
+    <div class="security-question-display">{securityQuestion}</div>
   </div>
   
   <div class="form-group">
-    <label for="confirmPassword">Confirm New Password</label>
+    <label for="securityAnswer">Your Answer</label>
     <input
-      type="password"
-      id="confirmPassword"
-      bind:value={confirmPassword}
+      type="text"
+      id="securityAnswer"
+      bind:value={securityAnswer}
       required
-      aria-invalid={!!errors.confirmPassword}
-      aria-describedby={errors.confirmPassword ? "confirmPassword-error" : undefined}
-      placeholder="Confirm new password"
+      aria-invalid={!!errors.securityAnswer}
+      aria-describedby={errors.securityAnswer ? "securityAnswer-error" : undefined}
+      placeholder="Enter your answer"
     />
-    {#if errors.confirmPassword}
-      <p class="error-message" id="confirmPassword-error">{errors.confirmPassword}</p>
+    {#if errors.securityAnswer}
+      <p class="error-message" id="securityAnswer-error">{errors.securityAnswer}</p>
     {/if}
   </div>
   
   <button type="submit" class="submit-btn" disabled={isLoading}>
     {#if isLoading}
-      Resetting Password...
+      Verifying...
     {:else}
-      Reset Password
+      Continue
     {/if}
   </button>
   
   <div class="links">
-    <a href="/">Back to Landing Page</a>
     <a href="/auth/login">Cancel and return to Login</a>
   </div>
 </form>
@@ -207,6 +138,18 @@
     transition: color var(--transition-speed);
   }
 
+  .security-question-display {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--input-border-color);
+    border-radius: var(--rounded-border-radius);
+    background-color: var(--light-gray-muted-color);
+    color: var(--text-color);
+    font-size: 1rem;
+    box-sizing: border-box;
+    margin-bottom: 0.5rem;
+  }
+
   input {
     width: 100%;
     padding: 0.75rem 1rem;
@@ -235,12 +178,6 @@
   input[aria-invalid="true"]:focus {
     box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.2);
   }
-  
-  .password-requirements {
-    font-size: 0.8rem;
-    color: var(--gray-color);
-    margin-top: 0.25rem;
-  }
 
   .submit-btn {
     width: 100%;
@@ -256,7 +193,6 @@
       opacity var(--fast-transition-speed),
       background-color var(--transition-speed),
       color var(--transition-speed);
-    margin-top: 1rem;
   }
 
   .submit-btn:disabled {
@@ -290,15 +226,5 @@
     font-size: 0.95rem;
     display: flex;
     justify-content: space-between;
-  }
-
-  .links a {
-    color: var(--secondary-color);
-    text-decoration: underline;
-    transition: opacity var(--fast-transition-speed);
-  }
-
-  .links a:hover {
-    opacity: 0.8;
   }
 </style>
