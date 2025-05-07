@@ -103,6 +103,74 @@ definitions:
       username:
         type: string
     type: object
+  communitydto.CategoryDTO:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+    type: object
+  communitydto.CommunityPreviewDTO:
+    properties:
+      categories:
+        items:
+          $ref: '#/definitions/communitydto.CategoryDTO'
+        type: array
+      description:
+        type: string
+      id:
+        type: string
+      logo_url:
+        type: string
+      name:
+        type: string
+    type: object
+  communitydto.GetAllCommunitiesResponse:
+    properties:
+      communities:
+        items:
+          $ref: '#/definitions/communitydto.CommunityPreviewDTO'
+        type: array
+      limit:
+        type: integer
+      page:
+        type: integer
+      total:
+        type: integer
+    type: object
+  communitydto.GetAllCommunityCategoriesResponse:
+    properties:
+      categories:
+        items:
+          $ref: '#/definitions/communitydto.CategoryDTO'
+        type: array
+    type: object
+  communitydto.GetJoinedCommunitiesResponse:
+    properties:
+      communities:
+        items:
+          $ref: '#/definitions/communitydto.CommunityPreviewDTO'
+        type: array
+      limit:
+        type: integer
+      page:
+        type: integer
+      total:
+        type: integer
+    type: object
+  communitydto.GetPendingJoinCommunitiesResponse:
+    properties:
+      communities:
+        items:
+          $ref: '#/definitions/communitydto.CommunityPreviewDTO'
+        type: array
+      limit:
+        type: integer
+      page:
+        type: integer
+      total:
+        type: integer
+    type: object
   contentdto.BookmarkThreadRequest:
     properties:
       thread_id:
@@ -670,6 +738,8 @@ definitions:
         type: boolean
       message:
         type: string
+      user_id:
+        type: string
     type: object
   userdto.VerifySecurityAnswerRequestDTO:
     properties:
@@ -857,6 +927,142 @@ paths:
       summary: Get Chat Participants
       tags:
       - chats
+  /communities/all:
+    get:
+      consumes:
+      - application/json
+      description: Retrieves a paginated list of all communities available on the
+        platform.
+      parameters:
+      - default: 1
+        description: Page number
+        in: query
+        name: page
+        type: integer
+      - default: 25
+        description: Items per page
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/communitydto.GetAllCommunitiesResponse'
+        "500":
+          description: 'error": "Internal server error'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get all available communities
+      tags:
+      - community
+  /communities/categories:
+    get:
+      consumes:
+      - application/json
+      description: Retrieves a list of all available community categories.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/communitydto.GetAllCommunityCategoriesResponse'
+        "500":
+          description: 'error": "Internal server error'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get all community categories
+      tags:
+      - community
+  /communities/joined:
+    get:
+      consumes:
+      - application/json
+      description: Retrieves a paginated list of communities that the authenticated
+        user has joined.
+      parameters:
+      - default: 1
+        description: Page number
+        in: query
+        name: page
+        type: integer
+      - default: 25
+        description: Items per page
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/communitydto.GetJoinedCommunitiesResponse'
+        "401":
+          description: 'error": "User ID not found in context or invalid'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 'error": "Internal server error'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get communities joined by the current user
+      tags:
+      - community
+  /communities/pending:
+    get:
+      consumes:
+      - application/json
+      description: Retrieves a paginated list of communities for which the authenticated
+        user has pending join requests.
+      parameters:
+      - default: 1
+        description: Page number
+        in: query
+        name: page
+        type: integer
+      - default: 25
+        description: Items per page
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/communitydto.GetPendingJoinCommunitiesResponse'
+        "401":
+          description: 'error": "User ID not found in context or invalid'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 'error": "Internal server error'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get communities with pending join requests for the current user
+      tags:
+      - community
   /content/categories:
     get:
       consumes:
