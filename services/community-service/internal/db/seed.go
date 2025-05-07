@@ -150,8 +150,8 @@ func SeedData(userClient userClient.Client) {
 		community := models.Community{
 			Name:        communityName,
 			Description: truncateString(description, 300),
-			LogoURL:     "https://picsum.photos/seed/picsum/200",
-			BannerURL:   "https://picsum.photos/seed/picsum/200/300",
+			LogoURL:     "https://picsum.photos/200",
+			BannerURL:   "https://picsum.photos/300/200",
 			Rules:       truncateString(rules, 300),
 		}
 		communities = append(communities, community)

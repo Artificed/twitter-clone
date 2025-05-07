@@ -4,38 +4,37 @@
   import type { CommunityPreview, Category } from "$lib/api/dtos/community/response/community.d";
   import CommunityList from "$lib/components/community/CommunityList.svelte";
   import SearchAndFilter from "$lib/components/community/SearchAndFilter.svelte";
+    import { navigate } from "svelte-routing";
   
-  // State variables for handling different community lists
-  let activeTab = $state("all"); // "all", "joined", "pending"
+  let activeTab = $state("all"); 
   
-  // Community data
   let allCommunities = $state<CommunityPreview[]>([]);
   let joinedCommunities = $state<CommunityPreview[]>([]);
   let pendingCommunities = $state<CommunityPreview[]>([]);
   let filteredCommunities = $state<CommunityPreview[]>([]);
   
-  // Search and filter
   let searchQuery = $state("");
   let selectedCategories = $state<string[]>([]);
   let allCategories = $state<Category[]>([]);
   
-  // Pagination
   let pageSize = $state(25);
   let currentPage = $state(1);
   let totalPages = $state(1);
   let totalItems = $state(0);
   
-  // Loading states
   let isLoadingAll = $state(true);
   let isLoadingJoined = $state(true);
   let isLoadingPending = $state(true);
   let isLoadingCategories = $state(true);
   
-  // Error states
   let error = $state("");
   
   onMount(async () => {
-    // Load categories for filtering
+    const accessToken = await localStorage.getItem("access_token");
+    if (!accessToken) {
+      navigate('/login')
+    }
+
     try {
       isLoadingCategories = true;
       const categoriesResponse = await communityService.getAllCommunityCategories();
@@ -175,8 +174,7 @@
     if (searchQuery) {
       const query = searchQuery.toLowerCase();
       communitiesToFilter = communitiesToFilter.filter(community => 
-        community.name.toLowerCase().includes(query) || 
-        community.description.toLowerCase().includes(query)
+        community.name.toLowerCase().includes(query)
       );
     }
     
