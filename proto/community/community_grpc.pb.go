@@ -7,7 +7,10 @@
 package community_service
 
 import (
+	context "context"
 	grpc "google.golang.org/grpc"
+	codes "google.golang.org/grpc/codes"
+	status "google.golang.org/grpc/status"
 )
 
 // This is a compile-time assertion to ensure that this generated file
@@ -15,10 +18,15 @@ import (
 // Requires gRPC-Go v1.64.0 or later.
 const _ = grpc.SupportPackageIsVersion9
 
+const (
+	CommunityService_GetJoinedCommunities_FullMethodName = "/community.CommunityService/GetJoinedCommunities"
+)
+
 // CommunityServiceClient is the client API for CommunityService service.
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type CommunityServiceClient interface {
+	GetJoinedCommunities(ctx context.Context, in *GetJoinedCommunitiesRequest, opts ...grpc.CallOption) (*GetJoinedCommunitiesResponse, error)
 }
 
 type communityServiceClient struct {
@@ -29,10 +37,21 @@ func NewCommunityServiceClient(cc grpc.ClientConnInterface) CommunityServiceClie
 	return &communityServiceClient{cc}
 }
 
+func (c *communityServiceClient) GetJoinedCommunities(ctx context.Context, in *GetJoinedCommunitiesRequest, opts ...grpc.CallOption) (*GetJoinedCommunitiesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetJoinedCommunitiesResponse)
+	err := c.cc.Invoke(ctx, CommunityService_GetJoinedCommunities_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // CommunityServiceServer is the server API for CommunityService service.
 // All implementations must embed UnimplementedCommunityServiceServer
 // for forward compatibility.
 type CommunityServiceServer interface {
+	GetJoinedCommunities(context.Context, *GetJoinedCommunitiesRequest) (*GetJoinedCommunitiesResponse, error)
 	mustEmbedUnimplementedCommunityServiceServer()
 }
 
@@ -43,6 +62,9 @@ type CommunityServiceServer interface {
 // pointer dereference when methods are called.
 type UnimplementedCommunityServiceServer struct{}
 
+func (UnimplementedCommunityServiceServer) GetJoinedCommunities(context.Context, *GetJoinedCommunitiesRequest) (*GetJoinedCommunitiesResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetJoinedCommunities not implemented")
+}
 func (UnimplementedCommunityServiceServer) mustEmbedUnimplementedCommunityServiceServer() {}
 func (UnimplementedCommunityServiceServer) testEmbeddedByValue()                          {}
 
@@ -64,13 +86,36 @@ func RegisterCommunityServiceServer(s grpc.ServiceRegistrar, srv CommunityServic
 	s.RegisterService(&CommunityService_ServiceDesc, srv)
 }
 
+func _CommunityService_GetJoinedCommunities_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetJoinedCommunitiesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CommunityServiceServer).GetJoinedCommunities(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CommunityService_GetJoinedCommunities_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CommunityServiceServer).GetJoinedCommunities(ctx, req.(*GetJoinedCommunitiesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // CommunityService_ServiceDesc is the grpc.ServiceDesc for CommunityService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
 var CommunityService_ServiceDesc = grpc.ServiceDesc{
 	ServiceName: "community.CommunityService",
 	HandlerType: (*CommunityServiceServer)(nil),
-	Methods:     []grpc.MethodDesc{},
-	Streams:     []grpc.StreamDesc{},
-	Metadata:    "proto/community/community.proto",
+	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "GetJoinedCommunities",
+			Handler:    _CommunityService_GetJoinedCommunities_Handler,
+		},
+	},
+	Streams:  []grpc.StreamDesc{},
+	Metadata: "proto/community/community.proto",
 }

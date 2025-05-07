@@ -4,5 +4,40 @@ package community;
 
 option go_package = "github.com/Acad600-TPA/WEB-PL-242/services/community-service";
 
+import "google/protobuf/timestamp.proto";
+
+// Request message for getting communities joined by a user
+message GetJoinedCommunitiesRequest {
+  string user_id = 1; // UUID of the user
+  int32 limit = 2;    // Number of communities per page
+  int32 offset = 3;   // Offset for pagination
+}
+
+// Response message for communities joined by a user
+message GetJoinedCommunitiesResponse {
+  repeated Community communities = 1;
+  int64 total = 2; // Total number of communities joined by the user
+}
+
+// Proto message for a community category
+message CategoryProto {
+  string id = 1;
+  string name = 2;
+  // We can add created_at and updated_at if needed for display
+}
+
+message Community {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  string logo_url = 4;
+  string banner_url = 5;
+  string rules = 6;
+  google.protobuf.Timestamp created_at = 7;
+  google.protobuf.Timestamp updated_at = 8;
+  repeated CategoryProto categories = 9; // Added categories
+}
+
 service CommunityService {
+  rpc GetJoinedCommunities(GetJoinedCommunitiesRequest) returns (GetJoinedCommunitiesResponse); 
 }
