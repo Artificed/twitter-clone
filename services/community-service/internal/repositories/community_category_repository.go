@@ -16,6 +16,7 @@ type CommunityCategoryRepository interface {
 	Delete(id uuid.UUID) error
 	GetByName(name string) (*models.CommunityCategory, error)
 	GetByCommunityID(communityID uuid.UUID) ([]*models.CommunityCategory, error)
+	FindAll() ([]*models.CommunityCategory, error) 
 }
 
 type communityCategoryRepository struct {
@@ -87,6 +88,15 @@ func (r *communityCategoryRepository) GetByCommunityID(communityID uuid.UUID) ([
 	err := r.db.Joins("JOIN community_category_mappings ccm ON ccm.category_id = community_categories.id").
 		Where("ccm.community_id = ?", communityID).
 		Find(&categories).Error
+	if err != nil {
+		return nil, err
+	}
+	return categories, nil
+}
+
+func (r *communityCategoryRepository) FindAll() ([]*models.CommunityCategory, error) {
+	var categories []*models.CommunityCategory
+	err := r.db.Order("category_name ASC").Find(&categories).Error
 	if err != nil {
 		return nil, err
 	}

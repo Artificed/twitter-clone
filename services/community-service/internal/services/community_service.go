@@ -145,3 +145,14 @@ func (s *CommunityService) GetAllCommunityPreviews(limit, offset int) ([]*dtos.C
 	s.logger.Info("Successfully retrieved all community previews", zap.Int("count", len(communityPreviews)), zap.Int64("total", total))
 	return communityPreviews, total, nil
 }
+
+func (s *CommunityService) GetAllCommunityCategories() ([]*models.CommunityCategory, error) {
+	s.logger.Info("GetAllCommunityCategories called in service")
+	categories, err := s.categoryRepo.FindAll()
+	if err != nil {
+		s.logger.Error("Error getting all community categories from repo", zap.Error(err))
+		return nil, err
+	}
+	s.logger.Info("Successfully retrieved all community categories", zap.Int("count", len(categories)))
+	return categories, nil
+}

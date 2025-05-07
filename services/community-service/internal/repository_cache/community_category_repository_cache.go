@@ -44,7 +44,8 @@ func (c *communityCategoryRepositoryCache) generateCacheKey(parts ...string) str
 func (c *communityCategoryRepositoryCache) Create(category *models.CommunityCategory) error {
 	err := c.repo.Create(category)
 	if err == nil {
-		// Invalidation for list caches
+		c.cache.Del(c.ctx, c.generateCacheKey("all_simple"))
+		// Invalidation for other list caches if any
 	}
 	return err
 }
@@ -99,10 +100,11 @@ func (c *communityCategoryRepositoryCache) Update(category *models.CommunityCate
 	if err == nil {
 		key := c.generateCacheKey("id", category.ID.String())
 		c.cache.Del(c.ctx, key)
-		if category.CategoryName != "" { 
+		if category.CategoryName != "" {
 			nameKey := c.generateCacheKey("name", category.CategoryName)
 			c.cache.Del(c.ctx, nameKey)
 		}
+		c.cache.Del(c.ctx, c.generateCacheKey("all_simple"))
 	}
 	return err
 }
@@ -118,6 +120,7 @@ func (c *communityCategoryRepositoryCache) Delete(id uuid.UUID) error {
 			nameKey := c.generateCacheKey("name", cachedCategory.CategoryName)
 			c.cache.Del(c.ctx, nameKey)
 		}
+		c.cache.Del(c.ctx, c.generateCacheKey("all_simple"))
 	}
 	return err
 }
@@ -160,10 +163,34 @@ func (c *communityCategoryRepositoryCache) GetByCommunityID(communityID uuid.UUI
 		return nil, err
 	}
 
-	if categories != nil { 
+	if categories != nil {
 		jsonData, jsonErr := json.Marshal(categories)
 		if jsonErr == nil {
 			c.cache.Set(c.ctx, key, jsonData, c.ttl)
+		}
+	}
+	return categories, nil
+}
+
+func (c *communityCategoryRepositoryCache) FindAll() ([]*models.CommunityCategory, error) {
+	key := c.generateCacheKey("all_simple") // Simple key as there are no params
+	val, err := c.cache.Get(c.ctx, key).Bytes()
+	if err == nil {
+		var categories []*models.CommunityCategory
+		if json.Unmarshal(val, &categories) == nil {
+			return categories, nil
+		}
+	}
+
+	categories, err := c.repo.FindAll()
+	if err != nil {
+		return nil, err
+	}
+
+	if categories != nil { 
+		jsonData, jsonErr := json.Marshal(categories)
+		if jsonErr == nil {
+			c.cache.Set(c.ctx, key, jsonData, c.ttl) 
 		}
 	}
 	return categories, nil

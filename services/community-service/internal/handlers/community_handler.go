@@ -170,6 +170,29 @@ func (h *CommunityGRPCHandler) GetPendingJoinRequestCommunities(ctx context.Cont
 	}, nil
 }
 
+func (h *CommunityGRPCHandler) GetAllCommunityCategories(ctx context.Context, req *pb.GetAllCommunityCategoriesRequest) (*pb.GetAllCommunityCategoriesResponse, error) {
+	h.logger.Info("GetAllCommunityCategories RPC called")
+
+	categories, err := h.communityService.GetAllCommunityCategories()
+	if err != nil {
+		h.logger.Error("Failed to get all community categories from service", zap.Error(err))
+		return nil, status.Errorf(codes.Internal, "Failed to get all community categories: %v", err)
+	}
+
+	categoryProtos := make([]*pb.CategoryProto, len(categories))
+	for i, category := range categories {
+		categoryProtos[i] = &pb.CategoryProto{
+			Id:   category.ID.String(),
+			Name: category.CategoryName,
+		}
+	}
+
+	h.logger.Info("Successfully retrieved all community categories", zap.Int("count", len(categoryProtos)))
+	return &pb.GetAllCommunityCategoriesResponse{
+		Categories: categoryProtos,
+	}, nil
+}
+
 // mapCommunityToProto converts a models.Community to a pb.Community.
 // This helper can be expanded or moved if used in multiple places.
 // This function might need to be updated or replaced if GetJoinedCommunities now directly uses CommunityPreviewDTO for its primary mapping logic.

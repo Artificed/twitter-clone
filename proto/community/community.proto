@@ -44,6 +44,16 @@ message GetPendingJoinRequestCommunitiesResponse {
   int64 total = 2; // Total number of communities with pending join requests for the user
 }
 
+// Request message for getting all community categories
+message GetAllCommunityCategoriesRequest {
+}
+
+// Response message for all community categories
+message GetAllCommunityCategoriesResponse {
+  repeated CategoryProto categories = 1;
+  // int64 total = 2; // If pagination is added
+}
+
 // Proto message for a community category
 message CategoryProto {
   string id = 1;
@@ -67,4 +77,5 @@ service CommunityService {
   rpc GetJoinedCommunities(GetJoinedCommunitiesRequest) returns (GetJoinedCommunitiesResponse); 
   rpc GetAllCommunities(GetAllCommunitiesRequest) returns (GetAllCommunitiesResponse); // New RPC for getting all communities
   rpc GetPendingJoinRequestCommunities(GetPendingJoinRequestCommunitiesRequest) returns (GetPendingJoinRequestCommunitiesResponse); // New RPC for pending join requests
+  rpc GetAllCommunityCategories(GetAllCommunityCategoriesRequest) returns (GetAllCommunityCategoriesResponse); // New RPC for getting all categories
 }
