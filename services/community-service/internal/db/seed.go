@@ -44,6 +44,16 @@ func SeedData(userClient userClient.Client) {
 
 	logger.Info("Seeding database...")
 
+	var userUUIDs []uuid.UUID
+	for _, u := range users {
+		parsedUUID, err := uuid.Parse(u.Id)
+		if err != nil {
+			logger.Warn("Failed to parse user UUID during seeding, skipping user", zap.String("userID", u.Id), zap.Error(err))
+			continue
+		}
+		userUUIDs = append(userUUIDs, parsedUUID)
+	}
+
 	var categories []models.CommunityCategory
 	predefinedCategories := []string{
 		"Technology",
@@ -190,18 +200,6 @@ func SeedData(userClient userClient.Client) {
 		logger.Info("Skipping community category mappings due to no categories or communities.")
 	}
 
-	userUUIDs := make([]uuid.UUID, 0)
-	if users != nil {
-		for _, u := range users {
-			parsedUUID, err := uuid.Parse(u.Id)
-			if err != nil {
-				logger.Warn("Failed to parse user UUID during seeding, skipping user", zap.String("userID", u.Id), zap.Error(err))
-				continue
-			}
-			userUUIDs = append(userUUIDs, parsedUUID)
-		}
-	}
-
 	if len(communities) > 0 && len(userUUIDs) > 0 {
 		var members []models.CommunityMember
 		roles := []string{"admin", "moderator", "member"}
@@ -211,15 +209,36 @@ func SeedData(userClient userClient.Client) {
 				logger.Fatal("Failed to generate numMembers", zap.Error(err))
 			}
 			numMembers := numMembersSlice[0]
+			assignedUsersInCommunity := make(map[uuid.UUID]bool) // Keep track of users in the current community
+
 			for i := 0; i < numMembers; i++ {
 				if len(userUUIDs) == 0 {
 					break
 				}
-				userIndexSlice, err := faker.RandomInt(0, len(userUUIDs)-1, 1)
-				if err != nil {
-					logger.Fatal("Failed to generate userIndex for members", zap.Error(err))
+				// Break if all available users have been added to this community
+				if len(assignedUsersInCommunity) >= len(userUUIDs) {
+					break
 				}
-				userIndex := userIndexSlice[0]
+
+				var userID uuid.UUID
+				var userIndex int
+				// Try to find a user not already in this community
+				for attempts := 0; attempts < len(userUUIDs)*2; attempts++ { // Limit attempts to avoid infinite loop
+					userIndexSlice, err := faker.RandomInt(0, len(userUUIDs)-1, 1)
+					if err != nil {
+						logger.Fatal("Failed to generate userIndex for members", zap.Error(err))
+					}
+					userIndex = userIndexSlice[0]
+					potentialUserID := userUUIDs[userIndex]
+					if !assignedUsersInCommunity[potentialUserID] {
+						userID = potentialUserID
+						break
+					}
+				}
+
+				if userID == uuid.Nil { // Could not find an unassigned user for this community slot
+					continue // Skip this member slot
+				}
 
 				roleIndexSlice, err := faker.RandomInt(0, len(roles)-1, 1)
 				if err != nil {
@@ -229,10 +248,11 @@ func SeedData(userClient userClient.Client) {
 
 				member := models.CommunityMember{
 					CommunityID: community.ID,
-					UserID:      userUUIDs[userIndex],
+					UserID:      userID,
 					Role:        roles[roleIndex],
 				}
 				members = append(members, member)
+				assignedUsersInCommunity[userID] = true // Mark user as assigned for this community
 			}
 		}
 		if len(members) > 0 {
