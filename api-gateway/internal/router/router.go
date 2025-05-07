@@ -6,13 +6,11 @@ import (
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/client/auth"
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/handlers"
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/middleware"
-	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/pkg/logging"
 	auth_service "github.com/Acad600-TPA/WEB-PL-242/proto/auth"
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
 	swaggerFiles "github.com/swaggo/files"
 	ginSwagger "github.com/swaggo/gin-swagger"
-	"go.uber.org/zap"
 )
 
 // @title API Gateway
@@ -139,16 +137,6 @@ func NewRouter(userHandler *handlers.UserHandler, authHandler *handlers.AuthHand
 
 		communityRoutes := protected.Group("/communities")
 		{
-			communityRoutes.Use(func(c *gin.Context) {
-				logger := logging.GetLogger() 
-				logger.Info("Community route hit",
-					zap.String("path", c.Request.URL.Path),
-					zap.String("method", c.Request.Method),
-					zap.String("authorization_header", c.GetHeader("Authorization")),
-				)
-				c.Next()
-			})
-
 			communityRoutes.GET("/joined", communityHandler.GetJoinedCommunities)
 			communityRoutes.GET("/pending", communityHandler.GetPendingJoinCommunities)
 			communityRoutes.GET("/all", communityHandler.GetAllCommunities)
