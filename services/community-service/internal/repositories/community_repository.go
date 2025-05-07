@@ -1,0 +1,98 @@
+package repositories
+
+import (
+	"errors"
+
+	"github.com/Acad600-TPA/WEB-PL-242/services/community-service/internal/models"
+	"github.com/google/uuid"
+	"gorm.io/gorm"
+)
+
+type CommunityRepository interface {
+	Create(community *models.Community) error
+	GetByID(id uuid.UUID) (*models.Community, error)
+	Update(community *models.Community) error
+	FindAll(limit, offset int) ([]*models.Community, int64, error) 
+	Search(query string, limit, offset int) ([]*models.Community, int64, error)
+	FindManyByIDs(ids []uuid.UUID, limit, offset int) ([]*models.Community, int64, error)
+}
+
+type communityRepository struct {
+	db *gorm.DB
+}
+
+func NewCommunityRepository(db *gorm.DB) CommunityRepository {
+	return &communityRepository{db: db}
+}
+
+func (r *communityRepository) Create(community *models.Community) error {
+	if community.ID == uuid.Nil {
+		community.ID = uuid.New()
+	}
+	return r.db.Create(community).Error
+}
+
+func (r *communityRepository) GetByID(id uuid.UUID) (*models.Community, error) {
+	var community models.Community
+	err := r.db.First(&community, "id = ?", id).Error
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, nil 
+		}
+		return nil, err
+	}
+	return &community, nil
+}
+
+func (r *communityRepository) Update(community *models.Community) error {
+	return r.db.Save(community).Error
+}
+
+func (r *communityRepository) FindAll(limit, offset int) ([]*models.Community, int64, error) { 
+	var communities []*models.Community
+	var total int64
+
+	query := r.db.Model(&models.Community{})
+
+	err := query.Count(&total).Error
+	if err != nil {
+		return nil, 0, err
+	}
+
+	err = query.Limit(limit).Offset(offset).Find(&communities).Error
+	return communities, total, err
+}
+
+func (r *communityRepository) Search(queryText string, limit, offset int) ([]*models.Community, int64, error) { 
+	var communities []*models.Community
+	var total int64
+
+	dbQuery := r.db.Model(&models.Community{}).Where("name LIKE ? OR description LIKE ?", "%"+queryText+"%", "%"+queryText+"%")
+
+	err := dbQuery.Count(&total).Error
+	if err != nil {
+		return nil, 0, err
+	}
+
+	err = dbQuery.Limit(limit).Offset(offset).Find(&communities).Error
+	return communities, total, err
+}
+
+func (r *communityRepository) FindManyByIDs(ids []uuid.UUID, limit, offset int) ([]*models.Community, int64, error) {
+	var communities []*models.Community
+	var total int64
+
+	if len(ids) == 0 {
+		return communities, 0, nil
+	}
+
+	query := r.db.Model(&models.Community{}).Where("id IN ?", ids)
+
+	err := query.Count(&total).Error
+	if err != nil {
+		return nil, 0, err
+	}
+
+	err = query.Limit(limit).Offset(offset).Find(&communities).Error
+	return communities, total, err
+}
