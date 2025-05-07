@@ -1628,7 +1628,7 @@ func (h *UserHandler) VerifyEmail(c *gin.Context) {
 	}
 
 	// If no error, user was found
-	c.JSON(http.StatusOK, userdto.VerifyEmailResponse{Exists: true, Message: "Email is valid"})
+	c.JSON(http.StatusOK, userdto.VerifyEmailResponse{Exists: true, Message: "Email is valid", UserID: user.Id})
 }
 
 // VerifySecurityAnswer godoc

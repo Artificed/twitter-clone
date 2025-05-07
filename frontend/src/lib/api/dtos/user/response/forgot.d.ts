@@ -11,14 +11,15 @@ export interface GetSecurityQuestionByUserIdResponse {
 }
 
 export interface VerifyEmailResponse {
-    exists: boolean;
-    message: string;
-  }
+  user_id: string;
+  exists: boolean;
+  message: string;
+}
 
 export interface VerifySecurityAnswerResponse {
-    verified: boolean;
-    message: string;
-  }
+  verified: boolean;
+  message: string;
+}
 
 export interface UpdatePasswordResponse {
   success: boolean;

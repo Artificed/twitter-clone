@@ -226,6 +226,7 @@ type GetSecurityQuestionByUserIdResponseDTO struct {
 type VerifyEmailResponse struct {
 	Exists  bool   `json:"exists"`
 	Message string `json:"message"`
+	UserID  string `json:"user_id,omitempty"`
 }
 
 type VerifySecurityAnswerResponseDTO struct {

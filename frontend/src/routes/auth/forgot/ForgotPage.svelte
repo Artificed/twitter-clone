@@ -12,6 +12,7 @@
   
   // Global state shared between steps
   let email = $state("");
+  let userId = $state(""); // Added to store the actual User ID (UUID)
   let securityQuestion = $state("");
   let securityAnswer = $state("");
   let isLoading = $state(false);
@@ -25,12 +26,19 @@
   });
 
   // Move to the security question step after email verification
-  async function handleEmailVerified(verifiedEmail: string) {
+  async function handleEmailVerified(verifiedEmail: string, returnedUserId?: string) {
     email = verifiedEmail;
+    if (!returnedUserId) {
+      toastStore.show("Error", "User ID was not returned from email verification.", "error");
+      isLoading = false;
+      return;
+    }
+    userId = returnedUserId; // Store the UUID
     
     try {
       isLoading = true;
-      const response = await userService.getSecurityQuestionByUserId({ user_id: email }); 
+      // Use the actual userId (UUID) to fetch the security question
+      const response = await userService.getSecurityQuestionByUserId({ user_id: userId }); 
 
       if (response.statusCode === 200 && response.payload.security_question) {
         securityQuestion = response.payload.security_question.question;

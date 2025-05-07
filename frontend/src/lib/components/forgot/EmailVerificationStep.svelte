@@ -3,7 +3,7 @@
     import userService from "$lib/api/services/user-service";
 
   const { onVerified } = $props<{
-    onVerified: (email: string) => void;
+    onVerified: (email: string, userId?: string) => void; // Modified to include userId
   }>();
 
   let email = $state("");
@@ -34,8 +34,12 @@
     
     try {
       const response = await userService.verifyEmail({ email });
-      if (response.statusCode === 200 && response.payload.exists) {
-        onVerified(email);
+      console.log(response)
+
+      if (response.statusCode === 200 && response.payload.exists && response.payload.user_id) {
+        onVerified(email, response.payload.user_id);
+      } else if (response.statusCode === 200 && response.payload.exists && !response.payload.user_id) {
+        throw new Error("Email verified, but User ID was not provided by the server.");
       } else if (response.statusCode === 404) {
         throw new Error(response.payload.message || "No account associated with this email address.");
       } else if (response.statusCode === 403) { 
