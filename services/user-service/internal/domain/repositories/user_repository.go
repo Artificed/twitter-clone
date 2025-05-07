@@ -17,5 +17,6 @@ type UserRepository interface {
 	GetAllUsers() ([]*models.User, error)
 	UpdatePinnedItem(ctx context.Context, userID uuid.UUID, itemID *uuid.UUID, isReply bool) error
 	GetUsersSummary(ctx context.Context, userIDs []string) ([]*dtos.UserSummary, error)
-    CheckUsersBlocked(ctx context.Context, userID_a, userID_b string) (aBlocksB bool, bBlocksA bool, err error)
+	CheckUsersBlocked(ctx context.Context, userID_a, userID_b string) (aBlocksB bool, bBlocksA bool, err error)
+	UpdatePassword(ctx context.Context, email string, newPasswordHash string) error
 }

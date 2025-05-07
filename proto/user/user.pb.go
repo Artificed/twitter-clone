@@ -3687,6 +3687,110 @@ func (x *RejectPremiumRequestResponse) GetPremiumRequest() *PremiumRequestInfo {
 	return nil
 }
 
+type UpdatePasswordRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Email         string                 `protobuf:"bytes,1,opt,name=email,proto3" json:"email,omitempty"`
+	NewPassword   string                 `protobuf:"bytes,2,opt,name=new_password,json=newPassword,proto3" json:"new_password,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdatePasswordRequest) Reset() {
+	*x = UpdatePasswordRequest{}
+	mi := &file_proto_user_user_proto_msgTypes[64]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdatePasswordRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdatePasswordRequest) ProtoMessage() {}
+
+func (x *UpdatePasswordRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_user_user_proto_msgTypes[64]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdatePasswordRequest.ProtoReflect.Descriptor instead.
+func (*UpdatePasswordRequest) Descriptor() ([]byte, []int) {
+	return file_proto_user_user_proto_rawDescGZIP(), []int{64}
+}
+
+func (x *UpdatePasswordRequest) GetEmail() string {
+	if x != nil {
+		return x.Email
+	}
+	return ""
+}
+
+func (x *UpdatePasswordRequest) GetNewPassword() string {
+	if x != nil {
+		return x.NewPassword
+	}
+	return ""
+}
+
+type UpdatePasswordResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Success       bool                   `protobuf:"varint,1,opt,name=success,proto3" json:"success,omitempty"`
+	Message       string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdatePasswordResponse) Reset() {
+	*x = UpdatePasswordResponse{}
+	mi := &file_proto_user_user_proto_msgTypes[65]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdatePasswordResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdatePasswordResponse) ProtoMessage() {}
+
+func (x *UpdatePasswordResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_user_user_proto_msgTypes[65]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdatePasswordResponse.ProtoReflect.Descriptor instead.
+func (*UpdatePasswordResponse) Descriptor() ([]byte, []int) {
+	return file_proto_user_user_proto_rawDescGZIP(), []int{65}
+}
+
+func (x *UpdatePasswordResponse) GetSuccess() bool {
+	if x != nil {
+		return x.Success
+	}
+	return false
+}
+
+func (x *UpdatePasswordResponse) GetMessage() string {
+	if x != nil {
+		return x.Message
+	}
+	return ""
+}
+
 var File_proto_user_user_proto protoreflect.FileDescriptor
 
 const file_proto_user_user_proto_rawDesc = "" +
@@ -3981,7 +4085,13 @@ const file_proto_user_user_proto_rawDesc = "" +
 	"\x1bRejectPremiumRequestRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\"a\n" +
 	"\x1cRejectPremiumRequestResponse\x12A\n" +
-	"\x0fpremium_request\x18\x01 \x01(\v2\x18.user.PremiumRequestInfoR\x0epremiumRequest2\xd4\x14\n" +
+	"\x0fpremium_request\x18\x01 \x01(\v2\x18.user.PremiumRequestInfoR\x0epremiumRequest\"P\n" +
+	"\x15UpdatePasswordRequest\x12\x14\n" +
+	"\x05email\x18\x01 \x01(\tR\x05email\x12!\n" +
+	"\fnew_password\x18\x02 \x01(\tR\vnewPassword\"L\n" +
+	"\x16UpdatePasswordResponse\x12\x18\n" +
+	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x18\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage2\xa1\x15\n" +
 	"\vUserService\x12E\n" +
 	"\fRegisterUser\x12\x19.user.RegisterUserRequest\x1a\x1a.user.RegisterUserResponse\x12W\n" +
 	"\x12FindUserByUsername\x12\x1f.user.FindUserByUsernameRequest\x1a .user.FindUserByUsernameResponse\x12E\n" +
@@ -4014,7 +4124,8 @@ const file_proto_user_user_proto_rawDesc = "" +
 	"\x15GetAllPremiumRequests\x12\".user.GetAllPremiumRequestsRequest\x1a .user.GetPremiumRequestsResponse\x12`\n" +
 	"\x15ApprovePremiumRequest\x12\".user.ApprovePremiumRequestRequest\x1a#.user.ApprovePremiumRequestResponse\x12]\n" +
 	"\x14RejectPremiumRequest\x12!.user.RejectPremiumRequestRequest\x1a\".user.RejectPremiumRequestResponse\x12f\n" +
-	"\x17GetBlockedUserSummaries\x12$.user.GetBlockedUserSummariesRequest\x1a%.user.GetBlockedUserSummariesResponseB9Z7github.com/Acad600-TPA/WEB-PL-242/services/user-serviceb\x06proto3"
+	"\x17GetBlockedUserSummaries\x12$.user.GetBlockedUserSummariesRequest\x1a%.user.GetBlockedUserSummariesResponse\x12K\n" +
+	"\x0eUpdatePassword\x12\x1b.user.UpdatePasswordRequest\x1a\x1c.user.UpdatePasswordResponseB9Z7github.com/Acad600-TPA/WEB-PL-242/services/user-serviceb\x06proto3"
 
 var (
 	file_proto_user_user_proto_rawDescOnce sync.Once
@@ -4028,7 +4139,7 @@ func file_proto_user_user_proto_rawDescGZIP() []byte {
 	return file_proto_user_user_proto_rawDescData
 }
 
-var file_proto_user_user_proto_msgTypes = make([]protoimpl.MessageInfo, 64)
+var file_proto_user_user_proto_msgTypes = make([]protoimpl.MessageInfo, 66)
 var file_proto_user_user_proto_goTypes = []any{
 	(*User)(nil),                              // 0: user.User
 	(*UserSettings)(nil),                      // 1: user.UserSettings
@@ -4094,15 +4205,17 @@ var file_proto_user_user_proto_goTypes = []any{
 	(*ApprovePremiumRequestResponse)(nil),     // 61: user.ApprovePremiumRequestResponse
 	(*RejectPremiumRequestRequest)(nil),       // 62: user.RejectPremiumRequestRequest
 	(*RejectPremiumRequestResponse)(nil),      // 63: user.RejectPremiumRequestResponse
-	(*timestamppb.Timestamp)(nil),             // 64: google.protobuf.Timestamp
+	(*UpdatePasswordRequest)(nil),             // 64: user.UpdatePasswordRequest
+	(*UpdatePasswordResponse)(nil),            // 65: user.UpdatePasswordResponse
+	(*timestamppb.Timestamp)(nil),             // 66: google.protobuf.Timestamp
 }
 var file_proto_user_user_proto_depIdxs = []int32{
-	64, // 0: user.User.date_of_birth:type_name -> google.protobuf.Timestamp
-	64, // 1: user.User.created_at:type_name -> google.protobuf.Timestamp
-	64, // 2: user.User.updated_at:type_name -> google.protobuf.Timestamp
-	64, // 3: user.User.last_login_at:type_name -> google.protobuf.Timestamp
+	66, // 0: user.User.date_of_birth:type_name -> google.protobuf.Timestamp
+	66, // 1: user.User.created_at:type_name -> google.protobuf.Timestamp
+	66, // 2: user.User.updated_at:type_name -> google.protobuf.Timestamp
+	66, // 3: user.User.last_login_at:type_name -> google.protobuf.Timestamp
 	1,  // 4: user.GetUserSettingsResponse.settings:type_name -> user.UserSettings
-	64, // 5: user.RegisterUserRequest.date_of_birth:type_name -> google.protobuf.Timestamp
+	66, // 5: user.RegisterUserRequest.date_of_birth:type_name -> google.protobuf.Timestamp
 	4,  // 6: user.RegisterUserRequest.security_question_data:type_name -> user.SecurityQuestionData
 	0,  // 7: user.RegisterUserResponse.user:type_name -> user.User
 	0,  // 8: user.FindUserByUsernameResponse.user:type_name -> user.User
@@ -4110,15 +4223,15 @@ var file_proto_user_user_proto_depIdxs = []int32{
 	0,  // 10: user.FindUserByEmailResponse.user:type_name -> user.User
 	0,  // 11: user.GetAllUsersResponse.users:type_name -> user.User
 	15, // 12: user.GetSuggestedUsersResponse.suggested_users:type_name -> user.SuggestedUser
-	64, // 13: user.GetUserProfileResponse.joined_at:type_name -> google.protobuf.Timestamp
-	64, // 14: user.GetUserProfileResponse.date_of_birth:type_name -> google.protobuf.Timestamp
-	64, // 15: user.UpdateUserRequest.date_of_birth:type_name -> google.protobuf.Timestamp
+	66, // 13: user.GetUserProfileResponse.joined_at:type_name -> google.protobuf.Timestamp
+	66, // 14: user.GetUserProfileResponse.date_of_birth:type_name -> google.protobuf.Timestamp
+	66, // 15: user.UpdateUserRequest.date_of_birth:type_name -> google.protobuf.Timestamp
 	19, // 16: user.UpdateUserResponse.user:type_name -> user.GetUserProfileResponse
 	30, // 17: user.GetUsersSummaryResponse.users:type_name -> user.UserSummary
 	30, // 18: user.GetBlockedUserSummariesResponse.blocked_users:type_name -> user.UserSummary
-	64, // 19: user.PremiumRequestInfo.approve_at:type_name -> google.protobuf.Timestamp
-	64, // 20: user.PremiumRequestInfo.created_at:type_name -> google.protobuf.Timestamp
-	64, // 21: user.PremiumRequestInfo.updated_at:type_name -> google.protobuf.Timestamp
+	66, // 19: user.PremiumRequestInfo.approve_at:type_name -> google.protobuf.Timestamp
+	66, // 20: user.PremiumRequestInfo.created_at:type_name -> google.protobuf.Timestamp
+	66, // 21: user.PremiumRequestInfo.updated_at:type_name -> google.protobuf.Timestamp
 	51, // 22: user.CreatePremiumRequestResponse.premium_request:type_name -> user.PremiumRequestInfo
 	51, // 23: user.GetPremiumRequestByIDResponse.premium_request:type_name -> user.PremiumRequestInfo
 	51, // 24: user.GetPremiumRequestsResponse.premium_requests:type_name -> user.PremiumRequestInfo
@@ -4154,38 +4267,40 @@ var file_proto_user_user_proto_depIdxs = []int32{
 	60, // 54: user.UserService.ApprovePremiumRequest:input_type -> user.ApprovePremiumRequestRequest
 	62, // 55: user.UserService.RejectPremiumRequest:input_type -> user.RejectPremiumRequestRequest
 	35, // 56: user.UserService.GetBlockedUserSummaries:input_type -> user.GetBlockedUserSummariesRequest
-	6,  // 57: user.UserService.RegisterUser:output_type -> user.RegisterUserResponse
-	8,  // 58: user.UserService.FindUserByUsername:output_type -> user.FindUserByUsernameResponse
-	10, // 59: user.UserService.FindUserById:output_type -> user.FindUserByIdResponse
-	12, // 60: user.UserService.FindUserByEmail:output_type -> user.FindUserByEmailResponse
-	32, // 61: user.UserService.GetAllUsers:output_type -> user.GetUsersSummaryResponse
-	17, // 62: user.UserService.GetSuggestedUsers:output_type -> user.GetSuggestedUsersResponse
-	19, // 63: user.UserService.GetUserProfile:output_type -> user.GetUserProfileResponse
-	21, // 64: user.UserService.UpdateUser:output_type -> user.UpdateUserResponse
-	29, // 65: user.UserService.UpdateUserPinnedItem:output_type -> user.UpdateUserPinnedItemResponse
-	23, // 66: user.UserService.ToggleFollow:output_type -> user.ToggleFollowResponse
-	25, // 67: user.UserService.ReportUser:output_type -> user.ReportUserResponse
-	27, // 68: user.UserService.ToggleBlock:output_type -> user.ToggleBlockResponse
-	32, // 69: user.UserService.GetUsersSummary:output_type -> user.GetUsersSummaryResponse
-	34, // 70: user.UserService.CheckUsersBlocked:output_type -> user.CheckUsersBlockedResponse
-	3,  // 71: user.UserService.GetUserSettings:output_type -> user.GetUserSettingsResponse
-	38, // 72: user.UserService.ToggleNotifyOnLike:output_type -> user.ToggleNotifyOnLikeResponse
-	40, // 73: user.UserService.ToggleNotifyOnRepost:output_type -> user.ToggleNotifyOnRepostResponse
-	42, // 74: user.UserService.ToggleNotifyOnFollow:output_type -> user.ToggleNotifyOnFollowResponse
-	44, // 75: user.UserService.ToggleNotifyOnMention:output_type -> user.ToggleNotifyOnMentionResponse
-	46, // 76: user.UserService.ToggleNotifyOnCommunity:output_type -> user.ToggleNotifyOnCommunityResponse
-	48, // 77: user.UserService.ToggleAccountActivation:output_type -> user.ToggleAccountActivationResponse
-	50, // 78: user.UserService.ToggleAccountPrivacy:output_type -> user.ToggleAccountPrivacyResponse
-	53, // 79: user.UserService.CreatePremiumRequest:output_type -> user.CreatePremiumRequestResponse
-	55, // 80: user.UserService.GetPremiumRequestByID:output_type -> user.GetPremiumRequestByIDResponse
-	57, // 81: user.UserService.GetPremiumRequestsByUserID:output_type -> user.GetPremiumRequestsResponse
-	57, // 82: user.UserService.GetPremiumRequestsByStatus:output_type -> user.GetPremiumRequestsResponse
-	57, // 83: user.UserService.GetAllPremiumRequests:output_type -> user.GetPremiumRequestsResponse
-	61, // 84: user.UserService.ApprovePremiumRequest:output_type -> user.ApprovePremiumRequestResponse
-	63, // 85: user.UserService.RejectPremiumRequest:output_type -> user.RejectPremiumRequestResponse
-	36, // 86: user.UserService.GetBlockedUserSummaries:output_type -> user.GetBlockedUserSummariesResponse
-	57, // [57:87] is the sub-list for method output_type
-	27, // [27:57] is the sub-list for method input_type
+	64, // 57: user.UserService.UpdatePassword:input_type -> user.UpdatePasswordRequest
+	6,  // 58: user.UserService.RegisterUser:output_type -> user.RegisterUserResponse
+	8,  // 59: user.UserService.FindUserByUsername:output_type -> user.FindUserByUsernameResponse
+	10, // 60: user.UserService.FindUserById:output_type -> user.FindUserByIdResponse
+	12, // 61: user.UserService.FindUserByEmail:output_type -> user.FindUserByEmailResponse
+	32, // 62: user.UserService.GetAllUsers:output_type -> user.GetUsersSummaryResponse
+	17, // 63: user.UserService.GetSuggestedUsers:output_type -> user.GetSuggestedUsersResponse
+	19, // 64: user.UserService.GetUserProfile:output_type -> user.GetUserProfileResponse
+	21, // 65: user.UserService.UpdateUser:output_type -> user.UpdateUserResponse
+	29, // 66: user.UserService.UpdateUserPinnedItem:output_type -> user.UpdateUserPinnedItemResponse
+	23, // 67: user.UserService.ToggleFollow:output_type -> user.ToggleFollowResponse
+	25, // 68: user.UserService.ReportUser:output_type -> user.ReportUserResponse
+	27, // 69: user.UserService.ToggleBlock:output_type -> user.ToggleBlockResponse
+	32, // 70: user.UserService.GetUsersSummary:output_type -> user.GetUsersSummaryResponse
+	34, // 71: user.UserService.CheckUsersBlocked:output_type -> user.CheckUsersBlockedResponse
+	3,  // 72: user.UserService.GetUserSettings:output_type -> user.GetUserSettingsResponse
+	38, // 73: user.UserService.ToggleNotifyOnLike:output_type -> user.ToggleNotifyOnLikeResponse
+	40, // 74: user.UserService.ToggleNotifyOnRepost:output_type -> user.ToggleNotifyOnRepostResponse
+	42, // 75: user.UserService.ToggleNotifyOnFollow:output_type -> user.ToggleNotifyOnFollowResponse
+	44, // 76: user.UserService.ToggleNotifyOnMention:output_type -> user.ToggleNotifyOnMentionResponse
+	46, // 77: user.UserService.ToggleNotifyOnCommunity:output_type -> user.ToggleNotifyOnCommunityResponse
+	48, // 78: user.UserService.ToggleAccountActivation:output_type -> user.ToggleAccountActivationResponse
+	50, // 79: user.UserService.ToggleAccountPrivacy:output_type -> user.ToggleAccountPrivacyResponse
+	53, // 80: user.UserService.CreatePremiumRequest:output_type -> user.CreatePremiumRequestResponse
+	55, // 81: user.UserService.GetPremiumRequestByID:output_type -> user.GetPremiumRequestByIDResponse
+	57, // 82: user.UserService.GetPremiumRequestsByUserID:output_type -> user.GetPremiumRequestsResponse
+	57, // 83: user.UserService.GetPremiumRequestsByStatus:output_type -> user.GetPremiumRequestsResponse
+	57, // 84: user.UserService.GetAllPremiumRequests:output_type -> user.GetPremiumRequestsResponse
+	61, // 85: user.UserService.ApprovePremiumRequest:output_type -> user.ApprovePremiumRequestResponse
+	63, // 86: user.UserService.RejectPremiumRequest:output_type -> user.RejectPremiumRequestResponse
+	36, // 87: user.UserService.GetBlockedUserSummaries:output_type -> user.GetBlockedUserSummariesResponse
+	65, // 88: user.UserService.UpdatePassword:output_type -> user.UpdatePasswordResponse
+	58, // [58:89] is the sub-list for method output_type
+	27, // [27:58] is the sub-list for method input_type
 	27, // [27:27] is the sub-list for extension type_name
 	27, // [27:27] is the sub-list for extension extendee
 	0,  // [0:27] is the sub-list for field type_name
@@ -4205,7 +4320,7 @@ func file_proto_user_user_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_user_user_proto_rawDesc), len(file_proto_user_user_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   64,
+			NumMessages:   66,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

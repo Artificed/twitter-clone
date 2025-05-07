@@ -414,6 +414,16 @@ message RejectPremiumRequestResponse {
   PremiumRequestInfo premium_request = 1;
 }
 
+message UpdatePasswordRequest {
+  string email = 1;
+  string new_password = 2;
+}
+
+message UpdatePasswordResponse {
+  bool success = 1;
+  string message = 2;
+}
+
 service UserService {
   rpc RegisterUser(RegisterUserRequest) returns (RegisterUserResponse);
   rpc FindUserByUsername(FindUserByUsernameRequest) returns (FindUserByUsernameResponse);
@@ -454,4 +464,5 @@ service UserService {
   rpc RejectPremiumRequest(RejectPremiumRequestRequest) returns (RejectPremiumRequestResponse);
 
   rpc GetBlockedUserSummaries(GetBlockedUserSummariesRequest) returns (GetBlockedUserSummariesResponse);
+  rpc UpdatePassword(UpdatePasswordRequest) returns (UpdatePasswordResponse);
 }

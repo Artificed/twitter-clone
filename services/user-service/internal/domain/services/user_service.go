@@ -50,4 +50,5 @@ type UserService interface {
 	ToggleAccountPrivacy(ctx context.Context, userID string) (bool, error)
 
 	GetBlockedUserSummaries(ctx context.Context, userID string) ([]*dtos.UserSummary, error)
+	UpdatePassword(ctx context.Context, email string, newPassword string) error
 }

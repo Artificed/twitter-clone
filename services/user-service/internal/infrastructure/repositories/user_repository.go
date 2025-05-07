@@ -196,6 +196,40 @@ func (r *userRepository) CheckUsersBlocked(ctx context.Context, userID_a, userID
 	return aBlocksB, bBlocksA, nil
 }
 
+// UpdatePassword updates a user's password hash based on their email.
+func (r *userRepository) UpdatePassword(ctx context.Context, email string, newPasswordHash string) error {
+	logger := logging.GetLogger()
+	logger.Debug("userRepository.UpdatePassword called", zap.String("email", email))
+
+	// Find the user by email first to get their ID and ensure they exist.
+	var user models.User
+	findResult := r.db.WithContext(ctx).Where("email = ?", email).First(&user)
+	if findResult.Error != nil {
+		if errors.Is(findResult.Error, gorm.ErrRecordNotFound) {
+			logger.Warn("userRepository.UpdatePassword: user not found with this email", zap.String("email", email))
+			return gorm.ErrRecordNotFound // Or a custom error
+		}
+		logger.Error("userRepository.UpdatePassword failed to find user by email", zap.Error(findResult.Error), zap.String("email", email))
+		return findResult.Error
+	}
+
+	// Now update the password using the user's ID.
+	result := r.db.WithContext(ctx).Model(&models.User{}).Where("id = ?", user.ID).Update("password_hash", newPasswordHash)
+	if result.Error != nil {
+		logger.Error("userRepository.UpdatePassword failed to update database", zap.Error(result.Error), zap.String("userID", user.ID.String()))
+		return result.Error
+	}
+
+	if result.RowsAffected == 0 {
+		// This case should ideally not be reached if the user was found above, but as a safeguard:
+		logger.Warn("userRepository.UpdatePassword: user not found during update or password unchanged", zap.String("userID", user.ID.String()))
+		return gorm.ErrRecordNotFound
+	}
+
+	logger.Debug("userRepository.UpdatePassword succeeded", zap.String("userID", user.ID.String()), zap.String("email", email))
+	return nil
+}
+
 // Helper function to safely convert *uuid.UUID to string for logging
 func itemIDToString(id *uuid.UUID) *string {
 	if id == nil {

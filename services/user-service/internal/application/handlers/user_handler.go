@@ -830,3 +830,32 @@ func (s *userHandler) GetSecurityQuestionByUserID(ctx context.Context, req *pbqu
 	logger.Info("Successfully retrieved security question", zap.String("userID", req.UserId), zap.String("securityQuestionID", pbSQ.Id))
 	return &pbquestion.GetSecurityQuestionByUserIdResponse{SecurityQuestion: pbSQ}, nil
 }
+
+func (h *userHandler) UpdatePassword(ctx context.Context, req *pb.UpdatePasswordRequest) (*pb.UpdatePasswordResponse, error) {
+	logger := logging.GetLogger().Named("UpdatePasswordHandler")
+	logger.Debug("Handler called", zap.String("email", req.GetEmail()))
+
+	email := req.GetEmail()
+	newPassword := req.GetNewPassword()
+
+	if email == "" {
+		logger.Error("Email is required")
+		return nil, status.Errorf(codes.InvalidArgument, "Email is required")
+	}
+	if newPassword == "" {
+		logger.Error("New password is required")
+		return nil, status.Errorf(codes.InvalidArgument, "New password is required")
+	}
+
+	err := h.userService.UpdatePassword(ctx, email, newPassword)
+	if err != nil {
+		logger.Error("Failed to update password via service", zap.String("email", email), zap.Error(err))
+		if st, ok := status.FromError(err); ok {
+			return &pb.UpdatePasswordResponse{Success: false, Message: st.Message()}, st.Err()
+		}
+		return &pb.UpdatePasswordResponse{Success: false, Message: "Failed to update password due to an internal error"}, status.Errorf(codes.Internal, "Failed to update password: %v", err)
+	}
+
+	logger.Info("Password updated successfully for email", zap.String("email", email))
+	return &pb.UpdatePasswordResponse{Success: true, Message: "Password updated successfully"}, nil
+}

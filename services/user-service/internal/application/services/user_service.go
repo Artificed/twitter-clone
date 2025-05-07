@@ -222,9 +222,7 @@ func (s *UserService) RegisterUser(
 		BannerImage:            bannerImage,
 		SubscribedToNewsletter: subscribedToNewsletter,
 		IsActive:               true,
-	}
-	if dateOfBirth != nil {
-		user.DateOfBirth = *dateOfBirth
+		DateOfBirth:            *dateOfBirth,
 	}
 
 	logger.Debug("About to create user", zap.Any("user", user))
@@ -811,7 +809,7 @@ func (s *UserService) toggleSpecificNotification(ctx context.Context, userID str
 	user, err := s.userRepository.FindUserById(userID)
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return false, status.Errorf(codes.NotFound, "User with ID %s not found", userID)
+			return false, status.Errorf(codes.NotFound, "User with ID %s not found")
 		}
 		logger.Error("Failed to find user for toggling notification", zap.String("userID", userID), zap.String("field", fieldName), zap.Error(err))
 		return false, status.Errorf(codes.Internal, "Failed to retrieve user data")
@@ -955,4 +953,61 @@ func (s *UserService) GetBlockedUserSummaries(ctx context.Context, userID string
 
 	logger.Debug("Successfully retrieved blocked user summaries", zap.Int("count", len(summaries)), zap.String("userID", userID))
 	return summaries, nil
+}
+
+// UpdatePassword updates a user's password after validating the new password.
+func (s *UserService) UpdatePassword(ctx context.Context, email string, newPassword string) error {
+	s.logger.Debug("UpdatePassword service called", zap.String("email", email))
+
+	// 1. Validate Email
+	if err := ValidateEmail(email); err != nil {
+		s.logger.Error("Invalid email format for password update", zap.String("email", email), zap.Error(err))
+		return status.Errorf(codes.InvalidArgument, "invalid email format: %v", err)
+	}
+
+	// 2. Check if user exists with this email
+	// We don't need the full user object here, just need to ensure they exist before attempting password update.
+	// The repository's UpdatePassword will handle the actual lookup and update.
+	user, err := s.userRepository.FindUserByEmail(email) // This also serves as an existence check
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			s.logger.Warn("User not found with this email for password update", zap.String("email", email))
+			return status.Errorf(codes.NotFound, "user with email %s not found", email)
+		}
+		s.logger.Error("Failed to find user by email before password update", zap.String("email", email), zap.Error(err))
+		return status.Errorf(codes.Internal, "failed to verify user existence: %v", err)
+	}
+
+	// 3. Validate New Password
+	if err := validatePassword(newPassword); err != nil {
+		s.logger.Debug("New password validation failed", zap.String("email", email), zap.Error(err))
+		return status.Errorf(codes.InvalidArgument, "invalid new password: %v", err)
+	}
+
+	// 4. Check if the new password is the same as the old one
+	if err := bcrypt.CompareHashAndPassword([]byte(user.PasswordHash), []byte(newPassword)); err == nil {
+		s.logger.Debug("New password is the same as the old password", zap.String("email", email))
+		return status.Errorf(codes.InvalidArgument, "new password cannot be the same as the old password")
+	}
+
+	// 5. Encrypt New Password
+	encryptedPassword, err := bcrypt.GenerateFromPassword([]byte(newPassword), bcrypt.DefaultCost)
+	if err != nil {
+		s.logger.Error("Password encryption failed during password update", zap.String("email", email), zap.Error(err))
+		return status.Errorf(codes.Internal, "failed to process new password")
+	}
+
+	// 6. Call Repository to Update Password
+	err = s.userRepository.UpdatePassword(ctx, email, string(encryptedPassword))
+	if err != nil {
+		// The repository layer should handle specific errors like gorm.ErrRecordNotFound
+		s.logger.Error("Failed to update password in repository", zap.String("email", email), zap.Error(err))
+		if errors.Is(err, gorm.ErrRecordNotFound) { // Should be handled by repo, but as a safeguard
+			return status.Errorf(codes.NotFound, "user with email %s not found during update attempt", email)
+		}
+		return status.Errorf(codes.Internal, "failed to update password: %v", err)
+	}
+
+	s.logger.Info("Password updated successfully", zap.String("email", email))
+	return nil
 }

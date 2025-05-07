@@ -401,3 +401,66 @@ func (c *userRepositoryCache) CheckUsersBlocked(ctx context.Context, userID_a, u
 	// Caching could be added later if needed (e.g., cache block:A:B -> true for 5 minutes)
 	return c.userRepository.CheckUsersBlocked(ctx, userID_a, userID_b)
 }
+
+// UpdatePassword updates a user's password and invalidates relevant caches.
+// It now takes an email instead of a userID.
+func (c *userRepositoryCache) UpdatePassword(ctx context.Context, email string, newPasswordHash string) error {
+	c.logger.Debug("userRepositoryCache.UpdatePassword called", zap.String("email", email))
+
+	// 0. Before calling the DB, try to get the user by email to get their ID and current details for cache invalidation.
+	// This also serves as a check if the user exists.
+	user, findErr := c.FindUserByEmail(email) // Use the cached FindUserByEmail
+	if findErr != nil {
+		c.logger.Error("Failed to find user by email before password update",
+			zap.Error(findErr),
+			zap.String("email", email))
+		// If user not found by email (cached or DB), then the update will also fail.
+		// We can return the error from FindUserByEmail directly.
+		return findErr
+	}
+	userID := user.ID.String() // Get the userID for subsequent operations and logging
+
+	// 1. Call the underlying repository to update the password in the database.
+	// The repository's UpdatePassword method now also takes email.
+	err := c.userRepository.UpdatePassword(ctx, email, newPasswordHash)
+	if err != nil {
+		c.logger.Error("Error updating password in underlying repository", zap.Error(err), zap.String("email", email), zap.String("userID", userID))
+		return err // Return the error from the repository
+	}
+
+	// 2. If the DB update was successful, invalidate the cache for this user.
+	// We already have the user object from the FindUserByEmail call.
+	// The user object contains the ID, username, and email needed for cache keys.
+
+	// 3. Invalidate cache entries
+	cacheKeyID := fmt.Sprintf("user:id:%s", userID)
+	cacheKeyUsername := fmt.Sprintf("user:username:%s", user.Username)
+	cacheKeyEmail := fmt.Sprintf("user:email:%s", user.Email) // email is the input param, but using user.Email for consistency
+	cacheKeyAll := "users:all"                                // Invalidate the list cache as well
+
+	keysToInvalidate := []string{cacheKeyID, cacheKeyUsername, cacheKeyEmail, cacheKeyAll}
+	// Also invalidate the user_summary cache for this user
+	cacheKeySummary := fmt.Sprintf("user_summary:%s", userID)
+	keysToInvalidate = append(keysToInvalidate, cacheKeySummary)
+
+	deletedCount, delErr := c.redis.Del(context.Background(), keysToInvalidate...).Result() // Use a background context for cache ops
+	if delErr != nil {
+		c.logger.Error("Failed to invalidate user cache entries after password update",
+			zap.Error(delErr),
+			zap.Strings("keys", keysToInvalidate),
+			zap.String("userID", userID),
+			zap.String("email", email))
+		// Log the error but don't fail the operation, password update was successful.
+	} else {
+		c.logger.Debug("Invalidated user cache entries after password update",
+			zap.Int64("deletedCount", deletedCount),
+			zap.String("userID", userID),
+			zap.String("email", email))
+	}
+
+	// 4. Optionally: Re-cache the updated user data immediately.
+	// For now, we'll rely on subsequent reads to repopulate the cache.
+
+	c.logger.Info("userRepositoryCache.UpdatePassword succeeded", zap.String("userID", userID), zap.String("email", email))
+	return nil // Return nil because the repository update was successful
+}
