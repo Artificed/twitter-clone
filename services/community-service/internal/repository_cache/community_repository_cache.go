@@ -170,3 +170,25 @@ func (c *communityRepositoryCache) FindManyByIDs(ids []uuid.UUID, limit, offset 
 	}
 	return items, total, nil
 }
+
+func (c *communityRepositoryCache) FindJoinedByUserID(userID uuid.UUID, limit, offset int) ([]*models.Community, int64, error) {
+	key := c.generateCacheKey("joined_by_user", userID.String(), fmt.Sprintf("limit:%d", limit), fmt.Sprintf("offset:%d", offset))
+	val, err := c.cache.Get(c.ctx, key).Bytes()
+	if err == nil {
+		var cachedResult CachedListResult[*models.Community]
+		if json.Unmarshal(val, &cachedResult) == nil {
+			return cachedResult.Items, cachedResult.Total, nil
+		}
+	}
+
+	items, total, err := c.repo.FindJoinedByUserID(userID, limit, offset)
+	if err != nil {
+		return nil, 0, err
+	}
+
+	jsonData, jsonErr := json.Marshal(CachedListResult[*models.Community]{Items: items, Total: total})
+	if jsonErr == nil {
+		c.cache.Set(c.ctx, key, jsonData, c.ttl)
+	}
+	return items, total, nil
+}

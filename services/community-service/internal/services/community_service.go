@@ -1,15 +1,87 @@
 package services
 
-import "github.com/Acad600-TPA/WEB-PL-242/services/community-service/internal/repositories"
+import (
+	"github.com/Acad600-TPA/WEB-PL-242/services/community-service/internal/dtos"
+	"github.com/Acad600-TPA/WEB-PL-242/services/community-service/internal/models"
+	"github.com/Acad600-TPA/WEB-PL-242/services/community-service/internal/repositories"
+	"github.com/google/uuid"
+	"go.uber.org/zap" 
+)
 
 type CommunityService struct {
 	communityRepo repositories.CommunityRepository
+	categoryRepo  repositories.CommunityCategoryRepository
+	logger        *zap.Logger 
 }
 
 func NewCommunityService(
 	communityRepo repositories.CommunityRepository,
+	categoryRepo repositories.CommunityCategoryRepository,
+	logger *zap.Logger, 
 ) *CommunityService {
 	return &CommunityService{
 		communityRepo: communityRepo,
+		categoryRepo:  categoryRepo,
+		logger:        logger,
 	}
+}
+
+func (s *CommunityService) GetJoinedCommunitiesByUserID(userID uuid.UUID, limit, offset int) ([]*dtos.CommunityPreviewDTO, int64, error) {
+	s.logger.Info("GetJoinedCommunitiesByUserID called in service", zap.String("userID", userID.String()), zap.Int("limit", limit), zap.Int("offset", offset))
+	joinedCommunities, total, err := s.communityRepo.FindJoinedByUserID(userID, limit, offset)
+	if err != nil {
+		s.logger.Error("Error finding joined communities by user ID in repo", zap.Error(err), zap.String("userID", userID.String()))
+		return nil, 0, err
+	}
+
+	communityPreviews := make([]*dtos.CommunityPreviewDTO, 0, len(joinedCommunities))
+	for _, community := range joinedCommunities {
+		categories, err := s.categoryRepo.GetByCommunityID(community.ID)
+		if err != nil {
+			s.logger.Error("Error getting categories for community in repo", zap.Error(err), zap.String("communityID", community.ID.String()))
+			categories = []*models.CommunityCategory{}
+		}
+
+		preview := &dtos.CommunityPreviewDTO{
+			ID:          community.ID,
+			Name:        community.Name,
+			Description: community.Description,
+			LogoURL:     community.LogoURL,
+			Categories:  categories,
+		}
+		communityPreviews = append(communityPreviews, preview)
+	}
+
+	s.logger.Info("Successfully retrieved joined community previews", zap.Int("count", len(communityPreviews)), zap.Int64("total", total))
+	return communityPreviews, total, nil
+}
+
+func (s *CommunityService) GetCommunityPreviewByID(communityID uuid.UUID) (*dtos.CommunityPreviewDTO, error) {
+	s.logger.Info("GetCommunityPreviewByID called in service", zap.String("communityID", communityID.String()))
+	community, err := s.communityRepo.GetByID(communityID)
+	if err != nil {
+		s.logger.Error("Error getting community by ID from repo", zap.Error(err), zap.String("communityID", communityID.String()))
+		return nil, err
+	}
+	if community == nil {
+		s.logger.Warn("Community not found by ID in repo", zap.String("communityID", communityID.String()))
+		return nil, nil
+	}
+
+	categories, err := s.categoryRepo.GetByCommunityID(communityID)
+	if err != nil {
+		s.logger.Error("Error getting categories for community from repo", zap.Error(err), zap.String("communityID", communityID.String()))
+		return nil, err
+	}
+
+	previewDTO := &dtos.CommunityPreviewDTO{
+		ID:          community.ID,
+		Name:        community.Name,
+		Description: community.Description,
+		LogoURL:     community.LogoURL,
+		Categories:  categories,
+	}
+
+	s.logger.Info("Successfully retrieved community preview by ID", zap.String("communityID", communityID.String()))
+	return previewDTO, nil
 }

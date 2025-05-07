@@ -10,7 +10,9 @@ import (
 	"github.com/Acad600-TPA/WEB-PL-242/services/community-service/internal/db"
 	"github.com/Acad600-TPA/WEB-PL-242/services/community-service/internal/handlers"
 	"github.com/Acad600-TPA/WEB-PL-242/services/community-service/internal/repositories"
+	cs_repo_cache "github.com/Acad600-TPA/WEB-PL-242/services/community-service/internal/repository_cache"
 	"github.com/Acad600-TPA/WEB-PL-242/services/community-service/internal/services"
+	"github.com/Acad600-TPA/WEB-PL-242/services/community-service/pkg/cache"
 	"github.com/Acad600-TPA/WEB-PL-242/services/community-service/pkg/logging"
 	"go.uber.org/zap"
 	"google.golang.org/grpc"
@@ -43,8 +45,19 @@ func main() {
 	db.SeedData(userClient)
 	log.Println("Seeding attempted.")
 
-	communityRepo := repositories.NewCommunityRepository(dbInstance)
-	communityService := services.NewCommunityService(communityRepo)
+	redisClient := cache.GetRedisClient()
+
+	// Initialize base repositories
+	baseCommunityRepo := repositories.NewCommunityRepository(dbInstance)
+	baseCommunityCategoryRepo := repositories.NewCommunityCategoryRepository(dbInstance)
+
+	// Initialize cached repositories
+	// Using 0 for TTL will use the default TTL in the cache constructor
+	cachedCommunityRepo := cs_repo_cache.NewCommunityRepositoryCache(baseCommunityRepo, redisClient, 0)
+	cachedCommunityCategoryRepo := cs_repo_cache.NewCommunityCategoryRepositoryCache(baseCommunityCategoryRepo, redisClient, 0)
+
+	// Initialize service with cached repositories and logger
+	communityService := services.NewCommunityService(cachedCommunityRepo, cachedCommunityCategoryRepo, logger) // Pass logger instance
 
 	communityGRPCHandler := handlers.NewCommunityGRPCHandler(
 		*communityService,

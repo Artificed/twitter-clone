@@ -15,6 +15,7 @@ type CommunityCategoryRepository interface {
 	Update(category *models.CommunityCategory) error
 	Delete(id uuid.UUID) error
 	GetByName(name string) (*models.CommunityCategory, error)
+	GetByCommunityID(communityID uuid.UUID) ([]*models.CommunityCategory, error)
 }
 
 type communityCategoryRepository struct {
@@ -77,4 +78,17 @@ func (r *communityCategoryRepository) GetByName(name string) (*models.CommunityC
 		return nil, err
 	}
 	return &category, nil
+}
+
+// GetByCommunityID retrieves all categories associated with a specific community ID.
+// It joins through the community_category_mappings table.
+func (r *communityCategoryRepository) GetByCommunityID(communityID uuid.UUID) ([]*models.CommunityCategory, error) {
+	var categories []*models.CommunityCategory
+	err := r.db.Joins("JOIN community_category_mappings ccm ON ccm.category_id = community_categories.id").
+		Where("ccm.community_id = ?", communityID).
+		Find(&categories).Error
+	if err != nil {
+		return nil, err
+	}
+	return categories, nil
 }

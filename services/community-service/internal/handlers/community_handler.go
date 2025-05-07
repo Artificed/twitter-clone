@@ -1,10 +1,17 @@
 package handlers
 
 import (
+	"context"
+
 	pb "github.com/Acad600-TPA/WEB-PL-242/proto/community"
+	"github.com/Acad600-TPA/WEB-PL-242/services/community-service/internal/models"
 	"github.com/Acad600-TPA/WEB-PL-242/services/community-service/internal/services"
 	"github.com/Acad600-TPA/WEB-PL-242/services/community-service/pkg/logging"
+	"github.com/google/uuid"
 	"go.uber.org/zap"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
 type CommunityGRPCHandler struct {
@@ -19,5 +26,71 @@ func NewCommunityGRPCHandler(
 	return &CommunityGRPCHandler{
 		communityService: communityService,
 		logger:           logging.GetLogger(),
+	}
+}
+
+func (h *CommunityGRPCHandler) GetJoinedCommunities(ctx context.Context, req *pb.GetJoinedCommunitiesRequest) (*pb.GetJoinedCommunitiesResponse, error) {
+	h.logger.Info("GetJoinedCommunities RPC called", zap.String("userID", req.GetUserId()), zap.Int32("limit", req.GetLimit()), zap.Int32("offset", req.GetOffset()))
+
+	userID, err := uuid.Parse(req.GetUserId())
+	if err != nil {
+		h.logger.Error("Invalid user ID format", zap.Error(err), zap.String("userID", req.GetUserId()))
+		return nil, status.Errorf(codes.InvalidArgument, "Invalid user ID format: %v", err)
+	}
+
+	limit := int(req.GetLimit())
+	offset := int(req.GetOffset())
+
+	if limit <= 0 {
+		limit = 25
+	}
+
+	communityPreviews, total, err := h.communityService.GetJoinedCommunitiesByUserID(userID, limit, offset)
+	if err != nil {
+		h.logger.Error("Failed to get joined communities from service", zap.Error(err), zap.String("userID", req.GetUserId()))
+		return nil, status.Errorf(codes.Internal, "Failed to get joined communities: %v", err)
+	}
+
+	communityProtos := make([]*pb.Community, len(communityPreviews))
+	for i, cp := range communityPreviews {
+		categoryProtos := make([]*pb.CategoryProto, len(cp.Categories))
+		for j, cat := range cp.Categories {
+			categoryProtos[j] = &pb.CategoryProto{
+				Id:   cat.ID.String(),
+				Name: cat.CategoryName,
+			}
+		}
+		communityProtos[i] = &pb.Community{ 
+			Id:          cp.ID.String(),
+			Name:        cp.Name,
+			Description: cp.Description,
+			LogoUrl:     cp.LogoURL,
+			Categories: categoryProtos,
+		}
+	}
+
+	h.logger.Info("Successfully retrieved joined communities with previews", zap.Int("count", len(communityProtos)), zap.Int64("total", total))
+	return &pb.GetJoinedCommunitiesResponse{
+		Communities: communityProtos,
+		Total:       total,
+	}, nil
+}
+
+// mapCommunityToProto converts a models.Community to a pb.Community.
+// This helper can be expanded or moved if used in multiple places.
+// This function might need to be updated or replaced if GetJoinedCommunities now directly uses CommunityPreviewDTO for its primary mapping logic.
+func mapCommunityToProto(c *models.Community) *pb.Community { // Consider if this function is still needed in its current form
+	if c == nil {
+		return nil
+	}
+	return &pb.Community{
+		Id:          c.ID.String(),
+		Name:        c.Name,
+		Description: c.Description,
+		LogoUrl:     c.LogoURL,
+		BannerUrl:   c.BannerURL,
+		Rules:       c.Rules,
+		CreatedAt:   timestamppb.New(c.CreatedAt),
+		UpdatedAt:   timestamppb.New(c.UpdatedAt),
 	}
 }

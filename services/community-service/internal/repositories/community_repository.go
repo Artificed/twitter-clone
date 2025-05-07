@@ -12,9 +12,10 @@ type CommunityRepository interface {
 	Create(community *models.Community) error
 	GetByID(id uuid.UUID) (*models.Community, error)
 	Update(community *models.Community) error
-	FindAll(limit, offset int) ([]*models.Community, int64, error) 
+	FindAll(limit, offset int) ([]*models.Community, int64, error)
 	Search(query string, limit, offset int) ([]*models.Community, int64, error)
 	FindManyByIDs(ids []uuid.UUID, limit, offset int) ([]*models.Community, int64, error)
+	FindJoinedByUserID(userID uuid.UUID, limit, offset int) ([]*models.Community, int64, error) // New method
 }
 
 type communityRepository struct {
@@ -37,7 +38,7 @@ func (r *communityRepository) GetByID(id uuid.UUID) (*models.Community, error) {
 	err := r.db.First(&community, "id = ?", id).Error
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return nil, nil 
+			return nil, nil
 		}
 		return nil, err
 	}
@@ -48,7 +49,7 @@ func (r *communityRepository) Update(community *models.Community) error {
 	return r.db.Save(community).Error
 }
 
-func (r *communityRepository) FindAll(limit, offset int) ([]*models.Community, int64, error) { 
+func (r *communityRepository) FindAll(limit, offset int) ([]*models.Community, int64, error) {
 	var communities []*models.Community
 	var total int64
 
@@ -63,7 +64,7 @@ func (r *communityRepository) FindAll(limit, offset int) ([]*models.Community, i
 	return communities, total, err
 }
 
-func (r *communityRepository) Search(queryText string, limit, offset int) ([]*models.Community, int64, error) { 
+func (r *communityRepository) Search(queryText string, limit, offset int) ([]*models.Community, int64, error) {
 	var communities []*models.Community
 	var total int64
 
@@ -94,5 +95,22 @@ func (r *communityRepository) FindManyByIDs(ids []uuid.UUID, limit, offset int) 
 	}
 
 	err = query.Limit(limit).Offset(offset).Find(&communities).Error
+	return communities, total, err
+}
+
+func (r *communityRepository) FindJoinedByUserID(userID uuid.UUID, limit, offset int) ([]*models.Community, int64, error) {
+	var communities []*models.Community
+	var total int64
+
+	dbQuery := r.db.Model(&models.Community{}).
+		Joins("JOIN community_members cm ON cm.community_id = communities.id").
+		Where("cm.user_id = ?", userID)
+
+	err := dbQuery.Count(&total).Error
+	if err != nil {
+		return nil, 0, err
+	}
+
+	err = dbQuery.Limit(limit).Offset(offset).Find(&communities).Error
 	return communities, total, err
 }

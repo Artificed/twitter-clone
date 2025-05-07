@@ -18,12 +18,6 @@ const (
 	communityCategoryRepoPrefix      = "community-service:repository:community_category"
 )
 
-// Re-declare CachedListResult if not in a shared package.
-// type CachedListResult[T any] struct {
-// Items []T
-// Total int64
-// }
-
 type communityCategoryRepositoryCache struct {
 	repo  repositories.CommunityCategoryRepository
 	cache *redis.Client
@@ -105,22 +99,16 @@ func (c *communityCategoryRepositoryCache) Update(category *models.CommunityCate
 	if err == nil {
 		key := c.generateCacheKey("id", category.ID.String())
 		c.cache.Del(c.ctx, key)
-		// Also invalidate GetByName cache if name is updated and was part of the key
-		if category.CategoryName != "" { // Assuming GetByName uses category.CategoryName
+		if category.CategoryName != "" { 
 			nameKey := c.generateCacheKey("name", category.CategoryName)
 			c.cache.Del(c.ctx, nameKey)
 		}
-		// Invalidate list caches
 	}
 	return err
 }
 
 func (c *communityCategoryRepositoryCache) Delete(id uuid.UUID) error {
-	// To properly invalidate GetByName, we'd need the name before deletion.
-	// One way is to fetch it first, then delete, then invalidate both ID and Name keys.
-	// For simplicity, only invalidating ID key here.
-	// Consider fetching the item before deleting if name-based cache invalidation is critical.
-	cachedCategory, _ := c.GetByID(id) // Try to get it to invalidate name cache too
+	cachedCategory, _ := c.GetByID(id)
 
 	err := c.repo.Delete(id)
 	if err == nil {
@@ -130,7 +118,6 @@ func (c *communityCategoryRepositoryCache) Delete(id uuid.UUID) error {
 			nameKey := c.generateCacheKey("name", cachedCategory.CategoryName)
 			c.cache.Del(c.ctx, nameKey)
 		}
-		// Invalidate list caches
 	}
 	return err
 }
@@ -156,4 +143,28 @@ func (c *communityCategoryRepositoryCache) GetByName(name string) (*models.Commu
 		}
 	}
 	return category, nil
+}
+
+func (c *communityCategoryRepositoryCache) GetByCommunityID(communityID uuid.UUID) ([]*models.CommunityCategory, error) {
+	key := c.generateCacheKey("by_community_id", communityID.String())
+	val, err := c.cache.Get(c.ctx, key).Bytes()
+	if err == nil {
+		var categories []*models.CommunityCategory
+		if json.Unmarshal(val, &categories) == nil {
+			return categories, nil
+		}
+	}
+
+	categories, err := c.repo.GetByCommunityID(communityID)
+	if err != nil {
+		return nil, err
+	}
+
+	if categories != nil { 
+		jsonData, jsonErr := json.Marshal(categories)
+		if jsonErr == nil {
+			c.cache.Set(c.ctx, key, jsonData, c.ttl)
+		}
+	}
+	return categories, nil
 }
