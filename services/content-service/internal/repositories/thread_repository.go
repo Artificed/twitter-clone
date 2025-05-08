@@ -309,6 +309,7 @@ func (r *ThreadRepository) FindThreadsWithMediaByUserID(userID uuid.UUID) ([]dto
 func (r *ThreadRepository) FindByCommunityID(communityID uuid.UUID) ([]models.Thread, error) {
 	var threads []models.Thread
 	err := r.db.Model(&models.Thread{}).
+		Where("parent_thread_id IS NULL").
 		Where("community_id = ?", communityID).
 		Where("scheduled_post_time IS NULL OR scheduled_post_time <= ?", time.Now()).
 		Order("created_at DESC").

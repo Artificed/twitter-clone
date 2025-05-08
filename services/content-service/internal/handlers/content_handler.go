@@ -668,3 +668,33 @@ func (h *ContentGRPCHandler) GetLatestCommunityThreads(ctx context.Context, req 
 		Threads: pbThreads,
 	}, nil
 }
+
+func (h *ContentGRPCHandler) GetCommunityMediaItems(ctx context.Context, req *pb.GetCommunityMediaItemRequest) (*pb.GetCommunityMediaItemResponse, error) {
+	h.logger.Info("Received GetCommunityMediaItems request", zap.String("communityID", req.CommunityId), zap.Int32("limit", req.Limit), zap.Int32("offset", req.Offset))
+
+	if req.CommunityId == "" {
+		h.logger.Warn("GetCommunityMediaItems request missing community ID")
+		return nil, status.Error(codes.InvalidArgument, "community_id is required")
+	}
+
+	mediaItems, err := h.contentService.GetCommunityMediaItems(ctx, req.CommunityId, int(req.Limit), int(req.Offset))
+	if err != nil {
+		h.logger.Error("Error calling GetCommunityMediaItems service", zap.Error(err))
+		return nil, status.Errorf(codes.Internal, "failed to get community media items: %v", err)
+	}
+
+	var pbMediaItems []*pb.CommunityThreadMediaItem
+	for _, item := range mediaItems {
+		pbMediaItems = append(pbMediaItems, &pb.CommunityThreadMediaItem{
+			ThreadId:    item.ThreadID,
+			CommunityId: item.CommunityID,
+			MediaType:   item.MediaType,
+			MediaUrl:    item.MediaURL,
+		})
+	}
+
+	h.logger.Info("Successfully processed GetCommunityMediaItems request", zap.String("communityID", req.CommunityId), zap.Int("mediaCount", len(pbMediaItems)))
+	return &pb.GetCommunityMediaItemResponse{
+		Medias: pbMediaItems,
+	}, nil
+}

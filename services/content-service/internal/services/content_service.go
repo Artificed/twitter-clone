@@ -1002,3 +1002,33 @@ func (s *ContentService) GetLatestCommunityThreads(ctx context.Context, communit
 	logger.Info("GetLatestCommunityThreads service finished", zap.String("communityID", communityID), zap.Int("threadCount", len(threadDisplays)))
 	return threadDisplays, nil
 }
+
+func (s *ContentService) GetCommunityMediaItems(ctx context.Context, communityID string, limit, offset int) ([]dto.CommunityThreadMediaItem, error) {
+	logger := logging.GetLogger()
+	logger.Info("GetCommunityMediaItems service called", zap.String("communityID", communityID), zap.Int("limit", limit), zap.Int("offset", offset))
+
+	communityUUID, err := uuid.Parse(communityID)
+	if err != nil {
+		logger.Error("Invalid community ID format", zap.String("communityID", communityID), zap.Error(err))
+		return nil, fmt.Errorf("invalid community ID format: %w", err)
+	}
+
+	medias, err := s.mediaRepo.FindByCommunityID(communityUUID, limit, offset)
+	if err != nil {
+		logger.Error("Failed to fetch media items for community", zap.String("communityID", communityID), zap.Error(err))
+		return nil, fmt.Errorf("failed to fetch media items for community: %w", err)
+	}
+
+	var mediaItems []dto.CommunityThreadMediaItem
+	for _, media := range medias {
+		mediaItems = append(mediaItems, dto.CommunityThreadMediaItem{
+			ThreadID:    media.ThreadID.String(),
+			CommunityID: communityID,
+			MediaType:   string(media.MediaType),
+			MediaURL:    media.MediaURL,
+		})
+	}
+
+	logger.Info("GetCommunityMediaItems service finished", zap.String("communityID", communityID), zap.Int("mediaCount", len(mediaItems)))
+	return mediaItems, nil
+}

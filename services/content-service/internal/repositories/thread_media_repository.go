@@ -41,3 +41,19 @@ func (r *ThreadMediaRepository) Delete(id uuid.UUID) error {
 func (r *ThreadMediaRepository) DeleteByThreadID(threadID uuid.UUID) error {
 	return r.db.Where("thread_id = ?", threadID).Delete(&models.ThreadMedia{}).Error
 }
+
+func (r *ThreadMediaRepository) FindByCommunityID(communityID uuid.UUID, limit, offset int) ([]models.ThreadMedia, error) {
+	var medias []models.ThreadMedia
+	err := r.db.Table("thread_media").
+		Select("thread_media.*").
+		Joins("JOIN threads ON threads.id = thread_media.thread_id").
+		Where("threads.community_id = ?", communityID).
+		Order("thread_media.id DESC").
+		Limit(limit).
+		Offset(offset).
+		Find(&medias).Error
+	if err != nil {
+		return nil, err
+	}
+	return medias, nil
+}
