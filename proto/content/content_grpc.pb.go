@@ -38,7 +38,7 @@ const (
 	ContentService_IsItemReply_FullMethodName               = "/content.ContentService/IsItemReply"
 	ContentService_GetUserBookmarkedThreads_FullMethodName  = "/content.ContentService/GetUserBookmarkedThreads"
 	ContentService_GetTopCommunityThreads_FullMethodName    = "/content.ContentService/GetTopCommunityThreads"
-	ContentService_GetCommunityMediaItem_FullMethodName     = "/content.ContentService/GetCommunityMediaItem"
+	ContentService_GetCommunityMediaItems_FullMethodName    = "/content.ContentService/GetCommunityMediaItems"
 	ContentService_GetLatestCommunityThreads_FullMethodName = "/content.ContentService/GetLatestCommunityThreads"
 )
 
@@ -65,7 +65,7 @@ type ContentServiceClient interface {
 	IsItemReply(ctx context.Context, in *IsItemReplyRequest, opts ...grpc.CallOption) (*IsItemReplyResponse, error)
 	GetUserBookmarkedThreads(ctx context.Context, in *GetUserBookmarkedThreadsRequest, opts ...grpc.CallOption) (*GetUserBookmarkedThreadsResponse, error)
 	GetTopCommunityThreads(ctx context.Context, in *GetTopCommunityThreadsRequest, opts ...grpc.CallOption) (*GetTopCommunityThreadsResponse, error)
-	GetCommunityMediaItem(ctx context.Context, in *GetCommunityMediaItemRequest, opts ...grpc.CallOption) (*GetCommunityMediaItemResponse, error)
+	GetCommunityMediaItems(ctx context.Context, in *GetCommunityMediaItemRequest, opts ...grpc.CallOption) (*GetCommunityMediaItemResponse, error)
 	GetLatestCommunityThreads(ctx context.Context, in *GetLatestCommunityThreadsRequest, opts ...grpc.CallOption) (*GetLatestCommunityThreadsResponse, error)
 }
 
@@ -267,10 +267,10 @@ func (c *contentServiceClient) GetTopCommunityThreads(ctx context.Context, in *G
 	return out, nil
 }
 
-func (c *contentServiceClient) GetCommunityMediaItem(ctx context.Context, in *GetCommunityMediaItemRequest, opts ...grpc.CallOption) (*GetCommunityMediaItemResponse, error) {
+func (c *contentServiceClient) GetCommunityMediaItems(ctx context.Context, in *GetCommunityMediaItemRequest, opts ...grpc.CallOption) (*GetCommunityMediaItemResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(GetCommunityMediaItemResponse)
-	err := c.cc.Invoke(ctx, ContentService_GetCommunityMediaItem_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, ContentService_GetCommunityMediaItems_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -310,7 +310,7 @@ type ContentServiceServer interface {
 	IsItemReply(context.Context, *IsItemReplyRequest) (*IsItemReplyResponse, error)
 	GetUserBookmarkedThreads(context.Context, *GetUserBookmarkedThreadsRequest) (*GetUserBookmarkedThreadsResponse, error)
 	GetTopCommunityThreads(context.Context, *GetTopCommunityThreadsRequest) (*GetTopCommunityThreadsResponse, error)
-	GetCommunityMediaItem(context.Context, *GetCommunityMediaItemRequest) (*GetCommunityMediaItemResponse, error)
+	GetCommunityMediaItems(context.Context, *GetCommunityMediaItemRequest) (*GetCommunityMediaItemResponse, error)
 	GetLatestCommunityThreads(context.Context, *GetLatestCommunityThreadsRequest) (*GetLatestCommunityThreadsResponse, error)
 	mustEmbedUnimplementedContentServiceServer()
 }
@@ -379,8 +379,8 @@ func (UnimplementedContentServiceServer) GetUserBookmarkedThreads(context.Contex
 func (UnimplementedContentServiceServer) GetTopCommunityThreads(context.Context, *GetTopCommunityThreadsRequest) (*GetTopCommunityThreadsResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetTopCommunityThreads not implemented")
 }
-func (UnimplementedContentServiceServer) GetCommunityMediaItem(context.Context, *GetCommunityMediaItemRequest) (*GetCommunityMediaItemResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method GetCommunityMediaItem not implemented")
+func (UnimplementedContentServiceServer) GetCommunityMediaItems(context.Context, *GetCommunityMediaItemRequest) (*GetCommunityMediaItemResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetCommunityMediaItems not implemented")
 }
 func (UnimplementedContentServiceServer) GetLatestCommunityThreads(context.Context, *GetLatestCommunityThreadsRequest) (*GetLatestCommunityThreadsResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetLatestCommunityThreads not implemented")
@@ -748,20 +748,20 @@ func _ContentService_GetTopCommunityThreads_Handler(srv interface{}, ctx context
 	return interceptor(ctx, in, info, handler)
 }
 
-func _ContentService_GetCommunityMediaItem_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _ContentService_GetCommunityMediaItems_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(GetCommunityMediaItemRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(ContentServiceServer).GetCommunityMediaItem(ctx, in)
+		return srv.(ContentServiceServer).GetCommunityMediaItems(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: ContentService_GetCommunityMediaItem_FullMethodName,
+		FullMethod: ContentService_GetCommunityMediaItems_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ContentServiceServer).GetCommunityMediaItem(ctx, req.(*GetCommunityMediaItemRequest))
+		return srv.(ContentServiceServer).GetCommunityMediaItems(ctx, req.(*GetCommunityMediaItemRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -868,8 +868,8 @@ var ContentService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _ContentService_GetTopCommunityThreads_Handler,
 		},
 		{
-			MethodName: "GetCommunityMediaItem",
-			Handler:    _ContentService_GetCommunityMediaItem_Handler,
+			MethodName: "GetCommunityMediaItems",
+			Handler:    _ContentService_GetCommunityMediaItems_Handler,
 		},
 		{
 			MethodName: "GetLatestCommunityThreads",

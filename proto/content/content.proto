@@ -320,6 +320,6 @@ service ContentService {
   rpc IsItemReply(IsItemReplyRequest) returns (IsItemReplyResponse); 
   rpc GetUserBookmarkedThreads(GetUserBookmarkedThreadsRequest) returns (GetUserBookmarkedThreadsResponse); 
   rpc GetTopCommunityThreads(GetTopCommunityThreadsRequest) returns (GetTopCommunityThreadsResponse);
-  rpc GetCommunityMediaItem(GetCommunityMediaItemRequest) returns (GetCommunityMediaItemResponse);
+  rpc GetCommunityMediaItems(GetCommunityMediaItemRequest) returns (GetCommunityMediaItemResponse);
   rpc GetLatestCommunityThreads(GetLatestCommunityThreadsRequest) returns (GetLatestCommunityThreadsResponse);
 }

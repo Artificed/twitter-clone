@@ -3187,7 +3187,7 @@ const file_proto_content_content_proto_rawDesc = "" +
 	"\x05limit\x18\x02 \x01(\x05R\x05limit\x12\x16\n" +
 	"\x06offset\x18\x03 \x01(\x05R\x06offset\"Z\n" +
 	"\x1dGetCommunityMediaItemResponse\x129\n" +
-	"\x06medias\x18\x01 \x03(\v2!.content.CommunityThreadMediaItemR\x06medias2\xe3\x0e\n" +
+	"\x06medias\x18\x01 \x03(\v2!.content.CommunityThreadMediaItemR\x06medias2\xe4\x0e\n" +
 	"\x0eContentService\x12Z\n" +
 	"\x11GetThreadDisplays\x12!.content.GetThreadDisplaysRequest\x1a\".content.GetThreadDisplaysResponse\x12N\n" +
 	"\rGetCategories\x12\x1d.content.GetCategoriesRequest\x1a\x1e.content.GetCategoriesResponse\x12K\n" +
@@ -3208,8 +3208,8 @@ const file_proto_content_content_proto_rawDesc = "" +
 	"\x17GetUserThreadsWithMedia\x12'.content.GetUserThreadsWithMediaRequest\x1a(.content.GetUserThreadsWithMediaResponse\x12H\n" +
 	"\vIsItemReply\x12\x1b.content.IsItemReplyRequest\x1a\x1c.content.IsItemReplyResponse\x12o\n" +
 	"\x18GetUserBookmarkedThreads\x12(.content.GetUserBookmarkedThreadsRequest\x1a).content.GetUserBookmarkedThreadsResponse\x12i\n" +
-	"\x16GetTopCommunityThreads\x12&.content.GetTopCommunityThreadsRequest\x1a'.content.GetTopCommunityThreadsResponse\x12f\n" +
-	"\x15GetCommunityMediaItem\x12%.content.GetCommunityMediaItemRequest\x1a&.content.GetCommunityMediaItemResponse\x12r\n" +
+	"\x16GetTopCommunityThreads\x12&.content.GetTopCommunityThreadsRequest\x1a'.content.GetTopCommunityThreadsResponse\x12g\n" +
+	"\x16GetCommunityMediaItems\x12%.content.GetCommunityMediaItemRequest\x1a&.content.GetCommunityMediaItemResponse\x12r\n" +
 	"\x19GetLatestCommunityThreads\x12).content.GetLatestCommunityThreadsRequest\x1a*.content.GetLatestCommunityThreadsResponseB<Z:github.com/Acad600-TPA/WEB-PL-242/services/content-serviceb\x06proto3"
 
 var (
@@ -3328,7 +3328,7 @@ var file_proto_content_content_proto_depIdxs = []int32{
 	45, // 40: content.ContentService.IsItemReply:input_type -> content.IsItemReplyRequest
 	47, // 41: content.ContentService.GetUserBookmarkedThreads:input_type -> content.GetUserBookmarkedThreadsRequest
 	49, // 42: content.ContentService.GetTopCommunityThreads:input_type -> content.GetTopCommunityThreadsRequest
-	54, // 43: content.ContentService.GetCommunityMediaItem:input_type -> content.GetCommunityMediaItemRequest
+	54, // 43: content.ContentService.GetCommunityMediaItems:input_type -> content.GetCommunityMediaItemRequest
 	51, // 44: content.ContentService.GetLatestCommunityThreads:input_type -> content.GetLatestCommunityThreadsRequest
 	7,  // 45: content.ContentService.GetThreadDisplays:output_type -> content.GetThreadDisplaysResponse
 	10, // 46: content.ContentService.GetCategories:output_type -> content.GetCategoriesResponse
@@ -3349,7 +3349,7 @@ var file_proto_content_content_proto_depIdxs = []int32{
 	46, // 61: content.ContentService.IsItemReply:output_type -> content.IsItemReplyResponse
 	48, // 62: content.ContentService.GetUserBookmarkedThreads:output_type -> content.GetUserBookmarkedThreadsResponse
 	50, // 63: content.ContentService.GetTopCommunityThreads:output_type -> content.GetTopCommunityThreadsResponse
-	55, // 64: content.ContentService.GetCommunityMediaItem:output_type -> content.GetCommunityMediaItemResponse
+	55, // 64: content.ContentService.GetCommunityMediaItems:output_type -> content.GetCommunityMediaItemResponse
 	52, // 65: content.ContentService.GetLatestCommunityThreads:output_type -> content.GetLatestCommunityThreadsResponse
 	45, // [45:66] is the sub-list for method output_type
 	24, // [24:45] is the sub-list for method input_type
