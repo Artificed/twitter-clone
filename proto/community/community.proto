@@ -176,6 +176,15 @@ message GetJoinRequestsResponse {
   repeated JoinRequest join_requests = 1;
 }
 
+message UpdateJoinRequestStatusRequest {
+  string request_id = 1; 
+  string status = 2;  
+}
+
+message UpdateJoinRequestStatusResponse {
+  string status = 1; 
+}
+
 service CommunityService {
   rpc GetJoinedCommunities(GetJoinedCommunitiesRequest) returns (GetJoinedCommunitiesResponse); 
   rpc GetAllCommunities(GetAllCommunitiesRequest) returns (GetAllCommunitiesResponse); // New RPC for getting all communities
@@ -190,4 +199,5 @@ service CommunityService {
   rpc GetCommunityMembers(GetCommunityMembersRequest) returns (GetCommunityMembersResponse); // RPC for fetching community members
   rpc PromoteMember(PromoteMemberRequest) returns (PromoteMemberResponse);
   rpc DemoteModerator(DemoteModeratorRequest) returns (DemoteModeratorResponse);
+  rpc UpdateJoinRequestStatus(UpdateJoinRequestStatusRequest) returns (UpdateJoinRequestStatusResponse);
 }

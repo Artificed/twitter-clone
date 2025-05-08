@@ -31,6 +31,7 @@ const (
 	CommunityService_GetCommunityMembers_FullMethodName              = "/community.CommunityService/GetCommunityMembers"
 	CommunityService_PromoteMember_FullMethodName                    = "/community.CommunityService/PromoteMember"
 	CommunityService_DemoteModerator_FullMethodName                  = "/community.CommunityService/DemoteModerator"
+	CommunityService_UpdateJoinRequestStatus_FullMethodName          = "/community.CommunityService/UpdateJoinRequestStatus"
 )
 
 // CommunityServiceClient is the client API for CommunityService service.
@@ -49,6 +50,7 @@ type CommunityServiceClient interface {
 	GetCommunityMembers(ctx context.Context, in *GetCommunityMembersRequest, opts ...grpc.CallOption) (*GetCommunityMembersResponse, error)
 	PromoteMember(ctx context.Context, in *PromoteMemberRequest, opts ...grpc.CallOption) (*PromoteMemberResponse, error)
 	DemoteModerator(ctx context.Context, in *DemoteModeratorRequest, opts ...grpc.CallOption) (*DemoteModeratorResponse, error)
+	UpdateJoinRequestStatus(ctx context.Context, in *UpdateJoinRequestStatusRequest, opts ...grpc.CallOption) (*UpdateJoinRequestStatusResponse, error)
 }
 
 type communityServiceClient struct {
@@ -179,6 +181,16 @@ func (c *communityServiceClient) DemoteModerator(ctx context.Context, in *Demote
 	return out, nil
 }
 
+func (c *communityServiceClient) UpdateJoinRequestStatus(ctx context.Context, in *UpdateJoinRequestStatusRequest, opts ...grpc.CallOption) (*UpdateJoinRequestStatusResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UpdateJoinRequestStatusResponse)
+	err := c.cc.Invoke(ctx, CommunityService_UpdateJoinRequestStatus_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // CommunityServiceServer is the server API for CommunityService service.
 // All implementations must embed UnimplementedCommunityServiceServer
 // for forward compatibility.
@@ -195,6 +207,7 @@ type CommunityServiceServer interface {
 	GetCommunityMembers(context.Context, *GetCommunityMembersRequest) (*GetCommunityMembersResponse, error)
 	PromoteMember(context.Context, *PromoteMemberRequest) (*PromoteMemberResponse, error)
 	DemoteModerator(context.Context, *DemoteModeratorRequest) (*DemoteModeratorResponse, error)
+	UpdateJoinRequestStatus(context.Context, *UpdateJoinRequestStatusRequest) (*UpdateJoinRequestStatusResponse, error)
 	mustEmbedUnimplementedCommunityServiceServer()
 }
 
@@ -240,6 +253,9 @@ func (UnimplementedCommunityServiceServer) PromoteMember(context.Context, *Promo
 }
 func (UnimplementedCommunityServiceServer) DemoteModerator(context.Context, *DemoteModeratorRequest) (*DemoteModeratorResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method DemoteModerator not implemented")
+}
+func (UnimplementedCommunityServiceServer) UpdateJoinRequestStatus(context.Context, *UpdateJoinRequestStatusRequest) (*UpdateJoinRequestStatusResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UpdateJoinRequestStatus not implemented")
 }
 func (UnimplementedCommunityServiceServer) mustEmbedUnimplementedCommunityServiceServer() {}
 func (UnimplementedCommunityServiceServer) testEmbeddedByValue()                          {}
@@ -478,6 +494,24 @@ func _CommunityService_DemoteModerator_Handler(srv interface{}, ctx context.Cont
 	return interceptor(ctx, in, info, handler)
 }
 
+func _CommunityService_UpdateJoinRequestStatus_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateJoinRequestStatusRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CommunityServiceServer).UpdateJoinRequestStatus(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CommunityService_UpdateJoinRequestStatus_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CommunityServiceServer).UpdateJoinRequestStatus(ctx, req.(*UpdateJoinRequestStatusRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // CommunityService_ServiceDesc is the grpc.ServiceDesc for CommunityService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -532,6 +566,10 @@ var CommunityService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "DemoteModerator",
 			Handler:    _CommunityService_DemoteModerator_Handler,
+		},
+		{
+			MethodName: "UpdateJoinRequestStatus",
+			Handler:    _CommunityService_UpdateJoinRequestStatus_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
