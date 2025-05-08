@@ -164,8 +164,9 @@ message UserSummary {
 }
 
 message JoinRequest {
-   Community community = 1;
-   UserSummary user_summary = 2;
+   string id = 1;
+   Community community = 2;
+   UserSummary user_summary = 3;
 }
 
 message GetJoinRequestsRequest {

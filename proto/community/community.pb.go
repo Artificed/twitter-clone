@@ -1483,8 +1483,9 @@ func (x *UserSummary) GetIsVerified() bool {
 
 type JoinRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Community     *Community             `protobuf:"bytes,1,opt,name=community,proto3" json:"community,omitempty"`
-	UserSummary   *UserSummary           `protobuf:"bytes,2,opt,name=user_summary,json=userSummary,proto3" json:"user_summary,omitempty"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Community     *Community             `protobuf:"bytes,2,opt,name=community,proto3" json:"community,omitempty"`
+	UserSummary   *UserSummary           `protobuf:"bytes,3,opt,name=user_summary,json=userSummary,proto3" json:"user_summary,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1517,6 +1518,13 @@ func (x *JoinRequest) ProtoReflect() protoreflect.Message {
 // Deprecated: Use JoinRequest.ProtoReflect.Descriptor instead.
 func (*JoinRequest) Descriptor() ([]byte, []int) {
 	return file_proto_community_community_proto_rawDescGZIP(), []int{26}
+}
+
+func (x *JoinRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
 }
 
 func (x *JoinRequest) GetCommunity() *Community {
@@ -1824,10 +1832,11 @@ const file_proto_community_community_proto_rawDesc = "" +
 	"\x05email\x18\x04 \x01(\tR\x05email\x12*\n" +
 	"\x11profile_image_url\x18\x05 \x01(\tR\x0fprofileImageUrl\x12\x1f\n" +
 	"\vis_verified\x18\x06 \x01(\bR\n" +
-	"isVerified\"|\n" +
-	"\vJoinRequest\x122\n" +
-	"\tcommunity\x18\x01 \x01(\v2\x14.community.CommunityR\tcommunity\x129\n" +
-	"\fuser_summary\x18\x02 \x01(\v2\x16.community.UserSummaryR\vuserSummary\";\n" +
+	"isVerified\"\x8c\x01\n" +
+	"\vJoinRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x122\n" +
+	"\tcommunity\x18\x02 \x01(\v2\x14.community.CommunityR\tcommunity\x129\n" +
+	"\fuser_summary\x18\x03 \x01(\v2\x16.community.UserSummaryR\vuserSummary\";\n" +
 	"\x16GetJoinRequestsRequest\x12!\n" +
 	"\fcommunity_id\x18\x01 \x01(\tR\vcommunityId\"V\n" +
 	"\x17GetJoinRequestsResponse\x12;\n" +
