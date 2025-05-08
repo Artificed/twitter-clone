@@ -66,8 +66,8 @@
       </div>
       
       <div class="info-item">
-        <span class="info-label">Created on</span>
-        <span class="info-value">{formatDate(creationDate)}</span>
+        <span class="info-label">Created</span>
+        <span class="info-value">{new Date(creationDate).toLocaleDateString("en-US", {year: "numeric", month: "short", day: "numeric"})}</span>
       </div>
       
       {#if rules}

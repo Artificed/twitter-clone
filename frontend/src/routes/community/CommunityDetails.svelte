@@ -3,7 +3,7 @@
   import { navigate, useRouter } from "svelte-routing";
   import communityService from "$lib/api/services/community-service";
   import contentService from "$lib/api/services/content-service";
-  import type { CommunityDetails as CommunityDetailsType } from "$lib/api/dtos/community/response/community.d";
+  import type { CommunityDetails as CommunityDetailsType, MemberSummary } from "$lib/api/dtos/community/response/community.d";
   import { toastStore } from "$lib/stores/toastStore";
   import CommunityHeader from "../../lib/components/community/CommunityHeader.svelte";
   import CommunityTopMembers from "../../lib/components/community/CommunityTopMembers.svelte";
@@ -14,6 +14,8 @@
   import CommunityManageMembers from "../../lib/components/community/CommunityManageMembers.svelte";
   import MembersModal from "../../lib/components/community/MembersModal.svelte";
   import LoadingSpinner from "../../lib/components/ui/LoadingSpinner.svelte";
+  import userService from "$lib/api/services/user-service";
+  import { JwtUtil } from "$lib/utils/jwt";
 
   let { communityId } = $props();
   
@@ -29,14 +31,59 @@
   let userRole = $state("none");
   
   onMount(async () => {
-    const accessToken = await localStorage.getItem("access_token");
+    await loadUserRole(); 
+    await loadCommunityData();
+  });
+
+  async function loadUserRole() {
+    const accessToken = localStorage.getItem("access_token");
     if (!accessToken) {
       navigate("/login");
       return;
     }
-    
-    await loadCommunityData();
-  });
+
+    try {
+      const currentUserId = JwtUtil.getUserId(accessToken);
+      if (!currentUserId) {
+        userRole = "none";
+        isUserMember = false;
+        isUserModerator = false;
+        console.error("Could not extract user ID from token.");
+        return;
+      }
+
+      const membersResponse = await communityService.getCommunityMembers({
+          community_id: communityId,
+          limit: 10000, 
+          offset: 0
+      });
+
+      if (membersResponse.statusCode === 200 && membersResponse.payload.members) {
+        const communityMembers: MemberSummary[] = membersResponse.payload.members;
+        const currentUserInCommunity = communityMembers.find(member => member.id === currentUserId);
+
+        if (currentUserInCommunity) {
+          userRole = currentUserInCommunity.role;
+          isUserMember = true;
+          isUserModerator = currentUserInCommunity.role === 'moderator' || currentUserInCommunity.role === 'owner';
+        } else {
+          userRole = "none";
+          isUserMember = false;
+          isUserModerator = false;
+        }
+      } else {
+        console.error("Failed to load community members or members list was empty:", membersResponse.error);
+        userRole = "none";
+        isUserMember = false;
+        isUserModerator = false;
+      }
+    } catch (e) {
+      console.error("Error in loadUserRole:", e);
+      userRole = "none";
+      isUserMember = false;
+      isUserModerator = false;
+    }
+  }
   
   async function loadCommunityData() {
     try {
@@ -51,30 +98,29 @@
         community = response.payload.community;
         memberCount = response.payload.member_count;
         
-        try {
-          const joinedCommunitiesResp = await communityService.getJoinedCommunities({});
-          const pendingCommunitiesResp = await communityService.getPendingJoinCommunities({});
-          
-          if (joinedCommunitiesResp.statusCode === 200) {
-            const isMember = joinedCommunitiesResp.payload.communities.some(c => c.id === communityId);
-            isUserMember = isMember;
-            
-            isUserModerator = true;
-            // userRole = isMember ? "member" : "none";
-            userRole = "owner";
+        // Check for pending join requests only if the user is not already a member.
+        // loadUserRole runs first and sets isUserMember.
+        if (!isUserMember) {
+          try {
+            const pendingCommunitiesResp = await communityService.getPendingJoinCommunities({});
+            if (pendingCommunitiesResp.statusCode === 200) {
+              isJoinRequestPending = pendingCommunitiesResp.payload.communities.some(c => c.id === communityId);
+            } else {
+              console.warn("Could not fetch pending join requests:", pendingCommunitiesResp.error);
+              isJoinRequestPending = false; // Default if fetch fails
+            }
+          } catch (e) {
+            console.error("Error fetching pending join requests:", e);
+            isJoinRequestPending = false; // Default on error
           }
-          
-          if (pendingCommunitiesResp.statusCode === 200) {
-            isJoinRequestPending = pendingCommunitiesResp.payload.communities.some(c => c.id === communityId);
-          }
-        } catch (e) {
-          console.error("Error checking user membership:", e);
+        } else {
+          isJoinRequestPending = false; // User is a member, so no pending request for this community
         }
       } else {
         error = `Failed to load community: ${response.error}`;
       }
     } catch (e) {
-      console.error("Error loading community:", e);
+      console.error("Error loading community data:", e);
       error = "Failed to load community data. Please try again.";
     } finally {
       isLoading = false;
