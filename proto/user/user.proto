@@ -424,6 +424,15 @@ message UpdatePasswordResponse {
   string message = 2;
 }
 
+// --- Follower Count Messages ---
+message GetUserFollowerCountRequest {
+  string user_id = 1; // ID of the user whose follower count is being requested
+}
+
+message GetUserFollowerCountResponse {
+  int32 follower_count = 1; // Number of followers
+}
+
 service UserService {
   rpc RegisterUser(RegisterUserRequest) returns (RegisterUserResponse);
   rpc FindUserByUsername(FindUserByUsernameRequest) returns (FindUserByUsernameResponse);
@@ -465,4 +474,6 @@ service UserService {
 
   rpc GetBlockedUserSummaries(GetBlockedUserSummariesRequest) returns (GetBlockedUserSummariesResponse);
   rpc UpdatePassword(UpdatePasswordRequest) returns (UpdatePasswordResponse);
+
+  rpc GetUserFollowerCount(GetUserFollowerCountRequest) returns (GetUserFollowerCountResponse);
 }

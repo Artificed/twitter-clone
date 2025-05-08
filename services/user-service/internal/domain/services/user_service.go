@@ -8,6 +8,7 @@ import (
 	userProto "github.com/Acad600-TPA/WEB-PL-242/proto/user"
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/application/dtos" // Ensure dtos is imported
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/models"
+	"github.com/google/uuid"
 )
 
 type UserService interface {
@@ -51,4 +52,6 @@ type UserService interface {
 
 	GetBlockedUserSummaries(ctx context.Context, userID string) ([]*dtos.UserSummary, error)
 	UpdatePassword(ctx context.Context, email string, newPassword string) error
+
+	GetFollowerCount(ctx context.Context, userID uuid.UUID) (int64, error)
 }

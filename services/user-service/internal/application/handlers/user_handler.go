@@ -859,3 +859,28 @@ func (h *userHandler) UpdatePassword(ctx context.Context, req *pb.UpdatePassword
 	logger.Info("Password updated successfully for email", zap.String("email", email))
 	return &pb.UpdatePasswordResponse{Success: true, Message: "Password updated successfully"}, nil
 }
+
+func (h *userHandler) GetUserFollowerCount(ctx context.Context, req *pb.GetUserFollowerCountRequest) (*pb.GetUserFollowerCountResponse, error) {
+	logger := logging.GetLogger()
+	logger.Debug("GetUserFollowerCount handler called", zap.String("userID", req.GetUserId()))
+
+	if req.GetUserId() == "" {
+		logger.Error("GetUserFollowerCount handler: UserID is required")
+		return nil, status.Errorf(codes.InvalidArgument, "UserID is required")
+	}
+
+	userID, err := uuid.Parse(req.GetUserId())
+	if err != nil {
+		logger.Error("GetUserFollowerCount handler: Invalid UserID format", zap.String("userID", req.GetUserId()), zap.Error(err))
+		return nil, status.Errorf(codes.InvalidArgument, "Invalid UserID format: %v", err)
+	}
+
+	followerCount, err := h.userService.GetFollowerCount(ctx, userID)
+	if err != nil {
+		logger.Error("GetUserFollowerCount handler: Error calling userService.GetFollowerCount", zap.Error(err))
+		return nil, status.Errorf(codes.Internal, "Failed to get follower count: %v", err)
+	}
+
+	logger.Info("GetUserFollowerCount handler success", zap.String("userID", req.GetUserId()), zap.Int64("followerCount", followerCount))
+	return &pb.GetUserFollowerCountResponse{FollowerCount: int32(followerCount)}, nil
+}

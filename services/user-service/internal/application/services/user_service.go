@@ -1011,3 +1011,17 @@ func (s *UserService) UpdatePassword(ctx context.Context, email string, newPassw
 	s.logger.Info("Password updated successfully", zap.String("email", email))
 	return nil
 }
+
+func (s *UserService) GetFollowerCount(ctx context.Context, userID uuid.UUID) (int64, error) {
+	logger := logging.GetLogger()
+	logger.Debug("GetFollowerCount service called", zap.String("userID", userID.String()))
+
+	followerCount, err := s.followRepository.GetFollowerCount(userID)
+	if err != nil {
+		logger.Error("GetFollowerCount service: Error fetching follower count", zap.Error(err))
+		return 0, err
+	}
+
+	logger.Info("GetFollowerCount service success", zap.String("userID", userID.String()), zap.Int64("followerCount", followerCount))
+	return followerCount, nil
+}

@@ -50,6 +50,7 @@ const (
 	UserService_RejectPremiumRequest_FullMethodName       = "/user.UserService/RejectPremiumRequest"
 	UserService_GetBlockedUserSummaries_FullMethodName    = "/user.UserService/GetBlockedUserSummaries"
 	UserService_UpdatePassword_FullMethodName             = "/user.UserService/UpdatePassword"
+	UserService_GetUserFollowerCount_FullMethodName       = "/user.UserService/GetUserFollowerCount"
 )
 
 // UserServiceClient is the client API for UserService service.
@@ -90,6 +91,7 @@ type UserServiceClient interface {
 	RejectPremiumRequest(ctx context.Context, in *RejectPremiumRequestRequest, opts ...grpc.CallOption) (*RejectPremiumRequestResponse, error)
 	GetBlockedUserSummaries(ctx context.Context, in *GetBlockedUserSummariesRequest, opts ...grpc.CallOption) (*GetBlockedUserSummariesResponse, error)
 	UpdatePassword(ctx context.Context, in *UpdatePasswordRequest, opts ...grpc.CallOption) (*UpdatePasswordResponse, error)
+	GetUserFollowerCount(ctx context.Context, in *GetUserFollowerCountRequest, opts ...grpc.CallOption) (*GetUserFollowerCountResponse, error)
 }
 
 type userServiceClient struct {
@@ -410,6 +412,16 @@ func (c *userServiceClient) UpdatePassword(ctx context.Context, in *UpdatePasswo
 	return out, nil
 }
 
+func (c *userServiceClient) GetUserFollowerCount(ctx context.Context, in *GetUserFollowerCountRequest, opts ...grpc.CallOption) (*GetUserFollowerCountResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetUserFollowerCountResponse)
+	err := c.cc.Invoke(ctx, UserService_GetUserFollowerCount_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // UserServiceServer is the server API for UserService service.
 // All implementations must embed UnimplementedUserServiceServer
 // for forward compatibility.
@@ -448,6 +460,7 @@ type UserServiceServer interface {
 	RejectPremiumRequest(context.Context, *RejectPremiumRequestRequest) (*RejectPremiumRequestResponse, error)
 	GetBlockedUserSummaries(context.Context, *GetBlockedUserSummariesRequest) (*GetBlockedUserSummariesResponse, error)
 	UpdatePassword(context.Context, *UpdatePasswordRequest) (*UpdatePasswordResponse, error)
+	GetUserFollowerCount(context.Context, *GetUserFollowerCountRequest) (*GetUserFollowerCountResponse, error)
 	mustEmbedUnimplementedUserServiceServer()
 }
 
@@ -550,6 +563,9 @@ func (UnimplementedUserServiceServer) GetBlockedUserSummaries(context.Context, *
 }
 func (UnimplementedUserServiceServer) UpdatePassword(context.Context, *UpdatePasswordRequest) (*UpdatePasswordResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method UpdatePassword not implemented")
+}
+func (UnimplementedUserServiceServer) GetUserFollowerCount(context.Context, *GetUserFollowerCountRequest) (*GetUserFollowerCountResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetUserFollowerCount not implemented")
 }
 func (UnimplementedUserServiceServer) mustEmbedUnimplementedUserServiceServer() {}
 func (UnimplementedUserServiceServer) testEmbeddedByValue()                     {}
@@ -1130,6 +1146,24 @@ func _UserService_UpdatePassword_Handler(srv interface{}, ctx context.Context, d
 	return interceptor(ctx, in, info, handler)
 }
 
+func _UserService_GetUserFollowerCount_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetUserFollowerCountRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserServiceServer).GetUserFollowerCount(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserService_GetUserFollowerCount_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserServiceServer).GetUserFollowerCount(ctx, req.(*GetUserFollowerCountRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // UserService_ServiceDesc is the grpc.ServiceDesc for UserService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -1260,6 +1294,10 @@ var UserService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "UpdatePassword",
 			Handler:    _UserService_UpdatePassword_Handler,
+		},
+		{
+			MethodName: "GetUserFollowerCount",
+			Handler:    _UserService_GetUserFollowerCount_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
