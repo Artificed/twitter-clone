@@ -916,6 +916,73 @@ const docTemplate = `{
                 }
             }
         },
+        "/content/community-media-items": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Retrieves a list of media items in a specific community.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "content"
+                ],
+                "summary": "Get media items in a community",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Community ID",
+                        "name": "community_id",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Limit",
+                        "name": "limit",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Offset",
+                        "name": "offset",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/contentdto.GetCommunityMediaItemResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "error\": \"Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "error\": \"Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/content/create-thread": {
             "post": {
                 "security": [
@@ -950,6 +1017,61 @@ const docTemplate = `{
                         "description": "Created",
                         "schema": {
                             "$ref": "#/definitions/contentdto.CreateThreadResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "error\": \"Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "error\": \"Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/content/latest-community-threads": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Retrieves a list of the latest threads in a specific community.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "content"
+                ],
+                "summary": "Get latest threads in a community",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Community ID",
+                        "name": "community_id",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/contentdto.GetLatestCommunityThreadsResponse"
                         }
                     },
                     "400": {
@@ -1517,6 +1639,61 @@ const docTemplate = `{
                     },
                     "404": {
                         "description": "error\": \"Thread not found",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "error\": \"Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/content/top-community-threads": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Retrieves a list of top threads in a specific community.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "content"
+                ],
+                "summary": "Get top threads in a community",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Community ID",
+                        "name": "community_id",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/contentdto.GetTopCommunityThreadsResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "error\": \"Invalid input",
                         "schema": {
                             "type": "object",
                             "additionalProperties": {
@@ -4403,6 +4580,23 @@ const docTemplate = `{
                 }
             }
         },
+        "contentdto.CommunityThreadMediaItem": {
+            "type": "object",
+            "properties": {
+                "community_id": {
+                    "type": "string"
+                },
+                "media_type": {
+                    "type": "string"
+                },
+                "media_url": {
+                    "type": "string"
+                },
+                "thread_id": {
+                    "type": "string"
+                }
+            }
+        },
         "contentdto.CreateThreadRequest": {
             "type": "object"
         },
@@ -4433,6 +4627,28 @@ const docTemplate = `{
                 }
             }
         },
+        "contentdto.GetCommunityMediaItemResponse": {
+            "type": "object",
+            "properties": {
+                "medias": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/contentdto.CommunityThreadMediaItem"
+                    }
+                }
+            }
+        },
+        "contentdto.GetLatestCommunityThreadsResponse": {
+            "type": "object",
+            "properties": {
+                "threads": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/contentdto.ThreadDisplay"
+                    }
+                }
+            }
+        },
         "contentdto.GetThreadDetailsResponse": {
             "type": "object",
             "properties": {
@@ -4453,6 +4669,17 @@ const docTemplate = `{
                 "has_more_data": {
                     "type": "boolean"
                 },
+                "threads": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/contentdto.ThreadDisplay"
+                    }
+                }
+            }
+        },
+        "contentdto.GetTopCommunityThreadsResponse": {
+            "type": "object",
+            "properties": {
                 "threads": {
                     "type": "array",
                     "items": {

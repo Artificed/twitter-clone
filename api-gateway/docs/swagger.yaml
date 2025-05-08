@@ -347,6 +347,17 @@ definitions:
       name:
         type: string
     type: object
+  contentdto.CommunityThreadMediaItem:
+    properties:
+      community_id:
+        type: string
+      media_type:
+        type: string
+      media_url:
+        type: string
+      thread_id:
+        type: string
+    type: object
   contentdto.CreateThreadRequest:
     type: object
   contentdto.CreateThreadResponse:
@@ -366,6 +377,20 @@ definitions:
           $ref: '#/definitions/contentdto.CategoryDTO'
         type: array
     type: object
+  contentdto.GetCommunityMediaItemResponse:
+    properties:
+      medias:
+        items:
+          $ref: '#/definitions/contentdto.CommunityThreadMediaItem'
+        type: array
+    type: object
+  contentdto.GetLatestCommunityThreadsResponse:
+    properties:
+      threads:
+        items:
+          $ref: '#/definitions/contentdto.ThreadDisplay'
+        type: array
+    type: object
   contentdto.GetThreadDetailsResponse:
     properties:
       replies:
@@ -379,6 +404,13 @@ definitions:
     properties:
       has_more_data:
         type: boolean
+      threads:
+        items:
+          $ref: '#/definitions/contentdto.ThreadDisplay'
+        type: array
+    type: object
+  contentdto.GetTopCommunityThreadsResponse:
+    properties:
       threads:
         items:
           $ref: '#/definitions/contentdto.ThreadDisplay'
@@ -1568,6 +1600,49 @@ paths:
       summary: Get all categories
       tags:
       - content
+  /content/community-media-items:
+    get:
+      consumes:
+      - application/json
+      description: Retrieves a list of media items in a specific community.
+      parameters:
+      - description: Community ID
+        in: query
+        name: community_id
+        required: true
+        type: string
+      - description: Limit
+        in: query
+        name: limit
+        type: integer
+      - description: Offset
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/contentdto.GetCommunityMediaItemResponse'
+        "400":
+          description: 'error": "Invalid input'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 'error": "Internal server error'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get media items in a community
+      tags:
+      - content
   /content/create-thread:
     post:
       consumes:
@@ -1603,6 +1678,41 @@ paths:
       security:
       - BearerAuth: []
       summary: Create a new thread
+      tags:
+      - content
+  /content/latest-community-threads:
+    get:
+      consumes:
+      - application/json
+      description: Retrieves a list of the latest threads in a specific community.
+      parameters:
+      - description: Community ID
+        in: query
+        name: community_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/contentdto.GetLatestCommunityThreadsResponse'
+        "400":
+          description: 'error": "Invalid input'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 'error": "Internal server error'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get latest threads in a community
       tags:
       - content
   /content/threads:
@@ -1967,6 +2077,41 @@ paths:
       tags:
       - content
       - interaction
+  /content/top-community-threads:
+    get:
+      consumes:
+      - application/json
+      description: Retrieves a list of top threads in a specific community.
+      parameters:
+      - description: Community ID
+        in: query
+        name: community_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/contentdto.GetTopCommunityThreadsResponse'
+        "400":
+          description: 'error": "Invalid input'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 'error": "Internal server error'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get top threads in a community
+      tags:
+      - content
   /content/trending-hashtags:
     get:
       consumes:
