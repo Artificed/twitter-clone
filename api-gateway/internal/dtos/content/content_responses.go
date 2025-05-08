@@ -150,3 +150,22 @@ type GetUserThreadsWithMediaResponse struct {
 type GetUserBookmarkedThreadsResponse struct {
 	Threads []ThreadDisplay `json:"threads"`
 }
+
+type CommunityThreadMediaItem struct {
+	ThreadID  string `json:"thread_id"`
+	CommunityId    string `json:"community_id"`
+	MediaType string `json:"media_type"`
+	MediaURL  string `json:"media_url"`
+}
+
+type GetTopCommunityThreadsResponse struct {
+	Threads []ThreadDisplay `json:"threads"`
+}
+
+type GetCommunityMediaItemResponse struct {
+	Medias []CommunityThreadMediaItem `json:"medias"`
+}
+
+type GetLatestCommunityThreadsResponse struct {
+	Threads []ThreadDisplay `json:"threads"`
+}

@@ -186,3 +186,30 @@ func (c *grpcClient) IsItemReply(ctx context.Context, req *pb.IsItemReplyRequest
 	}
 	return res, nil
 }
+
+func (c *grpcClient) GetTopCommunityThreads(ctx context.Context, req *pb.GetTopCommunityThreadsRequest) (*pb.GetTopCommunityThreadsResponse, error) {
+	res, err := c.contentServiceClient.GetTopCommunityThreads(ctx, req)
+	if err != nil {
+		c.logger.Error("gRPC Client: GetTopCommunityThreads failed", zap.Error(err))
+		return nil, err
+	}
+	return res, nil
+}
+
+func (c *grpcClient) GetCommunityMediaItems(ctx context.Context, req *pb.GetCommunityMediaItemRequest) (*pb.GetCommunityMediaItemResponse, error) {
+	res, err := c.contentServiceClient.GetCommunityMediaItems(ctx, req)
+	if err != nil {
+		c.logger.Error("gRPC Client: GetCommunityMediaItems failed", zap.Error(err))
+		return nil, err
+	}
+	return res, nil
+}
+
+func (c *grpcClient) GetLatestCommunityThreads(ctx context.Context, req *pb.GetLatestCommunityThreadsRequest) (*pb.GetLatestCommunityThreadsResponse, error) {
+	res, err := c.contentServiceClient.GetLatestCommunityThreads(ctx, req)
+	if err != nil {
+		c.logger.Error("gRPC Client: GetLatestCommunityThreads failed", zap.Error(err))
+		return nil, err
+	}
+	return res, nil
+}

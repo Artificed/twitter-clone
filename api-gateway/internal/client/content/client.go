@@ -2,6 +2,7 @@ package content
 
 import (
 	"context"
+
 	pb "github.com/Acad600-TPA/WEB-PL-242/proto/content"
 )
 
@@ -26,4 +27,8 @@ type Client interface {
 	GetUserThreadsWithMedia(ctx context.Context, req *pb.GetUserThreadsWithMediaRequest) (*pb.GetUserThreadsWithMediaResponse, error)
 	GetUserBookmarkedThreads(ctx context.Context, req *pb.GetUserBookmarkedThreadsRequest) (*pb.GetUserBookmarkedThreadsResponse, error)
 	IsItemReply(ctx context.Context, req *pb.IsItemReplyRequest) (*pb.IsItemReplyResponse, error)
+
+	GetTopCommunityThreads(ctx context.Context, req *pb.GetTopCommunityThreadsRequest) (*pb.GetTopCommunityThreadsResponse, error)
+	GetCommunityMediaItems(ctx context.Context, req *pb.GetCommunityMediaItemRequest) (*pb.GetCommunityMediaItemResponse, error)
+	GetLatestCommunityThreads(ctx context.Context, req *pb.GetLatestCommunityThreadsRequest) (*pb.GetLatestCommunityThreadsResponse, error)
 }

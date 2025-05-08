@@ -148,3 +148,20 @@ type GetUserBookmarkedThreadsRequest struct {
 	TargetUserID     string `uri:"user_id" binding:"required,uuid"` // From path parameter
 	RequestingUserID string // Set internally from middleware/context
 }
+
+// GetTopCommunityThreadsRequest defines parameters for fetching top threads in a community.
+type GetTopCommunityThreadsRequest struct {
+	CommunityID string `json:"community_id" binding:"required"`
+}
+
+// GetCommunityMediaItemRequest defines parameters for fetching media items in a community.
+type GetCommunityMediaItemRequest struct {
+	CommunityID string `json:"community_id" binding:"required"`
+	Limit       int32  `json:"limit" binding:"omitempty,gte=1,lte=100"`
+	Offset      int32  `json:"offset" binding:"omitempty,gte=0"`
+}
+
+// GetLatestCommunityThreadsRequest defines parameters for fetching the latest threads in a community.
+type GetLatestCommunityThreadsRequest struct {
+	CommunityID string `json:"community_id" binding:"required"`
+}
