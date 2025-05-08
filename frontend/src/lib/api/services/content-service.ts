@@ -1,5 +1,5 @@
 import apiClient from "../client/api-client";
-import type { GetThreadDisplaysRequest } from "../dtos/content/request/thread-display";
+import type { GetCommunityMediaItemRequest, GetLatestCommunityThreadsRequest, GetThreadDisplaysRequest, GetTopCommunityThreadsRequest } from "../dtos/content/request/thread-display";
 import type {
   GetThreadDisplaysResponse,
   GetThreadDetailsResponse,
@@ -8,6 +8,9 @@ import type {
   GetUserLikedThreadsResponse, 
   GetUserThreadsWithMediaResponse,
   GetUserBookmarkedThreadsResponse,
+  GetTopCommunityThreadsResponse,
+  GetCommunityMediaItemResponse,
+  GetLatestCommunityThreadsResponse,
 } from "../dtos/content/response/thread-display.d";
 import type { GetCategoriesResponse } from "../dtos/content/response/get-categories";
 import type Response from "../client/response";
@@ -191,6 +194,35 @@ const getUserBookmarkedThreads = async (
   );
 };
 
+const getTopCommunityThreads = async (
+  params: GetTopCommunityThreadsRequest,
+): Promise<Response<GetTopCommunityThreadsResponse>> => {
+  const query = new URLSearchParams({
+    communityId: params.communityId,
+  }).toString();
+  return apiClient.get<GetTopCommunityThreadsResponse>(`/content/top-community-threads?${query}`);
+};
+
+const getCommunityMediaItems = async (
+  params: GetCommunityMediaItemRequest,
+): Promise<Response<GetCommunityMediaItemResponse>> => {
+  const query = new URLSearchParams({
+    communityId: params.communityId,
+    limit: params.limit?.toString() || "",
+    offset: params.offset?.toString() || "",
+  }).toString();
+  return apiClient.get<GetCommunityMediaItemResponse>(`/content/community-media-items?${query}`);
+};
+
+const getLatestCommunityThreads = async (
+  params: GetLatestCommunityThreadsRequest,
+): Promise<Response<GetLatestCommunityThreadsResponse>> => {
+  const query = new URLSearchParams({
+    communityId: params.communityId,
+  }).toString();
+  return apiClient.get<GetLatestCommunityThreadsResponse>(`/content/latest-community-threads?${query}`);
+};
+
 const contentService = {
   getThreadDisplays,
   getThreadDetails,
@@ -209,6 +241,9 @@ const contentService = {
   getUserLikedThreads,
   getUserThreadsWithMedia,
   getUserBookmarkedThreads,
+  getTopCommunityThreads,
+  getCommunityMediaItems,
+  getLatestCommunityThreads,
 };
 
 export default contentService;

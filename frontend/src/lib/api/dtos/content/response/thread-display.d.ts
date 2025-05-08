@@ -89,4 +89,23 @@ export interface GetUserBookmarkedThreadsResponse {
   threads: ThreadDisplay[];
 }
 
+export interface CommunityThreadMediaItem {
+  threadId: string;
+  communityId: string;
+  mediaType: string;
+  mediaUrl: string;
+}
+
+export interface GetTopCommunityThreadsResponse {
+  threads: ThreadDisplay[];
+}
+
+export interface GetCommunityMediaItemResponse {
+  medias: CommunityThreadMediaItem[];
+}
+
+export interface GetLatestCommunityThreadsResponse {
+  threads: ThreadDisplay[];
+}
+
 export {};
