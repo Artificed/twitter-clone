@@ -24,8 +24,15 @@ func main() {
 	db.Migrate()
 	log.Println("Migration attempted.")
 
+	communityClient, conn, err := client.NewCommunityServiceClient()
+	if err != nil {
+		log.Println("Can't connect to Community Service")
+	}
+	defer conn.Close()
+	log.Println("Successfully connected to Community Service")
+
 	log.Println("Attempting database seeding...")
-	db.Seed()
+	db.Seed(communityClient)
 	log.Println("Seeding attempted.")
 
 	dbInstance := db.GetDB()
@@ -57,8 +64,8 @@ func main() {
 		*mediaRepo,
 		*hashtagRepo,
 		*threadHashtagRepo,
-		*pollRepo,      
-		*pollOptionRepo, 
+		*pollRepo,
+		*pollOptionRepo,
 		pollVoteRepo,
 		*bookmarkRepo,
 		*categoryRepo,
@@ -78,7 +85,7 @@ func main() {
 		*categoryRepo,
 		*pollRepo,
 		*pollOptionRepo,
-		userClient, 
+		userClient,
 	)
 	interactionService := services.NewInteractionService(
 		likeRepo,

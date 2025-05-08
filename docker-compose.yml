@@ -67,6 +67,8 @@ services:
         condition: service_healthy
       content-db:
         condition: service_healthy
+      community-service:
+        condition: service_healthy
     restart: unless-stopped
     environment:
       DATABASE_HOST: content-db
@@ -79,6 +81,7 @@ services:
       REDIS_PORT: ${REDIS_PORT}
       USER_SERVICE_ADDRESS: user-service:${USER_SERVICE_GRPC_PORT}
       CHAT_SERVICE_ADDRESS: chat-service:${CHAT_SERVICE_GRPC_PORT}
+      COMMUNITY_SERVICE_ADDRESS: community-service:${COMMUNITY_SERVICE_GRPC_PORT}
     ports:
       - "${CONTENT_SERVICE_GRPC_PORT}:${CONTENT_SERVICE_GRPC_PORT}"
 
@@ -182,6 +185,12 @@ services:
       CONTENT_SERVICE_ADDRESS: content-service:${CONTENT_SERVICE_GRPC_PORT}
     ports:
       - "${COMMUNITY_SERVICE_GRPC_PORT}:${COMMUNITY_SERVICE_GRPC_PORT}"
+    healthcheck:
+      test: ["CMD", "nc", "-z", "localhost", "${COMMUNITY_SERVICE_GRPC_PORT}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
 
   community-db:
     image: postgres:17

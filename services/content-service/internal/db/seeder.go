@@ -7,6 +7,7 @@ import (
 	"math/rand"
 	"time"
 
+	community_service "github.com/Acad600-TPA/WEB-PL-242/proto/community"
 	pb "github.com/Acad600-TPA/WEB-PL-242/proto/user"
 	"github.com/Acad600-TPA/WEB-PL-242/services/content-service/internal/client"
 	"github.com/Acad600-TPA/WEB-PL-242/services/content-service/internal/models"
@@ -15,7 +16,7 @@ import (
 	"gorm.io/gorm"
 )
 
-func Seed() {
+func Seed(communityClient community_service.CommunityServiceClient) {
 	db := GetDB()
 	if db == nil {
 		log.Println("Database connection is nil, cannot seed data.")
@@ -39,9 +40,9 @@ func Seed() {
 
 	categories := seedCategories(db)
 	hashtags := seedHashtags(db)
-	threads := seedThreadsAndRepliesWithHashtags(db, categories, hashtags, userIDs)
+	threads := seedThreadsAndRepliesWithHashtags(db, categories, hashtags, userIDs, communityClient)
 	seedPollsAndVotes(db, threads, userIDs)
-	seedThreadData(db, threads, userIDs)
+	seedThreadData(db, threads, userIDs, communityClient)
 
 	log.Println("Database seeding completed.")
 }
@@ -111,7 +112,7 @@ func seedHashtags(db *gorm.DB) map[string]models.Hashtag {
 	return hashtagMap
 }
 
-func seedThreadsAndRepliesWithHashtags(db *gorm.DB, categories map[string]models.ThreadCategory, hashtags map[string]models.Hashtag, userIDs []uuid.UUID) []models.Thread { // Add userIDs parameter
+func seedThreadsAndRepliesWithHashtags(db *gorm.DB, categories map[string]models.ThreadCategory, hashtags map[string]models.Hashtag, userIDs []uuid.UUID, communityClient community_service.CommunityServiceClient) []models.Thread { // Add userIDs parameter
 	log.Println("Seeding threads, replies, and hashtags...")
 	numThreadsPerUser := 10
 	numRepliesPerThread := 5
@@ -124,14 +125,27 @@ func seedThreadsAndRepliesWithHashtags(db *gorm.DB, categories map[string]models
 		sportsCategory = cat
 	}
 
-	// placeholder for now
-	placeholderCommunityIDs := []uuid.UUID{uuid.New(), uuid.New(), uuid.New()}
+	response, err := communityClient.GetAllCommunities(context.Background(), &community_service.GetAllCommunitiesRequest{})
+	if err != nil {
+		log.Printf("Error getting all communities: %s\n", err)
+		return nil // or handle accordingly
+	}
+
+	var communityIDs []uuid.UUID
+	for _, c := range response.Communities {
+		id, err := uuid.Parse(c.Id)
+		if err != nil {
+			log.Printf("Invalid community ID: %s\n", c.Id)
+			continue
+		}
+		communityIDs = append(communityIDs, id)
+	}
 
 	for _, userID := range userIDs {
 		for j := 0; j < numThreadsPerUser; j++ {
 			var communityID *uuid.UUID
-			if rand.Intn(5) == 0 && len(placeholderCommunityIDs) > 0 {
-				randomCommunityID := placeholderCommunityIDs[rand.Intn(len(placeholderCommunityIDs))]
+			if rand.Intn(5) == 0 && len(communityIDs) > 0 {
+				randomCommunityID := communityIDs[rand.Intn(len(communityIDs))]
 				communityID = &randomCommunityID
 			}
 
@@ -247,7 +261,7 @@ func seedPollsAndVotes(db *gorm.DB, threads []models.Thread, userIDs []uuid.UUID
 	}
 }
 
-func seedThreadData(db *gorm.DB, threads []models.Thread, userIDs []uuid.UUID) {
+func seedThreadData(db *gorm.DB, threads []models.Thread, userIDs []uuid.UUID, communityClient community_service.CommunityServiceClient) {
 	log.Println("Seeding likes, reposts, and bookmarks...")
 	if len(userIDs) == 0 || len(threads) == 0 {
 		log.Println("Cannot seed interactions: No users or threads available.")
@@ -292,14 +306,27 @@ func seedThreadData(db *gorm.DB, threads []models.Thread, userIDs []uuid.UUID) {
 		}
 	}
 
-	// TODO: Change later
-	placeholderCommunityIDs := []uuid.UUID{uuid.New(), uuid.New(), uuid.New()}
+	response, err := communityClient.GetAllCommunities(context.Background(), &community_service.GetAllCommunitiesRequest{})
+	if err != nil {
+		log.Printf("Error getting all communities: %s\n", err)
+		return
+	}
+
+	var communityIDs []uuid.UUID
+	for _, c := range response.Communities {
+		id, err := uuid.Parse(c.Id)
+		if err != nil {
+			log.Printf("Invalid community ID: %s\n", c.Id)
+			continue
+		}
+		communityIDs = append(communityIDs, id)
+	}
 
 	adCount := 1500
 	for i := 0; i < adCount; i++ {
 		var communityID *uuid.UUID
-		if rand.Intn(10) == 0 && len(placeholderCommunityIDs) > 0 {
-			randomCommunityID := placeholderCommunityIDs[rand.Intn(len(placeholderCommunityIDs))]
+		if rand.Intn(10) == 0 && len(communityIDs) > 0 {
+			randomCommunityID := communityIDs[rand.Intn(len(communityIDs))]
 			communityID = &randomCommunityID
 		}
 
