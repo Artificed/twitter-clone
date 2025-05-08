@@ -473,3 +473,48 @@ func (h *CommunityGRPCHandler) UpdateJoinRequestStatus(ctx context.Context, req 
 	h.logger.Info("Successfully updated join request status", zap.String("requestID", req.GetRequestId()), zap.String("status", req.GetStatus()))
 	return &pb.UpdateJoinRequestStatusResponse{Status: "success"}, nil
 }
+
+func (h *CommunityGRPCHandler) GetJoinRequests(ctx context.Context, req *pb.GetJoinRequestsRequest) (*pb.GetJoinRequestsResponse, error) {
+	h.logger.Info("GetJoinRequests RPC called", zap.String("communityID", req.GetCommunityId()))
+
+	communityID, err := uuid.Parse(req.GetCommunityId())
+	if err != nil {
+		h.logger.Error("Invalid community ID format", zap.Error(err), zap.String("communityID", req.GetCommunityId()))
+		return nil, status.Errorf(codes.InvalidArgument, "Invalid community ID format: %v", err)
+	}
+
+	joinRequests, _, err := h.communityService.GetJoinRequestsByCommunityID(communityID)
+	if err != nil {
+		h.logger.Error("Failed to get join requests from service", zap.Error(err), zap.String("communityID", req.GetCommunityId()))
+		return nil, status.Errorf(codes.Internal, "Failed to get join requests: %v", err)
+	}
+
+	joinRequestProtos := make([]*pb.JoinRequest, len(joinRequests))
+	for i, jr := range joinRequests {
+		joinRequestProtos[i] = &pb.JoinRequest{
+			Community: &pb.Community{
+				Id:          jr.Community.ID.String(),
+				Name:        jr.Community.Name,
+				Description: jr.Community.Description,
+				LogoUrl:     jr.Community.LogoURL,
+				BannerUrl:   jr.Community.BannerURL,
+				Rules:       jr.Community.Rules,
+				CreatedAt:   timestamppb.New(jr.Community.CreatedAt),
+				UpdatedAt:   timestamppb.New(jr.Community.UpdatedAt),
+			},
+			UserSummary: &pb.UserSummary{
+				Id:              jr.UserSummary.ID,
+				Name:            jr.UserSummary.Name,
+				Username:        jr.UserSummary.Username,
+				Email:           jr.UserSummary.Email,
+				ProfileImageUrl: jr.UserSummary.ProfileImageURL,
+				IsVerified:      jr.UserSummary.IsVerified,
+			},
+		}
+	}
+
+	h.logger.Info("Successfully retrieved join requests", zap.Int("count", len(joinRequestProtos)), zap.String("communityID", req.GetCommunityId()))
+	return &pb.GetJoinRequestsResponse{
+		JoinRequests: joinRequestProtos,
+	}, nil
+}

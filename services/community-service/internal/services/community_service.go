@@ -463,3 +463,53 @@ func (s *CommunityService) UpdateJoinRequestStatus(requestID uuid.UUID, status s
 	s.logger.Info("Successfully updated join request status", zap.String("requestID", requestID.String()), zap.String("status", status))
 	return nil
 }
+
+func (s *CommunityService) GetJoinRequestsByCommunityID(communityID uuid.UUID) ([]*dtos.JoinRequestDTO, int64, error) {
+	s.logger.Info("GetJoinRequestsByCommunityID called in service", zap.String("communityID", communityID.String()))
+
+	joinRequests, total, err := s.communityJoinRequestRepo.FindByCommunityIDAndStatus(communityID, "Pending", 10000, 0)
+	if err != nil {
+		s.logger.Error("Error fetching join requests from repository", zap.Error(err), zap.String("communityID", communityID.String()))
+		return nil, 0, err
+	}
+
+	joinRequestDTOs := make([]*dtos.JoinRequestDTO, len(joinRequests))
+	for i, jr := range joinRequests {
+		community, err := s.communityRepo.GetByID(jr.CommunityID)
+		if err != nil {
+			s.logger.Error("Error fetching community for join request", zap.Error(err), zap.String("communityID", jr.CommunityID.String()))
+			continue
+		}
+
+		userDetailsList, err := s.userClient.GetUsersSummary(context.Background(), []string{jr.UserID.String()})
+		if err != nil || len(userDetailsList) == 0 {
+			s.logger.Error("Error fetching user details for join request", zap.Error(err), zap.String("userID", jr.UserID.String()))
+			continue
+		}
+		userDetails := userDetailsList[0]
+
+		joinRequestDTOs[i] = &dtos.JoinRequestDTO{
+			Community: &dtos.CommunityDTO{
+				ID:          community.ID,
+				Name:        community.Name,
+				Description: community.Description,
+				LogoURL:     community.LogoURL,
+				BannerURL:   community.BannerURL,
+				Rules:       community.Rules,
+				CreatedAt:   community.CreatedAt,
+				UpdatedAt:   community.UpdatedAt,
+			},
+			UserSummary: &dtos.UserSummaryDTO{
+				ID:              userDetails.Id,
+				Name:            userDetails.Name,
+				Username:        userDetails.Username,
+				Email:           userDetails.Email,
+				ProfileImageURL: userDetails.ProfileImageUrl,
+				IsVerified:      userDetails.IsVerified,
+			},
+		}
+	}
+
+	s.logger.Info("Successfully retrieved join requests", zap.Int("count", len(joinRequestDTOs)), zap.String("communityID", communityID.String()))
+	return joinRequestDTOs, total, nil
+}
