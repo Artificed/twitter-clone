@@ -32,4 +32,69 @@ export interface CreateJoinRequestResponse {
   request_id: string;
 }
 
+export interface CommunityDetails {
+  id: string;
+  name: string;
+  description: string;
+  logo_url: string;
+  banner_url: string;
+  rules: string;
+  created_at: string;
+  updated_at: string;
+  categories: Category[];
+}
+
+export interface MemberSummary {
+  id: string;
+  name: string;
+  username: string;
+  email: string;
+  profile_image_url: string;
+  is_verified: boolean;
+  role: string;
+  follow_count: number;
+}
+
+export interface JoinRequest {
+  community: CommunityDetails;
+  user_summary: MemberSummary;
+}
+
+export interface GetCommunityDetailsResponse {
+  community: CommunityDetails;
+  member_count: number;
+}
+
+export interface GetCommunityMembersResponse {
+  members: MemberSummary[];
+  total: number;
+}
+
+export interface PromoteMemberResponse {
+  status: string;
+}
+
+export interface DemoteModeratorResponse {
+  status: string;
+}
+
+export interface UpdateJoinRequestStatusResponse {
+  status: string;
+}
+
+export interface GetTopMembersResponse {
+  top_members: MemberSummary[];
+}
+
+export interface GetCommunityAboutResponse {
+  creator_name: string;
+  creation_date: string;
+  rules: string;
+  moderators: MemberSummary[];
+}
+
+export interface GetJoinRequestsResponse {
+  join_requests: JoinRequest[];
+}
+
 export {};

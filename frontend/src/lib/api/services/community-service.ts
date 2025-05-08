@@ -5,6 +5,14 @@ import type {
   GetPendingJoinCommunitiesRequest,
   GetAllCommunitiesRequest,
   CreateJoinRequestRequest,
+  GetCommunityDetailsRequest,
+  GetCommunityMembersRequest,
+  PromoteMemberRequest,
+  DemoteModeratorRequest,
+  UpdateJoinRequestStatusRequest,
+  GetTopMembersRequest,
+  GetCommunityAboutRequest,
+  GetJoinRequestsRequest,
 } from "../dtos/community/request/community.d";
 import type {
   GetJoinedCommunitiesResponse,
@@ -12,6 +20,14 @@ import type {
   GetAllCommunitiesResponse,
   GetAllCommunityCategoriesResponse,
   CreateJoinRequestResponse,
+  GetCommunityDetailsResponse,
+  GetCommunityMembersResponse,
+  PromoteMemberResponse,
+  DemoteModeratorResponse,
+  UpdateJoinRequestStatusResponse,
+  GetTopMembersResponse,
+  GetCommunityAboutResponse,
+  GetJoinRequestsResponse,
 } from "../dtos/community/response/community.d";
 
 const getJoinedCommunities = async (
@@ -76,12 +92,95 @@ const createJoinRequest = async (
   );
 };
 
+const getCommunityDetails = async (
+  params: GetCommunityDetailsRequest,
+): Promise<Response<GetCommunityDetailsResponse>> => {
+  return apiClient.get<GetCommunityDetailsResponse>(
+    `/communities/details/${params.community_id}`,
+  );
+};
+
+const getCommunityMembers = async (
+  params: GetCommunityMembersRequest,
+): Promise<Response<GetCommunityMembersResponse>> => {
+  const queryParams = new URLSearchParams();
+  if (params.limit) {
+    queryParams.append("limit", params.limit.toString());
+  }
+  if (params.offset) {
+    queryParams.append("offset", params.offset.toString());
+  }
+  const queryString = queryParams.toString();
+  return apiClient.get<GetCommunityMembersResponse>(
+    `/communities/members/${params.community_id}${queryString ? `?${queryString}` : ""}`,
+  );
+};
+
+const promoteMember = async (
+  payload: PromoteMemberRequest,
+): Promise<Response<PromoteMemberResponse>> => {
+  return apiClient.post<PromoteMemberResponse, PromoteMemberRequest>(
+    "/communities/promote",
+    payload,
+  );
+};
+
+const demoteModerator = async (
+  payload: DemoteModeratorRequest,
+): Promise<Response<DemoteModeratorResponse>> => {
+  return apiClient.post<DemoteModeratorResponse, DemoteModeratorRequest>(
+    "/communities/demote",
+    payload,
+  );
+};
+
+const updateJoinRequestStatus = async (
+  payload: UpdateJoinRequestStatusRequest,
+): Promise<Response<UpdateJoinRequestStatusResponse>> => {
+  return apiClient.post<UpdateJoinRequestStatusResponse, UpdateJoinRequestStatusRequest>(
+    "/communities/join-requests/status",
+    payload,
+  );
+};
+
+const getTopMembers = async (
+  params: GetTopMembersRequest,
+): Promise<Response<GetTopMembersResponse>> => {
+  return apiClient.get<GetTopMembersResponse>(
+    `/communities/top-members/${params.community_id}`,
+  );
+};
+
+const getCommunityAbout = async (
+  params: GetCommunityAboutRequest,
+): Promise<Response<GetCommunityAboutResponse>> => {
+  return apiClient.get<GetCommunityAboutResponse>(
+    `/communities/about/${params.community_id}`,
+  );
+};
+
+const getJoinRequests = async (
+  params: GetJoinRequestsRequest,
+): Promise<Response<GetJoinRequestsResponse>> => {
+  return apiClient.get<GetJoinRequestsResponse>(
+    `/communities/join-requests/${params.community_id}`,
+  );
+};
+
 const communityService = {
   getJoinedCommunities,
   getPendingJoinCommunities,
   getAllCommunities,
   getAllCommunityCategories,
   createJoinRequest,
+  getCommunityDetails,
+  getCommunityMembers,
+  promoteMember,
+  demoteModerator,
+  updateJoinRequestStatus,
+  getTopMembers,
+  getCommunityAbout,
+  getJoinRequests,
 };
 
 export default communityService;
