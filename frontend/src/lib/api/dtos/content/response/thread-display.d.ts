@@ -75,10 +75,10 @@ export interface GetUserLikedThreadsResponse {
 }
 
 export interface UserThreadMediaItem {
-  threadId: string;
-  userId: string;
-  mediaType: string;
-  mediaUrl: string;
+  thread_id: string;
+  user_id: string;
+  media_type: string;
+  media_url: string;
 }
 
 export interface GetUserThreadsWithMediaResponse {
@@ -90,10 +90,10 @@ export interface GetUserBookmarkedThreadsResponse {
 }
 
 export interface CommunityThreadMediaItem {
-  threadId: string;
-  communityId: string;
-  mediaType: string;
-  mediaUrl: string;
+  thread_id: string;
+  community_id: string;
+  media_type: string;
+  media_url: string;
 }
 
 export interface GetTopCommunityThreadsResponse {

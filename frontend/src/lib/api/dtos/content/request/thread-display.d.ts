@@ -4,19 +4,19 @@ export interface GetThreadDisplaysRequest {
 }
 
 export interface GetUserBookmarkedThreadsRequest {
-  userId: string;
+  user_id: string;
 }
 
 export interface GetTopCommunityThreadsRequest {
-  communityId: string;
+  community_id: string;
 }
 
 export interface GetCommunityMediaItemRequest {
-  communityId: string;
+  community_id: string;
   limit?: number;
   offset?: number;
 }
 
 export interface GetLatestCommunityThreadsRequest {
-  communityId: string;
+  community_id: string;
 }

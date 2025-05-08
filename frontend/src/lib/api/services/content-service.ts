@@ -190,7 +190,7 @@ const getUserBookmarkedThreads = async (
   params: GetUserBookmarkedThreadsRequest,
 ): Promise<Response<GetUserBookmarkedThreadsResponse>> => {
   return apiClient.get<GetUserBookmarkedThreadsResponse>(
-    `/users/${params.userId}/bookmarks`,
+    `/users/${params.user_id}/bookmarks`,
   );
 };
 
@@ -198,7 +198,7 @@ const getTopCommunityThreads = async (
   params: GetTopCommunityThreadsRequest,
 ): Promise<Response<GetTopCommunityThreadsResponse>> => {
   const query = new URLSearchParams({
-    communityId: params.communityId,
+    community_id: params.community_id,
   }).toString();
   return apiClient.get<GetTopCommunityThreadsResponse>(`/content/top-community-threads?${query}`);
 };
@@ -207,7 +207,7 @@ const getCommunityMediaItems = async (
   params: GetCommunityMediaItemRequest,
 ): Promise<Response<GetCommunityMediaItemResponse>> => {
   const query = new URLSearchParams({
-    communityId: params.communityId,
+    community_id: params.community_id,
     limit: params.limit?.toString() || "",
     offset: params.offset?.toString() || "",
   }).toString();
@@ -218,7 +218,7 @@ const getLatestCommunityThreads = async (
   params: GetLatestCommunityThreadsRequest,
 ): Promise<Response<GetLatestCommunityThreadsResponse>> => {
   const query = new URLSearchParams({
-    communityId: params.communityId,
+    community_id: params.community_id,
   }).toString();
   return apiClient.get<GetLatestCommunityThreadsResponse>(`/content/latest-community-threads?${query}`);
 };
