@@ -27,3 +27,14 @@ type CommunityDetailsDTO struct {
 	Categories  []*models.CommunityCategory `json:"categories"`
 	MemberCount int64                      `json:"member_count"`
 }
+
+type MemberSummaryDTO struct {
+	ID              string `json:"id"`
+	Name            string `json:"name"`
+	Username        string `json:"username"`
+	Email           string `json:"email"`
+	ProfileImageURL string `json:"profile_image_url"`
+	IsVerified      bool   `json:"is_verified"`
+	Role            string `json:"role"`
+	FollowCount     int    `json:"follow_count"`
+}

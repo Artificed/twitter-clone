@@ -18,6 +18,7 @@ type CommunityRepository interface {
 	FindJoinedByUserID(userID uuid.UUID, limit, offset int) ([]*models.Community, int64, error)             // New method
 	FindPendingJoinRequestByUserID(userID uuid.UUID, limit, offset int) ([]*models.Community, int64, error) // New method for pending requests
 	GetCommunityDetailsWithMemberCount(communityID uuid.UUID) (*models.Community, int64, error)             // New method to fetch community details and member count
+	FindMembersByCommunityID(communityID uuid.UUID) ([]*models.CommunityMember, error)
 }
 
 type communityRepository struct {
@@ -157,4 +158,14 @@ func (r *communityRepository) GetCommunityDetailsWithMemberCount(communityID uui
 	}
 
 	return &community, memberCount, nil
+}
+
+// Add FindMembersByCommunityID method to the CommunityRepository interface
+func (r *communityRepository) FindMembersByCommunityID(communityID uuid.UUID) ([]*models.CommunityMember, error) {
+	var members []*models.CommunityMember
+	result := r.db.Where("community_id = ?", communityID).Find(&members)
+	if result.Error != nil {
+		return nil, result.Error
+	}
+	return members, nil
 }

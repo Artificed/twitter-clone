@@ -286,3 +286,38 @@ func mapCommunityToProto(c *models.Community) *pb.Community { // Consider if thi
 		UpdatedAt:   timestamppb.New(c.UpdatedAt),
 	}
 }
+
+func (h *CommunityGRPCHandler) GetTopMembers(ctx context.Context, req *pb.GetTopMembersRequest) (*pb.GetTopMembersResponse, error) {
+	h.logger.Info("GetTopMembers RPC called", zap.String("communityID", req.GetCommunityId()))
+
+	communityID, err := uuid.Parse(req.GetCommunityId())
+	if err != nil {
+		h.logger.Error("Invalid community ID format", zap.Error(err), zap.String("communityID", req.GetCommunityId()))
+		return nil, status.Errorf(codes.InvalidArgument, "Invalid community ID format: %v", err)
+	}
+
+	topMembers, err := h.communityService.GetTopMembersByCommunityID(ctx, communityID)
+	if err != nil {
+		h.logger.Error("Failed to get top members from service", zap.Error(err), zap.String("communityID", req.GetCommunityId()))
+		return nil, status.Errorf(codes.Internal, "Failed to get top members: %v", err)
+	}
+
+	memberProtos := make([]*pb.MemberSummary, len(topMembers))
+	for i, member := range topMembers {
+		memberProtos[i] = &pb.MemberSummary{
+			Id:              member.ID,
+			Name:            member.Name,
+			Username:        member.Username,
+			Email:           member.Email,
+			ProfileImageUrl: member.ProfileImageURL,
+			IsVerified:      member.IsVerified,
+			Role:            member.Role,
+			FollowCount:     int32(member.FollowCount),
+		}
+	}
+
+	h.logger.Info("Successfully retrieved top members", zap.Int("count", len(memberProtos)), zap.String("communityID", req.GetCommunityId()))
+	return &pb.GetTopMembersResponse{
+		TopMembers: memberProtos,
+	}, nil
+}

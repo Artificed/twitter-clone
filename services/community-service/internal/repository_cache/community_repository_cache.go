@@ -264,6 +264,41 @@ func (c *communityRepositoryCache) GetCommunityDetailsWithMemberCount(communityI
 	return community, memberCount, nil
 }
 
+func (c *communityRepositoryCache) FindMembersByCommunityID(communityID uuid.UUID) ([]*models.CommunityMember, error) {
+	logger := logging.GetLogger()
+
+	key := c.generateCacheKey("community_members", communityID.String())
+	val, err := c.cache.Get(c.ctx, key).Bytes()
+	if err == nil {
+		var members []*models.CommunityMember
+		if json.Unmarshal(val, &members) == nil {
+			logger.Debug("Cache hit for FindMembersByCommunityID", zap.String("communityID", communityID.String()))
+			return members, nil
+		}
+		logger.Warn("Failed to unmarshal cached community members", zap.String("communityID", communityID.String()))
+	}
+	if err != redis.Nil {
+		logger.Error("Redis error fetching community members", zap.Error(err), zap.String("communityID", communityID.String()))
+	}
+
+	logger.Debug("Cache miss for FindMembersByCommunityID", zap.String("communityID", communityID.String()))
+	members, err := c.repo.FindMembersByCommunityID(communityID)
+	if err != nil {
+		logger.Error("Error fetching community members from repository", zap.Error(err), zap.String("communityID", communityID.String()))
+		return nil, err
+	}
+
+	data, err := json.Marshal(members)
+	if err != nil {
+		logger.Error("Failed to marshal community members for caching", zap.Error(err), zap.String("communityID", communityID.String()))
+	} else {
+		c.cache.Set(c.ctx, key, data, c.ttl)
+		logger.Debug("Cached community members", zap.String("communityID", communityID.String()))
+	}
+
+	return members, nil
+}
+
 func paginate(data []*models.Community, limit, offset int) []*models.Community {
 	start := offset
 	end := offset + limit

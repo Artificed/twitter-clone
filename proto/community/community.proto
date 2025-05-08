@@ -182,6 +182,7 @@ service CommunityService {
   rpc GetPendingJoinRequestCommunities(GetPendingJoinRequestCommunitiesRequest) returns (GetPendingJoinRequestCommunitiesResponse); // New RPC for pending join requests
   rpc GetAllCommunityCategories(GetAllCommunityCategoriesRequest) returns (GetAllCommunityCategoriesResponse); // New RPC for getting all categories
   rpc CreateJoinRequest(CreateJoinRequestRequest) returns (CreateJoinRequestResponse); // New RPC for creating a join request
+
   rpc GetTopMembers(GetTopMembersRequest) returns (GetTopMembersResponse); // New RPC for fetching top members
   rpc GetCommunityAbout(GetCommunityAboutRequest) returns (GetCommunityAboutResponse);
   rpc GetJoinRequests(GetJoinRequestsRequest) returns (GetJoinRequestsResponse);

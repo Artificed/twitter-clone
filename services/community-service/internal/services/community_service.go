@@ -1,6 +1,10 @@
 package services
 
 import (
+	"context"
+	"sort"
+
+	"github.com/Acad600-TPA/WEB-PL-242/services/community-service/internal/client/user"
 	"github.com/Acad600-TPA/WEB-PL-242/services/community-service/internal/dtos"
 	"github.com/Acad600-TPA/WEB-PL-242/services/community-service/internal/models"
 	"github.com/Acad600-TPA/WEB-PL-242/services/community-service/internal/repositories"
@@ -13,6 +17,7 @@ type CommunityService struct {
 	categoryRepo             repositories.CommunityCategoryRepository
 	communityJoinRequestRepo repositories.CommunityJoinRequestRepository
 	logger                   *zap.Logger
+	userClient               user.Client // Add userClient field
 }
 
 func NewCommunityService(
@@ -20,12 +25,14 @@ func NewCommunityService(
 	categoryRepo repositories.CommunityCategoryRepository,
 	communityJoinRequestRepo repositories.CommunityJoinRequestRepository,
 	logger *zap.Logger,
+	userClient user.Client, // Add userClient parameter
 ) *CommunityService {
 	return &CommunityService{
 		communityRepo:            communityRepo,
 		categoryRepo:             categoryRepo,
 		communityJoinRequestRepo: communityJoinRequestRepo,
 		logger:                   logger,
+		userClient:               userClient, // Initialize userClient
 	}
 }
 
@@ -215,4 +222,56 @@ func (s *CommunityService) GetCommunityDetails(communityID uuid.UUID) (*dtos.Com
 
 	s.logger.Info("Successfully fetched community details", zap.String("communityID", communityID.String()))
 	return detailsDTO, nil
+}
+
+func (s *CommunityService) GetTopMembersByCommunityID(ctx context.Context, communityID uuid.UUID) ([]*dtos.MemberSummaryDTO, error) {
+	s.logger.Info("GetTopMembersByCommunityID called in service", zap.String("communityID", communityID.String()))
+
+	members, err := s.communityRepo.FindMembersByCommunityID(communityID)
+	if err != nil {
+		s.logger.Error("Error finding members by community ID in repo", zap.Error(err), zap.String("communityID", communityID.String()))
+		return nil, err
+	}
+
+	// Fetch follower counts for each member
+	memberSummaries := make([]*dtos.MemberSummaryDTO, len(members))
+	for i, member := range members {
+		// Fetch user details using userClient
+		userDetailsList, err := s.userClient.GetUsersSummary(ctx, []string{member.UserID.String()})
+		if err != nil || len(userDetailsList) == 0 {
+			s.logger.Error("Error fetching user details for member", zap.Error(err), zap.String("userID", member.UserID.String()))
+			continue // Skip this member if user details cannot be fetched
+		}
+		userDetails := userDetailsList[0] // Extract the single user detail from the list
+
+		followerCount, err := s.userClient.GetUserFollowerCount(ctx, member.UserID.String())
+		if err != nil {
+			s.logger.Error("Error fetching follower count for member", zap.Error(err), zap.String("userID", member.UserID.String()))
+			followerCount = 0 // Default to 0 if error occurs
+		}
+
+		memberSummaries[i] = &dtos.MemberSummaryDTO{
+			ID:              userDetails.Id,
+			Name:            userDetails.Name,
+			Username:        userDetails.Username,
+			Email:           userDetails.Email,
+			ProfileImageURL: userDetails.ProfileImageUrl,
+			IsVerified:      userDetails.IsVerified,
+			Role:            member.Role,
+			FollowCount:     int(followerCount),
+		}
+	}
+
+	// Sort members by follower count in descending order
+	sort.Slice(memberSummaries, func(i, j int) bool {
+		return memberSummaries[i].FollowCount > memberSummaries[j].FollowCount
+	})
+
+	// Return the top 3 members
+	if len(memberSummaries) > 3 {
+		memberSummaries = memberSummaries[:3]
+	}
+
+	s.logger.Info("Successfully retrieved top members by community ID", zap.String("communityID", communityID.String()), zap.Int("count", len(memberSummaries)))
+	return memberSummaries, nil
 }

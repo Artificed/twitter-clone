@@ -14,7 +14,8 @@ import (
 
 type Client interface {
 	GetUsersSummary(ctx context.Context, userIDs []string) ([]*pb.UserSummary, error)
-	GetAllUsers(ctx context.Context) ([]*pb.UserSummary, error) // Added GetAllUsers
+	GetAllUsers(ctx context.Context) ([]*pb.UserSummary, error)             // Added GetAllUsers
+	GetUserFollowerCount(ctx context.Context, userID string) (int32, error) // Added GetUserFollowerCount
 	Close() error
 }
 
@@ -75,10 +76,10 @@ func (c *client) GetUsersSummary(ctx context.Context, userIDs []string) ([]*pb.U
 func (c *client) GetAllUsers(ctx context.Context) ([]*pb.UserSummary, error) {
 	c.logger.Debug("Calling GetAllUsers RPC")
 
-	ctx, cancel := context.WithTimeout(ctx, 10*time.Second) 
+	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
 
-	req := &pb.GetAllUsersRequest{} 
+	req := &pb.GetAllUsersRequest{}
 	res, err := c.client.GetAllUsers(ctx, req)
 	if err != nil {
 		c.logger.Error("GetAllUsers RPC failed", zap.Error(err))
@@ -87,4 +88,21 @@ func (c *client) GetAllUsers(ctx context.Context) ([]*pb.UserSummary, error) {
 
 	c.logger.Debug("GetAllUsers RPC successful", zap.Int("count", len(res.GetUsers())))
 	return res.GetUsers(), nil
+}
+
+func (c *client) GetUserFollowerCount(ctx context.Context, userID string) (int32, error) {
+	c.logger.Debug("Calling GetUserFollowerCount RPC", zap.String("userID", userID))
+
+	ctx, cancel := context.WithTimeout(ctx, 5*time.Second) 
+	defer cancel()
+
+	req := &pb.GetUserFollowerCountRequest{UserId: userID}
+	res, err := c.client.GetUserFollowerCount(ctx, req)
+	if err != nil {
+		c.logger.Error("GetUserFollowerCount RPC failed", zap.Error(err), zap.String("userID", userID))
+		return 0, fmt.Errorf("gRPC GetUserFollowerCount failed: %w", err)
+	}
+
+	c.logger.Debug("GetUserFollowerCount RPC successful", zap.String("userID", userID), zap.Int32("followerCount", res.GetFollowerCount()))
+	return res.GetFollowerCount(), nil
 }

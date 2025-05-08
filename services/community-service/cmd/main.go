@@ -11,6 +11,7 @@ import (
 	"github.com/Acad600-TPA/WEB-PL-242/services/community-service/internal/handlers"
 	"github.com/Acad600-TPA/WEB-PL-242/services/community-service/internal/repositories"
 	"github.com/Acad600-TPA/WEB-PL-242/services/community-service/internal/services"
+
 	// "github.com/Acad600-TPA/WEB-PL-242/services/community-service/pkg/cache"
 	"github.com/Acad600-TPA/WEB-PL-242/services/community-service/pkg/logging"
 	"go.uber.org/zap"
@@ -58,7 +59,7 @@ func main() {
 	// cachedCommunityJoinRequestRepo := cs_repo_cache.NewCommunityJoinRequestRepositoryCache(baseCommunityJoinRequestRepo, redisClient, 0) // Added cached join request repository
 
 	// Initialize service with cached repositories and logger
-	communityService := services.NewCommunityService(baseCommunityRepo, baseCommunityCategoryRepo, baseCommunityJoinRequestRepo, logger) // Pass join request repository
+	communityService := services.NewCommunityService(baseCommunityRepo, baseCommunityCategoryRepo, baseCommunityJoinRequestRepo, logger, userClient) // Pass join request repository
 
 	communityGRPCHandler := handlers.NewCommunityGRPCHandler(
 		*communityService,
