@@ -66,3 +66,75 @@ func (c *grpcClient) CreateJoinRequest(ctx context.Context, req *pb.CreateJoinRe
 	}
 	return res, nil
 }
+
+func (c *grpcClient) GetCommunityDetails(ctx context.Context, req *pb.GetCommunityDetailsRequest) (*pb.GetCommunityDetailsResponse, error) {
+	res, err := c.communityServiceClient.GetCommunityDetails(ctx, req)
+	if err != nil {
+		c.logger.Error("gRPC Client: GetCommunityDetails failed", zap.Error(err))
+		return nil, err
+	}
+	return res, nil
+}
+
+func (c *grpcClient) GetCommunityMembers(ctx context.Context, req *pb.GetCommunityMembersRequest) (*pb.GetCommunityMembersResponse, error) {
+	res, err := c.communityServiceClient.GetCommunityMembers(ctx, req)
+	if err != nil {
+		c.logger.Error("gRPC Client: GetCommunityMembers failed", zap.Error(err))
+		return nil, err
+	}
+	return res, nil
+}
+
+func (c *grpcClient) PromoteMember(ctx context.Context, req *pb.PromoteMemberRequest) (*pb.PromoteMemberResponse, error) {
+	res, err := c.communityServiceClient.PromoteMember(ctx, req)
+	if err != nil {
+		c.logger.Error("gRPC Client: PromoteMember failed", zap.Error(err))
+		return nil, err
+	}
+	return res, nil
+}
+
+func (c *grpcClient) DemoteModerator(ctx context.Context, req *pb.DemoteModeratorRequest) (*pb.DemoteModeratorResponse, error) {
+	res, err := c.communityServiceClient.DemoteModerator(ctx, req)
+	if err != nil {
+		c.logger.Error("gRPC Client: DemoteModerator failed", zap.Error(err))
+		return nil, err
+	}
+	return res, nil
+}
+
+func (c *grpcClient) UpdateJoinRequestStatus(ctx context.Context, req *pb.UpdateJoinRequestStatusRequest) (*pb.UpdateJoinRequestStatusResponse, error) {
+	res, err := c.communityServiceClient.UpdateJoinRequestStatus(ctx, req)
+	if err != nil {
+		c.logger.Error("gRPC Client: UpdateJoinRequestStatus failed", zap.Error(err))
+		return nil, err
+	}
+	return res, nil
+}
+
+func (c *grpcClient) GetTopMembers(ctx context.Context, req *pb.GetTopMembersRequest) (*pb.GetTopMembersResponse, error) {
+	res, err := c.communityServiceClient.GetTopMembers(ctx, req)
+	if err != nil {
+		c.logger.Error("gRPC Client: GetTopMembers failed", zap.Error(err))
+		return nil, err
+	}
+	return res, nil
+}
+
+func (c *grpcClient) GetCommunityAbout(ctx context.Context, req *pb.GetCommunityAboutRequest) (*pb.GetCommunityAboutResponse, error) {
+	res, err := c.communityServiceClient.GetCommunityAbout(ctx, req)
+	if err != nil {
+		c.logger.Error("gRPC Client: GetCommunityAbout failed", zap.Error(err))
+		return nil, err
+	}
+	return res, nil
+}
+
+func (c *grpcClient) GetJoinRequests(ctx context.Context, req *pb.GetJoinRequestsRequest) (*pb.GetJoinRequestsResponse, error) {
+	res, err := c.communityServiceClient.GetJoinRequests(ctx, req)
+	if err != nil {
+		c.logger.Error("gRPC Client: GetJoinRequests failed", zap.Error(err))
+		return nil, err
+	}
+	return res, nil
+}

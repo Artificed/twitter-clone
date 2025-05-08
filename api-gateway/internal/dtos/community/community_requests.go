@@ -34,3 +34,48 @@ type GetAllCommunityCategoriesRequest struct {
 type CreateJoinRequestRequest struct {
 	CommunityID string `json:"community_id" binding:"required"`
 }
+
+// GetCommunityDetailsRequest defines parameters for fetching community details.
+type GetCommunityDetailsRequest struct {
+	CommunityID string `json:"community_id" binding:"required"`
+}
+
+// GetCommunityMembersRequest defines parameters for fetching community members.
+type GetCommunityMembersRequest struct {
+	CommunityID string `json:"community_id" binding:"required"`
+	Limit       int32  `json:"limit" binding:"omitempty,gte=1,lte=100"`
+	Offset      int32  `json:"offset" binding:"omitempty,gte=0"`
+}
+
+// PromoteMemberRequest defines parameters for promoting a member.
+type PromoteMemberRequest struct {
+	CommunityID string `json:"community_id" binding:"required"`
+	UserID      string `json:"user_id" binding:"required"`
+}
+
+// DemoteModeratorRequest defines parameters for demoting a moderator.
+type DemoteModeratorRequest struct {
+	CommunityID string `json:"community_id" binding:"required"`
+	UserID      string `json:"user_id" binding:"required"`
+}
+
+// UpdateJoinRequestStatusRequest defines parameters for updating join request status.
+type UpdateJoinRequestStatusRequest struct {
+	RequestID string `json:"request_id" binding:"required"`
+	Status    string `json:"status" binding:"required"`
+}
+
+// GetTopMembersRequest defines parameters for fetching top members in a community.
+type GetTopMembersRequest struct {
+	CommunityID string `json:"community_id" binding:"required"`
+}
+
+// GetCommunityAboutRequest defines parameters for fetching community about details.
+type GetCommunityAboutRequest struct {
+	CommunityID string `json:"community_id" binding:"required"`
+}
+
+// GetJoinRequestsRequest defines parameters for fetching join requests in a community.
+type GetJoinRequestsRequest struct {
+	CommunityID string `json:"community_id" binding:"required"`
+}
