@@ -360,3 +360,53 @@ func (h *CommunityGRPCHandler) GetCommunityMembers(ctx context.Context, req *pb.
 		Total:   total,
 	}, nil
 }
+
+func (h *CommunityGRPCHandler) PromoteMember(ctx context.Context, req *pb.PromoteMemberRequest) (*pb.PromoteMemberResponse, error) {
+	h.logger.Info("PromoteMember RPC called", zap.String("communityID", req.GetCommunityId()), zap.String("userID", req.GetUserId()))
+
+	communityID, err := uuid.Parse(req.GetCommunityId())
+	if err != nil {
+		h.logger.Error("Invalid community ID format", zap.Error(err), zap.String("communityID", req.GetCommunityId()))
+		return nil, status.Errorf(codes.InvalidArgument, "Invalid community ID format: %v", err)
+	}
+
+	userID, err := uuid.Parse(req.GetUserId())
+	if err != nil {
+		h.logger.Error("Invalid user ID format", zap.Error(err), zap.String("userID", req.GetUserId()))
+		return nil, status.Errorf(codes.InvalidArgument, "Invalid user ID format: %v", err)
+	}
+
+	err = h.communityService.PromoteMember(ctx, communityID, userID)
+	if err != nil {
+		h.logger.Error("Failed to promote member", zap.Error(err), zap.String("communityID", req.GetCommunityId()), zap.String("userID", req.GetUserId()))
+		return nil, status.Errorf(codes.Internal, "Failed to promote member: %v", err)
+	}
+
+	h.logger.Info("Successfully promoted member", zap.String("communityID", req.GetCommunityId()), zap.String("userID", req.GetUserId()))
+	return &pb.PromoteMemberResponse{Status: "success"}, nil
+}
+
+func (h *CommunityGRPCHandler) DemoteModerator(ctx context.Context, req *pb.DemoteModeratorRequest) (*pb.DemoteModeratorResponse, error) {
+	h.logger.Info("DemoteModerator RPC called", zap.String("communityID", req.GetCommunityId()), zap.String("userID", req.GetUserId()))
+
+	communityID, err := uuid.Parse(req.GetCommunityId())
+	if err != nil {
+		h.logger.Error("Invalid community ID format", zap.Error(err), zap.String("communityID", req.GetCommunityId()))
+		return nil, status.Errorf(codes.InvalidArgument, "Invalid community ID format: %v", err)
+	}
+
+	userID, err := uuid.Parse(req.GetUserId())
+	if err != nil {
+		h.logger.Error("Invalid user ID format", zap.Error(err), zap.String("userID", req.GetUserId()))
+		return nil, status.Errorf(codes.InvalidArgument, "Invalid user ID format: %v", err)
+	}
+
+	err = h.communityService.DemoteModerator(ctx, communityID, userID)
+	if err != nil {
+		h.logger.Error("Failed to demote moderator", zap.Error(err), zap.String("communityID", req.GetCommunityId()), zap.String("userID", req.GetUserId()))
+		return nil, status.Errorf(codes.Internal, "Failed to demote moderator: %v", err)
+	}
+
+	h.logger.Info("Successfully demoted moderator", zap.String("communityID", req.GetCommunityId()), zap.String("userID", req.GetUserId()))
+	return &pb.DemoteModeratorResponse{Status: "success"}, nil
+}

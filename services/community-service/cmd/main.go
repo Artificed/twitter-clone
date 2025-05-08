@@ -50,7 +50,8 @@ func main() {
 	// Initialize base repositories
 	baseCommunityRepo := repositories.NewCommunityRepository(dbInstance)
 	baseCommunityCategoryRepo := repositories.NewCommunityCategoryRepository(dbInstance)
-	baseCommunityJoinRequestRepo := repositories.NewCommunityJoinRequestRepository(dbInstance) // Added join request repository
+	baseCommunityJoinRequestRepo := repositories.NewCommunityJoinRequestRepository(dbInstance) 
+	baseCommunityMemberRepo := repositories.NewCommunityMemberRepository(dbInstance)
 
 	// Initialize cached repositories
 	// Using 0 for TTL will use the default TTL in the cache constructor
@@ -59,7 +60,7 @@ func main() {
 	// cachedCommunityJoinRequestRepo := cs_repo_cache.NewCommunityJoinRequestRepositoryCache(baseCommunityJoinRequestRepo, redisClient, 0) // Added cached join request repository
 
 	// Initialize service with cached repositories and logger
-	communityService := services.NewCommunityService(baseCommunityRepo, baseCommunityCategoryRepo, baseCommunityJoinRequestRepo, logger, userClient) // Pass join request repository
+	communityService := services.NewCommunityService(baseCommunityRepo, baseCommunityMemberRepo, baseCommunityCategoryRepo, baseCommunityJoinRequestRepo, logger, userClient) // Pass join request repository
 
 	communityGRPCHandler := handlers.NewCommunityGRPCHandler(
 		*communityService,

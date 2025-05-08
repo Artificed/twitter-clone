@@ -14,6 +14,7 @@ import (
 
 type CommunityService struct {
 	communityRepo            repositories.CommunityRepository
+	communityMemberRepo repositories.CommunityMemberRepository
 	categoryRepo             repositories.CommunityCategoryRepository
 	communityJoinRequestRepo repositories.CommunityJoinRequestRepository
 	logger                   *zap.Logger
@@ -22,6 +23,7 @@ type CommunityService struct {
 
 func NewCommunityService(
 	communityRepo repositories.CommunityRepository,
+	communityMemberRepo repositories.CommunityMemberRepository,
 	categoryRepo repositories.CommunityCategoryRepository,
 	communityJoinRequestRepo repositories.CommunityJoinRequestRepository,
 	logger *zap.Logger,
@@ -29,6 +31,7 @@ func NewCommunityService(
 ) *CommunityService {
 	return &CommunityService{
 		communityRepo:            communityRepo,
+		communityMemberRepo: communityMemberRepo,
 		categoryRepo:             categoryRepo,
 		communityJoinRequestRepo: communityJoinRequestRepo,
 		logger:                   logger,
@@ -314,4 +317,30 @@ func (s *CommunityService) GetCommunityMembers(ctx context.Context, communityID 
 
 	s.logger.Info("Successfully retrieved community members", zap.String("communityID", communityID.String()), zap.Int("count", len(memberSummaries)))
 	return memberSummaries, total, nil
+}
+
+func (s *CommunityService) PromoteMember(ctx context.Context, communityID, userID uuid.UUID) error {
+	s.logger.Info("PromoteMember called in service", zap.String("communityID", communityID.String()), zap.String("userID", userID.String()))
+
+	err := s.communityMemberRepo.UpdateRole(communityID, userID, "moderator")
+	if err != nil {
+		s.logger.Error("Failed to promote member to moderator", zap.Error(err), zap.String("communityID", communityID.String()), zap.String("userID", userID.String()))
+		return err
+	}
+
+	s.logger.Info("Successfully promoted member to moderator", zap.String("communityID", communityID.String()), zap.String("userID", userID.String()))
+	return nil
+}
+
+func (s *CommunityService) DemoteModerator(ctx context.Context, communityID, userID uuid.UUID) error {
+	s.logger.Info("DemoteModerator called in service", zap.String("communityID", communityID.String()), zap.String("userID", userID.String()))
+
+	err := s.communityMemberRepo.UpdateRole(communityID, userID, "member")
+	if err != nil {
+		s.logger.Error("Failed to demote moderator to member", zap.Error(err), zap.String("communityID", communityID.String()), zap.String("userID", userID.String()))
+		return err
+	}
+
+	s.logger.Info("Successfully demoted moderator to member", zap.String("communityID", communityID.String()), zap.String("userID", userID.String()))
+	return nil
 }

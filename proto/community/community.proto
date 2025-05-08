@@ -188,6 +188,6 @@ service CommunityService {
   rpc GetJoinRequests(GetJoinRequestsRequest) returns (GetJoinRequestsResponse);
   rpc GetCommunityDetails(GetCommunityDetailsRequest) returns (GetCommunityDetailsResponse); // RPC for fetching community details
   rpc GetCommunityMembers(GetCommunityMembersRequest) returns (GetCommunityMembersResponse); // RPC for fetching community members
-  rpc PromoteMember(PromoteMemberRequest) returns (PromoteMemberResponse); // RPC for promoting a member to moderator
-  rpc DemoteModerator(DemoteModeratorRequest) returns (DemoteModeratorResponse); // RPC for demoting a moderator to member
+  rpc PromoteMember(PromoteMemberRequest) returns (PromoteMemberResponse);
+  rpc DemoteModerator(DemoteModeratorRequest) returns (DemoteModeratorResponse);
 }
