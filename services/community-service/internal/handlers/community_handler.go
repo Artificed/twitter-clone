@@ -454,3 +454,22 @@ func (h *CommunityGRPCHandler) GetCommunityAbout(ctx context.Context, req *pb.Ge
 	h.logger.Info("Successfully retrieved community about details", zap.String("communityID", req.GetCommunityId()))
 	return response, nil
 }
+
+func (h *CommunityGRPCHandler) UpdateJoinRequestStatus(ctx context.Context, req *pb.UpdateJoinRequestStatusRequest) (*pb.UpdateJoinRequestStatusResponse, error) {
+	h.logger.Info("UpdateJoinRequestStatus RPC called", zap.String("requestID", req.GetRequestId()), zap.String("status", req.GetStatus()))
+
+	requestID, err := uuid.Parse(req.GetRequestId())
+	if err != nil {
+		h.logger.Error("Invalid request ID format", zap.Error(err), zap.String("requestID", req.GetRequestId()))
+		return nil, status.Errorf(codes.InvalidArgument, "Invalid request ID format: %v", err)
+	}
+
+	err = h.communityService.UpdateJoinRequestStatus(requestID, req.GetStatus())
+	if err != nil {
+		h.logger.Error("Failed to update join request status", zap.Error(err), zap.String("requestID", req.GetRequestId()), zap.String("status", req.GetStatus()))
+		return nil, status.Errorf(codes.Internal, "Failed to update join request status: %v", err)
+	}
+
+	h.logger.Info("Successfully updated join request status", zap.String("requestID", req.GetRequestId()), zap.String("status", req.GetStatus()))
+	return &pb.UpdateJoinRequestStatusResponse{Status: "success"}, nil
+}
