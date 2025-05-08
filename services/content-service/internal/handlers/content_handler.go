@@ -638,3 +638,33 @@ func (h *ContentGRPCHandler) IsItemReply(ctx context.Context, req *pb.IsItemRepl
 	h.logger.Info("Successfully processed IsItemReply request", zap.String("itemID", req.ItemId), zap.Bool("isReply", isReply))
 	return grpcResp, nil
 }
+
+func (h *ContentGRPCHandler) GetLatestCommunityThreads(ctx context.Context, req *pb.GetLatestCommunityThreadsRequest) (*pb.GetLatestCommunityThreadsResponse, error) {
+	h.logger.Info("Received GetLatestCommunityThreads request", zap.String("communityID", req.CommunityId))
+
+	if req.CommunityId == "" {
+		h.logger.Warn("GetLatestCommunityThreads request missing community ID")
+		return nil, status.Error(codes.InvalidArgument, "community_id is required")
+	}
+
+	threadDisplays, err := h.contentService.GetLatestCommunityThreads(ctx, req.CommunityId)
+	if err != nil {
+		h.logger.Error("Error calling GetLatestCommunityThreads service", zap.Error(err))
+		return nil, status.Errorf(codes.Internal, "failed to get latest community threads: %v", err)
+	}
+
+	var pbThreads []*pb.ThreadDisplay
+	for _, td := range threadDisplays {
+		pbThread, err := convertThreadDTOToProto(&td)
+		if err != nil {
+			h.logger.Error("Failed to convert thread DTO to proto", zap.Error(err), zap.String("threadID", td.ID))
+			continue
+		}
+		pbThreads = append(pbThreads, pbThread)
+	}
+
+	h.logger.Info("Successfully processed GetLatestCommunityThreads request", zap.String("communityID", req.CommunityId), zap.Int("threadCount", len(pbThreads)))
+	return &pb.GetLatestCommunityThreadsResponse{
+		Threads: pbThreads,
+	}, nil
+}

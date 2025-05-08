@@ -972,3 +972,33 @@ func (s *ContentService) DeleteThread(ctx context.Context, threadIDStr string, u
 	logger.Info("Thread deleted successfully", zap.String("threadId", threadIDStr))
 	return nil // Success
 }
+
+func (s *ContentService) GetLatestCommunityThreads(ctx context.Context, communityID string) ([]dto.ThreadDisplay, error) {
+	logger := logging.GetLogger()
+	logger.Info("GetLatestCommunityThreads service called", zap.String("communityID", communityID))
+
+	communityUUID, err := uuid.Parse(communityID)
+	if err != nil {
+		logger.Error("Invalid community ID format", zap.String("communityID", communityID), zap.Error(err))
+		return nil, fmt.Errorf("invalid community ID format: %w", err)
+	}
+
+	threads, err := s.threadRepo.FindByCommunityID(communityUUID)
+	if err != nil {
+		logger.Error("Failed to fetch threads for community", zap.String("communityID", communityID), zap.Error(err))
+		return nil, fmt.Errorf("failed to fetch threads for community: %w", err)
+	}
+
+	var threadDisplays []dto.ThreadDisplay
+	for _, thread := range threads {
+		threadDisplay, err := s.mapThreadToDisplayDTO(ctx, thread, uuid.Nil)
+		if err != nil {
+			logger.Error("Failed to map thread to display DTO", zap.String("threadID", thread.ID.String()), zap.Error(err))
+			continue
+		}
+		threadDisplays = append(threadDisplays, *threadDisplay)
+	}
+
+	logger.Info("GetLatestCommunityThreads service finished", zap.String("communityID", communityID), zap.Int("threadCount", len(threadDisplays)))
+	return threadDisplays, nil
+}
