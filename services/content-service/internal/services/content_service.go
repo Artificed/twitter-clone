@@ -1032,3 +1032,33 @@ func (s *ContentService) GetCommunityMediaItems(ctx context.Context, communityID
 	logger.Info("GetCommunityMediaItems service finished", zap.String("communityID", communityID), zap.Int("mediaCount", len(mediaItems)))
 	return mediaItems, nil
 }
+
+func (s *ContentService) GetTopCommunityThreads(ctx context.Context, communityID string) ([]dto.ThreadDisplay, error) {
+	logger := logging.GetLogger()
+	logger.Info("GetTopCommunityThreads service called", zap.String("communityID", communityID))
+
+	communityUUID, err := uuid.Parse(communityID)
+	if err != nil {
+		logger.Error("Invalid community ID", zap.Error(err))
+		return nil, err
+	}
+
+	threads, err := s.threadRepo.FindThreadsByCommunityIDSortedByLikes(communityUUID)
+	if err != nil {
+		logger.Error("Failed to fetch threads", zap.Error(err))
+		return nil, err
+	}
+
+	var threadDTOs []dto.ThreadDisplay
+	for _, thread := range threads {
+		threadDTO, err := s.mapThreadToDisplayDTO(ctx, thread, uuid.Nil)
+		if err != nil {
+			logger.Error("Failed to map thread to DTO", zap.Error(err), zap.String("threadID", thread.ID.String()))
+			continue
+		}
+		threadDTOs = append(threadDTOs, *threadDTO)
+	}
+
+	logger.Info("GetTopCommunityThreads service finished", zap.String("communityID", communityID), zap.Int("threadCount", len(threadDTOs)))
+	return threadDTOs, nil
+}

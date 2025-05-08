@@ -80,6 +80,10 @@ func NewRouter(userHandler *handlers.UserHandler, authHandler *handlers.AuthHand
 			contentRoutes.GET("/threads/:thread_id", contentHandler.GetThreadDetails)
 			contentRoutes.DELETE("/threads/:thread_id", contentHandler.DeleteThread)
 
+			contentRoutes.GET("/top-community-threads", contentHandler.GetTopCommunityThreads)
+			contentRoutes.GET("/community-media-items", contentHandler.GetCommunityMediaItems)
+			contentRoutes.GET("/latest-community-threads", contentHandler.GetLatestCommunityThreads)
+
 			interactionRoutes := contentRoutes.Group("/threads")
 			{
 				interactionRoutes.POST("/like", contentHandler.LikeThread)

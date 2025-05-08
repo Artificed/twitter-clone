@@ -1092,3 +1092,178 @@ func (h *ContentHandler) GetUserBookmarkedThreads(c *gin.Context) {
 	}
 	c.JSON(http.StatusOK, httpResp)
 }
+
+// GetTopCommunityThreads godoc
+// @Summary Get top threads in a community
+// @Description Retrieves a list of top threads in a specific community.
+// @Tags content
+// @Accept json
+// @Produce json
+// @Param community_id query string true "Community ID"
+// @Success 200 {object} contentdto.GetTopCommunityThreadsResponse
+// @Failure 400 {object} map[string]string "error": "Invalid input"
+// @Failure 500 {object} map[string]string "error": "Internal server error"
+// @Security BearerAuth
+// @Router /content/top-community-threads [get]
+func (h *ContentHandler) GetTopCommunityThreads(c *gin.Context) {
+	communityID := c.Query("community_id")
+	if communityID == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Community ID is required"})
+		return
+	}
+
+	grpcReq := &pb.GetTopCommunityThreadsRequest{
+		CommunityId: communityID,
+	}
+
+	resp, err := h.contentClient.GetTopCommunityThreads(c.Request.Context(), grpcReq)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch top threads: " + err.Error()})
+		return
+	}
+
+	threads := make([]contentdto.ThreadDisplay, len(resp.Threads))
+	for i, thread := range resp.Threads {
+		threads[i] = mapThreadDisplayToDTO(thread)
+	}
+
+	c.JSON(http.StatusOK, contentdto.GetTopCommunityThreadsResponse{
+		Threads: threads,
+	})
+}
+
+// GetCommunityMediaItems godoc
+// @Summary Get media items in a community
+// @Description Retrieves a list of media items in a specific community.
+// @Tags content
+// @Accept json
+// @Produce json
+// @Param community_id query string true "Community ID"
+// @Param limit query int false "Limit"
+// @Param offset query int false "Offset"
+// @Success 200 {object} contentdto.GetCommunityMediaItemResponse
+// @Failure 400 {object} map[string]string "error": "Invalid input"
+// @Failure 500 {object} map[string]string "error": "Internal server error"
+// @Security BearerAuth
+// @Router /content/community-media-items [get]
+func (h *ContentHandler) GetCommunityMediaItems(c *gin.Context) {
+	communityID := c.Query("community_id")
+	if communityID == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Community ID is required"})
+		return
+	}
+
+	limitStr := c.DefaultQuery("limit", "10")
+	limit, err := strconv.Atoi(limitStr)
+	if err != nil || limit <= 0 {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid limit"})
+		return
+	}
+
+	offsetStr := c.DefaultQuery("offset", "0")
+	offset, err := strconv.Atoi(offsetStr)
+	if err != nil || offset < 0 {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid offset"})
+		return
+	}
+
+	grpcReq := &pb.GetCommunityMediaItemRequest{
+		CommunityId: communityID,
+		Limit:       int32(limit),
+		Offset:      int32(offset),
+	}
+
+	resp, err := h.contentClient.GetCommunityMediaItems(c.Request.Context(), grpcReq)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch media items: " + err.Error()})
+		return
+	}
+
+	medias := mapMediaItemsToDTO(resp.Medias)
+
+	c.JSON(http.StatusOK, contentdto.GetCommunityMediaItemResponse{
+		Medias: medias,
+	})
+}
+
+// GetLatestCommunityThreads godoc
+// @Summary Get latest threads in a community
+// @Description Retrieves a list of the latest threads in a specific community.
+// @Tags content
+// @Accept json
+// @Produce json
+// @Param community_id query string true "Community ID"
+// @Success 200 {object} contentdto.GetLatestCommunityThreadsResponse
+// @Failure 400 {object} map[string]string "error": "Invalid input"
+// @Failure 500 {object} map[string]string "error": "Internal server error"
+// @Security BearerAuth
+// @Router /content/latest-community-threads [get]
+func (h *ContentHandler) GetLatestCommunityThreads(c *gin.Context) {
+	communityID := c.Query("community_id")
+	if communityID == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Community ID is required"})
+		return
+	}
+
+	grpcReq := &pb.GetLatestCommunityThreadsRequest{
+		CommunityId: communityID,
+	}
+
+	resp, err := h.contentClient.GetLatestCommunityThreads(c.Request.Context(), grpcReq)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch latest threads: " + err.Error()})
+		return
+	}
+
+	threads := make([]contentdto.ThreadDisplay, len(resp.Threads))
+	for i, thread := range resp.Threads {
+		threads[i] = mapThreadDisplayToDTO(thread)
+	}
+
+	c.JSON(http.StatusOK, contentdto.GetLatestCommunityThreadsResponse{
+		Threads: threads,
+	})
+}
+
+// Map gRPC ThreadMedia to DTO
+func mapThreadMediaToDTO(mediaItems []*pb.ThreadMedia) []contentdto.ThreadMedia {
+	mapped := make([]contentdto.ThreadMedia, len(mediaItems))
+	for i, media := range mediaItems {
+		mapped[i] = contentdto.ThreadMedia{
+			MediaURL:  media.MediaUrl,
+			MediaType: media.MediaType,
+		}
+	}
+	return mapped
+}
+
+// Updated mapThreadDisplayToDTO to use mapThreadMediaToDTO
+func mapThreadDisplayToDTO(thread *pb.ThreadDisplay) contentdto.ThreadDisplay {
+	return contentdto.ThreadDisplay{
+		ID:                 thread.Id,
+		UserID:             thread.UserId,
+		Content:            thread.Content,
+		CreatedAt:          thread.CreatedAt.AsTime(),
+		LikeCount:          thread.LikeCount,
+		RepostCount:        thread.RepostCount,
+		CommentCount:       thread.CommentCount,
+		IsLikedByUser:      thread.IsLikedByUser,
+		IsBookmarkedByUser: thread.IsBookmarkedByUser,
+		IsRepostedByUser:   thread.IsRepostedByUser,
+		Medias:             mapThreadMediaToDTO(thread.Medias),
+	}
+}
+
+// Map gRPC CommunityThreadMediaItem to DTO
+func mapMediaItemsToDTO(mediaItems []*pb.CommunityThreadMediaItem) []contentdto.CommunityThreadMediaItem {
+	mapped := make([]contentdto.CommunityThreadMediaItem, len(mediaItems))
+	for i, media := range mediaItems {
+		mapped[i] = contentdto.CommunityThreadMediaItem{
+			ThreadID:    media.ThreadId,
+			CommunityId: media.CommunityId,
+			MediaType:   media.MediaType,
+			MediaURL:    media.MediaUrl,
+		}
+	}
+	return mapped
+}

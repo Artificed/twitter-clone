@@ -698,3 +698,33 @@ func (h *ContentGRPCHandler) GetCommunityMediaItems(ctx context.Context, req *pb
 		Medias: pbMediaItems,
 	}, nil
 }
+
+func (h *ContentGRPCHandler) GetTopCommunityThreads(ctx context.Context, req *pb.GetTopCommunityThreadsRequest) (*pb.GetTopCommunityThreadsResponse, error) {
+	h.logger.Info("Received GetTopCommunityThreads request", zap.String("communityID", req.CommunityId))
+
+	if req.CommunityId == "" {
+		h.logger.Warn("GetTopCommunityThreads request missing community ID")
+		return nil, status.Error(codes.InvalidArgument, "community_id is required")
+	}
+
+	threads, err := h.contentService.GetTopCommunityThreads(ctx, req.CommunityId)
+	if err != nil {
+		h.logger.Error("Error calling GetTopCommunityThreads service", zap.Error(err))
+		return nil, status.Errorf(codes.Internal, "failed to get top community threads: %v", err)
+	}
+
+	var pbThreads []*pb.ThreadDisplay
+	for _, thread := range threads {
+		pbThread, err := convertThreadDTOToProto(&thread)
+		if err != nil {
+			h.logger.Error("Failed to convert thread DTO to proto", zap.Error(err), zap.String("threadID", thread.ID))
+			continue
+		}
+		pbThreads = append(pbThreads, pbThread)
+	}
+
+	h.logger.Info("Successfully processed GetTopCommunityThreads request", zap.String("communityID", req.CommunityId), zap.Int("threadCount", len(pbThreads)))
+	return &pb.GetTopCommunityThreadsResponse{
+		Threads:    pbThreads,
+	}, nil
+}

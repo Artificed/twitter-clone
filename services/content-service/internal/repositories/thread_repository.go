@@ -319,3 +319,23 @@ func (r *ThreadRepository) FindByCommunityID(communityID uuid.UUID) ([]models.Th
 	}
 	return threads, nil
 }
+
+func (r *ThreadRepository) FindThreadsByCommunityIDSortedByLikes(communityID uuid.UUID) ([]models.Thread, error) {
+	var threads []models.Thread
+
+	err := r.db.Model(&models.Thread{}).
+		Select("threads.*, COUNT(likes.id) as like_count").  
+		Joins("LEFT JOIN likes ON likes.thread_id = threads.id").
+		Where("threads.community_id = ?", communityID).
+		Where("threads.parent_thread_id IS NULL").
+		Where("threads.scheduled_post_time IS NULL OR scheduled_post_time <= ?", time.Now()).
+		Group("threads.id").  
+		Order("like_count DESC"). 
+		Find(&threads).Error
+
+	if err != nil {
+		return nil, err
+	}
+
+	return threads, nil
+}
