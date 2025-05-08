@@ -18,6 +18,7 @@
     import PremiumPage from "./routes/premium/PremiumPage.svelte";
     import ForgotPage from "./routes/auth/forgot/ForgotPage.svelte";
     import CommunitiesPage from "./routes/community/CommunitiesPage.svelte";
+    import CommunityDetails from "./routes/community/CommunityDetails.svelte";
 
   export let url = "";
 
@@ -78,6 +79,7 @@
       <ChatPage />
     </MainLayout>
   </Route>
+
   <Route path="/chat/:chatId" let:params> 
      <MainLayout showRightSidebar={false} >
        <ChatPage />
@@ -111,6 +113,12 @@
   <Route path="/communities">
     <MainLayout >
       <CommunitiesPage />
+    </MainLayout>
+  </Route>
+
+  <Route path="/communities/details/:communityId" let:params>
+    <MainLayout>
+      <CommunityDetails communityId={decodeURIComponent(params.communityId)} />
     </MainLayout>
   </Route>
 
