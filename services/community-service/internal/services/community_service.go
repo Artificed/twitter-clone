@@ -2,6 +2,7 @@ package services
 
 import (
 	"context"
+	"fmt"
 	"sort"
 
 	"github.com/Acad600-TPA/WEB-PL-242/services/community-service/internal/client/user"
@@ -14,7 +15,7 @@ import (
 
 type CommunityService struct {
 	communityRepo            repositories.CommunityRepository
-	communityMemberRepo repositories.CommunityMemberRepository
+	communityMemberRepo      repositories.CommunityMemberRepository
 	categoryRepo             repositories.CommunityCategoryRepository
 	communityJoinRequestRepo repositories.CommunityJoinRequestRepository
 	logger                   *zap.Logger
@@ -31,7 +32,7 @@ func NewCommunityService(
 ) *CommunityService {
 	return &CommunityService{
 		communityRepo:            communityRepo,
-		communityMemberRepo: communityMemberRepo,
+		communityMemberRepo:      communityMemberRepo,
 		categoryRepo:             categoryRepo,
 		communityJoinRequestRepo: communityJoinRequestRepo,
 		logger:                   logger,
@@ -342,5 +343,123 @@ func (s *CommunityService) DemoteModerator(ctx context.Context, communityID, use
 	}
 
 	s.logger.Info("Successfully demoted moderator to member", zap.String("communityID", communityID.String()), zap.String("userID", userID.String()))
+	return nil
+}
+
+func (s *CommunityService) GetCommunityAbout(communityID uuid.UUID) (*dtos.CommunityAboutDTO, error) {
+	s.logger.Info("GetCommunityAbout called in service", zap.String("communityID", communityID.String()))
+
+	community, err := s.communityRepo.GetByID(communityID)
+	if err != nil {
+		s.logger.Error("Error fetching community by ID from repository", zap.Error(err), zap.String("communityID", communityID.String()))
+		return nil, err
+	}
+
+	if community == nil {
+		s.logger.Warn("Community not found", zap.String("communityID", communityID.String()))
+		return nil, nil
+	}
+
+	owners, _, err := s.communityMemberRepo.FindByCommunityIDAndRole(communityID, "owner", 1, 0)
+	if err != nil || len(owners) == 0 {
+		s.logger.Error("Error fetching owner for community", zap.Error(err), zap.String("communityID", communityID.String()))
+		return nil, err
+	}
+
+	ownerID := owners[0].UserID
+	userDetailsList, err := s.userClient.GetUsersSummary(context.Background(), []string{ownerID.String()})
+	if err != nil || len(userDetailsList) == 0 {
+		s.logger.Error("Error fetching user details for owner", zap.Error(err), zap.String("userID", ownerID.String()))
+		return nil, err
+	}
+	creatorName := userDetailsList[0].Name
+
+	moderators, _, err := s.communityMemberRepo.FindByCommunityIDAndRole(communityID, "moderator", 10000, 0)
+	if err != nil {
+		s.logger.Error("Error fetching moderators for community", zap.Error(err), zap.String("communityID", communityID.String()))
+		return nil, err
+	}
+
+	s.logger.Info("Moderator count:", zap.Int("Moderator Count", len(moderators)))
+
+	moderatorSummaries := []*dtos.MemberSummaryDTO{}
+	for _, moderator := range moderators {
+		userDetailsList, err := s.userClient.GetUsersSummary(context.Background(), []string{moderator.UserID.String()})
+		if err != nil || len(userDetailsList) == 0 {
+			s.logger.Error("Error fetching user details for moderator", zap.Error(err), zap.String("userID", moderator.UserID.String()))
+			continue
+		}
+		userDetails := userDetailsList[0]
+
+		moderatorSummaries = append(moderatorSummaries, &dtos.MemberSummaryDTO{
+			ID:              userDetails.Id,
+			Name:            userDetails.Name,
+			Username:        userDetails.Username,
+			Email:           userDetails.Email,
+			ProfileImageURL: userDetails.ProfileImageUrl,
+			IsVerified:      userDetails.IsVerified,
+			Role:            moderator.Role,
+		})
+
+		s.logger.Info("Appended moderator details")
+	}
+
+	aboutDTO := &dtos.CommunityAboutDTO{
+		CreatorName:  creatorName,
+		CreationDate: community.CreatedAt,
+		Rules:        community.Rules,
+		Moderators:   moderatorSummaries,
+	}
+
+	s.logger.Info("Successfully fetched community about details", zap.String("communityID", communityID.String()))
+	return aboutDTO, nil
+}
+
+func (s *CommunityService) UpdateJoinRequestStatus(requestID uuid.UUID, status string) error {
+	s.logger.Info("UpdateJoinRequestStatus called in service", zap.String("requestID", requestID.String()), zap.String("status", status))
+
+	// Validate status
+	if status != "approved" && status != "rejected" {
+		s.logger.Error("Invalid status provided for join request", zap.String("status", status))
+		return fmt.Errorf("invalid status: %s", status)
+	}
+
+	// Fetch the join request
+	joinRequest, err := s.communityJoinRequestRepo.GetByID(requestID)
+	if err != nil {
+		s.logger.Error("Error fetching join request by ID", zap.Error(err), zap.String("requestID", requestID.String()))
+		return err
+	}
+
+	if joinRequest == nil {
+		s.logger.Warn("Join request not found", zap.String("requestID", requestID.String()))
+		return fmt.Errorf("join request not found")
+	}
+
+	// Update the status of the join request
+	err = s.communityJoinRequestRepo.UpdateStatus(requestID, status)
+	if err != nil {
+		s.logger.Error("Error updating join request status", zap.Error(err), zap.String("requestID", requestID.String()), zap.String("status", status))
+		return err
+	}
+
+	// If approved, add the user to the community members
+	if status == "approved" {
+		member := &models.CommunityMember{
+			CommunityID: joinRequest.CommunityID,
+			UserID:      joinRequest.UserID,
+			Role:        "member", // Default role for new members
+		}
+
+		err = s.communityMemberRepo.Create(member)
+		if err != nil {
+			s.logger.Error("Error adding user to community members", zap.Error(err), zap.String("communityID", joinRequest.CommunityID.String()), zap.String("userID", joinRequest.UserID.String()))
+			return err
+		}
+
+		s.logger.Info("User successfully added to community members", zap.String("communityID", joinRequest.CommunityID.String()), zap.String("userID", joinRequest.UserID.String()))
+	}
+
+	s.logger.Info("Successfully updated join request status", zap.String("requestID", requestID.String()), zap.String("status", status))
 	return nil
 }

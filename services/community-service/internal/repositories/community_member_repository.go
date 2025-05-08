@@ -81,7 +81,7 @@ func (r *communityMemberRepository) FindByCommunityIDAndRole(communityID uuid.UU
 	var members []*models.CommunityMember
 	var total int64
 
-	query := r.db.Model(&models.CommunityMember{}).Where("community_id = ? AND role = ?", communityID, role)
+	query := r.db.Model(&models.CommunityMember{}).Where("community_id = ? AND LOWER(role) = LOWER(?)", communityID, role)
 
 	err := query.Count(&total).Error
 	if err != nil {
@@ -89,7 +89,11 @@ func (r *communityMemberRepository) FindByCommunityIDAndRole(communityID uuid.UU
 	}
 
 	err = query.Limit(limit).Offset(offset).Find(&members).Error
-	return members, total, err
+	if err != nil {
+		return nil, 0, err
+	}
+
+	return members, total, nil
 }
 
 func (r *communityMemberRepository) UpdateRole(communityID, userID uuid.UUID, newRole string) error {

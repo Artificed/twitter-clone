@@ -410,3 +410,47 @@ func (h *CommunityGRPCHandler) DemoteModerator(ctx context.Context, req *pb.Demo
 	h.logger.Info("Successfully demoted moderator", zap.String("communityID", req.GetCommunityId()), zap.String("userID", req.GetUserId()))
 	return &pb.DemoteModeratorResponse{Status: "success"}, nil
 }
+
+func (h *CommunityGRPCHandler) GetCommunityAbout(ctx context.Context, req *pb.GetCommunityAboutRequest) (*pb.GetCommunityAboutResponse, error) {
+	h.logger.Info("GetCommunityAbout RPC called", zap.String("communityID", req.GetCommunityId()))
+
+	communityID, err := uuid.Parse(req.GetCommunityId())
+	if err != nil {
+		h.logger.Error("Invalid community ID format", zap.Error(err), zap.String("communityID", req.GetCommunityId()))
+		return nil, status.Errorf(codes.InvalidArgument, "Invalid community ID format: %v", err)
+	}
+
+	aboutDTO, err := h.communityService.GetCommunityAbout(communityID)
+	if err != nil {
+		h.logger.Error("Failed to get community about details from service", zap.Error(err), zap.String("communityID", req.GetCommunityId()))
+		return nil, status.Errorf(codes.Internal, "Failed to get community about details: %v", err)
+	}
+
+	if aboutDTO == nil {
+		h.logger.Warn("Community not found", zap.String("communityID", req.GetCommunityId()))
+		return nil, status.Errorf(codes.NotFound, "Community not found")
+	}
+
+	moderatorProtos := make([]*pb.MemberSummary, len(aboutDTO.Moderators))
+	for i, moderator := range aboutDTO.Moderators {
+		moderatorProtos[i] = &pb.MemberSummary{
+			Id:              moderator.ID,
+			Name:            moderator.Name,
+			Username:        moderator.Username,
+			Email:           moderator.Email,
+			ProfileImageUrl: moderator.ProfileImageURL,
+			IsVerified:      moderator.IsVerified,
+			Role:            moderator.Role,
+		}
+	}
+
+	response := &pb.GetCommunityAboutResponse{
+		CreatorName:  aboutDTO.CreatorName,
+		CreationDate: timestamppb.New(aboutDTO.CreationDate),
+		Rules:        aboutDTO.Rules,
+		Moderators:   moderatorProtos,
+	}
+
+	h.logger.Info("Successfully retrieved community about details", zap.String("communityID", req.GetCommunityId()))
+	return response, nil
+}
