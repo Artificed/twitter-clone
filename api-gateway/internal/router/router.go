@@ -142,6 +142,14 @@ func NewRouter(userHandler *handlers.UserHandler, authHandler *handlers.AuthHand
 			communityRoutes.GET("/all", communityHandler.GetAllCommunities)
 			communityRoutes.GET("/categories", communityHandler.GetAllCommunityCategories)
 			communityRoutes.POST("/join-request", communityHandler.CreateJoinRequest)
+			communityRoutes.GET("/details/:community_id", communityHandler.GetCommunityDetails)
+			communityRoutes.GET("/members/:community_id", communityHandler.GetCommunityMembers)
+			communityRoutes.POST("/promote", communityHandler.PromoteMember)
+			communityRoutes.POST("/demote", communityHandler.DemoteModerator)
+			communityRoutes.POST("/join-requests/status", communityHandler.UpdateJoinRequestStatus)
+			communityRoutes.GET("/top-members/:community_id", communityHandler.GetTopMembers)
+			communityRoutes.GET("/about/:community_id", communityHandler.GetCommunityAbout)
+			communityRoutes.GET("/join-requests/:community_id", communityHandler.GetJoinRequests)
 		}
 
 		chatRoutes := protected.Group("/chats")

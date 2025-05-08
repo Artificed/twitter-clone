@@ -189,6 +189,56 @@ const docTemplate = `{
                 }
             }
         },
+        "/communities/about/{community_id}": {
+            "get": {
+                "description": "Fetches about details of a specific community",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "community"
+                ],
+                "summary": "Get community about details",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Community ID",
+                        "name": "community_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/communitydto.GetCommunityAboutResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "error\": \"Community ID is required",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "error\": \"Failed to fetch community about details",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/communities/all": {
             "get": {
                 "description": "Retrieves a paginated list of all communities available on the platform.",
@@ -269,6 +319,276 @@ const docTemplate = `{
                 }
             }
         },
+        "/communities/demote": {
+            "post": {
+                "description": "Demotes a moderator to a lower role in the community",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "community"
+                ],
+                "summary": "Demote a community moderator",
+                "parameters": [
+                    {
+                        "description": "Demote Moderator Payload",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/communitydto.DemoteModeratorRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/communitydto.DemoteModeratorResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "error\": \"Invalid request payload",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "error\": \"Failed to demote moderator",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/communities/details/{community_id}": {
+            "get": {
+                "description": "Fetches details of a specific community",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "community"
+                ],
+                "summary": "Get community details",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Community ID",
+                        "name": "community_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/communitydto.GetCommunityDetailsResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "error\": \"Community ID is required",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "error\": \"Failed to fetch community details",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/communities/join-request": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Allows an authenticated user to create a join request for a specific community.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "community"
+                ],
+                "summary": "Create a join request for a community",
+                "parameters": [
+                    {
+                        "description": "Join Request Payload",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/communitydto.CreateJoinRequestRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/communitydto.CreateJoinRequestResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "error: Invalid request payload",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "error: User ID not found in context or invalid",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "error: Failed to create join request",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/communities/join-requests/status": {
+            "post": {
+                "description": "Updates the status of a join request for a community",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "community"
+                ],
+                "summary": "Update join request status",
+                "parameters": [
+                    {
+                        "description": "Update Join Request Status Payload",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/communitydto.UpdateJoinRequestStatusRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/communitydto.UpdateJoinRequestStatusResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "error\": \"Invalid request payload",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "error\": \"Failed to update join request status",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/communities/join-requests/{community_id}": {
+            "get": {
+                "description": "Fetches join requests for a specific community",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "community"
+                ],
+                "summary": "Get join requests for a community",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Community ID",
+                        "name": "community_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/communitydto.GetJoinRequestsResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "error\": \"Community ID is required",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "error\": \"Failed to fetch join requests",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/communities/joined": {
             "get": {
                 "security": [
@@ -331,6 +651,70 @@ const docTemplate = `{
                 }
             }
         },
+        "/communities/members/{community_id}": {
+            "get": {
+                "description": "Fetches members of a specific community",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "community"
+                ],
+                "summary": "Get community members",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Community ID",
+                        "name": "community_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "default": 1,
+                        "description": "Page number",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 25,
+                        "description": "Items per page",
+                        "name": "limit",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/communitydto.GetCommunityMembersResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "error\": \"Community ID is required",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "error\": \"Failed to fetch community members",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/communities/pending": {
             "get": {
                 "security": [
@@ -383,6 +767,108 @@ const docTemplate = `{
                     },
                     "500": {
                         "description": "error\": \"Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/communities/promote": {
+            "post": {
+                "description": "Promotes a member to a higher role in the community",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "community"
+                ],
+                "summary": "Promote a community member",
+                "parameters": [
+                    {
+                        "description": "Promote Member Payload",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/communitydto.PromoteMemberRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/communitydto.PromoteMemberResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "error\": \"Invalid request payload",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "error\": \"Failed to promote member",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/communities/top-members/{community_id}": {
+            "get": {
+                "description": "Fetches the top members of a specific community",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "community"
+                ],
+                "summary": "Get top community members",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Community ID",
+                        "name": "community_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/communitydto.GetTopMembersResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "error\": \"Community ID is required",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "error\": \"Failed to fetch top members",
                         "schema": {
                             "type": "object",
                             "additionalProperties": {
@@ -3551,6 +4037,41 @@ const docTemplate = `{
                 }
             }
         },
+        "communitydto.CommunityDTO": {
+            "type": "object",
+            "properties": {
+                "banner_url": {
+                    "type": "string"
+                },
+                "categories": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/communitydto.CategoryDTO"
+                    }
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "logo_url": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "rules": {
+                    "type": "string"
+                },
+                "updated_at": {
+                    "type": "string"
+                }
+            }
+        },
         "communitydto.CommunityPreviewDTO": {
             "type": "object",
             "properties": {
@@ -3570,6 +4091,48 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "name": {
+                    "type": "string"
+                }
+            }
+        },
+        "communitydto.CreateJoinRequestRequest": {
+            "type": "object",
+            "required": [
+                "community_id"
+            ],
+            "properties": {
+                "community_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "communitydto.CreateJoinRequestResponse": {
+            "type": "object",
+            "properties": {
+                "request_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "communitydto.DemoteModeratorRequest": {
+            "type": "object",
+            "required": [
+                "community_id",
+                "user_id"
+            ],
+            "properties": {
+                "community_id": {
+                    "type": "string"
+                },
+                "user_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "communitydto.DemoteModeratorResponse": {
+            "type": "object",
+            "properties": {
+                "status": {
                     "type": "string"
                 }
             }
@@ -3601,6 +4164,62 @@ const docTemplate = `{
                     "type": "array",
                     "items": {
                         "$ref": "#/definitions/communitydto.CategoryDTO"
+                    }
+                }
+            }
+        },
+        "communitydto.GetCommunityAboutResponse": {
+            "type": "object",
+            "properties": {
+                "creation_date": {
+                    "type": "string"
+                },
+                "creator_name": {
+                    "type": "string"
+                },
+                "moderators": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/communitydto.MemberSummary"
+                    }
+                },
+                "rules": {
+                    "type": "string"
+                }
+            }
+        },
+        "communitydto.GetCommunityDetailsResponse": {
+            "type": "object",
+            "properties": {
+                "community": {
+                    "$ref": "#/definitions/communitydto.CommunityDTO"
+                },
+                "member_count": {
+                    "type": "integer"
+                }
+            }
+        },
+        "communitydto.GetCommunityMembersResponse": {
+            "type": "object",
+            "properties": {
+                "members": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/communitydto.MemberSummary"
+                    }
+                },
+                "total": {
+                    "type": "integer"
+                }
+            }
+        },
+        "communitydto.GetJoinRequestsResponse": {
+            "type": "object",
+            "properties": {
+                "join_requests": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/communitydto.JoinRequest"
                     }
                 }
             }
@@ -3642,6 +4261,123 @@ const docTemplate = `{
                 },
                 "total": {
                     "type": "integer"
+                }
+            }
+        },
+        "communitydto.GetTopMembersResponse": {
+            "type": "object",
+            "properties": {
+                "top_members": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/communitydto.MemberSummary"
+                    }
+                }
+            }
+        },
+        "communitydto.JoinRequest": {
+            "type": "object",
+            "properties": {
+                "community": {
+                    "$ref": "#/definitions/communitydto.CommunityDTO"
+                },
+                "user_summary": {
+                    "$ref": "#/definitions/communitydto.UserSummary"
+                }
+            }
+        },
+        "communitydto.MemberSummary": {
+            "type": "object",
+            "properties": {
+                "email": {
+                    "type": "string"
+                },
+                "follow_count": {
+                    "type": "integer"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "is_verified": {
+                    "type": "boolean"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "profile_image_url": {
+                    "type": "string"
+                },
+                "role": {
+                    "type": "string"
+                },
+                "username": {
+                    "type": "string"
+                }
+            }
+        },
+        "communitydto.PromoteMemberRequest": {
+            "type": "object",
+            "required": [
+                "community_id",
+                "user_id"
+            ],
+            "properties": {
+                "community_id": {
+                    "type": "string"
+                },
+                "user_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "communitydto.PromoteMemberResponse": {
+            "type": "object",
+            "properties": {
+                "status": {
+                    "type": "string"
+                }
+            }
+        },
+        "communitydto.UpdateJoinRequestStatusRequest": {
+            "type": "object",
+            "required": [
+                "request_id",
+                "status"
+            ],
+            "properties": {
+                "request_id": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                }
+            }
+        },
+        "communitydto.UpdateJoinRequestStatusResponse": {
+            "type": "object",
+            "properties": {
+                "status": {
+                    "type": "string"
+                }
+            }
+        },
+        "communitydto.UserSummary": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "is_verified": {
+                    "type": "boolean"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "profile_image_url": {
+                    "type": "string"
+                },
+                "username": {
+                    "type": "string"
                 }
             }
         },

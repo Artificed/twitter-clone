@@ -110,6 +110,29 @@ definitions:
       name:
         type: string
     type: object
+  communitydto.CommunityDTO:
+    properties:
+      banner_url:
+        type: string
+      categories:
+        items:
+          $ref: '#/definitions/communitydto.CategoryDTO'
+        type: array
+      created_at:
+        type: string
+      description:
+        type: string
+      id:
+        type: string
+      logo_url:
+        type: string
+      name:
+        type: string
+      rules:
+        type: string
+      updated_at:
+        type: string
+    type: object
   communitydto.CommunityPreviewDTO:
     properties:
       categories:
@@ -123,6 +146,33 @@ definitions:
       logo_url:
         type: string
       name:
+        type: string
+    type: object
+  communitydto.CreateJoinRequestRequest:
+    properties:
+      community_id:
+        type: string
+    required:
+    - community_id
+    type: object
+  communitydto.CreateJoinRequestResponse:
+    properties:
+      request_id:
+        type: string
+    type: object
+  communitydto.DemoteModeratorRequest:
+    properties:
+      community_id:
+        type: string
+      user_id:
+        type: string
+    required:
+    - community_id
+    - user_id
+    type: object
+  communitydto.DemoteModeratorResponse:
+    properties:
+      status:
         type: string
     type: object
   communitydto.GetAllCommunitiesResponse:
@@ -143,6 +193,42 @@ definitions:
       categories:
         items:
           $ref: '#/definitions/communitydto.CategoryDTO'
+        type: array
+    type: object
+  communitydto.GetCommunityAboutResponse:
+    properties:
+      creation_date:
+        type: string
+      creator_name:
+        type: string
+      moderators:
+        items:
+          $ref: '#/definitions/communitydto.MemberSummary'
+        type: array
+      rules:
+        type: string
+    type: object
+  communitydto.GetCommunityDetailsResponse:
+    properties:
+      community:
+        $ref: '#/definitions/communitydto.CommunityDTO'
+      member_count:
+        type: integer
+    type: object
+  communitydto.GetCommunityMembersResponse:
+    properties:
+      members:
+        items:
+          $ref: '#/definitions/communitydto.MemberSummary'
+        type: array
+      total:
+        type: integer
+    type: object
+  communitydto.GetJoinRequestsResponse:
+    properties:
+      join_requests:
+        items:
+          $ref: '#/definitions/communitydto.JoinRequest'
         type: array
     type: object
   communitydto.GetJoinedCommunitiesResponse:
@@ -170,6 +256,82 @@ definitions:
         type: integer
       total:
         type: integer
+    type: object
+  communitydto.GetTopMembersResponse:
+    properties:
+      top_members:
+        items:
+          $ref: '#/definitions/communitydto.MemberSummary'
+        type: array
+    type: object
+  communitydto.JoinRequest:
+    properties:
+      community:
+        $ref: '#/definitions/communitydto.CommunityDTO'
+      user_summary:
+        $ref: '#/definitions/communitydto.UserSummary'
+    type: object
+  communitydto.MemberSummary:
+    properties:
+      email:
+        type: string
+      follow_count:
+        type: integer
+      id:
+        type: string
+      is_verified:
+        type: boolean
+      name:
+        type: string
+      profile_image_url:
+        type: string
+      role:
+        type: string
+      username:
+        type: string
+    type: object
+  communitydto.PromoteMemberRequest:
+    properties:
+      community_id:
+        type: string
+      user_id:
+        type: string
+    required:
+    - community_id
+    - user_id
+    type: object
+  communitydto.PromoteMemberResponse:
+    properties:
+      status:
+        type: string
+    type: object
+  communitydto.UpdateJoinRequestStatusRequest:
+    properties:
+      request_id:
+        type: string
+      status:
+        type: string
+    required:
+    - request_id
+    - status
+    type: object
+  communitydto.UpdateJoinRequestStatusResponse:
+    properties:
+      status:
+        type: string
+    type: object
+  communitydto.UserSummary:
+    properties:
+      id:
+        type: string
+      is_verified:
+        type: boolean
+      name:
+        type: string
+      profile_image_url:
+        type: string
+      username:
+        type: string
     type: object
   contentdto.BookmarkThreadRequest:
     properties:
@@ -927,6 +1089,39 @@ paths:
       summary: Get Chat Participants
       tags:
       - chats
+  /communities/about/{community_id}:
+    get:
+      consumes:
+      - application/json
+      description: Fetches about details of a specific community
+      parameters:
+      - description: Community ID
+        in: path
+        name: community_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/communitydto.GetCommunityAboutResponse'
+        "400":
+          description: 'error": "Community ID is required'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 'error": "Failed to fetch community about details'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get community about details
+      tags:
+      - community
   /communities/all:
     get:
       consumes:
@@ -981,6 +1176,183 @@ paths:
       summary: Get all community categories
       tags:
       - community
+  /communities/demote:
+    post:
+      consumes:
+      - application/json
+      description: Demotes a moderator to a lower role in the community
+      parameters:
+      - description: Demote Moderator Payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/communitydto.DemoteModeratorRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/communitydto.DemoteModeratorResponse'
+        "400":
+          description: 'error": "Invalid request payload'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 'error": "Failed to demote moderator'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Demote a community moderator
+      tags:
+      - community
+  /communities/details/{community_id}:
+    get:
+      consumes:
+      - application/json
+      description: Fetches details of a specific community
+      parameters:
+      - description: Community ID
+        in: path
+        name: community_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/communitydto.GetCommunityDetailsResponse'
+        "400":
+          description: 'error": "Community ID is required'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 'error": "Failed to fetch community details'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get community details
+      tags:
+      - community
+  /communities/join-request:
+    post:
+      consumes:
+      - application/json
+      description: Allows an authenticated user to create a join request for a specific
+        community.
+      parameters:
+      - description: Join Request Payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/communitydto.CreateJoinRequestRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/communitydto.CreateJoinRequestResponse'
+        "400":
+          description: 'error: Invalid request payload'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: 'error: User ID not found in context or invalid'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 'error: Failed to create join request'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Create a join request for a community
+      tags:
+      - community
+  /communities/join-requests/{community_id}:
+    get:
+      consumes:
+      - application/json
+      description: Fetches join requests for a specific community
+      parameters:
+      - description: Community ID
+        in: path
+        name: community_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/communitydto.GetJoinRequestsResponse'
+        "400":
+          description: 'error": "Community ID is required'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 'error": "Failed to fetch join requests'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get join requests for a community
+      tags:
+      - community
+  /communities/join-requests/status:
+    post:
+      consumes:
+      - application/json
+      description: Updates the status of a join request for a community
+      parameters:
+      - description: Update Join Request Status Payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/communitydto.UpdateJoinRequestStatusRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/communitydto.UpdateJoinRequestStatusResponse'
+        "400":
+          description: 'error": "Invalid request payload'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 'error": "Failed to update join request status'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Update join request status
+      tags:
+      - community
   /communities/joined:
     get:
       consumes:
@@ -1022,6 +1394,49 @@ paths:
       summary: Get communities joined by the current user
       tags:
       - community
+  /communities/members/{community_id}:
+    get:
+      consumes:
+      - application/json
+      description: Fetches members of a specific community
+      parameters:
+      - description: Community ID
+        in: path
+        name: community_id
+        required: true
+        type: string
+      - default: 1
+        description: Page number
+        in: query
+        name: page
+        type: integer
+      - default: 25
+        description: Items per page
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/communitydto.GetCommunityMembersResponse'
+        "400":
+          description: 'error": "Community ID is required'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 'error": "Failed to fetch community members'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get community members
+      tags:
+      - community
   /communities/pending:
     get:
       consumes:
@@ -1061,6 +1476,73 @@ paths:
       security:
       - BearerAuth: []
       summary: Get communities with pending join requests for the current user
+      tags:
+      - community
+  /communities/promote:
+    post:
+      consumes:
+      - application/json
+      description: Promotes a member to a higher role in the community
+      parameters:
+      - description: Promote Member Payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/communitydto.PromoteMemberRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/communitydto.PromoteMemberResponse'
+        "400":
+          description: 'error": "Invalid request payload'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 'error": "Failed to promote member'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Promote a community member
+      tags:
+      - community
+  /communities/top-members/{community_id}:
+    get:
+      consumes:
+      - application/json
+      description: Fetches the top members of a specific community
+      parameters:
+      - description: Community ID
+        in: path
+        name: community_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/communitydto.GetTopMembersResponse'
+        "400":
+          description: 'error": "Community ID is required'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 'error": "Failed to fetch top members'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get top community members
       tags:
       - community
   /content/categories:

@@ -21,7 +21,7 @@ func CreateToken(userId string, isAdmin bool) (*string, *string, error) {
 			Issuer:    "auth-service",
 			Subject:   userId,
 			IssuedAt:  jwt.NewNumericDate(time.Now()),
-			ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Minute * 5)),
+			ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Minute * 15)),
 		},
 		IsAdmin: isAdmin,
 	}

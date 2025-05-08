@@ -68,6 +68,67 @@ func convertProtoCommunityToPreviewDTO(pc *pb.Community) communitydto.CommunityP
 	}
 }
 
+// Helper function to convert proto community to CommunityDTO
+func convertProtoCommunityToDTO(pc *pb.Community) communitydto.CommunityDTO {
+	return communitydto.CommunityDTO{
+		ID:          pc.Id,
+		Name:        pc.Name,
+		Description: pc.Description,
+		LogoURL:     pc.LogoUrl,
+		BannerURL:   pc.BannerUrl,
+		Rules:       pc.Rules,
+		CreatedAt:   pc.CreatedAt.AsTime().Format("2006-01-02"),
+		UpdatedAt:   pc.UpdatedAt.AsTime().Format("2006-01-02"),
+		Categories:  convertProtoCategoriesToDTO(pc.Categories),
+	}
+}
+
+// Helper function to convert proto members to DTO
+func convertProtoMembersToDTO(protoMembers []*pb.MemberSummary) []communitydto.MemberSummary {
+	members := make([]communitydto.MemberSummary, len(protoMembers))
+	for i, pm := range protoMembers {
+		members[i] = communitydto.MemberSummary{
+			ID:              pm.Id,
+			Name:            pm.Name,
+			Username:        pm.Username,
+			Email:           pm.Email,
+			ProfileImageURL: pm.ProfileImageUrl,
+			IsVerified:      pm.IsVerified,
+			Role:            pm.Role,
+			FollowCount:     pm.FollowCount,
+		}
+	}
+	return members
+}
+
+// Helper function to convert proto join requests to DTO
+func convertProtoJoinRequestsToDTO(protoJoinRequests []*pb.JoinRequest) []communitydto.JoinRequest {
+	joinRequests := make([]communitydto.JoinRequest, len(protoJoinRequests))
+	for i, pj := range protoJoinRequests {
+		joinRequests[i] = communitydto.JoinRequest{
+			Community: communitydto.CommunityDTO{
+				ID:          pj.Community.Id,
+				Name:        pj.Community.Name,
+				Description: pj.Community.Description,
+				LogoURL:     pj.Community.LogoUrl,
+				BannerURL:   pj.Community.BannerUrl,
+				Rules:       pj.Community.Rules,
+				CreatedAt:   pj.Community.CreatedAt.AsTime().Format("2006-01-02"),
+				UpdatedAt:   pj.Community.UpdatedAt.AsTime().Format("2006-01-02"),
+				Categories:  convertProtoCategoriesToDTO(pj.Community.Categories),
+			},
+			UserSummary: communitydto.UserSummary{
+				ID:              pj.UserSummary.Id,
+				Name:            pj.UserSummary.Name,
+				Username:        pj.UserSummary.Username,
+				ProfileImageURL: pj.UserSummary.ProfileImageUrl,
+				IsVerified:      pj.UserSummary.IsVerified,
+			},
+		}
+	}
+	return joinRequests
+}
+
 // GetJoinedCommunities godoc
 // @Summary Get communities joined by the current user
 // @Description Retrieves a paginated list of communities that the authenticated user has joined.
@@ -290,5 +351,299 @@ func (h *CommunityHandler) CreateJoinRequest(c *gin.Context) {
 
 	c.JSON(http.StatusOK, communitydto.CreateJoinRequestResponse{
 		RequestID: resp.RequestId,
+	})
+}
+
+// GetCommunityDetails godoc
+// @Summary Get community details
+// @Description Fetches details of a specific community
+// @Tags community
+// @Accept json
+// @Produce json
+// @Param community_id path string true "Community ID"
+// @Success 200 {object} communitydto.GetCommunityDetailsResponse
+// @Failure 400 {object} map[string]string "error": "Community ID is required"
+// @Failure 500 {object} map[string]string "error": "Failed to fetch community details"
+// @Router /communities/details/{community_id} [get]
+func (h *CommunityHandler) GetCommunityDetails(c *gin.Context) {
+	communityID := c.Param("community_id")
+	if communityID == "" {
+		h.logger.Warn("Community ID not provided for GetCommunityDetails")
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Community ID is required"})
+		return
+	}
+
+	grpcReq := &pb.GetCommunityDetailsRequest{
+		CommunityId: communityID,
+	}
+
+	resp, err := h.communityClient.GetCommunityDetails(c.Request.Context(), grpcReq)
+	if err != nil {
+		h.logger.Error("Failed to fetch community details from gRPC service", zap.Error(err))
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch community details: " + err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, communitydto.GetCommunityDetailsResponse{
+		Community:   convertProtoCommunityToDTO(resp.Community),
+		MemberCount: resp.MemberCount,
+	})
+}
+
+// GetCommunityMembers godoc
+// @Summary Get community members
+// @Description Fetches members of a specific community
+// @Tags community
+// @Accept json
+// @Produce json
+// @Param community_id path string true "Community ID"
+// @Param page query int false "Page number" default(1)
+// @Param limit query int false "Items per page" default(25)
+// @Success 200 {object} communitydto.GetCommunityMembersResponse
+// @Failure 400 {object} map[string]string "error": "Community ID is required"
+// @Failure 500 {object} map[string]string "error": "Failed to fetch community members"
+// @Router /communities/members/{community_id} [get]
+func (h *CommunityHandler) GetCommunityMembers(c *gin.Context) {
+	communityID := c.Param("community_id")
+	if communityID == "" {
+		h.logger.Warn("Community ID not provided for GetCommunityMembers")
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Community ID is required"})
+		return
+	}
+
+	page, limit := h.parsePagination(c)
+
+	grpcReq := &pb.GetCommunityMembersRequest{
+		CommunityId: communityID,
+		Limit:       limit,
+		Offset:      (page - 1) * limit,
+	}
+
+	resp, err := h.communityClient.GetCommunityMembers(c.Request.Context(), grpcReq)
+	if err != nil {
+		h.logger.Error("Failed to fetch community members from gRPC service", zap.Error(err))
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch community members: " + err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, communitydto.GetCommunityMembersResponse{
+		Members: convertProtoMembersToDTO(resp.Members),
+		Total:   resp.Total,
+	})
+}
+
+// PromoteMember godoc
+// @Summary Promote a community member
+// @Description Promotes a member to a higher role in the community
+// @Tags community
+// @Accept json
+// @Produce json
+// @Param request body communitydto.PromoteMemberRequest true "Promote Member Payload"
+// @Success 200 {object} communitydto.PromoteMemberResponse
+// @Failure 400 {object} map[string]string "error": "Invalid request payload"
+// @Failure 500 {object} map[string]string "error": "Failed to promote member"
+// @Router /communities/promote [post]
+func (h *CommunityHandler) PromoteMember(c *gin.Context) {
+	var req communitydto.PromoteMemberRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		h.logger.Error("Invalid request payload for PromoteMember", zap.Error(err))
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request payload"})
+		return
+	}
+
+	grpcReq := &pb.PromoteMemberRequest{
+		CommunityId: req.CommunityID,
+		UserId:      req.UserID,
+	}
+
+	resp, err := h.communityClient.PromoteMember(c.Request.Context(), grpcReq)
+	if err != nil {
+		h.logger.Error("Failed to promote member via gRPC", zap.Error(err))
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to promote member"})
+		return
+	}
+
+	c.JSON(http.StatusOK, communitydto.PromoteMemberResponse{
+		Status: resp.Status,
+	})
+}
+
+// DemoteModerator godoc
+// @Summary Demote a community moderator
+// @Description Demotes a moderator to a lower role in the community
+// @Tags community
+// @Accept json
+// @Produce json
+// @Param request body communitydto.DemoteModeratorRequest true "Demote Moderator Payload"
+// @Success 200 {object} communitydto.DemoteModeratorResponse
+// @Failure 400 {object} map[string]string "error": "Invalid request payload"
+// @Failure 500 {object} map[string]string "error": "Failed to demote moderator"
+// @Router /communities/demote [post]
+func (h *CommunityHandler) DemoteModerator(c *gin.Context) {
+	var req communitydto.DemoteModeratorRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		h.logger.Error("Invalid request payload for DemoteModerator", zap.Error(err))
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request payload"})
+		return
+	}
+
+	grpcReq := &pb.DemoteModeratorRequest{
+		CommunityId: req.CommunityID,
+		UserId:      req.UserID,
+	}
+
+	resp, err := h.communityClient.DemoteModerator(c.Request.Context(), grpcReq)
+	if err != nil {
+		h.logger.Error("Failed to demote moderator via gRPC", zap.Error(err))
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to demote moderator"})
+		return
+	}
+
+	c.JSON(http.StatusOK, communitydto.DemoteModeratorResponse{
+		Status: resp.Status,
+	})
+}
+
+// UpdateJoinRequestStatus godoc
+// @Summary Update join request status
+// @Description Updates the status of a join request for a community
+// @Tags community
+// @Accept json
+// @Produce json
+// @Param request body communitydto.UpdateJoinRequestStatusRequest true "Update Join Request Status Payload"
+// @Success 200 {object} communitydto.UpdateJoinRequestStatusResponse
+// @Failure 400 {object} map[string]string "error": "Invalid request payload"
+// @Failure 500 {object} map[string]string "error": "Failed to update join request status"
+// @Router /communities/join-requests/status [post]
+func (h *CommunityHandler) UpdateJoinRequestStatus(c *gin.Context) {
+	var req communitydto.UpdateJoinRequestStatusRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		h.logger.Error("Invalid request payload for UpdateJoinRequestStatus", zap.Error(err))
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request payload"})
+		return
+	}
+
+	grpcReq := &pb.UpdateJoinRequestStatusRequest{
+		RequestId: req.RequestID,
+		Status:    req.Status,
+	}
+
+	resp, err := h.communityClient.UpdateJoinRequestStatus(c.Request.Context(), grpcReq)
+	if err != nil {
+		h.logger.Error("Failed to update join request status via gRPC", zap.Error(err))
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to update join request status"})
+		return
+	}
+
+	c.JSON(http.StatusOK, communitydto.UpdateJoinRequestStatusResponse{
+		Status: resp.Status,
+	})
+}
+
+// GetTopMembers godoc
+// @Summary Get top community members
+// @Description Fetches the top members of a specific community
+// @Tags community
+// @Accept json
+// @Produce json
+// @Param community_id path string true "Community ID"
+// @Success 200 {object} communitydto.GetTopMembersResponse
+// @Failure 400 {object} map[string]string "error": "Community ID is required"
+// @Failure 500 {object} map[string]string "error": "Failed to fetch top members"
+// @Router /communities/top-members/{community_id} [get]
+func (h *CommunityHandler) GetTopMembers(c *gin.Context) {
+	communityID := c.Param("community_id")
+	if communityID == "" {
+		h.logger.Warn("Community ID not provided for GetTopMembers")
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Community ID is required"})
+		return
+	}
+
+	grpcReq := &pb.GetTopMembersRequest{
+		CommunityId: communityID,
+	}
+
+	resp, err := h.communityClient.GetTopMembers(c.Request.Context(), grpcReq)
+	if err != nil {
+		h.logger.Error("Failed to fetch top members from gRPC service", zap.Error(err))
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch top members: " + err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, communitydto.GetTopMembersResponse{
+		TopMembers: convertProtoMembersToDTO(resp.TopMembers),
+	})
+}
+
+// GetCommunityAbout godoc
+// @Summary Get community about details
+// @Description Fetches about details of a specific community
+// @Tags community
+// @Accept json
+// @Produce json
+// @Param community_id path string true "Community ID"
+// @Success 200 {object} communitydto.GetCommunityAboutResponse
+// @Failure 400 {object} map[string]string "error": "Community ID is required"
+// @Failure 500 {object} map[string]string "error": "Failed to fetch community about details"
+// @Router /communities/about/{community_id} [get]
+func (h *CommunityHandler) GetCommunityAbout(c *gin.Context) {
+	communityID := c.Param("community_id")
+	if communityID == "" {
+		h.logger.Warn("Community ID not provided for GetCommunityAbout")
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Community ID is required"})
+		return
+	}
+
+	grpcReq := &pb.GetCommunityAboutRequest{
+		CommunityId: communityID,
+	}
+
+	resp, err := h.communityClient.GetCommunityAbout(c.Request.Context(), grpcReq)
+	if err != nil {
+		h.logger.Error("Failed to fetch community about details from gRPC service", zap.Error(err))
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch community about details: " + err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, communitydto.GetCommunityAboutResponse{
+		CreatorName:  resp.CreatorName,
+		CreationDate: resp.CreationDate.AsTime().Format("2006-01-02"),
+		Rules:        resp.Rules,
+		Moderators:   convertProtoMembersToDTO(resp.Moderators),
+	})
+}
+
+// GetJoinRequests godoc
+// @Summary Get join requests for a community
+// @Description Fetches join requests for a specific community
+// @Tags community
+// @Accept json
+// @Produce json
+// @Param community_id path string true "Community ID"
+// @Success 200 {object} communitydto.GetJoinRequestsResponse
+// @Failure 400 {object} map[string]string "error": "Community ID is required"
+// @Failure 500 {object} map[string]string "error": "Failed to fetch join requests"
+// @Router /communities/join-requests/{community_id} [get]
+func (h *CommunityHandler) GetJoinRequests(c *gin.Context) {
+	communityID := c.Param("community_id")
+	if communityID == "" {
+		h.logger.Warn("Community ID not provided for GetJoinRequests")
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Community ID is required"})
+		return
+	}
+
+	grpcReq := &pb.GetJoinRequestsRequest{
+		CommunityId: communityID,
+	}
+
+	resp, err := h.communityClient.GetJoinRequests(c.Request.Context(), grpcReq)
+	if err != nil {
+		h.logger.Error("Failed to fetch join requests from gRPC service", zap.Error(err))
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch join requests: " + err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, communitydto.GetJoinRequestsResponse{
+		JoinRequests: convertProtoJoinRequestsToDTO(resp.JoinRequests),
 	})
 }
