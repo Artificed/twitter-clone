@@ -106,6 +106,7 @@ func convertProtoJoinRequestsToDTO(protoJoinRequests []*pb.JoinRequest) []commun
 	joinRequests := make([]communitydto.JoinRequest, len(protoJoinRequests))
 	for i, pj := range protoJoinRequests {
 		joinRequests[i] = communitydto.JoinRequest{
+			ID: pj.Id,
 			Community: communitydto.CommunityDTO{
 				ID:          pj.Community.Id,
 				Name:        pj.Community.Name,

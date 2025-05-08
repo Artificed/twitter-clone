@@ -492,6 +492,7 @@ func (h *CommunityGRPCHandler) GetJoinRequests(ctx context.Context, req *pb.GetJ
 	joinRequestProtos := make([]*pb.JoinRequest, len(joinRequests))
 	for i, jr := range joinRequests {
 		joinRequestProtos[i] = &pb.JoinRequest{
+			Id: jr.ID,
 			Community: &pb.Community{
 				Id:          jr.Community.ID.String(),
 				Name:        jr.Community.Name,

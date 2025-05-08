@@ -27,6 +27,7 @@ type UserSummaryDTO struct {
 }
 
 type JoinRequestDTO struct {
+	ID          string          `json:"id"`
 	Community   *CommunityDTO   `json:"community"`
 	UserSummary *UserSummaryDTO `json:"user_summary"`
 }

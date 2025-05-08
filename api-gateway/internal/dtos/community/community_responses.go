@@ -121,6 +121,7 @@ type GetJoinRequestsResponse struct {
 
 // JoinRequest represents a join request in a community.
 type JoinRequest struct {
+	ID string `json:"id"`
 	Community   CommunityDTO `json:"community"`
 	UserSummary UserSummary  `json:"user_summary"`
 }

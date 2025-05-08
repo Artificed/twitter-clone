@@ -489,6 +489,7 @@ func (s *CommunityService) GetJoinRequestsByCommunityID(communityID uuid.UUID) (
 		userDetails := userDetailsList[0]
 
 		joinRequestDTOs[i] = &dtos.JoinRequestDTO{
+			ID: jr.ID.String(),
 			Community: &dtos.CommunityDTO{
 				ID:          community.ID,
 				Name:        community.Name,

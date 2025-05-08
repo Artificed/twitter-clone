@@ -56,6 +56,7 @@ export interface MemberSummary {
 }
 
 export interface JoinRequest {
+  id: string;
   community: CommunityDetails;
   user_summary: MemberSummary;
 }
