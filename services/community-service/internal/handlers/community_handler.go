@@ -321,3 +321,42 @@ func (h *CommunityGRPCHandler) GetTopMembers(ctx context.Context, req *pb.GetTop
 		TopMembers: memberProtos,
 	}, nil
 }
+
+func (h *CommunityGRPCHandler) GetCommunityMembers(ctx context.Context, req *pb.GetCommunityMembersRequest) (*pb.GetCommunityMembersResponse, error) {
+	h.logger.Info("GetCommunityMembers RPC called", zap.String("communityID", req.GetCommunityId()), zap.Int32("limit", req.GetLimit()), zap.Int32("offset", req.GetOffset()))
+
+	communityID, err := uuid.Parse(req.GetCommunityId())
+	if err != nil {
+		h.logger.Error("Invalid community ID format", zap.Error(err), zap.String("communityID", req.GetCommunityId()))
+		return nil, status.Errorf(codes.InvalidArgument, "Invalid community ID format: %v", err)
+	}
+
+	limit := int(req.GetLimit())
+	offset := int(req.GetOffset())
+
+	members, total, err := h.communityService.GetCommunityMembers(ctx, communityID, limit, offset)
+	if err != nil {
+		h.logger.Error("Failed to get community members from service", zap.Error(err), zap.String("communityID", req.GetCommunityId()))
+		return nil, status.Errorf(codes.Internal, "Failed to get community members: %v", err)
+	}
+
+	memberProtos := make([]*pb.MemberSummary, len(members))
+	for i, member := range members {
+		memberProtos[i] = &pb.MemberSummary{
+			Id:              member.ID,
+			Name:            member.Name,
+			Username:        member.Username,
+			Email:           member.Email,
+			ProfileImageUrl: member.ProfileImageURL,
+			IsVerified:      member.IsVerified,
+			Role:            member.Role,
+			FollowCount:     int32(member.FollowCount),
+		}
+	}
+
+	h.logger.Info("Successfully retrieved community members", zap.Int("count", len(memberProtos)), zap.String("communityID", req.GetCommunityId()))
+	return &pb.GetCommunityMembersResponse{
+		Members: memberProtos,
+		Total:   total,
+	}, nil
+}

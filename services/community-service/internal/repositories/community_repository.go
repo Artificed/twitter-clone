@@ -19,6 +19,7 @@ type CommunityRepository interface {
 	FindPendingJoinRequestByUserID(userID uuid.UUID, limit, offset int) ([]*models.Community, int64, error) // New method for pending requests
 	GetCommunityDetailsWithMemberCount(communityID uuid.UUID) (*models.Community, int64, error)             // New method to fetch community details and member count
 	FindMembersByCommunityID(communityID uuid.UUID) ([]*models.CommunityMember, error)
+	FindByCommunityID(communityID uuid.UUID, limit, offset int) ([]*models.CommunityMember, int64, error) // New method to fetch community members by community ID with pagination support
 }
 
 type communityRepository struct {
@@ -168,4 +169,30 @@ func (r *communityRepository) FindMembersByCommunityID(communityID uuid.UUID) ([
 		return nil, result.Error
 	}
 	return members, nil
+}
+
+// Add FindByCommunityID method to the CommunityRepository interface
+func (r *communityRepository) FindByCommunityID(communityID uuid.UUID, limit, offset int) ([]*models.CommunityMember, int64, error) {
+	var members []*models.CommunityMember
+	var total int64
+
+	err := r.db.Model(&models.CommunityMember{}).
+		Where("community_id = ?", communityID).
+		Count(&total).
+		Error
+	if err != nil {
+		return nil, 0, err
+	}
+
+	err = r.db.Model(&models.CommunityMember{}).
+		Where("community_id = ?", communityID).
+		Limit(limit).
+		Offset(offset).
+		Find(&members).
+		Error
+	if err != nil {
+		return nil, 0, err
+	}
+
+	return members, total, nil
 }

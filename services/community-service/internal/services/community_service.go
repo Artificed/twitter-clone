@@ -275,3 +275,43 @@ func (s *CommunityService) GetTopMembersByCommunityID(ctx context.Context, commu
 	s.logger.Info("Successfully retrieved top members by community ID", zap.String("communityID", communityID.String()), zap.Int("count", len(memberSummaries)))
 	return memberSummaries, nil
 }
+
+func (s *CommunityService) GetCommunityMembers(ctx context.Context, communityID uuid.UUID, limit, offset int) ([]*dtos.MemberSummaryDTO, int64, error) {
+	s.logger.Info("GetCommunityMembers called in service", zap.String("communityID", communityID.String()), zap.Int("limit", limit), zap.Int("offset", offset))
+
+	members, total, err := s.communityRepo.FindByCommunityID(communityID, limit, offset)
+	if err != nil {
+		s.logger.Error("Error finding members by community ID in repo", zap.Error(err), zap.String("communityID", communityID.String()))
+		return nil, 0, err
+	}
+
+	memberSummaries := make([]*dtos.MemberSummaryDTO, len(members))
+	for i, member := range members {
+		userDetailsList, err := s.userClient.GetUsersSummary(ctx, []string{member.UserID.String()})
+		if err != nil || len(userDetailsList) == 0 {
+			s.logger.Error("Error fetching user details for member", zap.Error(err), zap.String("userID", member.UserID.String()))
+			continue
+		}
+		userDetails := userDetailsList[0]
+
+		followerCount, err := s.userClient.GetUserFollowerCount(ctx, member.UserID.String())
+		if err != nil {
+			s.logger.Error("Error fetching follower count for member", zap.Error(err), zap.String("userID", member.UserID.String()))
+			followerCount = 0
+		}
+
+		memberSummaries[i] = &dtos.MemberSummaryDTO{
+			ID:              userDetails.Id,
+			Name:            userDetails.Name,
+			Username:        userDetails.Username,
+			Email:           userDetails.Email,
+			ProfileImageURL: userDetails.ProfileImageUrl,
+			IsVerified:      userDetails.IsVerified,
+			Role:            member.Role,
+			FollowCount:     int(followerCount),
+		}
+	}
+
+	s.logger.Info("Successfully retrieved community members", zap.String("communityID", communityID.String()), zap.Int("count", len(memberSummaries)))
+	return memberSummaries, total, nil
+}

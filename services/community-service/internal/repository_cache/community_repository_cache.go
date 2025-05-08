@@ -299,6 +299,47 @@ func (c *communityRepositoryCache) FindMembersByCommunityID(communityID uuid.UUI
 	return members, nil
 }
 
+func (c *communityRepositoryCache) FindByCommunityID(communityID uuid.UUID, limit, offset int) ([]*models.CommunityMember, int64, error) {
+	logger := logging.GetLogger()
+
+	key := c.generateCacheKey("community_members", communityID.String(), fmt.Sprintf("limit:%d", limit), fmt.Sprintf("offset:%d", offset))
+	val, err := c.cache.Get(c.ctx, key).Bytes()
+	if err == nil {
+		var cachedResult struct {
+			Members []*models.CommunityMember
+			Total   int64
+		}
+		if json.Unmarshal(val, &cachedResult) == nil {
+			logger.Debug("Cache hit for FindByCommunityID", zap.String("communityID", communityID.String()), zap.Int("limit", limit), zap.Int("offset", offset))
+			return cachedResult.Members, cachedResult.Total, nil
+		}
+		logger.Warn("Failed to unmarshal cached community members", zap.String("communityID", communityID.String()))
+	}
+	if err != redis.Nil {
+		logger.Error("Redis error fetching community members", zap.Error(err), zap.String("communityID", communityID.String()))
+	}
+
+	logger.Debug("Cache miss for FindByCommunityID", zap.String("communityID", communityID.String()), zap.Int("limit", limit), zap.Int("offset", offset))
+	members, total, err := c.repo.FindByCommunityID(communityID, limit, offset)
+	if err != nil {
+		logger.Error("Error fetching community members from repository", zap.Error(err), zap.String("communityID", communityID.String()))
+		return nil, 0, err
+	}
+
+	data, err := json.Marshal(struct {
+		Members []*models.CommunityMember
+		Total   int64
+	}{Members: members, Total: total})
+	if err != nil {
+		logger.Error("Failed to marshal community members for caching", zap.Error(err), zap.String("communityID", communityID.String()))
+	} else {
+		c.cache.Set(c.ctx, key, data, c.ttl)
+		logger.Debug("Cached community members", zap.String("communityID", communityID.String()), zap.Int("limit", limit), zap.Int("offset", offset))
+	}
+
+	return members, total, nil
+}
+
 func paginate(data []*models.Community, limit, offset int) []*models.Community {
 	start := offset
 	end := offset + limit
