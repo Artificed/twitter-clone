@@ -6,10 +6,10 @@
     import userService from "$lib/api/services/user-service";
 
   let trendingHashtags: TrendingHashtagDTO[] = $state([]);
-  let isLoadingTrending = $state(true); // Initialize as true
+  let isLoadingTrending = $state(true); 
   
   let usersToFollow: SuggestedUser[] = $state([]);
-  let isLoadingUserSuggestions = $state(true); // Initialize as true
+  let isLoadingUserSuggestions = $state(true); 
 
   let searchQuery = $state("");
   let recentSearches = $state([]);

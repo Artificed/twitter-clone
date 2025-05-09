@@ -20,6 +20,8 @@
     import CommunitiesPage from "./routes/community/CommunitiesPage.svelte";
     import CommunityDetails from "./routes/community/CommunityDetails.svelte";
     import CreateCommunity from "./routes/community/CreateCommunity.svelte";
+    import ExplorePage from "./routes/explore/ExplorePage.svelte";
+    import AdminPage from "./routes/admin/AdminPage.svelte";
 
   export let url = "";
 
@@ -126,6 +128,18 @@
   <Route path="/communities/create/" >
     <MainLayout>
       <CreateCommunity />
+    </MainLayout>
+  </Route>
+
+  <Route path="/communities/explore/" >
+    <MainLayout>
+      <ExplorePage />
+    </MainLayout>
+  </Route>
+
+  <Route path="/admin" >
+    <MainLayout>
+      <AdminPage />
     </MainLayout>
   </Route>
 
