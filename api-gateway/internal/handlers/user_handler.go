@@ -669,6 +669,7 @@ func (h *UserHandler) UpdateUserPinnedItem(c *gin.Context) {
 
 	// 3. Call gRPC Client
 	err := h.userClient.UpdateUserPinnedItem(c.Request.Context(), userID, req.ItemID)
+	// err := h.userClient.UpdateUserPinnedItem(c.Request.Context(), userID, req.ItemID)
 	if err != nil {
 		st, ok := status.FromError(err)
 		if ok {
@@ -919,7 +920,6 @@ func (h *UserHandler) ReportUser(c *gin.Context) {
 			case codes.InvalidArgument:
 				c.JSON(http.StatusBadRequest, gin.H{"error": st.Message()})
 			case codes.NotFound:
-				// Could be reporter or reported user not found
 				c.JSON(http.StatusNotFound, gin.H{"error": st.Message()})
 			case codes.Unauthenticated: // Should be caught by middleware
 				c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
@@ -2085,6 +2085,162 @@ func (h *UserHandler) RejectPremiumRequestHandler(c *gin.Context) {
 			FaceImageURL:       grpcRes.PremiumRequest.FaceImageUrl,
 			Status:             grpcRes.PremiumRequest.Status,
 		},
+	}
+
+	c.JSON(http.StatusOK, response)
+}
+
+// GetAllPremiumRequestsHandler godoc
+// @Summary Get all premium requests
+// @Description Allows an admin to get all premium requests in the system
+// @Tags users, premium, admin
+// @Accept json
+// @Produce json
+// @Security BearerAuth
+// @Success 200 {object} userdto.GetPremiumRequestsResponseDTO "All premium requests"
+// @Failure 401 {object} map[string]string "error": "Unauthorized"
+// @Failure 403 {object} map[string]string "error": "Forbidden - User is not an admin"
+// @Failure 500 {object} map[string]string "error": "Internal server error"
+// @Failure 503 {object} map[string]string "error": "User service unavailable"
+// @Router /users/get-all-premium-requests [get]
+func (h *UserHandler) GetAllPremiumRequestsHandler(c *gin.Context) {
+	// Verify that the user is an admin through middleware
+	userIDRaw, exists := c.Get("user_id")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized: User ID not found in context"})
+		return
+	}
+
+	// Call the user service to get all premium requests
+	grpcReq := &userpb.GetAllPremiumRequestsRequest{}
+
+	// Add the user_id to the context so that the user service can verify admin privileges
+	ctx := metadata.AppendToOutgoingContext(c.Request.Context(), "user_id", userIDRaw.(string))
+	grpcRes, err := h.userClient.GetAllPremiumRequests(ctx, grpcReq)
+	if err != nil {
+		st, ok := status.FromError(err)
+		if ok {
+			switch st.Code() {
+			case codes.PermissionDenied:
+				c.JSON(http.StatusForbidden, gin.H{"error": st.Message()})
+			case codes.Unauthenticated:
+				c.JSON(http.StatusUnauthorized, gin.H{"error": st.Message()})
+			default:
+				c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to get premium requests: " + st.Message()})
+			}
+		} else {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to get premium requests: " + err.Error()})
+		}
+		return
+	}
+
+	// Convert gRPC response to DTO
+	premiumRequests := make([]*userdto.PremiumRequestInfoDTO, 0, len(grpcRes.PremiumRequests))
+	for _, pr := range grpcRes.PremiumRequests {
+		premiumRequestDTO := &userdto.PremiumRequestInfoDTO{
+			ID:                 pr.Id,
+			UserID:             pr.UserId,
+			IdentityCardNumber: int32(pr.IdentityCardNumber),
+			Reason:             pr.Reason,
+			FaceImageURL:       pr.FaceImageUrl,
+			Status:             pr.Status,
+			CreatedAt:          pr.CreatedAt.AsTime(),
+		}
+
+		if pr.ApproveAt != nil {
+			approveAt := pr.ApproveAt.AsTime()
+			premiumRequestDTO.ApproveAt = &approveAt
+		}
+
+		premiumRequests = append(premiumRequests, premiumRequestDTO)
+	}
+
+	response := userdto.GetPremiumRequestsResponseDTO{
+		PremiumRequests: premiumRequests,
+	}
+
+	c.JSON(http.StatusOK, response)
+}
+
+// GetPremiumRequestsByStatusHandler godoc
+// @Summary Get premium requests by status
+// @Description Allows an admin to get premium requests filtered by status
+// @Tags users, premium, admin
+// @Accept json
+// @Produce json
+// @Security BearerAuth
+// @Param status query string true "Status to filter by (Pending, Approved, Rejected)"
+// @Success 200 {object} userdto.GetPremiumRequestsResponseDTO "Premium requests filtered by status"
+// @Failure 400 {object} map[string]string "error": "Invalid status"
+// @Failure 401 {object} map[string]string "error": "Unauthorized"
+// @Failure 403 {object} map[string]string "error": "Forbidden - User is not an admin"
+// @Failure 500 {object} map[string]string "error": "Internal server error"
+// @Failure 503 {object} map[string]string "error": "User service unavailable"
+// @Router /admin/premium/requests/status [get]
+func (h *UserHandler) GetPremiumRequestsByStatusHandler(c *gin.Context) {
+	statusParam := c.Query("status")
+	if statusParam == "" || (statusParam != "Pending" && statusParam != "Approved" && statusParam != "Rejected") {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid status parameter, must be one of: Pending, Approved, Rejected"})
+		return
+	}
+
+	// Verify that the user is an admin through middleware
+	userIDRaw, exists := c.Get("user_id")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized: User ID not found in context"})
+		return
+	}
+
+	// Call the user service to get premium requests by status
+	grpcReq := &userpb.GetPremiumRequestsByStatusRequest{
+		Status: statusParam,
+	}
+
+	// Add the user_id to the context so that the user service can verify admin privileges
+	ctx := metadata.AppendToOutgoingContext(c.Request.Context(), "user_id", userIDRaw.(string))
+	grpcRes, err := h.userClient.GetPremiumRequestsByStatus(ctx, grpcReq)
+	if err != nil {
+		st, ok := status.FromError(err)
+		if ok {
+			switch st.Code() {
+			case codes.InvalidArgument:
+				c.JSON(http.StatusBadRequest, gin.H{"error": st.Message()})
+			case codes.PermissionDenied:
+				c.JSON(http.StatusForbidden, gin.H{"error": st.Message()})
+			case codes.Unauthenticated:
+				c.JSON(http.StatusUnauthorized, gin.H{"error": st.Message()})
+			default:
+				c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to get premium requests: " + st.Message()})
+			}
+		} else {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to get premium requests: " + err.Error()})
+		}
+		return
+	}
+
+	// Convert gRPC response to DTO
+	premiumRequests := make([]*userdto.PremiumRequestInfoDTO, 0, len(grpcRes.PremiumRequests))
+	for _, pr := range grpcRes.PremiumRequests {
+		premiumRequestDTO := &userdto.PremiumRequestInfoDTO{
+			ID:                 pr.Id,
+			UserID:             pr.UserId,
+			IdentityCardNumber: int32(pr.IdentityCardNumber),
+			Reason:             pr.Reason,
+			FaceImageURL:       pr.FaceImageUrl,
+			Status:             pr.Status,
+			CreatedAt:          pr.CreatedAt.AsTime(),
+		}
+
+		if pr.ApproveAt != nil {
+			approveAt := pr.ApproveAt.AsTime()
+			premiumRequestDTO.ApproveAt = &approveAt
+		}
+
+		premiumRequests = append(premiumRequests, premiumRequestDTO)
+	}
+
+	response := userdto.GetPremiumRequestsResponseDTO{
+		PremiumRequests: premiumRequests,
 	}
 
 	c.JSON(http.StatusOK, response)

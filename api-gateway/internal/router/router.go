@@ -135,6 +135,7 @@ func NewRouter(userHandler *handlers.UserHandler, authHandler *handlers.AuthHand
 			userRoutes.GET("/all/details", userHandler.GetAllUserDetails)
 			userRoutes.PATCH("/:user_id/ban", userHandler.UpdateUserBan)
 
+			userRoutes.GET("/get-all-premium-requests", userHandler.GetAllPremiumRequestsHandler)
 			userRoutes.POST("/approve-premium", userHandler.ApprovePremiumRequestHandler)
 			userRoutes.POST("/reject-premium", userHandler.RejectPremiumRequestHandler)
 

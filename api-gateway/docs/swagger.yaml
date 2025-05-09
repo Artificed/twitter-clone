@@ -730,6 +730,13 @@ definitions:
           $ref: '#/definitions/userdto.UserSummaryDTO'
         type: array
     type: object
+  userdto.GetPremiumRequestsResponseDTO:
+    properties:
+      premium_requests:
+        items:
+          $ref: '#/definitions/userdto.PremiumRequestInfoDTO'
+        type: array
+    type: object
   userdto.GetSecurityQuestionByUserIdResponseDTO:
     properties:
       security_question:
@@ -1131,6 +1138,61 @@ paths:
       tags:
       - users
       - security
+  /admin/premium/requests/status:
+    get:
+      consumes:
+      - application/json
+      description: Allows an admin to get premium requests filtered by status
+      parameters:
+      - description: Status to filter by (Pending, Approved, Rejected)
+        in: query
+        name: status
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Premium requests filtered by status
+          schema:
+            $ref: '#/definitions/userdto.GetPremiumRequestsResponseDTO'
+        "400":
+          description: 'error": "Invalid status'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: 'error": "Unauthorized'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "403":
+          description: 'error": "Forbidden - User is not an admin'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 'error": "Internal server error'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "503":
+          description: 'error": "User service unavailable'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get premium requests by status
+      tags:
+      - users
+      - premium
+      - admin
   /admin/users/{user_id}/ban:
     patch:
       consumes:
@@ -3311,6 +3373,49 @@ paths:
       security:
       - BearerAuth: []
       summary: Approve a premium request
+      tags:
+      - users
+      - premium
+      - admin
+  /users/get-all-premium-requests:
+    get:
+      consumes:
+      - application/json
+      description: Allows an admin to get all premium requests in the system
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: All premium requests
+          schema:
+            $ref: '#/definitions/userdto.GetPremiumRequestsResponseDTO'
+        "401":
+          description: 'error": "Unauthorized'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "403":
+          description: 'error": "Forbidden - User is not an admin'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 'error": "Internal server error'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "503":
+          description: 'error": "User service unavailable'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get all premium requests
       tags:
       - users
       - premium

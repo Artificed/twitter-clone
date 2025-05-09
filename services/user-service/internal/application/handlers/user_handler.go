@@ -990,3 +990,74 @@ func (h *userHandler) RejectPremiumRequest(ctx context.Context, req *pb.RejectPr
 	logger.Info("Premium request rejected successfully", zap.String("requestID", req.Id))
 	return &pb.RejectPremiumRequestResponse{PremiumRequest: pbPremiumRequest}, nil
 }
+
+func (h *userHandler) GetAllPremiumRequests(ctx context.Context, req *pb.GetAllPremiumRequestsRequest) (*pb.GetPremiumRequestsResponse, error) {
+	logger := logging.GetLogger().Named("GetAllPremiumRequestsHandler")
+	logger.Info("GetAllPremiumRequests handler called")
+
+	premiumRequests, err := h.premiumRequestService.GetAllPremiumRequests(ctx)
+	if err != nil {
+		logger.Error("Failed to get all premium requests", zap.Error(err))
+		return nil, status.Error(codes.Internal, fmt.Sprintf("Failed to get all premium requests: %v", err))
+	}
+
+	pbPremiumRequests := make([]*pb.PremiumRequestInfo, 0, len(premiumRequests))
+	for _, pr := range premiumRequests {
+		pbPremiumRequest := &pb.PremiumRequestInfo{
+			Id:                 pr.ID.String(),
+			UserId:             pr.UserID.String(),
+			IdentityCardNumber: int32(pr.IdentityCardNumber),
+			Reason:             pr.Reason,
+			FaceImageUrl:       pr.FaceImageURL,
+			Status:             string(pr.Status),
+			CreatedAt:          timestamppb.New(pr.CreatedAt),
+		}
+
+		if pr.ApproveAt != nil {
+			pbPremiumRequest.ApproveAt = timestamppb.New(*pr.ApproveAt)
+		}
+
+		pbPremiumRequests = append(pbPremiumRequests, pbPremiumRequest)
+	}
+
+	logger.Info("Returning all premium requests", zap.Int("count", len(pbPremiumRequests)))
+	return &pb.GetPremiumRequestsResponse{
+		PremiumRequests: pbPremiumRequests,
+	}, nil
+}
+
+func (h *userHandler) GetPremiumRequestsByStatus(ctx context.Context, req *pb.GetPremiumRequestsByStatusRequest) (*pb.GetPremiumRequestsResponse, error) {
+	logger := logging.GetLogger().Named("GetPremiumRequestsByStatusHandler")
+	logger.Info("GetPremiumRequestsByStatus handler called", zap.String("status", req.Status))
+
+	statusEnum := models.PremiumRequestStatus(req.Status)
+	premiumRequests, err := h.premiumRequestService.GetPremiumRequestsByStatus(ctx, statusEnum)
+	if err != nil {
+		logger.Error("Failed to get premium requests by status", zap.String("status", req.Status), zap.Error(err))
+		return nil, status.Error(codes.Internal, fmt.Sprintf("Failed to get premium requests: %v", err))
+	}
+
+	pbPremiumRequests := make([]*pb.PremiumRequestInfo, 0, len(premiumRequests))
+	for _, pr := range premiumRequests {
+		pbPremiumRequest := &pb.PremiumRequestInfo{
+			Id:                 pr.ID.String(),
+			UserId:             pr.UserID.String(),
+			IdentityCardNumber: int32(pr.IdentityCardNumber),
+			Reason:             pr.Reason,
+			FaceImageUrl:       pr.FaceImageURL,
+			Status:             string(pr.Status),
+			CreatedAt:          timestamppb.New(pr.CreatedAt),
+		}
+
+		if pr.ApproveAt != nil {
+			pbPremiumRequest.ApproveAt = timestamppb.New(*pr.ApproveAt)
+		}
+
+		pbPremiumRequests = append(pbPremiumRequests, pbPremiumRequest)
+	}
+
+	logger.Info("Returning premium requests by status", zap.String("status", req.Status), zap.Int("count", len(pbPremiumRequests)))
+	return &pb.GetPremiumRequestsResponse{
+		PremiumRequests: pbPremiumRequests,
+	}, nil
+}

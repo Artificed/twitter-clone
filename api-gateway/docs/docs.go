@@ -24,6 +24,90 @@ const docTemplate = `{
     "host": "{{.Host}}",
     "basePath": "{{.BasePath}}",
     "paths": {
+        "/admin/premium/requests/status": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Allows an admin to get premium requests filtered by status",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "users",
+                    "premium",
+                    "admin"
+                ],
+                "summary": "Get premium requests by status",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Status to filter by (Pending, Approved, Rejected)",
+                        "name": "status",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Premium requests filtered by status",
+                        "schema": {
+                            "$ref": "#/definitions/userdto.GetPremiumRequestsResponseDTO"
+                        }
+                    },
+                    "400": {
+                        "description": "error\": \"Invalid status",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "error\": \"Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "error\": \"Forbidden - User is not an admin",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "error\": \"Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "error\": \"User service unavailable",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/admin/users/{user_id}/ban": {
             "patch": {
                 "security": [
@@ -2714,6 +2798,72 @@ const docTemplate = `{
                     },
                     "404": {
                         "description": "error\": \"Premium request not found",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "error\": \"Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "error\": \"User service unavailable",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/users/get-all-premium-requests": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Allows an admin to get all premium requests in the system",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "users",
+                    "premium",
+                    "admin"
+                ],
+                "summary": "Get all premium requests",
+                "responses": {
+                    "200": {
+                        "description": "All premium requests",
+                        "schema": {
+                            "$ref": "#/definitions/userdto.GetPremiumRequestsResponseDTO"
+                        }
+                    },
+                    "401": {
+                        "description": "error\": \"Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "error\": \"Forbidden - User is not an admin",
                         "schema": {
                             "type": "object",
                             "additionalProperties": {
@@ -5743,6 +5893,17 @@ const docTemplate = `{
                     "type": "array",
                     "items": {
                         "$ref": "#/definitions/userdto.UserSummaryDTO"
+                    }
+                }
+            }
+        },
+        "userdto.GetPremiumRequestsResponseDTO": {
+            "type": "object",
+            "properties": {
+                "premium_requests": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/userdto.PremiumRequestInfoDTO"
                     }
                 }
             }
