@@ -19,10 +19,9 @@
     let premiumRequests = $state<PremiumRequest[]>([]);
     let showDetailModal = $state(false);
     let selectedRequest = $state<PremiumRequest | null>(null);
-    let rejectionReason = $state("");
     let isProcessing = $state(false);
     let pendingCount = $derived(
-        premiumRequests.filter(req => req.status === 'pending').length
+        premiumRequests.filter(req => req.status.toLowerCase() === 'pending').length
     );
     
     let statusFilter = $state<'all' | 'pending' | 'approved' | 'rejected'>('all');
@@ -58,7 +57,6 @@
     
     function viewRequestDetails(request: PremiumRequest) {
         selectedRequest = request;
-        rejectionReason = "";
         showDetailModal = true;
     }
     
@@ -100,10 +98,7 @@
     }
     
     async function rejectRequest() {
-        if (!selectedRequest || !rejectionReason.trim()) {
-            toastStore.show("Error", "Please provide a reason for rejection", "error");
-            return;
-        }
+        if (!selectedRequest) return;
         
         isProcessing = true;
         
@@ -259,6 +254,7 @@
                         <h4>Verification Image</h4>
                         
                         <div class="face-image">
+                            <!-- svelte-ignore a11y_img_redundant_alt -->
                             <img src={selectedRequest.face_image_url} alt="Face verification image" />
                         </div>
                     </div>
@@ -267,22 +263,12 @@
                         <div class="action-section">
                             <h4>Take Action</h4>
                             
-                            <div class="rejection-reason">
-                                <label for="rejection-reason">Reason for rejection (required if rejecting):</label>
-                                <textarea 
-                                    id="rejection-reason" 
-                                    rows="3" 
-                                    bind:value={rejectionReason} 
-                                    placeholder="Provide a reason for rejecting this premium request..."
-                                ></textarea>
-                            </div>
-                            
                             <div class="modal-actions">
                                 <button class="cancel-button" onclick={closeDetailModal}>Cancel</button>
                                 <button 
                                     class="reject-button" 
                                     onclick={rejectRequest}
-                                    disabled={isProcessing || !rejectionReason.trim()}
+                                    disabled={isProcessing}
                                 >
                                     {isProcessing ? 'Processing...' : 'Reject Request'}
                                 </button>
@@ -609,16 +595,6 @@
         border-radius: 50%;
     }
     
-    .user-details h4 {
-        margin: 0 0 4px 0;
-        font-size: 18px;
-    }
-    
-    .user-details p {
-        margin: 0;
-        color: var(--secondary-text-color);
-    }
-    
     .user-email {
         margin-top: 4px !important;
         font-size: 14px;
@@ -665,28 +641,6 @@
     .action-section h4 {
         margin: 0 0 16px 0;
         font-size: 16px;
-    }
-    
-    .rejection-reason {
-        margin-bottom: 16px;
-    }
-    
-    .rejection-reason label {
-        display: block;
-        margin-bottom: 8px;
-        font-weight: 600;
-        font-size: 14px;
-    }
-    
-    .rejection-reason textarea {
-        width: 100%;
-        padding: 10px;
-        border-radius: 4px;
-        border: 1px solid var(--border-color);
-        background-color: var(--bg-color);
-        color: var(--text-color);
-        resize: vertical;
-        font-size: 14px;
     }
     
     .modal-actions {
