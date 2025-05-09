@@ -1815,3 +1815,62 @@ func (h *UserHandler) UpdatePassword(c *gin.Context) {
 	logger.Info("Password updated successfully via API", zap.String("email", req.Email))
 	c.JSON(http.StatusOK, response)
 }
+
+// GetAllUserDetails godoc
+// @Summary Get All User Details
+// @Description Retrieves a detailed list of all users in the system.
+// @Tags users
+// @Produce json
+// @Security BearerAuth
+// @Success 200 {object} userdto.GetAllUserDetailsResponse "Detailed list of users"
+// @Failure 401 {object} map[string]string "error": "Unauthorized"
+// @Failure 500 {object} map[string]string "error": "Internal server error"
+// @Failure 503 {object} map[string]string "error": "User service unavailable"
+// @Router /users/all/details [get]
+func (h *UserHandler) GetAllUserDetails(c *gin.Context) {
+	logger := logging.GetLogger().Named("GetAllUserDetailsHandler")
+	logger.Debug("Handler called")
+
+	// Construct gRPC request (it's empty for GetAllUserDetails)
+	grpcReq := &userpb.GetAllUserDetailsRequest{} // Assuming this request message exists in your user.proto
+
+	// Call gRPC Client
+	res, err := h.userClient.GetAllUserDetails(c.Request.Context(), grpcReq)
+	if err != nil {
+		logger.Error("gRPC call to GetAllUserDetails failed", zap.Error(err))
+		st, ok := status.FromError(err)
+		if ok {
+			switch st.Code() {
+			case codes.Unavailable:
+				c.JSON(http.StatusServiceUnavailable, gin.H{"error": "User service is temporarily unavailable: " + st.Message()})
+			default:
+				c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to get all user details: " + st.Message()})
+			}
+		} else {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "An internal server error occurred while getting all user details"})
+		}
+		return
+	}
+
+	// Map gRPC response to DTO
+	usersDTO := make([]*userdto.UserDetailsDTO, 0, len(res.UserDetails))
+	for _, userProto := range res.UserDetails { // Assuming res.Users is a slice of userpb.UserDetails
+		usersDTO = append(usersDTO, &userdto.UserDetailsDTO{
+			ID:                     userProto.Id,
+			Name:                   userProto.Name,
+			Username:               userProto.Username,
+			Email:                  userProto.Email,
+			ProfileImageURL:        userProto.ProfileImageUrl,
+			IsVerified:             userProto.IsVerified,
+			IsBanned:               userProto.IsBanned,
+			SubscribedToNewsletter: userProto.SubscribedToNewsletter,
+		})
+	}
+
+	responseDTO := userdto.GetAllUserDetailsResponse{
+		Users: usersDTO,
+	}
+
+	logger.Info("Successfully retrieved all user details", zap.Int("count", len(usersDTO)))
+	c.JSON(http.StatusOK, responseDTO)
+}

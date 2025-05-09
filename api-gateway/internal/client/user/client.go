@@ -45,4 +45,5 @@ type Client interface {
 	GetBlockedUserSummaries(ctx context.Context, req *pb.GetBlockedUserSummariesRequest) (*pb.GetBlockedUserSummariesResponse, error)
 	GetSecurityQuestionByUserID(ctx context.Context, req *pbsecurity.GetSecurityQuestionByUserIdRequest) (*pbsecurity.GetSecurityQuestionByUserIdResponse, error)
 	UpdatePassword(ctx context.Context, req *pb.UpdatePasswordRequest) (*pb.UpdatePasswordResponse, error)
+	GetAllUserDetails(ctx context.Context, req *pb.GetAllUserDetailsRequest) (*pb.GetAllUserDetailsResponse, error)
 }

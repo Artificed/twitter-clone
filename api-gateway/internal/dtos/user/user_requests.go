@@ -158,6 +158,12 @@ type VerifySecurityAnswerRequestDTO struct {
 }
 
 type UpdatePasswordRequest struct {
-	Email  string `json:"email" binding:"required,email"`
+	Email       string `json:"email" binding:"required,email"`
 	NewPassword string `json:"new_password" binding:"required"`
+}
+
+// GetAllUserDetailsRequest defines the request for fetching all user details.
+// It's currently empty but can be extended with pagination/filtering later.
+type GetAllUserDetailsRequest struct {
+	// No parameters for now, could add pagination, filters etc.
 }

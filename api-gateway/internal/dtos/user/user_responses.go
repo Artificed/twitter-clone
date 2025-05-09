@@ -238,3 +238,18 @@ type UpdatePasswordResponse struct {
 	Success bool   `json:"success"`
 	Message string `json:"message"`
 }
+
+type UserDetailsDTO struct {
+	ID                     string `json:"id"`
+	Name                   string `json:"name"`
+	Username               string `json:"username"`
+	Email                  string `json:"email"`
+	ProfileImageURL        string `json:"profile_image_url"`
+	IsVerified             bool   `json:"is_verified"`
+	IsBanned               bool   `json:"is_banned"`
+	SubscribedToNewsletter bool   `json:"subscribed_to_newsletter"`
+}
+
+type GetAllUserDetailsResponse struct {
+	Users []*UserDetailsDTO `json:"users"`
+}
