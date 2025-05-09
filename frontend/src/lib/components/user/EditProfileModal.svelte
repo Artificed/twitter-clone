@@ -534,7 +534,10 @@
       grid-column: span 2;
   }
 
-  @media (max-width: 600px) {
+  @media (max-width: 768px) {
+    .modal-overlay {
+      margin-left: 2rem;
+    }
     .form-row {
       grid-template-columns: 1fr;
       gap: 0.5rem;

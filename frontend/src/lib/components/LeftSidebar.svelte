@@ -18,7 +18,7 @@
   let showPostModal = $state(false);
   let isCollapsed = $state(false); 
 
-  let theme = localStorage.getItem("theme") 
+  let theme = $state(localStorage.getItem("theme"))
 
   onMount(() => {
     const accessToken = localStorage.getItem("access_token");
@@ -674,6 +674,10 @@
   }
 
   @media (max-width: 768px) {
+    .logo {
+      display: none;
+    }
+
     .toggle-sidebar-button {
       display: flex; 
       align-items: center;
