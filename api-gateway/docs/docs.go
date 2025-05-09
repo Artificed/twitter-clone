@@ -319,6 +319,38 @@ const docTemplate = `{
                 }
             }
         },
+        "/communities/community-category": {
+            "get": {
+                "description": "Retrieves a list of all available community categories. This is an alternative to /communities/categories.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "community"
+                ],
+                "summary": "Get all community categories (alternative endpoint)",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/communitydto.GetCommunityCategoryResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "error\": \"Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/communities/demote": {
             "post": {
                 "description": "Demotes a moderator to a lower role in the community",
@@ -819,6 +851,184 @@ const docTemplate = `{
                     },
                     "500": {
                         "description": "error\": \"Failed to promote member",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/communities/proposals": {
+            "get": {
+                "description": "Retrieves a list of all community proposals.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "community"
+                ],
+                "summary": "Get all community proposals",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/communitydto.GetCommunityProposalResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "error\": \"Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Allows an authenticated user to create a new community proposal.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "community"
+                ],
+                "summary": "Create a new community proposal",
+                "parameters": [
+                    {
+                        "description": "Community Proposal Payload",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/communitydto.CreateCommunityProposalRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/communitydto.CreateCommunityProposalResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "error: Invalid request payload",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "error: User ID not found in context or invalid",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "error: Failed to create community proposal",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/communities/proposals/{proposal_id}/status": {
+            "patch": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Allows an authorized user (e.g., admin) to approve or reject a community proposal.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "community"
+                ],
+                "summary": "Update a community proposal's status (approve/reject)",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Community Proposal ID",
+                        "name": "proposal_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Update Proposal Payload (only 'approved' field is used from body, proposal_id from path)",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/communitydto.UpdateCommunityProposalRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/communitydto.UpdateCommunityProposalResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "error: Invalid request payload or Proposal ID is required",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "error: Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "error: Proposal not found",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "error: Failed to update community proposal",
                         "schema": {
                             "type": "object",
                             "additionalProperties": {
@@ -4272,6 +4482,91 @@ const docTemplate = `{
                 }
             }
         },
+        "communitydto.CommunityProposalDTO": {
+            "type": "object",
+            "properties": {
+                "banner_url": {
+                    "type": "string"
+                },
+                "categories": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/communitydto.CategoryDTO"
+                    }
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "logo_url": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "rules": {
+                    "type": "string"
+                },
+                "status": {
+                    "description": "e.g., \"pending\", \"approved\", \"rejected\"",
+                    "type": "string"
+                },
+                "updated_at": {
+                    "type": "string"
+                }
+            }
+        },
+        "communitydto.CreateCommunityProposalRequest": {
+            "type": "object",
+            "required": [
+                "category_ids",
+                "description",
+                "name",
+                "rules"
+            ],
+            "properties": {
+                "banner_url": {
+                    "type": "string"
+                },
+                "category_ids": {
+                    "description": "Expecting a list of category UUIDs",
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "description": {
+                    "type": "string"
+                },
+                "logo_url": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "rules": {
+                    "type": "string"
+                }
+            }
+        },
+        "communitydto.CreateCommunityProposalResponse": {
+            "type": "object",
+            "properties": {
+                "proposal_id": {
+                    "type": "string"
+                },
+                "status": {
+                    "description": "e.g., \"pending_approval\"",
+                    "type": "string"
+                }
+            }
+        },
         "communitydto.CreateJoinRequestRequest": {
             "type": "object",
             "required": [
@@ -4365,6 +4660,17 @@ const docTemplate = `{
                 }
             }
         },
+        "communitydto.GetCommunityCategoryResponse": {
+            "type": "object",
+            "properties": {
+                "categories": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/communitydto.CategoryDTO"
+                    }
+                }
+            }
+        },
         "communitydto.GetCommunityDetailsResponse": {
             "type": "object",
             "properties": {
@@ -4387,6 +4693,17 @@ const docTemplate = `{
                 },
                 "total": {
                     "type": "integer"
+                }
+            }
+        },
+        "communitydto.GetCommunityProposalResponse": {
+            "type": "object",
+            "properties": {
+                "proposals": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/communitydto.CommunityProposalDTO"
+                    }
                 }
             }
         },
@@ -4458,6 +4775,9 @@ const docTemplate = `{
                 "community": {
                     "$ref": "#/definitions/communitydto.CommunityDTO"
                 },
+                "id": {
+                    "type": "string"
+                },
                 "user_summary": {
                     "$ref": "#/definitions/communitydto.UserSummary"
                 }
@@ -4511,6 +4831,33 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "status": {
+                    "type": "string"
+                }
+            }
+        },
+        "communitydto.UpdateCommunityProposalRequest": {
+            "type": "object",
+            "required": [
+                "proposal_id"
+            ],
+            "properties": {
+                "approved": {
+                    "description": "true for approve, false for reject",
+                    "type": "boolean"
+                },
+                "proposal_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "communitydto.UpdateCommunityProposalResponse": {
+            "type": "object",
+            "properties": {
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "description": "e.g., \"approved\", \"rejected\"",
                     "type": "string"
                 }
             }

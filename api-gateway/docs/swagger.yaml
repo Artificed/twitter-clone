@@ -148,6 +148,64 @@ definitions:
       name:
         type: string
     type: object
+  communitydto.CommunityProposalDTO:
+    properties:
+      banner_url:
+        type: string
+      categories:
+        items:
+          $ref: '#/definitions/communitydto.CategoryDTO'
+        type: array
+      created_at:
+        type: string
+      description:
+        type: string
+      id:
+        type: string
+      logo_url:
+        type: string
+      name:
+        type: string
+      rules:
+        type: string
+      status:
+        description: e.g., "pending", "approved", "rejected"
+        type: string
+      updated_at:
+        type: string
+    type: object
+  communitydto.CreateCommunityProposalRequest:
+    properties:
+      banner_url:
+        type: string
+      category_ids:
+        description: Expecting a list of category UUIDs
+        items:
+          type: string
+        minItems: 1
+        type: array
+      description:
+        type: string
+      logo_url:
+        type: string
+      name:
+        type: string
+      rules:
+        type: string
+    required:
+    - category_ids
+    - description
+    - name
+    - rules
+    type: object
+  communitydto.CreateCommunityProposalResponse:
+    properties:
+      proposal_id:
+        type: string
+      status:
+        description: e.g., "pending_approval"
+        type: string
+    type: object
   communitydto.CreateJoinRequestRequest:
     properties:
       community_id:
@@ -208,6 +266,13 @@ definitions:
       rules:
         type: string
     type: object
+  communitydto.GetCommunityCategoryResponse:
+    properties:
+      categories:
+        items:
+          $ref: '#/definitions/communitydto.CategoryDTO'
+        type: array
+    type: object
   communitydto.GetCommunityDetailsResponse:
     properties:
       community:
@@ -223,6 +288,13 @@ definitions:
         type: array
       total:
         type: integer
+    type: object
+  communitydto.GetCommunityProposalResponse:
+    properties:
+      proposals:
+        items:
+          $ref: '#/definitions/communitydto.CommunityProposalDTO'
+        type: array
     type: object
   communitydto.GetJoinRequestsResponse:
     properties:
@@ -268,6 +340,8 @@ definitions:
     properties:
       community:
         $ref: '#/definitions/communitydto.CommunityDTO'
+      id:
+        type: string
       user_summary:
         $ref: '#/definitions/communitydto.UserSummary'
     type: object
@@ -303,6 +377,24 @@ definitions:
   communitydto.PromoteMemberResponse:
     properties:
       status:
+        type: string
+    type: object
+  communitydto.UpdateCommunityProposalRequest:
+    properties:
+      approved:
+        description: true for approve, false for reject
+        type: boolean
+      proposal_id:
+        type: string
+    required:
+    - proposal_id
+    type: object
+  communitydto.UpdateCommunityProposalResponse:
+    properties:
+      message:
+        type: string
+      status:
+        description: e.g., "approved", "rejected"
         type: string
     type: object
   communitydto.UpdateJoinRequestStatusRequest:
@@ -1208,6 +1300,28 @@ paths:
       summary: Get all community categories
       tags:
       - community
+  /communities/community-category:
+    get:
+      consumes:
+      - application/json
+      description: Retrieves a list of all available community categories. This is
+        an alternative to /communities/categories.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/communitydto.GetCommunityCategoryResponse'
+        "500":
+          description: 'error": "Internal server error'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get all community categories (alternative endpoint)
+      tags:
+      - community
   /communities/demote:
     post:
       consumes:
@@ -1542,6 +1656,123 @@ paths:
               type: string
             type: object
       summary: Promote a community member
+      tags:
+      - community
+  /communities/proposals:
+    get:
+      consumes:
+      - application/json
+      description: Retrieves a list of all community proposals.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/communitydto.GetCommunityProposalResponse'
+        "500":
+          description: 'error": "Internal server error'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get all community proposals
+      tags:
+      - community
+    post:
+      consumes:
+      - application/json
+      description: Allows an authenticated user to create a new community proposal.
+      parameters:
+      - description: Community Proposal Payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/communitydto.CreateCommunityProposalRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/communitydto.CreateCommunityProposalResponse'
+        "400":
+          description: 'error: Invalid request payload'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: 'error: User ID not found in context or invalid'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 'error: Failed to create community proposal'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Create a new community proposal
+      tags:
+      - community
+  /communities/proposals/{proposal_id}/status:
+    patch:
+      consumes:
+      - application/json
+      description: Allows an authorized user (e.g., admin) to approve or reject a
+        community proposal.
+      parameters:
+      - description: Community Proposal ID
+        in: path
+        name: proposal_id
+        required: true
+        type: string
+      - description: Update Proposal Payload (only 'approved' field is used from body,
+          proposal_id from path)
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/communitydto.UpdateCommunityProposalRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/communitydto.UpdateCommunityProposalResponse'
+        "400":
+          description: 'error: Invalid request payload or Proposal ID is required'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: 'error: Unauthorized'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: 'error: Proposal not found'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 'error: Failed to update community proposal'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Update a community proposal's status (approve/reject)
       tags:
       - community
   /communities/top-members/{community_id}:
