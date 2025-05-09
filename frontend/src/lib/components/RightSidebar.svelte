@@ -518,15 +518,19 @@
     display: flex;
     padding: 0.75rem 0;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    align-items: center;
+    width: 100%;
+    flex-wrap: nowrap;
   }
 
   .user-avatar {
     margin-right: 0.75rem;
+    flex-shrink: 0;
   }
 
   .user-avatar img {
-    width: 48px;
-    height: 48px;
+    width: 40px;
+    height: 40px;
     border-radius: 50%;
     object-fit: cover;
   }
@@ -535,32 +539,39 @@
     display: flex;
     flex-direction: column;
     flex: 1;
+    min-width: 0; 
+    margin-right: 8px; 
   }
 
   .user-name-container {
     display: flex;
     align-items: center;
+    width: 100%;
+    overflow: hidden;
   }
 
   .user-name {
     font-weight: 700;
     margin-right: 0.25rem;
-    display: inline-block;
-  max-width: 100px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  vertical-align: middle;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
   }
 
   .verified-icon {
     margin-left: 2px;
+    flex-shrink: 0; 
   }
 
   .user-handle {
-    font-size: 0.9rem;
+    font-size: 0.85rem;
     color: #6e767d;
     margin-top: 0.1rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
   }
 
   .follow-button {
@@ -568,12 +579,14 @@
     color: black;
     border: none;
     border-radius: 9999px;
-    padding: 0.4rem 1rem;
+    padding: 0.4rem 0.8rem;
     font-weight: 700;
     font-size: 0.85rem;
     cursor: pointer;
     height: fit-content;
     align-self: center;
+    flex-shrink: 0; 
+    white-space: nowrap;
   }
 
   .footer-links {
@@ -600,6 +613,16 @@
       width: 290px; 
       min-width: 290px;
     }
+
+    .follow-button {
+      padding: 0.3rem 0.7rem;
+      font-size: 0.8rem;
+    }
+    
+    .user-avatar img {
+      width: 36px;
+      height: 36px;
+    }
   }
 
   @media (max-width: 1000px) { 
@@ -622,6 +645,28 @@
     
     .trending-title {
       font-size: 0.9rem;
+    }
+
+    .user-item {
+      padding: 0.5rem 0;
+    }
+    
+    .follow-button {
+      padding: 0.25rem 0.6rem;
+      font-size: 0.75rem;
+    }
+    
+    .user-avatar img {
+      width: 32px;
+      height: 32px;
+    }
+    
+    .user-name {
+      font-size: 0.9rem;
+    }
+    
+    .user-handle {
+      font-size: 0.8rem;
     }
   }
 
@@ -646,7 +691,7 @@
       width: 100%;
     }
     
-    .user-name {
+    .user-info {
       max-width: 140px;
     }
   }

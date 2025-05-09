@@ -45,8 +45,6 @@
 
       console.log(response)
 
-      await new Promise((r) => setTimeout(r, 1000));
-
       if (response.statusCode >= 200 && response.statusCode < 300) {
         const data = response.payload;
         if (data && data.threads && data.threads.length > 0) {

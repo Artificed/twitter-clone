@@ -80,23 +80,23 @@
     background: none;
     border: none;
     cursor: pointer;
-    padding: 0.5rem;
     border-radius: 50%;
-    color: var(--secondary-color);
-    background-color: var(--primary-color);
+    color: var(--text-color);
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 2.5rem;
-    height: 2.5rem;
-    transition: all var(--fast-transition-speed);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-    z-index: 100;
-    outline: 2px solid var(--focus-border-color);
+    width: 2rem;
+    height: 2rem;
+    transition: background-color 0.2s;
+  }
+
+  .theme-toggle:hover {
+    background-color: rgba(231, 233, 234, 0.1);
   }
 
   svg {
-    transition: all var(--transition-speed);
+    width: 24px;
+    height: 24px;
   }
 </style>
 

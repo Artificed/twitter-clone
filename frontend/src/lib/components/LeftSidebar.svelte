@@ -122,9 +122,6 @@
         <img src={logoDark} alt="Logo" />
       {/if}
       </div>
-      <div class="theme-toggle-wrapper">
-        <ThemeToggle />
-      </div>
       <button type="button" class="toggle-sidebar-button" onclick={toggleSidebar} aria-label="Toggle sidebar">
         <svg viewBox="0 0 24 24" width="24" height="24">
           <path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z" fill="currentColor"></path>
@@ -276,6 +273,14 @@
             </a>
           </li>
         {/if}
+        <li class="nav-item">
+          <div class="nav-link theme-nav-link">
+            <div class="nav-icon">
+              <ThemeToggle />
+            </div>
+            <span>Toggle theme</span>
+          </div>
+        </li>
       </ul>
     </nav>
 
@@ -408,18 +413,6 @@
     background-color: rgba(231, 233, 234, 0.1);
   }
 
-  .twitter-logo {
-    width: 28px;
-    height: 28px;
-    fill: currentColor;
-  }
-
-  .theme-toggle-wrapper {
-    display: flex;
-    align-items: center;
-    margin-right: 8px;
-  }
-
   .toggle-sidebar-button {
     display: none;
     background: none;
@@ -516,8 +509,8 @@
 
   .post-icon {
     display: none;
-    width: 24px;
-    height: 24px;
+    width: 20px;
+    height: 20px;
     fill: currentColor;
   }
 
@@ -671,12 +664,12 @@
     }
     
     .post-button {
-      width: 50px;
-      height: 50px;
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
       padding: 0;
-      margin: 8px auto;
       display: flex;
+      margin-left: 8px;
       align-items: center;
       justify-content: center;
     }
@@ -692,10 +685,6 @@
       justify-content: flex-start;
       padding: 12px;
       width: auto;
-    }
-    
-    .theme-toggle-wrapper {
-      margin-right: 0;
     }
     
     .logo {
@@ -751,21 +740,9 @@
       flex-wrap: wrap;
       justify-content: space-between;
     }
-    
-    .theme-toggle-wrapper {
-      order: 2;
-      margin-top: 10px;
-      margin-right: 0;
-    }
-    
-    .left-sidebar.collapsed .theme-toggle-wrapper {
-      display: none;
-    }
   }
 
-  @media (max-width: 480px) {
-    .left-sidebar.collapsed {
-      width: 60px;
-    }
+  .theme-nav-link {
+    cursor: default;
   }
 </style>
