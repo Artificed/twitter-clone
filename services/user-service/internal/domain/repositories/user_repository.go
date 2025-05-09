@@ -20,6 +20,6 @@ type UserRepository interface {
 	GetUserDetails(ctx context.Context) ([]*dtos.UserDetails, error)
 	CheckUsersBlocked(ctx context.Context, userID_a, userID_b string) (aBlocksB bool, bBlocksA bool, err error)
 	UpdatePassword(ctx context.Context, email string, newPasswordHash string) error
-	GetAllUserDetails(ctx context.Context) ([]*dtos.UserDetails, error) // Added method
+	GetAllUserDetails(ctx context.Context) ([]*dtos.UserDetails, error)
 	UpdateUserBanStatus(ctx context.Context, userID uuid.UUID, isBanned bool) error
 }

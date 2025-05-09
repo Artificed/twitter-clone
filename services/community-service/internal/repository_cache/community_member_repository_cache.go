@@ -198,36 +198,16 @@ func (c *communityMemberRepositoryCache) CountByCommunityIDAndRole(communityID u
 	return count, nil
 }
 
-// invalidateCachesForMember is a helper to clear caches related to a specific member or their community lists.
 func (c *communityMemberRepositoryCache) invalidateCachesForMember(communityID, userID uuid.UUID) {
-	// Individual member cache
 	keyCommunityUser := c.generateCacheKey("community_user", communityID.String(), userID.String())
 	c.cache.Del(c.ctx, keyCommunityUser)
 
-	// Potentially stale list caches - this is a simplification.
-	// A more robust solution might involve pattern deletion or versioning if your Redis setup allows.
-	// For now, we'll clear specific known list patterns that might be affected.
-	// This is not exhaustive and depends on how you structure your keys and access patterns.
-	// Example: if you cache FindByUserID lists
-	// This requires knowing all possible limit/offset combinations or using pattern deletion.
-	// For simplicity, we are not deleting all possible list caches here.
-	// Consider a more advanced cache invalidation strategy for production.
-
-	// Invalidate counts
 	countCommunityKey := c.generateCacheKey("count_community_id", communityID.String())
 	c.cache.Del(c.ctx, countCommunityKey)
 
-	// Invalidate counts by role (would need to iterate roles or have a broader invalidation)
-	// For simplicity, let's assume we might have cached counts for common roles.
-	// This is illustrative; a real implementation might need to be more dynamic.
-	rolesToInvalidate := []string{"Member", "Moderator", "Owner"} // Example roles
+	rolesToInvalidate := []string{"Member", "Moderator", "Owner"} 
 	for _, role := range rolesToInvalidate {
 		countCommunityRoleKey := c.generateCacheKey("count_community_id_role", communityID.String(), role)
 		c.cache.Del(c.ctx, countCommunityRoleKey)
 	}
-
-	// Invalidate lists that depend on communityID or userID
-	// This is highly dependent on your key naming for list caches.
-	// e.g., if FindByCommunityID keys are like "community_id:<id>:limit:<l>:offset:<o>"
-	// A proper solution would be to use Redis SCAN & DEL for patterns, or maintain sets of keys.
 }

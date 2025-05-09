@@ -59,13 +59,12 @@ func SendNotificationToEmailQueue(
 		log.Printf("Error declaring queue %s: %v", queueName, err)
 	}
 
-	// Bind the queue to the exchange
 	err = ch.QueueBind(
 		queueName,
 		routingKey,
 		exchangeName,
-		false, // noWait
-		nil,   // arguments
+		false, 
+		nil,  
 	)
 	if err != nil {
 		log.Printf("Error binding queue %s to exchange %s with key %s: %v", queueName, exchangeName, routingKey, err)

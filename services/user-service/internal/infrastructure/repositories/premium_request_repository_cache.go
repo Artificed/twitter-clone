@@ -180,7 +180,7 @@ func (c *premiumRequestRepositoryCache) FindPremiumRequestsByStatus(status model
 }
 
 func (c *premiumRequestRepositoryCache) UpdatePremiumRequestStatus(id uuid.UUID, status models.PremiumRequestStatus, approvedAt *time.Time) error {
-	premiumRequest, findErr := c.premiumRequestRepository.FindPremiumRequestByID(id) // Use non-cached to get pre-update state
+	premiumRequest, findErr := c.premiumRequestRepository.FindPremiumRequestByID(id) 
 	if findErr != nil {
 		c.logger.Error("Failed to find premium request before status update for cache invalidation", zap.String("premiumRequestID", id.String()), zap.Error(findErr))
 	}
@@ -194,10 +194,9 @@ func (c *premiumRequestRepositoryCache) UpdatePremiumRequestStatus(id uuid.UUID,
 	if premiumRequest != nil {
 		oldStatusKey := premiumRequestCacheKeyByStatus(premiumRequest.Status)
 		c.redis.Del(ctx, oldStatusKey)
-		premiumRequest.Status = status // Update for full invalidation
+		premiumRequest.Status = status 
 		c.invalidatePremiumRequestCaches(ctx, premiumRequest)
 	} else {
-		// Broad invalidation if prior state unknown
 		keysPattern := "premium_request:*"
 		iter := c.redis.Scan(ctx, 0, keysPattern, 0).Iterator()
 		keysToDelete := []string{}

@@ -21,9 +21,7 @@ const (
 	communityRepoPrefix      = "community-service:repository:community"
 )
 
-// CachedListResult is a generic struct for caching list results with a total count.
-// This might be defined in a more shared package if used by many cache decorators.
-// For now, defining it here. If you have a shared spot, this can be removed.
+
 type CachedListResult[T any] struct {
 	Items []T
 	Total int64
@@ -55,13 +53,7 @@ func (c *communityRepositoryCache) generateCacheKey(parts ...string) string {
 func (c *communityRepositoryCache) Create(community *models.Community) error {
 	err := c.repo.Create(community)
 	if err == nil {
-		// Invalidation: After creating a new community, any cached lists
-		// (like FindAll or Search results) might be stale.
-		// A simple strategy is to clear all list caches for communities.
-		// e.g., c.clearListCaches() - this method would need to be implemented
-		// to delete keys matching patterns like "communityRepoPrefix:all:*"
-		// and "communityRepoPrefix:search:*"
-		// For now, we are not implementing broad pattern deletion here.
+
 	}
 	return err
 }
@@ -94,7 +86,6 @@ func (c *communityRepositoryCache) Update(community *models.Community) error {
 	if err == nil {
 		key := c.generateCacheKey("id", community.ID.String())
 		c.cache.Del(c.ctx, key)
-		// Also, invalidate list caches as this update might affect them.
 	}
 	return err
 }
@@ -122,7 +113,6 @@ func (c *communityRepositoryCache) FindAll(limit, offset int) ([]*models.Communi
 }
 
 func (c *communityRepositoryCache) Search(query string, limit, offset int) ([]*models.Community, int64, error) {
-	// Consider hashing the 'query' for shorter and more consistent cache keys if it can be very long.
 	key := c.generateCacheKey("search", query, fmt.Sprintf("limit:%d", limit), fmt.Sprintf("offset:%d", offset))
 	val, err := c.cache.Get(c.ctx, key).Bytes()
 	if err == nil {
@@ -149,7 +139,7 @@ func (c *communityRepositoryCache) FindManyByIDs(ids []uuid.UUID, limit, offset 
 	for i, id := range ids {
 		idsStr[i] = id.String()
 	}
-	sort.Strings(idsStr) // Ensure cache key consistency
+	sort.Strings(idsStr) 
 	idsKeyPart := strings.Join(idsStr, ",")
 
 	key := c.generateCacheKey("by_ids", idsKeyPart, fmt.Sprintf("limit:%d", limit), fmt.Sprintf("offset:%d", offset))
@@ -213,7 +203,7 @@ func (c *communityRepositoryCache) FindPendingJoinRequestByUserID(userID uuid.UU
 	}
 
 	logger.Debug("Cache miss for pending join requests", zap.String("cacheKey", key))
-	allRequests, total, err := c.repo.FindPendingJoinRequestByUserID(userID, 0, 0) // Fetch all data
+	allRequests, total, err := c.repo.FindPendingJoinRequestByUserID(userID, 0, 0) 
 	if err != nil {
 		return nil, 0, err
 	}

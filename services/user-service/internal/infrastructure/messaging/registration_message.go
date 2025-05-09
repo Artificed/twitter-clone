@@ -26,7 +26,6 @@ func SendRegistrationSuccessMessage(email, username, userID string) error {
 	}
 	defer ch.Close()
 
-	// Declare the exchange
 	err = ch.ExchangeDeclare(
 		registrationExchangeName,
 		"direct",
@@ -41,7 +40,6 @@ func SendRegistrationSuccessMessage(email, username, userID string) error {
 		return err
 	}
 
-	// Declare the queue
 	_, err = ch.QueueDeclare(
 		registrationQueueName,
 		true,
@@ -55,7 +53,6 @@ func SendRegistrationSuccessMessage(email, username, userID string) error {
 		return err
 	}
 
-	// Bind the queue to the exchange with the routing key
 	err = ch.QueueBind(
 		registrationQueueName,
 		registrationRoutingKey,
@@ -68,7 +65,6 @@ func SendRegistrationSuccessMessage(email, username, userID string) error {
 		return err
 	}
 
-	// Create the message
 	message := models.RegistrationSuccessMessage{
 		Email:    email,
 		Username: username,
@@ -81,7 +77,6 @@ func SendRegistrationSuccessMessage(email, username, userID string) error {
 		return err
 	}
 
-	// Publish the message
 	err = ch.PublishWithContext(ctx,
 		registrationExchangeName,
 		registrationRoutingKey,

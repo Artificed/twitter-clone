@@ -15,7 +15,6 @@ const (
 	ReportStatusRejected ReportStatus = "Rejected"
 )
 
-// Report represents the structure for the reports table.
 type Report struct {
 	ID             uuid.UUID `json:"id" gorm:"primary_key;type:uuid;"`
 	ReporterID     uuid.UUID `json:"reporter_id" gorm:"type:uuid;not null"`

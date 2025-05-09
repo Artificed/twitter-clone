@@ -173,7 +173,7 @@ func (c *communityCategoryRepositoryCache) GetByCommunityID(communityID uuid.UUI
 }
 
 func (c *communityCategoryRepositoryCache) FindAll() ([]*models.CommunityCategory, error) {
-	key := c.generateCacheKey("all_simple") // Simple key as there are no params
+	key := c.generateCacheKey("all_simple")
 	val, err := c.cache.Get(c.ctx, key).Bytes()
 	if err == nil {
 		var categories []*models.CommunityCategory

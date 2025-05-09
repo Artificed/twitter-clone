@@ -47,13 +47,12 @@ func main() {
 
 	// redisClient := cache.GetRedisClient()
 
-	// Initialize base repositories
 	baseCommunityRepo := repositories.NewCommunityRepository(dbInstance)
 	baseCommunityCategoryRepo := repositories.NewCommunityCategoryRepository(dbInstance)
 	baseCommunityJoinRequestRepo := repositories.NewCommunityJoinRequestRepository(dbInstance)
 	baseCommunityMemberRepo := repositories.NewCommunityMemberRepository(dbInstance)
-	baseCommunityProposalRepo := repositories.NewGormCommunityProposalRepository(dbInstance)           // Added CommunityProposalRepository
-	baseCommunityCategoryMappingRepo := repositories.NewCommunityCategoryMappingRepository(dbInstance) // Added CommunityCategoryMappingRepository
+	baseCommunityProposalRepo := repositories.NewGormCommunityProposalRepository(dbInstance)           
+	baseCommunityCategoryMappingRepo := repositories.NewCommunityCategoryMappingRepository(dbInstance) 
 
 	// Initialize cached repositories
 	// Using 0 for TTL will use the default TTL in the cache constructor
@@ -61,15 +60,14 @@ func main() {
 	// cachedCommunityCategoryRepo := cs_repo_cache.NewCommunityCategoryRepositoryCache(baseCommunityCategoryRepo, redisClient, 0)
 	// cachedCommunityJoinRequestRepo := cs_repo_cache.NewCommunityJoinRequestRepositoryCache(baseCommunityJoinRequestRepo, redisClient, 0) // Added cached join request repository
 
-	// Initialize service with cached repositories and logger
 	communityService := services.NewCommunityService(
 		baseCommunityRepo,
 		baseCommunityMemberRepo,
 		baseCommunityCategoryRepo,
 		baseCommunityJoinRequestRepo,
-		baseCommunityProposalRepo,        // Pass CommunityProposalRepository
-		baseCommunityCategoryMappingRepo, // Pass CommunityCategoryMappingRepository
-		dbInstance,                       // Added dbInstance here
+		baseCommunityProposalRepo,       
+		baseCommunityCategoryMappingRepo,
+		dbInstance,                     
 		logger,
 		userClient,
 	)

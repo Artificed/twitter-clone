@@ -15,7 +15,6 @@ func NewThreadHashtagRepository(db *gorm.DB) *ThreadHashtagRepository {
 }
 
 func (r *ThreadHashtagRepository) Create(mapping *models.ThreadHashtag) error {
-	// Use FirstOrCreate to avoid duplicate entries
 	return r.db.FirstOrCreate(mapping, models.ThreadHashtag{ThreadID: mapping.ThreadID, HashtagID: mapping.HashtagID}).Error
 }
 

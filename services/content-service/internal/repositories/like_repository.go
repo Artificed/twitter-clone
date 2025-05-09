@@ -44,7 +44,7 @@ func (r *LikeRepository) FindByUserAndThread(userID, threadID uuid.UUID) (*model
 	var like models.Like
 	err := r.db.Where("user_id = ? AND thread_id = ?", userID, threadID).First(&like).Error
 	if err != nil {
-		return nil, err // Could be gorm.ErrRecordNotFound
+		return nil, err 
 	}
 	return &like, nil
 }

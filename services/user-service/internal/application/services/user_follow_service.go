@@ -85,34 +85,30 @@ func (s *userFollowService) ToggleFollow(ctx context.Context, followerID, follow
 		log.Printf("[DEBUG] Currently following, attempting to unfollow %s -> %s", followerID, followingID)
 		followRecord, findErr := s.userFollowRepository.FindUserFollowByUsers(followerID, followingID)
 		if findErr != nil {
-			if errors.Is(findErr, gorm.ErrRecordNotFound) { // Adjust error check
+			if errors.Is(findErr, gorm.ErrRecordNotFound) { 
 				log.Printf("[WARN] ToggleFollow: Record not found for unfollow, despite IsFollowing being true (%s -> %s)", followerID, followingID)
-				// Treat as already unfollowed? Or return error? Returning false (not following).
 				return false, nil
 			}
 			log.Printf("[ERROR] ToggleFollow: Error finding follow record to delete: %v", findErr)
 			return false, findErr
 		}
 
-		// Use the existing DeleteUserFollow method with the found ID.
-		deleteErr := s.DeleteUserFollow(followRecord.ID) // Assuming UserFollow model has an ID field
+		deleteErr := s.DeleteUserFollow(followRecord.ID) 
 		if deleteErr != nil {
 			log.Printf("[ERROR] ToggleFollow: Error deleting follow record %s: %v", followRecord.ID, deleteErr)
-			return false, deleteErr // Return false as the state is uncertain or failed.
+			return false, deleteErr 
 		}
 		log.Printf("[DEBUG] Successfully unfollowed %s -> %s", followerID, followingID)
-		return false, nil // Now not following
+		return false, nil 
 	} else {
-		// Not currently following, so follow.
 		log.Printf("[DEBUG] Not currently following, attempting to follow %s -> %s", followerID, followingID)
-		// Use the existing CreateUserFollow method. Note the argument order difference.
-		_, createErr := s.CreateUserFollow(followingID, followerID) // CreateUserFollow expects (userId, followerId)
+		_, createErr := s.CreateUserFollow(followingID, followerID) 
 		if createErr != nil {
 			log.Printf("[ERROR] ToggleFollow: Error creating follow record: %v", createErr)
 			return false, createErr
 		}
 		log.Printf("[DEBUG] Successfully followed %s -> %s", followerID, followingID)
-		return true, nil // Now following
+		return true, nil 
 	}
 }
 
@@ -134,11 +130,10 @@ func (s *userFollowService) GetTopUsersByFollowerCount(limit int) ([]*dtos.UserF
 	users, err := s.userFollowRepository.GetTopUsersByFollowerCount(limit)
 
 	if err != nil {
-		log.Printf("[ERROR] userFollowService.GetTopUsersByFollowerCount: Error from repository: %v", err) // Add log
+		log.Printf("[ERROR] userFollowService.GetTopUsersByFollowerCount: Error from repository: %v", err)
 		return nil, err
 	}
 
-	// *** Add log to inspect raw data from repository ***
 	log.Printf("[DEBUG] userFollowService.GetTopUsersByFollowerCount: Raw users from repository = %+v", users)
 
 	var dtosList []*dtos.UserFollowDto

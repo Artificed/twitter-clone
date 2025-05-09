@@ -44,7 +44,7 @@ func (r *RepostRepository) FindByUserAndThread(userID, threadID uuid.UUID) (*mod
 	var repost models.Repost
 	err := r.db.Where("user_id = ? AND thread_id = ?", userID, threadID).First(&repost).Error
 	if err != nil {
-		return nil, err // Could be gorm.ErrRecordNotFound
+		return nil, err 
 	}
 	return &repost, nil
 }
@@ -57,7 +57,6 @@ func (r *RepostRepository) DeleteByUserAndThread(userID, threadID uuid.UUID) err
 	return r.db.Where("user_id = ? AND thread_id = ?", userID, threadID).Delete(&models.Repost{}).Error
 }
 
-// Add this method
 func (r *RepostRepository) DeleteByThreadID(threadID uuid.UUID) error {
 	return r.db.Where("thread_id = ?", threadID).Delete(&models.Repost{}).Error
 }

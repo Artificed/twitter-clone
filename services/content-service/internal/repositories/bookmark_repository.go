@@ -44,7 +44,7 @@ func (r *BookmarkRepository) FindByUserAndThread(userID, threadID uuid.UUID) (*m
 	var bookmark models.Bookmark
 	err := r.db.Where("user_id = ? AND thread_id = ?", userID, threadID).First(&bookmark).Error
 	if err != nil {
-		return nil, err // Could be gorm.ErrRecordNotFound
+		return nil, err 
 	}
 	return &bookmark, nil
 }

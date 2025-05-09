@@ -78,7 +78,6 @@ func (c *securityQuestionRepositoryCache) CreateSecurityQuestion(securityQuestio
 	data, _ := json.Marshal(createdSQ)
 	c.redis.Set(ctx, cacheKey, data, 24*time.Hour)
 
-	// Optionally also cache by user_id for fast retrieval
 	userCacheKey := fmt.Sprintf("securityquestion:user_id:%s", createdSQ.UserID)
 	c.redis.Set(ctx, userCacheKey, data, 24*time.Hour)
 

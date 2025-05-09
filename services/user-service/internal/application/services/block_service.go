@@ -40,8 +40,7 @@ func (s *blockService) UnblockUser(ctx context.Context, blockerID, blockedUserID
 	err := s.blockRepo.UnblockUser(blockerID, blockedUserID)
 	if err != nil {
 		if errors.Is(err, errors.New("user not found in block list or already unblocked")) {
-			// Handle not blocked scenario if needed
-			return err // Propagate the specific error
+			return err
 		}
 		s.logger.Error("Failed to unblock user in service", zap.Error(err))
 		return err
@@ -65,20 +64,17 @@ func (s *blockService) ToggleBlock(ctx context.Context, blockerID, blockedUserID
 			}
 			return false, err 
 		}
-		return false, nil // Successfully unblocked
+		return false, nil
 	} else {
 		_, err = s.BlockUser(ctx, blockerID, blockedUserID)
 		if err != nil {
-			// Check if the error is the specific 'already blocked' error
 			if errors.Is(err, errors.New("user already blocked")) {
 				s.logger.Warn("Tried to block but was already blocked during toggle", zap.String("blockerID", blockerID.String()), zap.String("blockedUserID", blockedUserID.String()))
-				// Decide how to handle this inconsistency. Maybe re-check and return current state?
-				// For now, assume it's now blocked.
-				return true, nil // Return true as the state is now blocked
+				return true, nil 
 			}
-			return false, err // Return false as the state is unknown due to error
+			return false, err 
 		}
-		return true, nil // Successfully blocked
+		return true, nil 
 	}
 }
 

@@ -8,15 +8,14 @@ import (
 
 	pbquestion "github.com/Acad600-TPA/WEB-PL-242/proto/security_question"
 	pb "github.com/Acad600-TPA/WEB-PL-242/proto/user"
-	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/models" // Import models
+	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/models" 
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/services"
 	logging "github.com/Acad600-TPA/WEB-PL-242/services/user-service/pkg/logging"
-	"github.com/google/uuid" // Import uuid
+	"github.com/google/uuid"
 	"go.uber.org/zap"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/timestamppb"
-	// Ensure dtos is imported if not already
 )
 
 type userHandler struct {
@@ -26,26 +25,25 @@ type userHandler struct {
 	securityQuestionService services.SecurityQuestionService
 	userFollowService       services.UserFollowService
 	blockService            services.BlockService
-	reportService           services.ReportService         // Added ReportService
-	premiumRequestService   services.PremiumRequestService // Added PremiumRequestService
+	reportService           services.ReportService         
+	premiumRequestService   services.PremiumRequestService 
 }
 
-// Updated NewUserHandler to accept ReportService and PremiumRequestService
 func NewUserHandler(
 	securityQuestionService services.SecurityQuestionService,
 	userService services.UserService,
 	userFollowService services.UserFollowService,
 	blockService services.BlockService,
-	reportService services.ReportService, // Added ReportService parameter
-	premiumRequestService services.PremiumRequestService, // Added PremiumRequestService parameter
+	reportService services.ReportService, 
+	premiumRequestService services.PremiumRequestService,
 ) *userHandler {
 	return &userHandler{
 		securityQuestionService: securityQuestionService,
 		userService:             userService,
 		userFollowService:       userFollowService,
 		blockService:            blockService,
-		reportService:           reportService,         // Initialize ReportService
-		premiumRequestService:   premiumRequestService, // Initialize PremiumRequestService
+		reportService:           reportService,        
+		premiumRequestService:   premiumRequestService, 
 	}
 }
 
@@ -393,16 +391,13 @@ func (h *userHandler) UpdateUser(ctx context.Context, req *pb.UpdateUserRequest)
 	return updateResp, nil
 }
 
-// UpdateUserPinnedThread handles the gRPC request to update a user's pinned thread.
 func (h *userHandler) UpdateUserPinnedItem(ctx context.Context, req *pb.UpdateUserPinnedItemRequest) (*pb.UpdateUserPinnedItemResponse, error) {
 	if req.UserId == "" {
 		return nil, status.Error(codes.InvalidArgument, "user_id is required")
 	}
-	// thread_id can be empty if unpinning, handle validation in service layer if needed
 
 	err := h.userService.UpdateUserPinnedItem(ctx, req.UserId, req.ItemId)
 	if err != nil {
-		// TODO: Add more specific error handling based on service errors (e.g., NotFound)
 		log.Printf("Error calling UpdateUserPinnedThread service: %v", err)
 		return nil, status.Errorf(codes.Internal, "failed to update pinned thread: %v", err)
 	}
@@ -447,7 +442,6 @@ func (h *userHandler) ToggleBlock(ctx context.Context, req *pb.ToggleBlockReques
 
 	logger.Debug("ToggleBlock handler called", zap.String("blockerID", blockerIDStr), zap.String("blockedUserID", blockedUserIDStr))
 
-	// Parse UUIDs
 	blockerID, err := uuid.Parse(blockerIDStr)
 	if err != nil {
 		logger.Error("ToggleBlock handler: Invalid BlockerID format", zap.String("blockerID", blockerIDStr), zap.Error(err))
@@ -459,11 +453,9 @@ func (h *userHandler) ToggleBlock(ctx context.Context, req *pb.ToggleBlockReques
 		return nil, status.Errorf(codes.InvalidArgument, "Invalid BlockedUserID format: %v", err)
 	}
 
-	// Call the service method
 	isNowBlocking, err := h.blockService.ToggleBlock(ctx, blockerID, blockedUserID)
 	if err != nil {
 		logger.Error("ToggleBlock handler: Error calling blockService.ToggleBlock", zap.Error(err))
-		// Check for specific service errors if needed
 		if st, ok := status.FromError(err); ok {
 			return nil, status.Errorf(st.Code(), "Failed to toggle block: %v", st.Message())
 		}
@@ -521,7 +513,6 @@ func (h *userHandler) ReportUser(ctx context.Context, req *pb.ReportUserRequest)
 	return &pb.ReportUserResponse{Success: true}, nil
 }
 
-// GetUsersSummary handles the gRPC request to get summaries for multiple users.
 func (h *userHandler) GetUsersSummary(ctx context.Context, req *pb.GetUsersSummaryRequest) (*pb.GetUsersSummaryResponse, error) {
 	logger := logging.GetLogger()
 	userIDs := req.GetUserIds()
@@ -532,7 +523,6 @@ func (h *userHandler) GetUsersSummary(ctx context.Context, req *pb.GetUsersSumma
 		return &pb.GetUsersSummaryResponse{Users: []*pb.UserSummary{}}, nil
 	}
 
-	// Validate UUIDs (optional but good practice)
 	for _, id := range userIDs {
 		if _, err := uuid.Parse(id); err != nil {
 			logger.Error("Invalid UUID format in request", zap.String("userID", id), zap.Error(err))
@@ -543,11 +533,9 @@ func (h *userHandler) GetUsersSummary(ctx context.Context, req *pb.GetUsersSumma
 	summaries, err := h.userService.GetUsersSummary(ctx, userIDs)
 	if err != nil {
 		logger.Error("GetUsersSummary handler: Error calling userService.GetUsersSummary", zap.Error(err), zap.Strings("userIDs", userIDs))
-		// Error should already be a gRPC status error from the service layer
 		return nil, err
 	}
 
-	// Convert DTOs to Protobuf messages
 	pbSummaries := make([]*pb.UserSummary, len(summaries))
 	for i, summary := range summaries {
 		pbSummaries[i] = &pb.UserSummary{
@@ -564,7 +552,6 @@ func (h *userHandler) GetUsersSummary(ctx context.Context, req *pb.GetUsersSumma
 	return &pb.GetUsersSummaryResponse{Users: pbSummaries}, nil
 }
 
-// CheckUsersBlocked handles the gRPC request to check block status between two users.
 func (h *userHandler) CheckUsersBlocked(ctx context.Context, req *pb.CheckUsersBlockedRequest) (*pb.CheckUsersBlockedResponse, error) {
 	logger := logging.GetLogger()
 	userID_a := req.GetUserIdA()
@@ -579,7 +566,6 @@ func (h *userHandler) CheckUsersBlocked(ctx context.Context, req *pb.CheckUsersB
 	aBlocksB, bBlocksA, err := h.userService.CheckUsersBlocked(ctx, userID_a, userID_b)
 	if err != nil {
 		logger.Error("CheckUsersBlocked handler: Error calling userService.CheckUsersBlocked", zap.Error(err), zap.String("userID_a", userID_a), zap.String("userID_b", userID_b))
-		// Error should already be a gRPC status error from the service layer
 		return nil, err
 	}
 
@@ -599,14 +585,12 @@ func (h *userHandler) GetUserSettings(ctx context.Context, req *pb.GetUserSettin
 		return nil, status.Errorf(codes.InvalidArgument, "User ID cannot be empty")
 	}
 
-	settings, err := h.userService.GetUserSettings(ctx, userID) // Service returns *dtos.UserSettings
+	settings, err := h.userService.GetUserSettings(ctx, userID) 
 	if err != nil {
 		logger.Error("Error getting user settings from service", zap.Error(err), zap.String("userID", userID))
-		// Service layer should return gRPC status errors
 		return nil, err
 	}
 
-	// Convert *dtos.UserSettings to *pb.UserSettings
 	pbSettings := &pb.UserSettings{
 		UserId:            userID,
 		IsPrivate:         settings.IsPrivate,
@@ -623,9 +607,6 @@ func (h *userHandler) GetUserSettings(ctx context.Context, req *pb.GetUserSettin
 	return &pb.GetUserSettingsResponse{Settings: pbSettings}, nil
 }
 
-// --- Specific Notification Toggle Handlers ---
-
-// toggleHandlerHelper is a helper to reduce repetition in toggle handlers
 func (h *userHandler) toggleHandlerHelper(
 	ctx context.Context,
 	userID string,
@@ -640,9 +621,8 @@ func (h *userHandler) toggleHandlerHelper(
 
 	newState, err := serviceCall(ctx, userID)
 	if err != nil {
-		// Service layer should return gRPC status errors
 		logger.Error("Error in "+handlerName+" service call", zap.String("userID", userID), zap.Error(err))
-		return false, err // Forward the error from the service layer
+		return false, err 
 	}
 
 	logger.Info(handlerName+" handler success", zap.String("userID", userID), zap.Bool("newState", newState))
@@ -893,7 +873,6 @@ func (h *userHandler) GetAllUserDetails(ctx context.Context, req *pb.GetAllUserD
 	details, err := h.userService.GetAllUserDetails(ctx)
 	if err != nil {
 		logger.Error("Failed to get all user details via service", zap.Error(err))
-		// The service layer should return gRPC status errors
 		return nil, err
 	}
 
@@ -930,7 +909,6 @@ func (h *userHandler) UpdateUserBan(ctx context.Context, req *pb.UpdateUserBanRe
 	err := h.userService.UpdateUserBanStatus(ctx, userID, isBanned)
 	if err != nil {
 		logger.Error("Failed to update user ban status via service", zap.String("userID", userID), zap.Bool("isBanned", isBanned), zap.Error(err))
-		// The service layer should return gRPC status errors
 		return &pb.UpdateUserBanResponse{Success: false, Message: err.Error()}, err
 	}
 

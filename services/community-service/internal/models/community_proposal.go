@@ -28,7 +28,6 @@ type CommunityProposal struct {
 	DeletedAt   gorm.DeletedAt          `gorm:"index"`
 }
 
-// BeforeCreate will set a UUID for the CommunityProposal if it's not already set.
 func (cp *CommunityProposal) BeforeCreate(tx *gorm.DB) (err error) {
 	if cp.ID == uuid.Nil {
 		cp.ID = uuid.New()

@@ -14,8 +14,8 @@ import (
 
 type Client interface {
 	GetUsersSummary(ctx context.Context, userIDs []string) ([]*pb.UserSummary, error)
-	GetAllUsers(ctx context.Context) ([]*pb.UserSummary, error)             // Added GetAllUsers
-	GetUserFollowerCount(ctx context.Context, userID string) (int32, error) // Added GetUserFollowerCount
+	GetAllUsers(ctx context.Context) ([]*pb.UserSummary, error)      
+	GetUserFollowerCount(ctx context.Context, userID string) (int32, error) 
 	Close() error
 }
 
@@ -26,7 +26,7 @@ type client struct {
 }
 
 func NewClient(userServiceAddress string) (Client, error) {
-	logger := logging.GetLogger().Named("UserServiceClient") // Assuming GetLogger exists
+	logger := logging.GetLogger().Named("UserServiceClient") 
 	logger.Info("Attempting to connect to User Service", zap.String("address", userServiceAddress))
 
 	conn, err := grpc.NewClient(userServiceAddress,
@@ -59,7 +59,7 @@ func (c *client) Close() error {
 func (c *client) GetUsersSummary(ctx context.Context, userIDs []string) ([]*pb.UserSummary, error) {
 	c.logger.Debug("Calling GetUsersSummary RPC", zap.Strings("userIDs", userIDs))
 
-	ctx, cancel := context.WithTimeout(ctx, 5*time.Second) // Example 5-second timeout
+	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
 
 	req := &pb.GetUsersSummaryRequest{UserIds: userIDs}

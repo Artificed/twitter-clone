@@ -5,7 +5,7 @@ import (
 	"errors"
 
 	pb "github.com/Acad600-TPA/WEB-PL-242/proto/content"
-	"github.com/Acad600-TPA/WEB-PL-242/services/content-service/internal/dto" // Added for helper function
+	"github.com/Acad600-TPA/WEB-PL-242/services/content-service/internal/dto" 
 	"github.com/Acad600-TPA/WEB-PL-242/services/content-service/internal/dto/requests"
 	"github.com/Acad600-TPA/WEB-PL-242/services/content-service/internal/services"
 	"github.com/Acad600-TPA/WEB-PL-242/services/content-service/pkg/logging"
@@ -115,9 +115,8 @@ func (h *ContentGRPCHandler) GetThreadDisplays(ctx context.Context, req *pb.GetT
 			IsPinned:           td.IsPinned,
 		}
 
-		// Handle optional ParentThreadID
 		if td.ParentThreadID != nil {
-			pbThread.ParentThreadId = td.ParentThreadID // Corrected: Assign pointer directly
+			pbThread.ParentThreadId = td.ParentThreadID
 		}
 
 		pbThreads = append(pbThreads, pbThread)
@@ -435,12 +434,11 @@ func convertThreadDTOToProto(dtoThread *dto.ThreadDisplay) (*pb.ThreadDisplay, e
 		IsRepostedByUser:   dtoThread.IsRepostedByUser,
 		IsBookmarkedByUser: dtoThread.IsBookmarkedByUser,
 		Categories:         dtoThread.Categories,
-		IsPinned:           dtoThread.IsPinned, // Added IsPinned
+		IsPinned:           dtoThread.IsPinned,
 	}
 
-	// Handle optional ParentThreadID
 	if dtoThread.ParentThreadID != nil {
-		pbThread.ParentThreadId = dtoThread.ParentThreadID // Corrected: Assign pointer directly
+		pbThread.ParentThreadId = dtoThread.ParentThreadID 
 	}
 
 	return pbThread, nil
@@ -466,7 +464,7 @@ func (h *ContentGRPCHandler) GetUserPosts(ctx context.Context, req *pb.GetUserPo
 		pbThread, err := convertThreadDTOToProto(thread)
 		if err != nil {
 			h.logger.Error("Failed to convert user post DTO to proto", zap.Error(err), zap.String("threadID", thread.ID))
-			continue // Skip this thread if conversion fails
+			continue
 		}
 		pbThreads = append(pbThreads, pbThread)
 	}
@@ -499,7 +497,7 @@ func (h *ContentGRPCHandler) GetUserReplies(ctx context.Context, req *pb.GetUser
 		pbReply, err := convertThreadDTOToProto(reply)
 		if err != nil {
 			h.logger.Error("Failed to convert user reply DTO to proto", zap.Error(err), zap.String("replyID", reply.ID))
-			continue // Skip this reply if conversion fails
+			continue 
 		}
 		pbThreads = append(pbThreads, pbReply)
 	}
@@ -532,7 +530,7 @@ func (h *ContentGRPCHandler) GetUserLikedThreads(ctx context.Context, req *pb.Ge
 		pbThread, err := convertThreadDTOToProto(thread)
 		if err != nil {
 			h.logger.Error("Failed to convert liked thread DTO to proto", zap.Error(err), zap.String("threadID", thread.ID))
-			continue // Skip this thread if conversion fails
+			continue 
 		}
 		pbThreads = append(pbThreads, pbThread)
 	}
@@ -585,7 +583,6 @@ func (h *ContentGRPCHandler) GetUserBookmarkedThreads(ctx context.Context, req *
 		return nil, status.Error(codes.InvalidArgument, "user_id is required")
 	}
 
-	// Use req.UserId for both target and requesting user, as users view their own bookmarks.
 	serviceResp, err := h.contentService.GetUserBookmarkedThreads(ctx, req.UserId, req.UserId)
 	if err != nil {
 		h.logger.Error("Error calling GetUserBookmarkedThreads service", zap.Error(err), zap.String("userID", req.UserId))
@@ -594,11 +591,11 @@ func (h *ContentGRPCHandler) GetUserBookmarkedThreads(ctx context.Context, req *
 
 	pbThreads := make([]*pb.ThreadDisplay, 0, len(serviceResp))
 	for i := range serviceResp {
-		thread := &serviceResp[i] // Create a new pointer for each iteration
+		thread := &serviceResp[i] 
 		pbThread, err := convertThreadDTOToProto(thread)
 		if err != nil {
 			h.logger.Error("Failed to convert bookmarked thread DTO to proto", zap.Error(err), zap.String("threadID", thread.ID))
-			continue // Skip this thread if conversion fails
+			continue 
 		}
 		pbThreads = append(pbThreads, pbThread)
 	}
@@ -611,7 +608,6 @@ func (h *ContentGRPCHandler) GetUserBookmarkedThreads(ctx context.Context, req *
 	return grpcResp, nil
 }
 
-// IsItemReply handles the gRPC request to check if an item is a reply.
 func (h *ContentGRPCHandler) IsItemReply(ctx context.Context, req *pb.IsItemReplyRequest) (*pb.IsItemReplyResponse, error) {
 	h.logger.Info("Received IsItemReply request", zap.String("itemID", req.ItemId))
 
@@ -620,12 +616,10 @@ func (h *ContentGRPCHandler) IsItemReply(ctx context.Context, req *pb.IsItemRepl
 		return nil, status.Error(codes.InvalidArgument, "item_id is required")
 	}
 
-	// Assuming ThreadService has the IsItemReply method
 	isReply, err := h.threadService.IsItemReply(ctx, req.ItemId)
 	if err != nil {
 		h.logger.Error("Error calling IsItemReply service", zap.Error(err), zap.String("itemID", req.ItemId))
-		// Handle specific errors like NotFound
-		if err.Error() == "item not found" { // Or use errors.Is if the service returns a specific error type
+		if err.Error() == "item not found" { 
 			return nil, status.Errorf(codes.NotFound, "item with ID %s not found", req.ItemId)
 		}
 		return nil, status.Errorf(codes.Internal, "failed to check if item is reply: %v", err)

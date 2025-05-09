@@ -144,7 +144,6 @@ func (s *ContentService) mapThreadToDisplayDTO(ctx context.Context, thread model
 	userData, err := getUserSummary(ctx, thread.UserID.String())
 	if err != nil {
 		logger.Warn("Using fallback user data due to error", zap.String("threadId", thread.ID.String()), zap.Error(err))
-		// Use fallback data but don't return error, allow partial data
 		userData = &dto.UserSummary{ID: thread.UserID.String(), Name: "Unknown User", Username: "unknown", IsVerified: false}
 	} else {
 		logger.Debug("User data retrieved for thread", zap.String("threadId", thread.ID.String()), zap.Any("userData", userData))
@@ -153,7 +152,6 @@ func (s *ContentService) mapThreadToDisplayDTO(ctx context.Context, thread model
 	threadMedias, err := s.mediaRepo.FindByThreadID(thread.ID)
 	if err != nil {
 		logger.Error("Error fetching media for thread", zap.String("threadId", thread.ID.String()), zap.Error(err))
-		// Continue, media might be empty
 	}
 	var threadMediaDTOs []dto.ThreadMedia
 	for _, media := range threadMedias {
@@ -166,7 +164,6 @@ func (s *ContentService) mapThreadToDisplayDTO(ctx context.Context, thread model
 	hashtags, err := s.threadHashtagRepo.FindByThreadID(thread.ID)
 	if err != nil {
 		logger.Error("Error fetching hashtags for thread", zap.String("threadId", thread.ID.String()), zap.Error(err))
-		// Continue, hashtags might be empty
 	}
 	var hashtagDTOs []dto.Hashtag
 	for _, hashtag := range hashtags {
@@ -213,14 +210,12 @@ func (s *ContentService) mapThreadToDisplayDTO(ctx context.Context, thread model
 			logger.Error("Error checking if user reposted thread", zap.String("userId", requestingUserUUID.String()), zap.String("threadId", thread.ID.String()), zap.Error(err))
 		}
 
-		// Check if the user has replied *directly* to this thread (if it's a top-level thread)
-		// Or if the user is the author of this thread (if it's a reply itself)
-		if thread.ParentThreadID == nil { // It's a top-level thread
+		if thread.ParentThreadID == nil { 
 			isCommentedByUser, err = s.threadRepo.HasUserRepliedToThread(requestingUserUUID, thread.ID)
 			if err != nil {
 				logger.Error("Error checking if user replied to thread", zap.String("userId", requestingUserUUID.String()), zap.String("threadId", thread.ID.String()), zap.Error(err))
 			}
-		} else { // It's a reply
+		} else { 
 			isCommentedByUser = thread.UserID == requestingUserUUID
 		}
 	}
@@ -285,7 +280,6 @@ func (s *ContentService) mapThreadToDisplayDTO(ctx context.Context, thread model
 		}
 	}
 
-	// Handle ParentThreadID
 	var parentThreadIDStr *string
 	if thread.ParentThreadID != nil {
 		idStr := thread.ParentThreadID.String()
@@ -344,7 +338,6 @@ func (s *ContentService) GetThreadDisplays(ctx context.Context, requestingUserID
 		parsedUUID, err := uuid.Parse(requestingUserID)
 		if err != nil {
 			logger.Warn("Invalid requesting user ID format", zap.String("requestingUserID", requestingUserID), zap.Error(err))
-			// Continue with uuid.Nil, interactions will be false
 		} else {
 			requestingUserUUID = parsedUUID
 		}
@@ -354,9 +347,8 @@ func (s *ContentService) GetThreadDisplays(ctx context.Context, requestingUserID
 		logger.Debug("Processing thread for GetThreadDisplays", zap.Int("index", i), zap.String("threadId", thread.ID.String()))
 		displayDTO, err := s.mapThreadToDisplayDTO(ctx, thread, requestingUserUUID)
 		if err != nil {
-			// Log the error but continue processing other threads
 			logger.Error("Failed to map thread to display DTO", zap.String("threadId", thread.ID.String()), zap.Error(err))
-			continue // Skip this thread if mapping fails critically (though mapThreadToDisplayDTO currently tries not to fail)
+			continue 
 		}
 		if displayDTO != nil {
 			threadDisplays = append(threadDisplays, *displayDTO)
@@ -398,7 +390,6 @@ func (s *ContentService) GetTrendingHashtags(ctx context.Context, limit *int32) 
 	return trendingDTOs, nil
 }
 
-// GetThreadDetails fetches the main thread and its replies, returning internal DTOs.
 func (s *ContentService) GetThreadDetails(ctx context.Context, threadIDStr string, requestingUserIDStr string) (*responses.GetThreadDetailsResponseDTO, error) {
 	logger := logging.GetLogger()
 	logger.Info("GetThreadDetails service called", zap.String("threadId", threadIDStr), zap.String("requestingUserId", requestingUserIDStr))
@@ -414,7 +405,6 @@ func (s *ContentService) GetThreadDetails(ctx context.Context, threadIDStr strin
 		parsedUUID, err := uuid.Parse(requestingUserIDStr)
 		if err != nil {
 			logger.Warn("Invalid requesting user ID format, proceeding without user context", zap.String("requestingUserId", requestingUserIDStr), zap.Error(err))
-			// Continue with uuid.Nil, interactions will be false
 		} else {
 			requestingUserUUID = parsedUUID
 		}
@@ -433,48 +423,43 @@ func (s *ContentService) GetThreadDetails(ctx context.Context, threadIDStr strin
 	mainThreadDTO, err := s.mapThreadToDisplayDTO(ctx, *mainThread, requestingUserUUID)
 	if err != nil {
 		logger.Error("Failed to map main thread to DTO", zap.String("threadId", threadIDStr), zap.Error(err))
-		// Depending on requirements, you might return partial data or an error.
-		// Returning error for now as the main thread mapping failed.
 		return nil, fmt.Errorf("failed to process thread details: %w", err)
 	}
-	if mainThreadDTO == nil { // Should not happen if err is nil, but check defensively
+	if mainThreadDTO == nil { 
 		logger.Error("Main thread DTO is nil after mapping without error", zap.String("threadId", threadIDStr))
 		return nil, fmt.Errorf("failed to process thread details: unexpected nil DTO")
 	}
 
 	page := 1
-	limit := 10 // TODO: Make pagination configurable if needed
+	limit := 10 
 	repliesResult, err := s.threadRepo.FindReplies(threadUUID, page, limit)
 	if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
 		logger.Error("Failed to fetch replies", zap.String("parentThreadId", threadIDStr), zap.Error(err))
-		// Log error but continue, response will have empty replies
 	}
 
-	var replyDTOs []dto.ThreadDisplay // Use internal DTO type
+	var replyDTOs []dto.ThreadDisplay 
 	if repliesResult != nil {
 		for _, reply := range repliesResult.Data {
 			replyDTO, err := s.mapThreadToDisplayDTO(ctx, reply, requestingUserUUID)
 			if err != nil {
 				logger.Error("Failed to map reply to DTO", zap.String("replyId", reply.ID.String()), zap.Error(err))
-				continue // Skip this reply
+				continue
 			}
 			if replyDTO != nil {
-				replyDTOs = append(replyDTOs, *replyDTO) // Append the internal DTO
+				replyDTOs = append(replyDTOs, *replyDTO) 
 			}
 		}
 	}
 
-	// Construct the response using internal DTOs
 	response := &responses.GetThreadDetailsResponseDTO{
-		Thread:  *mainThreadDTO, // Use the mapped internal DTO
-		Replies: replyDTOs,      // Use the slice of internal DTOs
+		Thread:  *mainThreadDTO,
+		Replies: replyDTOs,      
 	}
 
 	logger.Info("GetThreadDetails service finished successfully", zap.String("threadId", threadIDStr))
 	return response, nil
 }
 
-// GetUserPosts fetches all top-level posts created by a specific user.
 func (s *ContentService) GetUserPosts(ctx context.Context, targetUserIDStr string, requestingUserIDStr string) ([]dto.ThreadDisplay, error) {
 	logger := logging.GetLogger()
 	logger.Info("GetUserPosts service called", zap.String("targetUserId", targetUserIDStr), zap.String("requestingUserId", requestingUserIDStr))
@@ -490,22 +475,20 @@ func (s *ContentService) GetUserPosts(ctx context.Context, targetUserIDStr strin
 		parsedUUID, err := uuid.Parse(requestingUserIDStr)
 		if err != nil {
 			logger.Warn("Invalid requesting user ID format, proceeding without user context", zap.String("requestingUserId", requestingUserIDStr), zap.Error(err))
-			// Continue with uuid.Nil, interactions will be false
 		} else {
 			requestingUserUUID = parsedUUID
 		}
 	}
 
-	// --- Fetch User Info including Pinned Thread ID ---
 	userClient, conn, err := client.NewUserServiceClient()
 	if err != nil {
 		logger.Error("Failed to connect to user service", zap.Error(err))
 		return nil, fmt.Errorf("failed to connect to user service: %v", err)
 	}
-	defer conn.Close() // Ensure connection is closed
+	defer conn.Close() 
 
 	findUserReq := &pbUser.FindUserByIdRequest{Id: targetUserIDStr}
-	findUserRes, err := userClient.FindUserById(ctx, findUserReq) // Use ctx from function arguments
+	findUserRes, err := userClient.FindUserById(ctx, findUserReq) 
 	if err != nil {
 		st, ok := status.FromError(err)
 		if ok && st.Code() == codes.NotFound {
@@ -524,17 +507,14 @@ func (s *ContentService) GetUserPosts(ctx context.Context, targetUserIDStr strin
 
 	pinnedThreadIdStr := user.PinnedThreadId
 	var pinnedThreadUUID uuid.UUID
-	// var pinnedThreadDTO *dto.ThreadDisplay // No longer need to store the DTO separately here
 	hasPinnedThread := false
 
-	// --- Handle Pinned Thread ID (if exists) ---
 	if pinnedThreadIdStr != "" {
 		parsedPinnedUUID, err := uuid.Parse(pinnedThreadIdStr)
 		if err != nil {
 			logger.Warn("Invalid pinned thread ID format received from user service", zap.String("pinnedThreadId", pinnedThreadIdStr), zap.Error(err))
 		} else {
-			// Verify the pinned thread actually exists and belongs to the user (optional but good practice)
-			_, err := s.threadRepo.FindByID(parsedPinnedUUID) // Check existence
+			_, err := s.threadRepo.FindByID(parsedPinnedUUID) 
 			if err != nil {
 				logger.Warn("Pinned thread specified by user service not found or error fetching", zap.String("pinnedThreadId", pinnedThreadIdStr), zap.Error(err))
 			} else {
@@ -582,7 +562,6 @@ func (s *ContentService) GetUserPosts(ctx context.Context, targetUserIDStr strin
 	return threadDisplays, nil
 }
 
-// GetUserReplies fetches all replies created by a specific user.
 func (s *ContentService) GetUserReplies(ctx context.Context, targetUserIDStr string, requestingUserIDStr string) ([]dto.ThreadDisplay, error) {
 	logger := logging.GetLogger()
 	logger.Info("GetUserReplies service called", zap.String("targetUserId", targetUserIDStr), zap.String("requestingUserId", requestingUserIDStr))
@@ -741,7 +720,6 @@ func (s *ContentService) GetUserLikedThreads(ctx context.Context, targetUserIDSt
 	return threadDisplays, nil
 }
 
-// GetUserThreadsWithMedia fetches all media items associated with a user's top-level threads.
 func (s *ContentService) GetUserThreadsWithMedia(ctx context.Context, targetUserIDStr string) ([]dto.UserThreadMediaDTO, error) {
 	logger := logging.GetLogger()
 	logger.Info("GetUserThreadsWithMedia service called", zap.String("targetUserId", targetUserIDStr))
@@ -752,7 +730,6 @@ func (s *ContentService) GetUserThreadsWithMedia(ctx context.Context, targetUser
 		return nil, fmt.Errorf("invalid target user ID format: %w", err)
 	}
 
-	// Call the new repository method to get the specific DTO directly
 	results, err := s.threadRepo.FindThreadsWithMediaByUserID(targetUserUUID)
 	if err != nil {
 		logger.Error("Failed to fetch user threads with media from repository", zap.String("targetUserId", targetUserIDStr), zap.Error(err))
@@ -763,7 +740,6 @@ func (s *ContentService) GetUserThreadsWithMedia(ctx context.Context, targetUser
 	return results, nil
 }
 
-// GetUserBookmarkedThreads fetches all threads bookmarked by a specific user.
 func (s *ContentService) GetUserBookmarkedThreads(ctx context.Context, targetUserIDStr string, requestingUserIDStr string) ([]dto.ThreadDisplay, error) {
 	logger := logging.GetLogger()
 	logger.Info("GetUserBookmarkedThreads service called", zap.String("targetUserId", targetUserIDStr), zap.String("requestingUserId", requestingUserIDStr))
@@ -779,7 +755,6 @@ func (s *ContentService) GetUserBookmarkedThreads(ctx context.Context, targetUse
 		parsedUUID, err := uuid.Parse(requestingUserIDStr)
 		if err != nil {
 			logger.Warn("Invalid requesting user ID format, proceeding without user context for interactions", zap.String("requestingUserId", requestingUserIDStr), zap.Error(err))
-			// Continue with uuid.Nil, interactions like IsLikedByUser might be affected for the bookmarked threads if requestingUser is not the targetUser
 		} else {
 			requestingUserUUID = parsedUUID
 		}
@@ -805,7 +780,6 @@ func (s *ContentService) GetUserBookmarkedThreads(ctx context.Context, targetUse
 	var threadDisplays []dto.ThreadDisplay
 	for i, thread := range threads {
 		logger.Debug("Processing bookmarked thread for GetUserBookmarkedThreads", zap.Int("index", i), zap.String("threadId", thread.ID.String()))
-		// Pass requestingUserUUID to mapThreadToDisplayDTO to correctly determine user-specific fields like IsLikedByUser, IsBookmarkedByUser for each thread.
 		displayDTO, err := s.mapThreadToDisplayDTO(ctx, thread, requestingUserUUID)
 		if err != nil {
 			logger.Error("Failed to map bookmarked thread to display DTO for GetUserBookmarkedThreads", zap.String("threadId", thread.ID.String()), zap.Error(err))
@@ -836,7 +810,6 @@ func (s *ContentService) DeleteThread(ctx context.Context, threadIDStr string, u
 		return fmt.Errorf("invalid user ID format: %w", err)
 	}
 
-	// 1. Fetch the thread to verify ownership
 	thread, err := s.threadRepo.FindByID(threadUUID)
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
@@ -847,127 +820,104 @@ func (s *ContentService) DeleteThread(ctx context.Context, threadIDStr string, u
 		return fmt.Errorf("failed to fetch thread: %w", err)
 	}
 
-	// 2. Check if the requesting user owns the thread
 	if thread.UserID != userUUID {
 		logger.Warn("User attempted to delete a thread they don't own", zap.String("threadId", threadIDStr), zap.String("requestingUserId", userIDStr), zap.String("ownerUserId", thread.UserID.String()))
-		return fmt.Errorf("user does not have permission to delete this thread") // Return a permission error
+		return fmt.Errorf("user does not have permission to delete this thread") 
 	}
 
-	// 3. Start transaction
-	// Use the DB instance from one of the repositories (they should all share the same underlying DB pool)
-	// Use the new DB() method to get the gorm.DB instance
 	tx := s.threadRepo.DB().Begin()
 	if tx.Error != nil {
 		logger.Error("Failed to begin transaction for thread deletion", zap.String("threadId", threadIDStr), zap.Error(tx.Error))
 		return fmt.Errorf("failed to start transaction: %w", tx.Error)
 	}
 
-	// Defer rollback in case of panic or error
 	defer func() {
 		if r := recover(); r != nil {
 			tx.Rollback()
-			panic(r) // Re-panic after rollback
+			panic(r) 
 		} else if err != nil {
 			tx.Rollback()
 		}
 	}()
 
-	// 4. Delete associated data within the transaction
-	// Note: Order might matter depending on foreign key constraints.
-	// Deleting dependent entities first is generally safer.
-
-	// Find the poll associated with the thread to delete its votes/options first
 	poll, findPollErr := s.pollRepo.FindByThreadID(threadUUID)
 	if findPollErr != nil && !errors.Is(findPollErr, gorm.ErrRecordNotFound) {
 		err = fmt.Errorf("failed to check for poll: %w", findPollErr)
 		logger.Error("Error checking for poll during deletion", zap.String("threadId", threadIDStr), zap.Error(err))
-		return err // Rollback will be triggered by defer
+		return err 
 	} else if poll != nil {
-		// Delete Poll Votes
 		if err = s.pollVoteRepo.DeleteByPollID(poll.ID); err != nil {
 			err = fmt.Errorf("failed to delete poll votes: %w", err)
 			logger.Error("Error deleting poll votes", zap.String("pollId", poll.ID.String()), zap.Error(err))
 			return err
 		}
-		// Delete Poll Options
 		if err = s.pollOptionRepo.DeleteByPollID(poll.ID); err != nil {
 			err = fmt.Errorf("failed to delete poll options: %w", err)
 			logger.Error("Error deleting poll options", zap.String("pollId", poll.ID.String()), zap.Error(err))
 			return err
 		}
-		// Delete Poll itself
-		if err = s.pollRepo.Delete(poll.ID); err != nil { // Use Delete with the specific poll ID
+		if err = s.pollRepo.Delete(poll.ID); err != nil {
 			err = fmt.Errorf("failed to delete poll: %w", err)
 			logger.Error("Error deleting poll", zap.String("pollId", poll.ID.String()), zap.Error(err))
 			return err
 		}
 	}
 
-	// Delete Likes
 	if err = s.likeRepo.DeleteByThreadID(threadUUID); err != nil {
 		err = fmt.Errorf("failed to delete likes: %w", err)
 		logger.Error("Error deleting likes", zap.String("threadId", threadIDStr), zap.Error(err))
 		return err
 	}
 
-	// Delete Reposts
 	if err = s.repostRepo.DeleteByThreadID(threadUUID); err != nil {
 		err = fmt.Errorf("failed to delete reposts: %w", err)
 		logger.Error("Error deleting reposts", zap.String("threadId", threadIDStr), zap.Error(err))
 		return err
 	}
 
-	// Delete Bookmarks
 	if err = s.bookmarkRepo.DeleteByThreadID(threadUUID); err != nil {
 		err = fmt.Errorf("failed to delete bookmarks: %w", err)
 		logger.Error("Error deleting bookmarks", zap.String("threadId", threadIDStr), zap.Error(err))
 		return err
 	}
 
-	// Delete Thread Media
 	if err = s.mediaRepo.DeleteByThreadID(threadUUID); err != nil {
 		err = fmt.Errorf("failed to delete thread media: %w", err)
 		logger.Error("Error deleting thread media", zap.String("threadId", threadIDStr), zap.Error(err))
 		return err
 	}
 
-	// Delete Thread Hashtag Mappings
 	if err = s.threadHashtagRepo.DeleteByThreadID(threadUUID); err != nil {
 		err = fmt.Errorf("failed to delete thread hashtag mappings: %w", err)
 		logger.Error("Error deleting thread hashtag mappings", zap.String("threadId", threadIDStr), zap.Error(err))
 		return err
 	}
 
-	// Delete Thread Category Mappings
 	if err = s.categoryMappingRepo.DeleteByThreadID(threadUUID); err != nil {
 		err = fmt.Errorf("failed to delete thread category mappings: %w", err)
 		logger.Error("Error deleting thread category mappings", zap.String("threadId", threadIDStr), zap.Error(err))
 		return err
 	}
 
-	// Delete Replies (Threads where this thread is the parent)
 	if err = s.threadRepo.DeleteRepliesByParentID(threadUUID); err != nil {
 		err = fmt.Errorf("failed to delete replies: %w", err)
 		logger.Error("Error deleting replies", zap.String("parentThreadId", threadIDStr), zap.Error(err))
 		return err
 	}
 
-	// Delete the main thread itself
 	if err = s.threadRepo.Delete(threadUUID); err != nil {
 		err = fmt.Errorf("failed to delete main thread: %w", err)
 		logger.Error("Error deleting main thread", zap.String("threadId", threadIDStr), zap.Error(err))
 		return err
 	}
 
-	// 5. Commit transaction
 	if err = tx.Commit().Error; err != nil {
 		logger.Error("Failed to commit transaction for thread deletion", zap.String("threadId", threadIDStr), zap.Error(err))
-		// Rollback is handled by defer, but we still return the commit error
 		return fmt.Errorf("failed to commit transaction: %w", err)
 	}
 
 	logger.Info("Thread deleted successfully", zap.String("threadId", threadIDStr))
-	return nil // Success
+	return nil
 }
 
 func (s *ContentService) GetLatestCommunityThreads(ctx context.Context, communityID string) ([]dto.ThreadDisplay, error) {

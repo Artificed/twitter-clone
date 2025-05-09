@@ -131,19 +131,16 @@ func SeedUserFollows(db *gorm.DB, numFollowsPerUser int) error {
 			var existingFollow models.UserFollow
 			err := db.Where("user_id = ? AND follower_id = ?", targetUserID, user.ID.String()).First(&existingFollow).Error
 			if err == nil {
-				// Already exists in DB
 				alreadyFollowing[targetUserID] = true
 				continue
 			} else if !errors.Is(err, gorm.ErrRecordNotFound) {
-				// Actual DB error
 				log.Printf("Error checking existing follow: %v", err)
-				continue // Skip this attempt
+				continue
 			}
 
-			// Create the follow relationship
 			follow := models.UserFollow{
-				UserID:     targetUserID,     // The user being followed
-				FollowerID: user.ID.String(), // The user initiating the follow
+				UserID:     targetUserID,     
+				FollowerID: user.ID.String(), 
 				CreatedAt:  randomTimePastYear(),
 				UpdatedAt:  time.Now(),
 			}
@@ -151,7 +148,7 @@ func SeedUserFollows(db *gorm.DB, numFollowsPerUser int) error {
 			if result := db.Create(&follow); result.Error != nil {
 				log.Printf("Error creating follow relationship (%s -> %s): %v\n", user.ID.String(), targetUserID, result.Error)
 			} else {
-				alreadyFollowing[targetUserID] = true // Mark as followed in this batch
+				alreadyFollowing[targetUserID] = true
 				totalFollowsCreated++
 			}
 		}

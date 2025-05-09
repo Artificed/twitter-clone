@@ -81,8 +81,6 @@ func (r *communityCategoryRepository) GetByName(name string) (*models.CommunityC
 	return &category, nil
 }
 
-// GetByCommunityID retrieves all categories associated with a specific community ID.
-// It joins through the community_category_mappings table.
 func (r *communityCategoryRepository) GetByCommunityID(communityID uuid.UUID) ([]*models.CommunityCategory, error) {
 	var categories []*models.CommunityCategory
 	err := r.db.Joins("JOIN community_category_mappings ccm ON ccm.category_id = community_categories.id").

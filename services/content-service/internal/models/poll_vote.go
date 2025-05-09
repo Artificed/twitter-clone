@@ -17,7 +17,6 @@ type PollVote struct {
 	UpdatedAt time.Time `json:"updated_at"`
 
 	// --- Relationships ---
-	// User User `gorm:"foreignKey:UserID"` // BelongsTo User (User model is in user-service)
 	Poll   Poll       `gorm:"foreignKey:PollID"`
 	Option PollOption `gorm:"foreignKey:OptionID"`
 }

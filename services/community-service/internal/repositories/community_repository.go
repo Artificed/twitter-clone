@@ -15,11 +15,11 @@ type CommunityRepository interface {
 	FindAll(limit, offset int) ([]*models.Community, int64, error)
 	Search(query string, limit, offset int) ([]*models.Community, int64, error)
 	FindManyByIDs(ids []uuid.UUID, limit, offset int) ([]*models.Community, int64, error)
-	FindJoinedByUserID(userID uuid.UUID, limit, offset int) ([]*models.Community, int64, error)             // New method
-	FindPendingJoinRequestByUserID(userID uuid.UUID, limit, offset int) ([]*models.Community, int64, error) // New method for pending requests
-	GetCommunityDetailsWithMemberCount(communityID uuid.UUID) (*models.Community, int64, error)             // New method to fetch community details and member count
+	FindJoinedByUserID(userID uuid.UUID, limit, offset int) ([]*models.Community, int64, error)         
+	FindPendingJoinRequestByUserID(userID uuid.UUID, limit, offset int) ([]*models.Community, int64, error) 
+	GetCommunityDetailsWithMemberCount(communityID uuid.UUID) (*models.Community, int64, error)          
 	FindMembersByCommunityID(communityID uuid.UUID) ([]*models.CommunityMember, error)
-	FindByCommunityID(communityID uuid.UUID, limit, offset int) ([]*models.CommunityMember, int64, error) // New method to fetch community members by community ID with pagination support
+	FindByCommunityID(communityID uuid.UUID, limit, offset int) ([]*models.CommunityMember, int64, error) 
 }
 
 type communityRepository struct {
@@ -136,7 +136,6 @@ func (r *communityRepository) FindPendingJoinRequestByUserID(userID uuid.UUID, l
 	return communities, total, err
 }
 
-// Add a method to fetch community details and member count
 func (r *communityRepository) GetCommunityDetailsWithMemberCount(communityID uuid.UUID) (*models.Community, int64, error) {
 	var community models.Community
 	var memberCount int64
@@ -161,7 +160,6 @@ func (r *communityRepository) GetCommunityDetailsWithMemberCount(communityID uui
 	return &community, memberCount, nil
 }
 
-// Add FindMembersByCommunityID method to the CommunityRepository interface
 func (r *communityRepository) FindMembersByCommunityID(communityID uuid.UUID) ([]*models.CommunityMember, error) {
 	var members []*models.CommunityMember
 	result := r.db.Where("community_id = ?", communityID).Find(&members)
@@ -171,7 +169,6 @@ func (r *communityRepository) FindMembersByCommunityID(communityID uuid.UUID) ([
 	return members, nil
 }
 
-// Add FindByCommunityID method to the CommunityRepository interface
 func (r *communityRepository) FindByCommunityID(communityID uuid.UUID, limit, offset int) ([]*models.CommunityMember, int64, error) {
 	var members []*models.CommunityMember
 	var total int64

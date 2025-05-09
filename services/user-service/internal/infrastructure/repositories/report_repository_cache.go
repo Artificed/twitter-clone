@@ -218,7 +218,7 @@ func (c *reportRepositoryCache) FindReportsByStatus(status models.ReportStatus) 
 	if marshalErr != nil {
 		c.logger.Error("Failed to marshal reports for caching", zap.String("key", cacheKey), zap.Error(marshalErr))
 	} else {
-		setErr := c.redis.Set(ctx, cacheKey, data, 15*time.Minute).Err() // Potentially volatile, shorter expiry
+		setErr := c.redis.Set(ctx, cacheKey, data, 15*time.Minute).Err() 
 		if setErr != nil {
 			c.logger.Error("Failed to cache reports by status", zap.String("key", cacheKey), zap.Error(setErr))
 		}
@@ -228,12 +228,9 @@ func (c *reportRepositoryCache) FindReportsByStatus(status models.ReportStatus) 
 }
 
 func (c *reportRepositoryCache) UpdateReportStatus(id uuid.UUID, status models.ReportStatus, approvedAt *time.Time) error {
-	// Fetch the report first to get all details needed for invalidation
-	// Use the non-cached version to ensure we get the state before update
 	report, findErr := c.reportRepository.FindReportByID(id)
 	if findErr != nil {
 		c.logger.Error("Failed to find report before status update for cache invalidation", zap.String("reportID", id.String()), zap.Error(findErr))
-		// Proceed with the update anyway, but invalidation might be incomplete
 	}
 
 	err := c.reportRepository.UpdateReportStatus(id, status, approvedAt)
@@ -241,18 +238,13 @@ func (c *reportRepositoryCache) UpdateReportStatus(id uuid.UUID, status models.R
 		return err
 	}
 
-	// Invalidate caches if the update was successful
 	ctx := context.Background()
 	if report != nil {
-		// Invalidate based on the old status as well
 		oldStatusKey := reportCacheKeyByStatus(report.Status)
 		c.redis.Del(ctx, oldStatusKey)
-		// Update the report object with the new status for full invalidation
 		report.Status = status
 		c.invalidateReportCaches(ctx, report)
 	} else {
-		// If we couldn't fetch the report beforehand, do a broader invalidation
-		// This is less efficient but safer.
 		keysPattern := "report:*"
 		iter := c.redis.Scan(ctx, 0, keysPattern, 0).Iterator()
 		keysToDelete := []string{}
@@ -281,25 +273,21 @@ func (c *reportRepositoryCache) GetAllReports(offset, limit int) ([]*models.Repo
 
 	var reports []*models.Report
 
-	// Try fetching the list from cache
 	listVal, listErr := c.redis.Get(ctx, listCacheKey).Result()
 	if listErr == nil {
 		if json.Unmarshal([]byte(listVal), &reports) == nil {
 			c.logger.Debug("Cache hit for GetAllReports list", zap.String("key", listCacheKey))
-			// Now try fetching the count from cache
 			countVal, countErr := c.redis.Get(ctx, countCacheKey).Result()
 			if countErr == nil {
 				if parsedCount, parseErr := strconv.ParseInt(countVal, 10, 64); parseErr == nil {
 					c.logger.Debug("Cache hit for GetAllReports count", zap.String("key", countCacheKey))
-					return reports, parsedCount, nil // Both list and count from cache
+					return reports, parsedCount, nil 
 				}
 				c.logger.Warn("Failed to parse cached report count", zap.String("key", countCacheKey), zap.String("value", countVal))
 			}
-			// Count cache miss or error, will fetch from DB
 		} else {
 			c.logger.Warn("Failed to unmarshal cached reports list", zap.String("key", listCacheKey), zap.Error(listErr))
-			// List cache hit but unmarshal failed, treat as miss
-			reports = nil // Ensure we fetch from DB
+			reports = nil
 		}
 	}
 	if listErr != redis.Nil {
@@ -307,24 +295,22 @@ func (c *reportRepositoryCache) GetAllReports(offset, limit int) ([]*models.Repo
 	}
 
 	c.logger.Debug("Cache miss or partial hit for GetAllReports", zap.String("listKey", listCacheKey), zap.String("countKey", countCacheKey))
-	// Fetch from the underlying repository
 	dbReports, dbCount, err := c.reportRepository.GetAllReports(offset, limit)
 	if err != nil {
 		return nil, 0, err
 	}
 
-	// Cache the results
 	listData, listMarshalErr := json.Marshal(dbReports)
 	if listMarshalErr != nil {
 		c.logger.Error("Failed to marshal reports list for caching", zap.String("key", listCacheKey), zap.Error(listMarshalErr))
 	} else {
-		listSetErr := c.redis.Set(ctx, listCacheKey, listData, 5*time.Minute).Err() // Cache list for 5 mins
+		listSetErr := c.redis.Set(ctx, listCacheKey, listData, 5*time.Minute).Err()
 		if listSetErr != nil {
 			c.logger.Error("Failed to cache reports list", zap.String("key", listCacheKey), zap.Error(listSetErr))
 		}
 	}
 
-	countSetErr := c.redis.Set(ctx, countCacheKey, strconv.FormatInt(dbCount, 10), 5*time.Minute).Err() // Cache count for 5 mins
+	countSetErr := c.redis.Set(ctx, countCacheKey, strconv.FormatInt(dbCount, 10), 5*time.Minute).Err()
 	if countSetErr != nil {
 		c.logger.Error("Failed to cache reports count", zap.String("key", countCacheKey), zap.Error(countSetErr))
 	}

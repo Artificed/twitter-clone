@@ -46,16 +46,13 @@ func Login(email, password, recaptchaToken string) (*string, *string, error) {
 		return nil, nil, errors.New("user data not found")
 	}
 
-	// --- BEGIN ADDED LOGGING ---
 	log.Printf("[DEBUG] Received user data from user-service for email %s: ID=%s, IsActive=%t, IsBanned=%t", email, user.Id, user.IsActive, user.IsBanned)
-	// --- END ADDED LOGGING ---
 
 	if user.IsBanned {
 		return nil, nil, errors.New("account is banned")
 	}
 
 	if !user.IsActive {
-		// Log the failure point specifically
 		log.Printf("[ERROR] Account inactive check failed for email %s: user.IsActive is %t", email, user.IsActive)
 		return nil, nil, errors.New("account is not active")
 	}

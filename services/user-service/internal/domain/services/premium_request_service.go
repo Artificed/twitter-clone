@@ -3,7 +3,6 @@ package services
 import (
 	"context"
 
-	// Assuming DTOs might be needed
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/models"
 	"github.com/google/uuid"
 )

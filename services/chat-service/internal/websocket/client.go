@@ -5,24 +5,16 @@ import (
 	"net/http"
 	"time"
 
-	// For UserID
 	"github.com/Acad600-TPA/WEB-PL-242/services/chat-service/pkg/logging"
 	"github.com/gorilla/websocket"
 	"go.uber.org/zap"
 )
 
 const (
-	// Time allowed to write a message to the peer.
-	writeWait = 10 * time.Second
-
-	// Time allowed to read the next pong message from the peer.
-	pongWait = 60 * time.Second
-
-	// Send pings to peer with this period. Must be less than pongWait.
-	pingPeriod = (pongWait * 9) / 10
-
-	// Maximum message size allowed from peer.
-	maxMessageSize = 1024 * 4 // 4KB limit for incoming messages
+	writeWait      = 10 * time.Second
+	pongWait       = 60 * time.Second
+	pingPeriod     = (pongWait * 9) / 10
+	maxMessageSize = 1024 * 4
 )
 
 var (
@@ -30,38 +22,23 @@ var (
 	space   = []byte{' '}
 )
 
-// Export the upgrader by capitalizing it
 var Upgrader = websocket.Upgrader{
 	ReadBufferSize:  1024,
 	WriteBufferSize: 1024,
-	// CheckOrigin should be implemented for production environments
-	// to prevent CSRF attacks. For development, we can allow all origins.
 	CheckOrigin: func(r *http.Request) bool {
-		return true // Allow all origins for now
+		return true
 	},
 }
 
-// Client is a middleman between the websocket connection and the hub.
-// Export fields by capitalizing them
 type Client struct {
-	Hub *Hub // Exported
-
-	// The websocket connection.
-	Conn *websocket.Conn // Exported
-
-	// Buffered channel of outbound messages.
-	Send chan []byte // Exported
-
-	// User ID associated with this client (set after authentication/identification)
-	UserID string // Store as string for simplicity, parse to UUID when needed
-
+	Hub    *Hub
+	Conn   *websocket.Conn
+	Send   chan []byte
+	UserID string
 	Logger *zap.Logger
 }
 
-// readPump pumps messages from the websocket connection to the hub.
-// Export the method by capitalizing it
 func (c *Client) ReadPump() {
-	// Initialize logger if not passed during creation
 	if c.Logger == nil {
 		c.Logger = logging.GetLogger().Named("WebSocketClient").With(zap.String("userID", c.UserID))
 	}
@@ -72,7 +49,7 @@ func (c *Client) ReadPump() {
 		c.Logger.Info("Read pump stopped, client unregistered", zap.String("remoteAddr", c.Conn.RemoteAddr().String()))
 	}()
 	c.Conn.SetReadLimit(maxMessageSize)
-	_ = c.Conn.SetReadDeadline(time.Now().Add(pongWait)) // Use underscore for error if not checking immediately
+	_ = c.Conn.SetReadDeadline(time.Now().Add(pongWait))
 	c.Conn.SetPongHandler(func(string) error { _ = c.Conn.SetReadDeadline(time.Now().Add(pongWait)); return nil })
 
 	for {
@@ -86,8 +63,6 @@ func (c *Client) ReadPump() {
 			break
 		}
 		message = bytes.TrimSpace(bytes.Replace(message, newline, space, -1))
-
-		// Send the message along with the client to the Hub for processing
 		c.Hub.process <- &clientMessage{
 			client:  c,
 			message: message,
@@ -95,10 +70,7 @@ func (c *Client) ReadPump() {
 	}
 }
 
-// writePump pumps messages from the hub to the websocket connection.
-// Export the method by capitalizing it
 func (c *Client) WritePump() {
-	// Initialize logger if not passed during creation
 	if c.Logger == nil {
 		c.Logger = logging.GetLogger().Named("WebSocketClient").With(zap.String("userID", c.UserID))
 	}
@@ -110,12 +82,11 @@ func (c *Client) WritePump() {
 	}()
 	for {
 		select {
-		case message, ok := <-c.Send: // Use exported Send field
-			_ = c.Conn.SetWriteDeadline(time.Now().Add(writeWait)) // Use underscore for error if not checking immediately
+		case message, ok := <-c.Send:
+			_ = c.Conn.SetWriteDeadline(time.Now().Add(writeWait))
 			if !ok {
-				// The hub closed the channel.
 				c.Logger.Info("Hub closed send channel, closing connection")
-				_ = c.Conn.WriteMessage(websocket.CloseMessage, []byte{}) // Use underscore for error if not checking immediately
+				_ = c.Conn.WriteMessage(websocket.CloseMessage, []byte{})
 				return
 			}
 
@@ -124,14 +95,11 @@ func (c *Client) WritePump() {
 				c.Logger.Error("Failed to get next writer", zap.Error(err))
 				return
 			}
-			_, _ = w.Write(message) 
-
-			// Add queued chat messages to the current websocket message.
-			// This improves efficiency by batching messages.
-			n := len(c.Send) // Use exported Send field
+			_, _ = w.Write(message)
+			n := len(c.Send)
 			for i := 0; i < n; i++ {
-				_, _ = w.Write(newline)  // Write newline separator between messages
-				_, _ = w.Write(<-c.Send) // Use underscore for error if not checking immediately
+				_, _ = w.Write(newline)
+				_, _ = w.Write(<-c.Send)
 			}
 
 			if err := w.Close(); err != nil {
@@ -139,7 +107,7 @@ func (c *Client) WritePump() {
 				return
 			}
 		case <-ticker.C:
-			_ = c.Conn.SetWriteDeadline(time.Now().Add(writeWait)) // Use underscore for error if not checking immediately
+			_ = c.Conn.SetWriteDeadline(time.Now().Add(writeWait))
 			if err := c.Conn.WriteMessage(websocket.PingMessage, nil); err != nil {
 				c.Logger.Error("Failed to write ping message", zap.Error(err))
 				return

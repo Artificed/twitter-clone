@@ -15,7 +15,6 @@ func NewThreadCategoryMappingRepository(db *gorm.DB) *ThreadCategoryMappingRepos
 }
 
 func (r *ThreadCategoryMappingRepository) Create(mapping *models.ThreadCategoryMapping) error {
-	// Use FirstOrCreate to avoid duplicate entries if the relationship already exists
 	return r.db.FirstOrCreate(mapping, models.ThreadCategoryMapping{ThreadID: mapping.ThreadID, CategoryID: mapping.CategoryID}).Error
 }
 

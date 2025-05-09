@@ -20,12 +20,6 @@ const (
 	communityJoinRequestRepoPrefix      = "community-service:repository:community_join_request"
 )
 
-// Assuming CachedListResult is defined elsewhere or in each cache file as needed.
-// type CachedListResult[T any] struct {
-// 	Items []T
-// 	Total int64
-// }
-
 type communityJoinRequestRepositoryCache struct {
 	repo  repositories.CommunityJoinRequestRepository
 	cache *redis.Client
@@ -55,10 +49,8 @@ func (c *communityJoinRequestRepositoryCache) Create(request *models.CommunityJo
 	if err == nil {
 		logger.Debug("Join request created successfully", zap.String("requestID", request.ID.String()), zap.String("userID", request.UserID.String()), zap.String("communityID", request.CommunityID.String()))
 
-		// Invalidate relevant list caches
 		c.invalidateListCachesForRequest(request.CommunityID, request.UserID, request.Status)
 
-		// Invalidate the cache for pending join requests for the user
 		if request.Status == "Pending" {
 			cacheKey := c.generateCacheKey("pending_join_request_by_user", request.UserID.String())
 			logger.Debug("Invalidating cache for pending join requests", zap.String("cacheKey", cacheKey))
@@ -136,7 +128,6 @@ func (c *communityJoinRequestRepositoryCache) FindByCommunityIDAndStatus(communi
 }
 
 func (c *communityJoinRequestRepositoryCache) UpdateStatus(requestID uuid.UUID, status string) error {
-	// Fetch the request first to get CommunityID and UserID for invalidation
 	request, _ := c.GetByID(requestID)
 
 	err := c.repo.UpdateStatus(requestID, status)
@@ -144,10 +135,9 @@ func (c *communityJoinRequestRepositoryCache) UpdateStatus(requestID uuid.UUID, 
 		key := c.generateCacheKey("id", requestID.String())
 		c.cache.Del(c.ctx, key)
 		if request != nil {
-			c.invalidateListCachesForRequest(request.CommunityID, request.UserID, request.Status) // Old status
-			c.invalidateListCachesForRequest(request.CommunityID, request.UserID, status)         // New status
+			c.invalidateListCachesForRequest(request.CommunityID, request.UserID, request.Status)
+			c.invalidateListCachesForRequest(request.CommunityID, request.UserID, status) 
 		}
-		// Also invalidate GetByCommunityIDAndUserIDPending if applicable
 		if request != nil && (request.Status == "Pending" || status == "Pending") {
 			pendingKey := c.generateCacheKey("community_user_pending", request.CommunityID.String(), request.UserID.String())
 			c.cache.Del(c.ctx, pendingKey)
@@ -157,7 +147,7 @@ func (c *communityJoinRequestRepositoryCache) UpdateStatus(requestID uuid.UUID, 
 }
 
 func (c *communityJoinRequestRepositoryCache) Delete(id uuid.UUID) error {
-	request, _ := c.GetByID(id) // Fetch for invalidation details
+	request, _ := c.GetByID(id) 
 
 	err := c.repo.Delete(id)
 	if err == nil {
@@ -165,7 +155,6 @@ func (c *communityJoinRequestRepositoryCache) Delete(id uuid.UUID) error {
 		c.cache.Del(c.ctx, key)
 		if request != nil {
 			c.invalidateListCachesForRequest(request.CommunityID, request.UserID, request.Status)
-			// Also invalidate GetByCommunityIDAndUserIDPending if it was pending
 			if request.Status == "Pending" {
 				pendingKey := c.generateCacheKey("community_user_pending", request.CommunityID.String(), request.UserID.String())
 				c.cache.Del(c.ctx, pendingKey)
@@ -198,10 +187,6 @@ func (c *communityJoinRequestRepositoryCache) GetByCommunityIDAndUserIDPending(c
 	return request, nil
 }
 
-// invalidateListCachesForRequest is a helper for join requests.
 func (c *communityJoinRequestRepositoryCache) invalidateListCachesForRequest(communityID, userID uuid.UUID, status string) {
-	// This is a simplification. In a real-world scenario, you'd need a more robust way
-	// to invalidate list caches, possibly by scanning keys or maintaining sets of related keys.
-	// For now, we acknowledge that Create, UpdateStatus, Delete will make list caches stale.
-	// A full implementation of pattern-based deletion is beyond this scope.
+
 }

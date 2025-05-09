@@ -125,7 +125,6 @@ func (r *userFollowRepository) GetFollowingCount(userID uuid.UUID) (int64, error
 	return count, nil
 }
 
-// IsFollowing checks if followerID is following userID
 func (r *userFollowRepository) IsFollowing(followerID, userID uuid.UUID) (bool, error) {
 	logger := logging.GetLogger()
 	var count int64

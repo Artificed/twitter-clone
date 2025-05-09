@@ -29,8 +29,6 @@ type Thread struct {
 	UpdatedAt         time.Time       `json:"updated_at"`
 
 	// --- Relationships ---
-	// Assuming a Community model exists
-	// Community    *Community        `gorm:"foreignKey:CommunityID;references:ID"`
 	ParentThread *Thread           `gorm:"foreignKey:ParentThreadID;references:ID"`
 	Replies      []Thread          `gorm:"foreignKey:ParentThreadID"`
 	Medias       []ThreadMedia     `gorm:"foreignKey:ThreadID"`

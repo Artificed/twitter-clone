@@ -175,7 +175,6 @@ func (r *ThreadRepository) FindAllByUserID(userID uuid.UUID) ([]models.Thread, e
 	return threads, nil
 }
 
-// FindAllRepliesByUserID retrieves all replies (threads with a parent) created by a specific user.
 func (r *ThreadRepository) FindAllRepliesByUserID(userID uuid.UUID) ([]models.Thread, error) {
 	var replies []models.Thread
 	err := r.db.Model(&models.Thread{}).
@@ -279,15 +278,10 @@ func (r *ThreadRepository) HasUserRepliedToThread(userID, parentThreadID uuid.UU
 	return count > 0, nil
 }
 
-// Add this method
 func (r *ThreadRepository) DeleteRepliesByParentID(parentThreadID uuid.UUID) error {
-	// This will delete all threads that have the specified parentThreadID
-	// Note: This does not handle nested replies recursively. If replies can have replies,
-	// a more complex recursive deletion or a different strategy might be needed.
 	return r.db.Where("parent_thread_id = ?", parentThreadID).Delete(&models.Thread{}).Error
 }
 
-// FindThreadsWithMediaByUserID retrieves a list of media items associated with a user's top-level threads.
 func (r *ThreadRepository) FindThreadsWithMediaByUserID(userID uuid.UUID) ([]dto.UserThreadMediaDTO, error) {
 	var results []dto.UserThreadMediaDTO
 
@@ -295,9 +289,9 @@ func (r *ThreadRepository) FindThreadsWithMediaByUserID(userID uuid.UUID) ([]dto
 		Select("threads.id as thread_id, threads.user_id, thread_media.media_type, thread_media.media_url").
 		Joins("inner join thread_media on thread_media.thread_id = threads.id").
 		Where("threads.user_id = ?", userID).
-		Where("threads.parent_thread_id IS NULL"). // Ensure it's a top-level thread, not a reply
+		Where("threads.parent_thread_id IS NULL"). 
 		Where("threads.scheduled_post_time IS NULL OR threads.scheduled_post_time <= ?", time.Now()).
-		Order("threads.created_at DESC, thread_media.id"). // Order by thread creation then media ID
+		Order("threads.created_at DESC, thread_media.id"). 
 		Scan(&results).Error
 
 	if err != nil {

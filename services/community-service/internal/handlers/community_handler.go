@@ -78,10 +78,6 @@ func (h *CommunityGRPCHandler) GetJoinedCommunities(ctx context.Context, req *pb
 	}, nil
 }
 
-// GetAllCommunities retrieves a paginated list of all available communities.
-// It calls the CommunityService's GetAllCommunityPreviews method to fetch the data.
-// Pagination parameters (limit and offset) are taken from the request.
-// It returns a GetAllCommunitiesResponse containing the list of communities (with categories) and the total count, or an error.
 func (h *CommunityGRPCHandler) GetAllCommunities(ctx context.Context, req *pb.GetAllCommunitiesRequest) (*pb.GetAllCommunitiesResponse, error) {
 	h.logger.Info("GetAllCommunities RPC called", zap.Int32("limit", req.GetLimit()), zap.Int32("offset", req.GetOffset()))
 
@@ -112,8 +108,6 @@ func (h *CommunityGRPCHandler) GetAllCommunities(ctx context.Context, req *pb.Ge
 			Name:        cp.Name,
 			Description: cp.Description,
 			LogoUrl:     cp.LogoURL,
-			// BannerUrl, Rules, CreatedAt, UpdatedAt are not in CommunityPreviewDTO.
-			// If these are needed, they must be added to CommunityPreviewDTO and populated in the service.
 			Categories: categoryProtos,
 		}
 	}
@@ -141,7 +135,6 @@ func (h *CommunityGRPCHandler) GetPendingJoinRequestCommunities(ctx context.Cont
 		limit = 25 // Default limit
 	}
 
-	// Ensure the repository query uses case-insensitive status comparison
 	communityPreviews, total, err := h.communityService.GetPendingJoinRequestCommunitiesByUserID(userID, limit, offset)
 	if err != nil {
 		h.logger.Error("Failed to get pending join request communities from service", zap.Error(err), zap.String("userID", req.GetUserId()))
@@ -270,10 +263,7 @@ func (h *CommunityGRPCHandler) GetCommunityDetails(ctx context.Context, req *pb.
 	return response, nil
 }
 
-// mapCommunityToProto converts a models.Community to a pb.Community.
-// This helper can be expanded or moved if used in multiple places.
-// This function might need to be updated or replaced if GetJoinedCommunities now directly uses CommunityPreviewDTO for its primary mapping logic.
-func mapCommunityToProto(c *models.Community) *pb.Community { // Consider if this function is still needed in its current form
+func mapCommunityToProto(c *models.Community) *pb.Community { 
 	if c == nil {
 		return nil
 	}
@@ -614,7 +604,6 @@ func (h *CommunityGRPCHandler) GetCommunityProposal(ctx context.Context, req *pb
 	}, nil
 }
 
-// UpdateCommunityProposal handles the gRPC request to update a community proposal's status.
 func (h *CommunityGRPCHandler) UpdateCommunityProposal(ctx context.Context, req *pb.UpdateCommunityProposalRequest) (*pb.UpdateCommunityProposalResponse, error) {
 	h.logger.Info("UpdateCommunityProposal RPC called", zap.String("proposalID", req.GetId()), zap.Bool("approved", req.GetApproved()))
 
@@ -626,13 +615,9 @@ func (h *CommunityGRPCHandler) UpdateCommunityProposal(ctx context.Context, req 
 		return nil, status.Errorf(codes.InvalidArgument, "Invalid proposal ID format: %v", err)
 	}
 
-	// The service method UpdateCommunityProposal now returns (*models.Community, error).
-	// The gRPC response `UpdateCommunityProposalResponse` is currently empty.
-	// We call the service method and handle its error.
 	_, err := h.communityService.UpdateCommunityProposal(proposalID, approved)
 	if err != nil {
 		h.logger.Error("Service failed to update community proposal", zap.Error(err), zap.String("proposalID", proposalID))
-		// Map common service errors to gRPC status codes
 		errMsg := err.Error()
 		if strings.Contains(errMsg, "proposal not found") {
 			return nil, status.Errorf(codes.NotFound, "Community proposal not found: %s", proposalID)
@@ -644,12 +629,8 @@ func (h *CommunityGRPCHandler) UpdateCommunityProposal(ctx context.Context, req 
 			return nil, status.Errorf(codes.Internal, "Failed to create community from proposal: %v", err)
 		}
 		if strings.Contains(errMsg, "failed to map categories") {
-			// This indicates partial success/failure, which is complex for a simple empty response.
-			// The client might not know the community was created but categories failed.
-			// Consider if the proto response needs to reflect this.
 			return nil, status.Errorf(codes.Internal, "Proposal processed, but issue with community setup: %v", err)
 		}
-		// Generic internal error for other cases
 		return nil, status.Errorf(codes.Internal, "Failed to update community proposal: %v", err)
 	}
 
