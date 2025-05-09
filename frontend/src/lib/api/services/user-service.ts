@@ -33,10 +33,17 @@ import type { CreatePremiumRequestDto } from "../dtos/user/request/premium";
 import type { CreatePremiumRequestResponseDto } from "../dtos/user/response/premium";
 import type { GetSecurityQuestionByUserIdRequestParams, UpdatePasswordRequestBody, VerifyEmailRequestParams, VerifySecurityAnswerRequestBody } from "../dtos/user/request/forgot";
 import type { GetSecurityQuestionByUserIdResponse, UpdatePasswordResponse, VerifyEmailResponse, VerifySecurityAnswerResponse } from "../dtos/user/response/forgot";
+import type { GetAllUserDetailsResponse } from "../dtos/user/response/summary";
+import type { UpdateUserBanRequestDto } from "../dtos/user/request/admin";
+import type { UpdateUserBanResponseDto } from "../dtos/user/response/admin";
 
 const getAllUsers = async (): Promise<Response<GetAllUsersResponse>> => {
   return apiClient.get<GetAllUsersResponse>("/users/all");
 }
+
+const getAllUserDetails = async (): Promise<Response<GetAllUserDetailsResponse>> => {
+  return apiClient.get<GetAllUserDetailsResponse>("/users/all/details");
+};
 
 const getSuggestedUsers = async (
   params?: GetSuggestedUsersRequest,
@@ -203,8 +210,19 @@ const updatePassword = async (
   );
 };
 
+const updateUserBan = async (
+  userId: string,
+  data: UpdateUserBanRequestDto,
+): Promise<Response<UpdateUserBanResponseDto>> => {
+  return apiClient.patch<UpdateUserBanResponseDto, UpdateUserBanRequestDto>(
+    `/admin/users/${userId}/ban`,
+    data,
+  );
+};
+
 const userService = {
   getAllUsers,
+  getAllUserDetails,
   getSuggestedUsers,
   getUserProfile,
   updateUser,
@@ -226,6 +244,7 @@ const userService = {
   verifyEmail,
   verifySecurityAnswer,
   updatePassword,
+  updateUserBan,
 };
 
 export default userService;

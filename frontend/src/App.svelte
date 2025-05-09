@@ -138,7 +138,7 @@
   </Route>
 
   <Route path="/admin" >
-    <MainLayout>
+    <MainLayout showLeftSidebar={false} showRightSidebar={false}>
       <AdminPage />
     </MainLayout>
   </Route>
