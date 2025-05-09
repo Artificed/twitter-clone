@@ -7,13 +7,11 @@ import (
 	"fmt"
 	"log"
 
-	// "time" // Removed unused import
 
-	// pbContent "github.com/Acad600-TPA/WEB-PL-242/proto/content" // No longer needed here for GetThreadDetails response
 	pbUser "github.com/Acad600-TPA/WEB-PL-242/proto/user"
 	"github.com/Acad600-TPA/WEB-PL-242/services/content-service/internal/client"
 	"github.com/Acad600-TPA/WEB-PL-242/services/content-service/internal/dto"
-	"github.com/Acad600-TPA/WEB-PL-242/services/content-service/internal/dto/responses" // Import responses DTO package
+	"github.com/Acad600-TPA/WEB-PL-242/services/content-service/internal/dto/responses" 
 	"github.com/Acad600-TPA/WEB-PL-242/services/content-service/internal/models"
 	"github.com/Acad600-TPA/WEB-PL-242/services/content-service/internal/repositories"
 	"github.com/Acad600-TPA/WEB-PL-242/services/content-service/pkg/logging"
@@ -22,7 +20,6 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	// "google.golang.org/protobuf/types/known/timestamppb" // No longer needed here
 	"gorm.io/gorm"
 )
 

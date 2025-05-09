@@ -41,7 +41,7 @@
 
 <!-- svelte-ignore a11y_interactive_supports_focus -->
 <!-- svelte-ignore a11y_click_events_have_key_events -->
-<div class="community-preview" role="button" onclick={navigateToCommunity}>
+<div class="community-preview" role="button" onclick={navigateToCommunity} onmousedown={navigateToCommunity}>
   <div class="community-logo">
     <img 
       src={community.logo_url || "https://via.placeholder.com/80"} 

@@ -1122,9 +1122,16 @@ func (h *ContentHandler) GetTopCommunityThreads(c *gin.Context) {
 		return
 	}
 
-	threads := make([]contentdto.ThreadDisplay, len(resp.Threads))
-	for i, thread := range resp.Threads {
-		threads[i] = mapThreadDisplayToDTO(thread)
+	var threads []contentdto.ThreadDisplay
+	for _, threadProto := range resp.Threads {
+		dto, err := convertProtoToThreadDisplayDTO(threadProto) 
+		if err != nil {
+			log.Printf("Error converting top community thread proto to DTO: %v for thread ID %s", err, threadProto.GetId())
+			continue
+		}
+		if dto != nil {
+			threads = append(threads, *dto)
+		}
 	}
 
 	c.JSON(http.StatusOK, contentdto.GetTopCommunityThreadsResponse{
@@ -1215,9 +1222,17 @@ func (h *ContentHandler) GetLatestCommunityThreads(c *gin.Context) {
 		return
 	}
 
-	threads := make([]contentdto.ThreadDisplay, len(resp.Threads))
-	for i, thread := range resp.Threads {
-		threads[i] = mapThreadDisplayToDTO(thread)
+	var threads []contentdto.ThreadDisplay
+	for _, threadProto := range resp.Threads {
+		dto, err := convertProtoToThreadDisplayDTO(threadProto) // Use the correct conversion function
+		if err != nil {
+			log.Printf("Error converting latest community thread proto to DTO: %v for thread ID %s", err, threadProto.GetId())
+			// Optionally skip this thread or return an error for the whole request
+			continue
+		}
+		if dto != nil {
+			threads = append(threads, *dto)
+		}
 	}
 
 	c.JSON(http.StatusOK, contentdto.GetLatestCommunityThreadsResponse{
