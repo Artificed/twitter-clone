@@ -86,21 +86,10 @@ func (s *premiumRequestService) GetPremiumRequestsByStatus(ctx context.Context, 
 	return s.premiumRequestRepo.FindPremiumRequestsByStatus(status)
 }
 
-func (s *premiumRequestService) UpdatePremiumRequestStatus(ctx context.Context, id uuid.UUID, newStatus models.PremiumRequestStatus, adminUserID uuid.UUID) (*models.PremiumRequest, error) {
+func (s *premiumRequestService) UpdatePremiumRequestStatus(ctx context.Context, id uuid.UUID, newStatus models.PremiumRequestStatus) (*models.PremiumRequest, error) {
 	s.logger.Debug("Updating premium request status service call",
 		zap.String("premiumRequestID", id.String()),
-		zap.String("newStatus", string(newStatus)),
-		zap.String("adminUserID", adminUserID.String()))
-
-	adminUser, err := s.userRepo.FindUserById(adminUserID.String())
-	if err != nil {
-		s.logger.Error("Failed to find admin user for status update authorization", zap.String("adminUserID", adminUserID.String()), zap.Error(err))
-		return nil, fmt.Errorf("failed to verify admin user: %w", err)
-	}
-	if !adminUser.IsAdmin {
-		s.logger.Warn("User attempting to update premium request status is not an admin", zap.String("adminUserID", adminUserID.String()))
-		return nil, errors.New("user not authorized to update premium request status")
-	}
+		zap.String("newStatus", string(newStatus)))
 
 	premiumRequest, err := s.premiumRequestRepo.FindPremiumRequestByID(id)
 	if err != nil {
@@ -151,12 +140,12 @@ func (s *premiumRequestService) UpdatePremiumRequestStatus(ctx context.Context, 
 	return premiumRequest, nil
 }
 
-func (s *premiumRequestService) ApprovePremiumRequest(ctx context.Context, id uuid.UUID, adminUserID uuid.UUID) (*models.PremiumRequest, error) {
-	return s.UpdatePremiumRequestStatus(ctx, id, models.PremiumRequestStatusApproved, adminUserID)
+func (s *premiumRequestService) ApprovePremiumRequest(ctx context.Context, id uuid.UUID) (*models.PremiumRequest, error) {
+	return s.UpdatePremiumRequestStatus(ctx, id, models.PremiumRequestStatusApproved)
 }
 
-func (s *premiumRequestService) RejectPremiumRequest(ctx context.Context, id uuid.UUID, adminUserID uuid.UUID) (*models.PremiumRequest, error) {
-	return s.UpdatePremiumRequestStatus(ctx, id, models.PremiumRequestStatusRejected, adminUserID)
+func (s *premiumRequestService) RejectPremiumRequest(ctx context.Context, id uuid.UUID) (*models.PremiumRequest, error) {
+	return s.UpdatePremiumRequestStatus(ctx, id, models.PremiumRequestStatusRejected)
 }
 
 func (s *premiumRequestService) GetAllPremiumRequests(ctx context.Context) ([]*models.PremiumRequest, error) {

@@ -674,6 +674,18 @@ definitions:
       userId:
         type: string
     type: object
+  userdto.ApprovePremiumRequestRequest:
+    properties:
+      request_id:
+        type: string
+    required:
+    - request_id
+    type: object
+  userdto.ApprovePremiumRequestResponseDTO:
+    properties:
+      premium_request:
+        $ref: '#/definitions/userdto.PremiumRequestInfoDTO'
+    type: object
   userdto.CreatePremiumRequestResponseDTO:
     properties:
       premium_request:
@@ -842,6 +854,18 @@ definitions:
       username:
         type: string
     type: object
+  userdto.RejectPremiumRequestRequest:
+    properties:
+      request_id:
+        type: string
+    required:
+    - request_id
+    type: object
+  userdto.RejectPremiumRequestResponseDTO:
+    properties:
+      premium_request:
+        $ref: '#/definitions/userdto.PremiumRequestInfoDTO'
+    type: object
   userdto.ReportUserRequest:
     properties:
       reason:
@@ -950,8 +974,6 @@ definitions:
     properties:
       is_banned:
         type: boolean
-    required:
-    - is_banned
     type: object
   userdto.UpdateUserBanResponseDTO:
     properties:
@@ -3230,6 +3252,69 @@ paths:
       summary: Get All User Details
       tags:
       - users
+  /users/approve-premium:
+    post:
+      consumes:
+      - application/json
+      description: Allows an admin to approve a premium request, which verifies the
+        user account
+      parameters:
+      - description: Premium request ID to approve
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/userdto.ApprovePremiumRequestRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Premium request approved successfully
+          schema:
+            $ref: '#/definitions/userdto.ApprovePremiumRequestResponseDTO'
+        "400":
+          description: 'error": "Invalid request payload or gRPC InvalidArgument'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: 'error": "Unauthorized'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "403":
+          description: 'error": "Forbidden - User is not an admin'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: 'error": "Premium request not found'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 'error": "Internal server error'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "503":
+          description: 'error": "User service unavailable'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Approve a premium request
+      tags:
+      - users
+      - premium
+      - admin
   /users/me:
     get:
       description: Retrieves the profile information for the currently authenticated
@@ -3789,6 +3874,68 @@ paths:
       tags:
       - users
       - settings
+  /users/reject-premium:
+    post:
+      consumes:
+      - application/json
+      description: Allows an admin to reject a premium request
+      parameters:
+      - description: Premium request ID to reject
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/userdto.RejectPremiumRequestRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Premium request rejected successfully
+          schema:
+            $ref: '#/definitions/userdto.RejectPremiumRequestResponseDTO'
+        "400":
+          description: 'error": "Invalid request payload or gRPC InvalidArgument'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: 'error": "Unauthorized'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "403":
+          description: 'error": "Forbidden - User is not an admin'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: 'error": "Premium request not found'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 'error": "Internal server error'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "503":
+          description: 'error": "User service unavailable'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Reject a premium request
+      tags:
+      - users
+      - premium
+      - admin
   /users/suggested:
     get:
       description: Retrieves a list of suggested users, typically based on follower

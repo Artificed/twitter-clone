@@ -677,7 +677,6 @@
         </div>
       </form>
     {:else if currentStep === 2}
-      <!-- Step 2: Verification Code Input -->
       <form onsubmit={handleStep2Submit} novalidate>
         <h2>Verify Your Email (Step 2 of 2)</h2>
         <p>
@@ -1048,7 +1047,6 @@
     width: 100%;
   }
 
-  /* Security questions styles */
   .security-questions-container {
     margin-top: 1.5rem;
     border: 1px solid var(--input-border-color);
@@ -1123,4 +1121,183 @@
   .remove-btn:hover {
     opacity: 0.8;
   }
+@media (max-width: 768px) {
+  .register-container {
+    padding: 1.5rem 1rem;
+    margin: 1rem;
+    max-width: calc(100% - 2rem);
+  }
+
+  h2 {
+    font-size: 1.5rem;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+    gap: 0; 
+    margin-bottom: 0;
+  }
+  
+  .form-row .form-group {
+    margin-bottom: 0.85rem; 
+  }
+  .form-row .form-group:last-child {
+    margin-bottom: 0;
+  }
+  .form-row {
+    margin-bottom: 0.85rem;
+  }
+
+  .image-preview.banner-preview {
+    max-height: 150px;
+  }
+
+  .security-questions-container {
+    padding: 0.75rem;
+  }
+
+  .security-question-row {
+    padding: 0.75rem;
+  }
+  
+  .security-question-row .form-row {
+     gap: 0.85rem;
+  }
+
+  .remove-btn {
+    transform: scale(0.9); 
+  }
+
+  .links {
+    font-size: 0.85rem;
+  }
+
+  #verificationCode {
+    font-size: 1.2rem;
+    letter-spacing: 0.3em;
+  }
+
+  .google-signin-btn {
+    padding: 0.65rem;
+    font-size: 0.9rem;
+  }
+  .google-signin-btn svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .register-container {
+    padding: 1rem 0.75rem;
+    margin: 0.5rem;
+    max-width: calc(100% - 1rem);
+  }
+
+  h2 {
+    font-size: 1.3rem;
+  }
+
+  label,
+  legend {
+    font-size: 0.85rem;
+  }
+
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="date"],
+  select {
+    font-size: 0.85rem;
+    padding: 0.4rem 0.6rem;
+  }
+  
+  .radio-group label,
+  .checkbox-group label {
+    font-size: 0.9rem;
+  }
+
+  .submit-btn {
+    padding: 0.6rem;
+    font-size: 0.9rem;
+  }
+
+  .error-message {
+    font-size: 0.8rem;
+  }
+
+  .links {
+    font-size: 0.8rem;
+  }
+  .links span {
+    word-break: break-word; 
+  }
+
+
+  .security-questions-header h3 {
+    font-size: 1rem;
+  }
+  .security-questions-hint {
+    font-size: 0.8rem;
+    word-break: break-word; 
+  }
+
+  .add-btn {
+    font-size: 0.85rem;
+    padding: 0.4rem;
+  }
+  
+  .file-input-group input[type="file"]::file-selector-button {
+    padding: 0.4rem 0.8rem;
+    font-size: 0.85rem;
+    margin-right: 0.5rem; 
+  }
+  .file-input-group input[type="file"] {
+    font-size: 0.8rem;
+  }
+
+  .recaptcha-placeholder {
+     margin-top: 0.5rem; 
+     margin-bottom: 0.5rem; 
+  }
+}
+
+@media (max-width: 360px) {
+  .register-container {
+    padding: 0.75rem 0.5rem;
+    margin: 0.25rem;
+    max-width: calc(100% - 0.5rem);
+  }
+  h2 {
+    font-size: 1.2rem;
+    margin-bottom: 0.75rem;
+  }
+  .submit-btn {
+    font-size: 0.85rem;
+    padding: 0.5rem;
+  }
+  .links {
+    font-size: 0.75rem;
+    gap: 0.25rem;
+  }
+  .file-input-group input[type="file"]::file-selector-button {
+    padding: 0.3rem 0.6rem;
+    font-size: 0.8rem;
+  }
+  .file-input-group input[type="file"] {
+    font-size: 0.75rem; 
+  }
+  .or-divider {
+    margin: 0.75rem 0;
+  }
+  .google-signin-btn {
+    padding: 0.5rem;
+    font-size: 0.85rem;
+    margin-bottom: 0.75rem;
+  }
+  .google-signin-btn svg {
+    width: 14px;
+    height: 14px;
+  }
+}
 </style>

@@ -2647,6 +2647,101 @@ const docTemplate = `{
                 }
             }
         },
+        "/users/approve-premium": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Allows an admin to approve a premium request, which verifies the user account",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "users",
+                    "premium",
+                    "admin"
+                ],
+                "summary": "Approve a premium request",
+                "parameters": [
+                    {
+                        "description": "Premium request ID to approve",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/userdto.ApprovePremiumRequestRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Premium request approved successfully",
+                        "schema": {
+                            "$ref": "#/definitions/userdto.ApprovePremiumRequestResponseDTO"
+                        }
+                    },
+                    "400": {
+                        "description": "error\": \"Invalid request payload or gRPC InvalidArgument",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "error\": \"Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "error\": \"Forbidden - User is not an admin",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "error\": \"Premium request not found",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "error\": \"Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "error\": \"User service unavailable",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/users/me": {
             "get": {
                 "security": [
@@ -3469,6 +3564,101 @@ const docTemplate = `{
                     },
                     "401": {
                         "description": "error\": \"Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "error\": \"Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "error\": \"User service unavailable",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/users/reject-premium": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Allows an admin to reject a premium request",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "users",
+                    "premium",
+                    "admin"
+                ],
+                "summary": "Reject a premium request",
+                "parameters": [
+                    {
+                        "description": "Premium request ID to reject",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/userdto.RejectPremiumRequestRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Premium request rejected successfully",
+                        "schema": {
+                            "$ref": "#/definitions/userdto.RejectPremiumRequestResponseDTO"
+                        }
+                    },
+                    "400": {
+                        "description": "error\": \"Invalid request payload or gRPC InvalidArgument",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "error\": \"Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "error\": \"Forbidden - User is not an admin",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "error\": \"Premium request not found",
                         "schema": {
                             "type": "object",
                             "additionalProperties": {
@@ -5469,6 +5659,25 @@ const docTemplate = `{
                 }
             }
         },
+        "userdto.ApprovePremiumRequestRequest": {
+            "type": "object",
+            "required": [
+                "request_id"
+            ],
+            "properties": {
+                "request_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "userdto.ApprovePremiumRequestResponseDTO": {
+            "type": "object",
+            "properties": {
+                "premium_request": {
+                    "$ref": "#/definitions/userdto.PremiumRequestInfoDTO"
+                }
+            }
+        },
         "userdto.CreatePremiumRequestResponseDTO": {
             "type": "object",
             "properties": {
@@ -5727,6 +5936,25 @@ const docTemplate = `{
                 }
             }
         },
+        "userdto.RejectPremiumRequestRequest": {
+            "type": "object",
+            "required": [
+                "request_id"
+            ],
+            "properties": {
+                "request_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "userdto.RejectPremiumRequestResponseDTO": {
+            "type": "object",
+            "properties": {
+                "premium_request": {
+                    "$ref": "#/definitions/userdto.PremiumRequestInfoDTO"
+                }
+            }
+        },
         "userdto.ReportUserRequest": {
             "type": "object",
             "required": [
@@ -5892,9 +6120,6 @@ const docTemplate = `{
         },
         "userdto.UpdateUserBanRequestDTO": {
             "type": "object",
-            "required": [
-                "is_banned"
-            ],
             "properties": {
                 "is_banned": {
                     "type": "boolean"

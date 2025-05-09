@@ -515,8 +515,8 @@
     align-self: flex-start; 
     border: none;
     border-radius: 9999px;
-    background-color: var(--primary-blue); 
-    color: white;
+    background-color: var(--secondary-color); 
+    color: var(--primary-color);
     font-size: 17px;
     font-weight: 700;
     cursor: pointer;
@@ -524,10 +524,6 @@
     display: flex;
     justify-content: center;
     align-items: center;
-  }
-
-  .post-button:hover {
-    background-color: var(--primary-blue-hover);
   }
 
   .post-icon {
@@ -677,7 +673,7 @@
     }
   }
 
-  @media (max-width: 1000px) {
+  @media (max-width: 768px) {
     .toggle-sidebar-button {
       display: flex; 
       align-items: center;
@@ -688,13 +684,13 @@
       position: fixed; 
       z-index: 1000;
       height: 100vh;
-      width: 68px; /* ADJUSTED from 88px */
-      min-width: 68px; /* ADJUSTED from 88px */
+      width: 68px; 
+      min-width: 68px; 
     }
     
     .left-sidebar.collapsed {
-        width: 68px; /* ADJUSTED from 88px */
-        min-width: 68px; /* ADJUSTED from 88px */
+        width: 68px; 
+        min-width: 68px; 
     }
 
     .left-sidebar .sidebar-content {

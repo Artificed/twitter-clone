@@ -12,8 +12,8 @@ type PremiumRequestService interface {
 	GetPremiumRequestByID(ctx context.Context, id uuid.UUID) (*models.PremiumRequest, error)
 	GetPremiumRequestsByUserID(ctx context.Context, userID uuid.UUID) ([]*models.PremiumRequest, error)
 	GetPremiumRequestsByStatus(ctx context.Context, status models.PremiumRequestStatus) ([]*models.PremiumRequest, error)
-	ApprovePremiumRequest(ctx context.Context, id uuid.UUID, adminUserID uuid.UUID) (*models.PremiumRequest, error)
-	RejectPremiumRequest(ctx context.Context, id uuid.UUID, adminUserID uuid.UUID) (*models.PremiumRequest, error)
+	ApprovePremiumRequest(ctx context.Context, id uuid.UUID) (*models.PremiumRequest, error)
+	RejectPremiumRequest(ctx context.Context, id uuid.UUID) (*models.PremiumRequest, error)
 	GetAllPremiumRequests(ctx context.Context) ([]*models.PremiumRequest, error)
-	UpdatePremiumRequestStatus(ctx context.Context, id uuid.UUID, newStatus models.PremiumRequestStatus, adminUserID uuid.UUID) (*models.PremiumRequest, error)
+	UpdatePremiumRequestStatus(ctx context.Context, id uuid.UUID, newStatus models.PremiumRequestStatus) (*models.PremiumRequest, error)
 }

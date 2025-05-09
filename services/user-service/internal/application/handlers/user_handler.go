@@ -8,7 +8,7 @@ import (
 
 	pbquestion "github.com/Acad600-TPA/WEB-PL-242/proto/security_question"
 	pb "github.com/Acad600-TPA/WEB-PL-242/proto/user"
-	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/models" 
+	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/models"
 	"github.com/Acad600-TPA/WEB-PL-242/services/user-service/internal/domain/services"
 	logging "github.com/Acad600-TPA/WEB-PL-242/services/user-service/pkg/logging"
 	"github.com/google/uuid"
@@ -25,8 +25,8 @@ type userHandler struct {
 	securityQuestionService services.SecurityQuestionService
 	userFollowService       services.UserFollowService
 	blockService            services.BlockService
-	reportService           services.ReportService         
-	premiumRequestService   services.PremiumRequestService 
+	reportService           services.ReportService
+	premiumRequestService   services.PremiumRequestService
 }
 
 func NewUserHandler(
@@ -34,7 +34,7 @@ func NewUserHandler(
 	userService services.UserService,
 	userFollowService services.UserFollowService,
 	blockService services.BlockService,
-	reportService services.ReportService, 
+	reportService services.ReportService,
 	premiumRequestService services.PremiumRequestService,
 ) *userHandler {
 	return &userHandler{
@@ -42,8 +42,8 @@ func NewUserHandler(
 		userService:             userService,
 		userFollowService:       userFollowService,
 		blockService:            blockService,
-		reportService:           reportService,        
-		premiumRequestService:   premiumRequestService, 
+		reportService:           reportService,
+		premiumRequestService:   premiumRequestService,
 	}
 }
 
@@ -585,7 +585,7 @@ func (h *userHandler) GetUserSettings(ctx context.Context, req *pb.GetUserSettin
 		return nil, status.Errorf(codes.InvalidArgument, "User ID cannot be empty")
 	}
 
-	settings, err := h.userService.GetUserSettings(ctx, userID) 
+	settings, err := h.userService.GetUserSettings(ctx, userID)
 	if err != nil {
 		logger.Error("Error getting user settings from service", zap.Error(err), zap.String("userID", userID))
 		return nil, err
@@ -622,7 +622,7 @@ func (h *userHandler) toggleHandlerHelper(
 	newState, err := serviceCall(ctx, userID)
 	if err != nil {
 		logger.Error("Error in "+handlerName+" service call", zap.String("userID", userID), zap.Error(err))
-		return false, err 
+		return false, err
 	}
 
 	logger.Info(handlerName+" handler success", zap.String("userID", userID), zap.Bool("newState", newState))
@@ -921,4 +921,72 @@ func (h *userHandler) UpdateUserBan(ctx context.Context, req *pb.UpdateUserBanRe
 
 	logger.Info("User ban status updated successfully", zap.String("userID", userID), zap.Bool("isBanned", isBanned))
 	return &pb.UpdateUserBanResponse{Success: true, Message: message}, nil
+}
+
+func (h *userHandler) ApprovePremiumRequest(ctx context.Context, req *pb.ApprovePremiumRequestRequest) (*pb.ApprovePremiumRequestResponse, error) {
+	logger := logging.GetLogger().Named("ApprovePremiumRequestHandler")
+	logger.Info("ApprovePremiumRequest handler called", zap.String("requestID", req.Id))
+
+	requestID, err := uuid.Parse(req.Id)
+	if err != nil {
+		logger.Error("Failed to parse request ID", zap.String("requestID", req.Id), zap.Error(err))
+		return nil, status.Error(codes.InvalidArgument, "Invalid premium request ID format")
+	}
+
+	updatedReq, err := h.premiumRequestService.ApprovePremiumRequest(ctx, requestID)
+	if err != nil {
+		logger.Error("Failed to approve premium request", zap.String("requestID", req.Id), zap.Error(err))
+		return nil, status.Error(codes.Internal, fmt.Sprintf("Failed to approve premium request: %v", err))
+	}
+
+	pbPremiumRequest := &pb.PremiumRequestInfo{
+		Id:                 updatedReq.ID.String(),
+		UserId:             updatedReq.UserID.String(),
+		IdentityCardNumber: int32(updatedReq.IdentityCardNumber),
+		Reason:             updatedReq.Reason,
+		FaceImageUrl:       updatedReq.FaceImageURL,
+		Status:             string(updatedReq.Status),
+		CreatedAt:          timestamppb.New(updatedReq.CreatedAt),
+	}
+
+	if updatedReq.ApproveAt != nil {
+		pbPremiumRequest.ApproveAt = timestamppb.New(*updatedReq.ApproveAt)
+	}
+
+	logger.Info("Premium request approved successfully", zap.String("requestID", req.Id))
+	return &pb.ApprovePremiumRequestResponse{PremiumRequest: pbPremiumRequest}, nil
+}
+
+func (h *userHandler) RejectPremiumRequest(ctx context.Context, req *pb.RejectPremiumRequestRequest) (*pb.RejectPremiumRequestResponse, error) {
+	logger := logging.GetLogger().Named("RejectPremiumRequestHandler")
+	logger.Info("RejectPremiumRequest handler called", zap.String("requestID", req.Id))
+
+	requestID, err := uuid.Parse(req.Id)
+	if err != nil {
+		logger.Error("Failed to parse request ID", zap.String("requestID", req.Id), zap.Error(err))
+		return nil, status.Error(codes.InvalidArgument, "Invalid premium request ID format")
+	}
+
+	updatedReq, err := h.premiumRequestService.RejectPremiumRequest(ctx, requestID)
+	if err != nil {
+		logger.Error("Failed to reject premium request", zap.String("requestID", req.Id), zap.Error(err))
+		return nil, status.Error(codes.Internal, fmt.Sprintf("Failed to reject premium request: %v", err))
+	}
+
+	pbPremiumRequest := &pb.PremiumRequestInfo{
+		Id:                 updatedReq.ID.String(),
+		UserId:             updatedReq.UserID.String(),
+		IdentityCardNumber: int32(updatedReq.IdentityCardNumber),
+		Reason:             updatedReq.Reason,
+		FaceImageUrl:       updatedReq.FaceImageURL,
+		Status:             string(updatedReq.Status),
+		CreatedAt:          timestamppb.New(updatedReq.CreatedAt),
+	}
+
+	if updatedReq.ApproveAt != nil {
+		pbPremiumRequest.ApproveAt = timestamppb.New(*updatedReq.ApproveAt)
+	}
+
+	logger.Info("Premium request rejected successfully", zap.String("requestID", req.Id))
+	return &pb.RejectPremiumRequestResponse{PremiumRequest: pbPremiumRequest}, nil
 }

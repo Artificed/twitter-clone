@@ -147,3 +147,11 @@ type GetAllUserDetailsRequest struct {
 type UpdateUserBanRequestDTO struct {
 	IsBanned bool `json:"is_banned"`
 }
+
+type ApprovePremiumRequestRequest struct {
+	RequestID string `json:"request_id" binding:"required"`
+}
+
+type RejectPremiumRequestRequest struct {
+	RequestID string `json:"request_id" binding:"required"`
+}

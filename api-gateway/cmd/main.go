@@ -134,6 +134,7 @@ func main() {
 		chatHttpHandler,
 		communityHttpHandler,
 		authGrpcClient,
+		userGrpcClient,
 		authPbGrpcClient,
 	)
 

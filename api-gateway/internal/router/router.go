@@ -4,6 +4,7 @@ import (
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/config"
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/docs"
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/client/auth"
+	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/client/user"
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/handlers"
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/middleware"
 	auth_service "github.com/Acad600-TPA/WEB-PL-242/proto/auth"
@@ -29,7 +30,7 @@ import (
 // @in header
 // @name X-Refresh-Token
 // @description The refresh token. Used primarily for the /auth/refresh endpoint.
-func NewRouter(userHandler *handlers.UserHandler, authHandler *handlers.AuthHandler, contentHandler *handlers.ContentHandler, chatHandler *handlers.ChatHandler, communityHandler *handlers.CommunityHandler, authClient auth.Client, authServiceClient auth_service.AuthServiceClient) *gin.Engine {
+func NewRouter(userHandler *handlers.UserHandler, authHandler *handlers.AuthHandler, contentHandler *handlers.ContentHandler, chatHandler *handlers.ChatHandler, communityHandler *handlers.CommunityHandler, authClient auth.Client, userClient user.Client, authServiceClient auth_service.AuthServiceClient) *gin.Engine {
 	router := gin.Default()
 
 	conf := config.GetInstance()
@@ -134,6 +135,9 @@ func NewRouter(userHandler *handlers.UserHandler, authHandler *handlers.AuthHand
 			userRoutes.GET("/all/details", userHandler.GetAllUserDetails)
 			userRoutes.PATCH("/:user_id/ban", userHandler.UpdateUserBan)
 
+			userRoutes.POST("/approve-premium", userHandler.ApprovePremiumRequestHandler)
+			userRoutes.POST("/reject-premium", userHandler.RejectPremiumRequestHandler)
+
 			premiumRoutes := userRoutes.Group("/me/premium")
 			{
 				premiumRoutes.POST("/request", userHandler.CreatePremiumRequestHandler)
@@ -159,7 +163,7 @@ func NewRouter(userHandler *handlers.UserHandler, authHandler *handlers.AuthHand
 			communityRoutes.GET("/about/:community_id", communityHandler.GetCommunityAbout)
 			communityRoutes.GET("/join-requests/:community_id", communityHandler.GetJoinRequests)
 
-			communityRoutes.GET("/community-category", communityHandler.GetCommunityCategory) 
+			communityRoutes.GET("/community-category", communityHandler.GetCommunityCategory)
 			communityRoutes.POST("/proposals", communityHandler.CreateCommunityProposal)
 			communityRoutes.GET("/proposals", communityHandler.GetCommunityProposal)
 			communityRoutes.PATCH("/proposals/:proposal_id/status", communityHandler.UpdateCommunityProposal)

@@ -18,6 +18,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"go.uber.org/zap"
 	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
@@ -1946,5 +1947,145 @@ func (h *UserHandler) UpdateUserBan(c *gin.Context) {
 	}
 
 	logger.Info("User ban status updated successfully via API", zap.String("userID", userID), zap.Bool("is_banned", req.IsBanned))
+	c.JSON(http.StatusOK, response)
+}
+
+// ApprovePremiumRequestHandler godoc
+// @Summary Approve a premium request
+// @Description Allows an admin to approve a premium request, which verifies the user account
+// @Tags users, premium, admin
+// @Accept json
+// @Produce json
+// @Security BearerAuth
+// @Param request body userdto.ApprovePremiumRequestRequest true "Premium request ID to approve"
+// @Success 200 {object} userdto.ApprovePremiumRequestResponseDTO "Premium request approved successfully"
+// @Failure 400 {object} map[string]string "error": "Invalid request payload or gRPC InvalidArgument"
+// @Failure 401 {object} map[string]string "error": "Unauthorized"
+// @Failure 403 {object} map[string]string "error": "Forbidden - User is not an admin"
+// @Failure 404 {object} map[string]string "error": "Premium request not found"
+// @Failure 500 {object} map[string]string "error": "Internal server error"
+// @Failure 503 {object} map[string]string "error": "User service unavailable"
+// @Router /users/approve-premium [post]
+func (h *UserHandler) ApprovePremiumRequestHandler(c *gin.Context) {
+	var req userdto.ApprovePremiumRequestRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request payload: " + err.Error()})
+		return
+	}
+
+	userIDRaw, exists := c.Get("user_id")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized: User ID not found in context"})
+		return
+	}
+
+	grpcReq := &userpb.ApprovePremiumRequestRequest{
+		Id: req.RequestID,
+	}
+
+	ctx := metadata.AppendToOutgoingContext(c.Request.Context(), "user_id", userIDRaw.(string))
+	grpcRes, err := h.userClient.ApprovePremiumRequest(ctx, grpcReq)
+	if err != nil {
+		st, ok := status.FromError(err)
+		if ok {
+			switch st.Code() {
+			case codes.InvalidArgument:
+				c.JSON(http.StatusBadRequest, gin.H{"error": st.Message()})
+			case codes.NotFound:
+				c.JSON(http.StatusNotFound, gin.H{"error": st.Message()})
+			case codes.PermissionDenied:
+				c.JSON(http.StatusForbidden, gin.H{"error": st.Message()})
+			case codes.Unauthenticated:
+				c.JSON(http.StatusUnauthorized, gin.H{"error": st.Message()})
+			default:
+				c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to approve premium request: " + st.Message()})
+			}
+		} else {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to approve premium request: " + err.Error()})
+		}
+		return
+	}
+
+	response := userdto.ApprovePremiumRequestResponseDTO{
+		PremiumRequest: userdto.PremiumRequestInfoDTO{
+			ID:                 grpcRes.PremiumRequest.Id,
+			UserID:             grpcRes.PremiumRequest.UserId,
+			IdentityCardNumber: grpcRes.PremiumRequest.IdentityCardNumber,
+			Reason:             grpcRes.PremiumRequest.Reason,
+			FaceImageURL:       grpcRes.PremiumRequest.FaceImageUrl,
+			Status:             grpcRes.PremiumRequest.Status,
+		},
+	}
+
+	c.JSON(http.StatusOK, response)
+}
+
+// RejectPremiumRequestHandler godoc
+// @Summary Reject a premium request
+// @Description Allows an admin to reject a premium request
+// @Tags users, premium, admin
+// @Accept json
+// @Produce json
+// @Security BearerAuth
+// @Param request body userdto.RejectPremiumRequestRequest true "Premium request ID to reject"
+// @Success 200 {object} userdto.RejectPremiumRequestResponseDTO "Premium request rejected successfully"
+// @Failure 400 {object} map[string]string "error": "Invalid request payload or gRPC InvalidArgument"
+// @Failure 401 {object} map[string]string "error": "Unauthorized"
+// @Failure 403 {object} map[string]string "error": "Forbidden - User is not an admin"
+// @Failure 404 {object} map[string]string "error": "Premium request not found"
+// @Failure 500 {object} map[string]string "error": "Internal server error"
+// @Failure 503 {object} map[string]string "error": "User service unavailable"
+// @Router /users/reject-premium [post]
+func (h *UserHandler) RejectPremiumRequestHandler(c *gin.Context) {
+	var req userdto.RejectPremiumRequestRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request payload: " + err.Error()})
+		return
+	}
+
+	userIDRaw, exists := c.Get("user_id")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized: User ID not found in context"})
+		return
+	}
+
+	grpcReq := &userpb.RejectPremiumRequestRequest{
+		Id: req.RequestID,
+	}
+
+	ctx := metadata.AppendToOutgoingContext(c.Request.Context(), "user_id", userIDRaw.(string))
+	grpcRes, err := h.userClient.RejectPremiumRequest(ctx, grpcReq)
+	if err != nil {
+		st, ok := status.FromError(err)
+		if ok {
+			switch st.Code() {
+			case codes.InvalidArgument:
+				c.JSON(http.StatusBadRequest, gin.H{"error": st.Message()})
+			case codes.NotFound:
+				c.JSON(http.StatusNotFound, gin.H{"error": st.Message()})
+			case codes.PermissionDenied:
+				c.JSON(http.StatusForbidden, gin.H{"error": st.Message()})
+			case codes.Unauthenticated:
+				c.JSON(http.StatusUnauthorized, gin.H{"error": st.Message()})
+			default:
+				c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to reject premium request: " + st.Message()})
+			}
+		} else {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to reject premium request: " + err.Error()})
+		}
+		return
+	}
+
+	response := userdto.RejectPremiumRequestResponseDTO{
+		PremiumRequest: userdto.PremiumRequestInfoDTO{
+			ID:                 grpcRes.PremiumRequest.Id,
+			UserID:             grpcRes.PremiumRequest.UserId,
+			IdentityCardNumber: grpcRes.PremiumRequest.IdentityCardNumber,
+			Reason:             grpcRes.PremiumRequest.Reason,
+			FaceImageURL:       grpcRes.PremiumRequest.FaceImageUrl,
+			Status:             grpcRes.PremiumRequest.Status,
+		},
+	}
+
 	c.JSON(http.StatusOK, response)
 }

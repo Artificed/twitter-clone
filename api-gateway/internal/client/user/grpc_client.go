@@ -13,13 +13,13 @@ import (
 
 type grpcClient struct {
 	userServiceClient             pb.UserServiceClient
-	securityQuestionServiceClient pbsecurity.SecurityQuestionServiceClient 
+	securityQuestionServiceClient pbsecurity.SecurityQuestionServiceClient
 }
 
 func NewUserGRPCClient(conn *grpc.ClientConn) Client {
 	return &grpcClient{
 		userServiceClient:             pb.NewUserServiceClient(conn),
-		securityQuestionServiceClient: pbsecurity.NewSecurityQuestionServiceClient(conn), 
+		securityQuestionServiceClient: pbsecurity.NewSecurityQuestionServiceClient(conn),
 	}
 }
 
@@ -116,7 +116,7 @@ func (c *grpcClient) UpdateUser(ctx context.Context, req *pb.UpdateUserRequest) 
 func (c *grpcClient) UpdateUserPinnedItem(ctx context.Context, userID string, itemID string) error {
 	req := &pb.UpdateUserPinnedItemRequest{
 		UserId: userID,
-		ItemId: itemID, 
+		ItemId: itemID,
 	}
 
 	_, err := c.userServiceClient.UpdateUserPinnedItem(ctx, req)
@@ -127,7 +127,7 @@ func (c *grpcClient) UpdateUserPinnedItem(ctx context.Context, userID string, it
 		} else {
 			fmt.Printf("gRPC Client: UpdateUserPinnedItem failed with non-gRPC error: %v\n", err)
 		}
-		return err 
+		return err
 	}
 
 	fmt.Printf("gRPC Client: Successfully called UpdateUserPinnedItem for user %s\n", userID)

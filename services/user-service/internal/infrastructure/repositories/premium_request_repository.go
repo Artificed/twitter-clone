@@ -42,7 +42,7 @@ func (r *premiumRequestRepository) FindPremiumRequestByID(id uuid.UUID) (*models
 	if result.Error != nil {
 		if result.Error == gorm.ErrRecordNotFound {
 			r.logger.Warn("Premium request not found by ID", zap.String("premiumRequestID", id.String()))
-			return nil, result.Error // Return gorm.ErrRecordNotFound
+			return nil, result.Error
 		}
 		r.logger.Error("Failed to find premium request by ID", zap.String("premiumRequestID", id.String()), zap.Error(result.Error))
 		return nil, fmt.Errorf("failed to find premium request by ID %s: %w", id, result.Error)
