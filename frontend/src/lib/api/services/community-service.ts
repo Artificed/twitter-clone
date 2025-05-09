@@ -185,9 +185,22 @@ const getCommunityCategory = async (
 const createCommunityProposal = async (
   payload: CreateCommunityProposalRequest,
 ): Promise<Response<CreateCommunityProposalResponse>> => {
-  return apiClient.post<CreateCommunityProposalResponse, CreateCommunityProposalRequest>(
+  const formData = new FormData();
+  formData.append("name", payload.name);
+  formData.append("description", payload.description);
+  formData.append("rules", payload.rules);
+  formData.append("category_ids_string", JSON.stringify(payload.category_ids));
+
+  if (payload.logo_file) {
+    formData.append("logo_file", payload.logo_file);
+  }
+  if (payload.banner_file) {
+    formData.append("banner_file", payload.banner_file);
+  }
+
+  return apiClient.upload<CreateCommunityProposalResponse>(
     "/communities/proposals",
-    payload,
+    formData,
   );
 };
 

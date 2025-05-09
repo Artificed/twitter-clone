@@ -19,6 +19,7 @@
     import ForgotPage from "./routes/auth/forgot/ForgotPage.svelte";
     import CommunitiesPage from "./routes/community/CommunitiesPage.svelte";
     import CommunityDetails from "./routes/community/CommunityDetails.svelte";
+    import CreateCommunity from "./routes/community/CreateCommunity.svelte";
 
   export let url = "";
 
@@ -119,6 +120,12 @@
   <Route path="/communities/details/:communityId" let:params>
     <MainLayout>
       <CommunityDetails communityId={decodeURIComponent(params.communityId)} />
+    </MainLayout>
+  </Route>
+
+  <Route path="/communities/create/" >
+    <MainLayout>
+      <CreateCommunity />
     </MainLayout>
   </Route>
 

@@ -59,10 +59,10 @@ export interface GetCommunityCategoryRequest {
 export interface CreateCommunityProposalRequest {
   name: string;
   description: string;
-  logo_url?: string;
-  banner_url?: string;
   rules: string;
-  category_ids: string[];
+  category_ids: string[]; // Will be stringified before sending
+  logo_file?: File;
+  banner_file?: File;
 }
 
 export interface GetCommunityProposalRequest {
