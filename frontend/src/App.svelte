@@ -138,7 +138,7 @@
   </Route>
 
   <Route path="/admin" >
-    <MainLayout showLeftSidebar={false} showRightSidebar={false}>
+    <MainLayout showRightSidebar={false} >
       <AdminPage />
     </MainLayout>
   </Route>
@@ -153,7 +153,7 @@
     box-sizing: border-box;
     font-family: "Poppins", sans-serif;
   }
-  
+
   :global(:root) {
     --border-color: rgba(47, 51, 54, 0.5);
     --bg-color-transparent: rgba(0, 0, 0, 0.65);
