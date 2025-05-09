@@ -55,7 +55,7 @@ func (r *GormCommunityProposalRepository) CreateCommunityProposal(proposal *mode
 // GetCommunityProposalByID retrieves a community proposal by its ID.
 func (r *GormCommunityProposalRepository) GetCommunityProposalByID(proposalID uuid.UUID) (*models.CommunityProposal, error) {
 	var proposal models.CommunityProposal
-	err := r.db.Preload("Categories").First(&proposal, "id = ?", proposalID).Error
+	err := r.db.First(&proposal, "id = ?", proposalID).Error
 	if err != nil {
 		return nil, err
 	}

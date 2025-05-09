@@ -52,7 +52,8 @@ func main() {
 	baseCommunityCategoryRepo := repositories.NewCommunityCategoryRepository(dbInstance)
 	baseCommunityJoinRequestRepo := repositories.NewCommunityJoinRequestRepository(dbInstance)
 	baseCommunityMemberRepo := repositories.NewCommunityMemberRepository(dbInstance)
-	baseCommunityProposalRepo := repositories.NewGormCommunityProposalRepository(dbInstance) // Added CommunityProposalRepository
+	baseCommunityProposalRepo := repositories.NewGormCommunityProposalRepository(dbInstance)           // Added CommunityProposalRepository
+	baseCommunityCategoryMappingRepo := repositories.NewCommunityCategoryMappingRepository(dbInstance) // Added CommunityCategoryMappingRepository
 
 	// Initialize cached repositories
 	// Using 0 for TTL will use the default TTL in the cache constructor
@@ -66,7 +67,9 @@ func main() {
 		baseCommunityMemberRepo,
 		baseCommunityCategoryRepo,
 		baseCommunityJoinRequestRepo,
-		baseCommunityProposalRepo, // Pass CommunityProposalRepository
+		baseCommunityProposalRepo,        // Pass CommunityProposalRepository
+		baseCommunityCategoryMappingRepo, // Pass CommunityCategoryMappingRepository
+		dbInstance,                       // Added dbInstance here
 		logger,
 		userClient,
 	)

@@ -228,12 +228,12 @@ message GetCommunityProposalResponse {
 }
 
 message UpdateCommunityProposalRequest {
-  string id = 1;
-  bool approved = 2;
+  string id = 1; // Changed from proposal_id
+  bool approved = 2; // Changed from status enum
 }
 
 message UpdateCommunityProposalResponse {
-
+  // Empty as per user's definition
 }
 
 service CommunityService {

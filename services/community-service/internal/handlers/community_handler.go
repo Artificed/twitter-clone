@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"context"
+	"strings"
 
 	pb "github.com/Acad600-TPA/WEB-PL-242/proto/community"
 	"github.com/Acad600-TPA/WEB-PL-242/services/community-service/internal/dtos"
@@ -611,4 +612,47 @@ func (h *CommunityGRPCHandler) GetCommunityProposal(ctx context.Context, req *pb
 	return &pb.GetCommunityProposalResponse{
 		Proposals: pbProposals,
 	}, nil
+}
+
+// UpdateCommunityProposal handles the gRPC request to update a community proposal's status.
+func (h *CommunityGRPCHandler) UpdateCommunityProposal(ctx context.Context, req *pb.UpdateCommunityProposalRequest) (*pb.UpdateCommunityProposalResponse, error) {
+	h.logger.Info("UpdateCommunityProposal RPC called", zap.String("proposalID", req.GetId()), zap.Bool("approved", req.GetApproved()))
+
+	proposalID := req.GetId()
+	approved := req.GetApproved()
+
+	if _, err := uuid.Parse(proposalID); err != nil {
+		h.logger.Error("Invalid proposal ID format in request", zap.Error(err), zap.String("proposalID", proposalID))
+		return nil, status.Errorf(codes.InvalidArgument, "Invalid proposal ID format: %v", err)
+	}
+
+	// The service method UpdateCommunityProposal now returns (*models.Community, error).
+	// The gRPC response `UpdateCommunityProposalResponse` is currently empty.
+	// We call the service method and handle its error.
+	_, err := h.communityService.UpdateCommunityProposal(proposalID, approved)
+	if err != nil {
+		h.logger.Error("Service failed to update community proposal", zap.Error(err), zap.String("proposalID", proposalID))
+		// Map common service errors to gRPC status codes
+		errMsg := err.Error()
+		if strings.Contains(errMsg, "proposal not found") {
+			return nil, status.Errorf(codes.NotFound, "Community proposal not found: %s", proposalID)
+		}
+		if strings.Contains(errMsg, "proposal already processed") {
+			return nil, status.Errorf(codes.FailedPrecondition, "Community proposal already processed: %s. Error: %v", proposalID, err)
+		}
+		if strings.Contains(errMsg, "failed to create community") {
+			return nil, status.Errorf(codes.Internal, "Failed to create community from proposal: %v", err)
+		}
+		if strings.Contains(errMsg, "failed to map categories") {
+			// This indicates partial success/failure, which is complex for a simple empty response.
+			// The client might not know the community was created but categories failed.
+			// Consider if the proto response needs to reflect this.
+			return nil, status.Errorf(codes.Internal, "Proposal processed, but issue with community setup: %v", err)
+		}
+		// Generic internal error for other cases
+		return nil, status.Errorf(codes.Internal, "Failed to update community proposal: %v", err)
+	}
+
+	h.logger.Info("Successfully processed UpdateCommunityProposal request", zap.String("proposalID", proposalID), zap.Bool("approved", approved))
+	return &pb.UpdateCommunityProposalResponse{}, nil
 }

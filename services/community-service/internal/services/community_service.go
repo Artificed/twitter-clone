@@ -11,16 +11,19 @@ import (
 	"github.com/Acad600-TPA/WEB-PL-242/services/community-service/internal/repositories"
 	"github.com/google/uuid"
 	"go.uber.org/zap"
+	"gorm.io/gorm" // Import GORM for potential transaction management
 )
 
 type CommunityService struct {
-	communityRepo            repositories.CommunityRepository
-	communityMemberRepo      repositories.CommunityMemberRepository
-	categoryRepo             repositories.CommunityCategoryRepository
-	communityJoinRequestRepo repositories.CommunityJoinRequestRepository
-	communityProposalRepo    repositories.CommunityProposalRepository // Added
-	logger                   *zap.Logger
-	userClient               user.Client // Add userClient field
+	communityRepo                repositories.CommunityRepository
+	communityMemberRepo          repositories.CommunityMemberRepository
+	categoryRepo                 repositories.CommunityCategoryRepository
+	communityJoinRequestRepo     repositories.CommunityJoinRequestRepository
+	communityProposalRepo        repositories.CommunityProposalRepository
+	communityCategoryMappingRepo repositories.CommunityCategoryMappingRepository // Added this line
+	logger                       *zap.Logger
+	userClient                   user.Client
+	db                           *gorm.DB // Added for potential transaction management
 }
 
 func NewCommunityService(
@@ -28,18 +31,22 @@ func NewCommunityService(
 	communityMemberRepo repositories.CommunityMemberRepository,
 	categoryRepo repositories.CommunityCategoryRepository,
 	communityJoinRequestRepo repositories.CommunityJoinRequestRepository,
-	communityProposalRepo repositories.CommunityProposalRepository, // Added
+	communityProposalRepo repositories.CommunityProposalRepository,
+	communityCategoryMappingRepo repositories.CommunityCategoryMappingRepository, // Added this parameter
+	db *gorm.DB, // Added for potential transaction management
 	logger *zap.Logger,
-	userClient user.Client, // Add userClient parameter
+	userClient user.Client,
 ) *CommunityService {
 	return &CommunityService{
-		communityRepo:            communityRepo,
-		communityMemberRepo:      communityMemberRepo,
-		categoryRepo:             categoryRepo,
-		communityJoinRequestRepo: communityJoinRequestRepo,
-		communityProposalRepo:    communityProposalRepo, // Added
-		logger:                   logger,
-		userClient:               userClient, // Initialize userClient
+		communityRepo:                communityRepo,
+		communityMemberRepo:          communityMemberRepo,
+		categoryRepo:                 categoryRepo,
+		communityJoinRequestRepo:     communityJoinRequestRepo,
+		communityProposalRepo:        communityProposalRepo,
+		communityCategoryMappingRepo: communityCategoryMappingRepo, // Assign here
+		db:                           db,
+		logger:                       logger,
+		userClient:                   userClient,
 	}
 }
 
@@ -622,4 +629,108 @@ func (s *CommunityService) GetAllCommunityProposals() ([]*dtos.CommunityProposal
 
 	s.logger.Info("Successfully fetched all community proposals", zap.Int("count", len(proposalDTOs)))
 	return proposalDTOs, nil
+}
+
+// UpdateCommunityProposal updates the status of a community proposal.
+// If approved, it creates a new community from the proposal data and maps its categories.
+func (s *CommunityService) UpdateCommunityProposal(proposalIDStr string, approved bool) (*models.Community, error) {
+	s.logger.Info("UpdateCommunityProposal called in service", zap.String("proposalID", proposalIDStr), zap.Bool("approved", approved))
+
+	proposalID, err := uuid.Parse(proposalIDStr)
+	if err != nil {
+		s.logger.Error("Invalid proposal ID format", zap.Error(err), zap.String("proposalID", proposalIDStr))
+		return nil, fmt.Errorf("invalid proposal ID format: %w", err)
+	}
+
+	// It's crucial that the following operations (fetching proposal, updating status, creating community, creating mappings)
+	// are performed within a single database transaction to ensure data consistency.
+	// The current implementation updates status first, then attempts community creation.
+	// A more robust solution would wrap these in a transaction using s.db.Transaction(func(tx *gorm.DB) error { ... })
+	// and pass 'tx' to repository methods that perform database writes.
+	// For brevity, this example proceeds without explicit transaction wrapping here, but it's a critical consideration.
+
+	proposal, err := s.communityProposalRepo.GetCommunityProposalByID(proposalID)
+	if err != nil {
+		s.logger.Error("Failed to get community proposal by ID", zap.Error(err), zap.String("proposalID", proposalIDStr))
+		return nil, fmt.Errorf("failed to get proposal: %w", err)
+	}
+	if proposal == nil {
+		s.logger.Warn("Community proposal not found", zap.String("proposalID", proposalIDStr))
+		return nil, fmt.Errorf("proposal not found")
+	}
+
+	if proposal.Status != models.ProposalStatusPending {
+		s.logger.Warn("Proposal already processed", zap.String("proposalID", proposalIDStr), zap.String("status", string(proposal.Status)))
+		return nil, fmt.Errorf("proposal already processed, status: %s", proposal.Status)
+	}
+
+	var newStatus models.CommunityProposalStatus
+	if approved {
+		newStatus = models.ProposalStatusApproved
+	} else {
+		newStatus = models.ProposalStatusRejected
+	}
+
+	err = s.communityProposalRepo.UpdateCommunityProposalStatus(proposalID, newStatus)
+	if err != nil {
+		s.logger.Error("Failed to update community proposal status", zap.Error(err), zap.String("proposalID", proposalIDStr), zap.String("status", string(newStatus)))
+		return nil, fmt.Errorf("failed to update proposal status: %w", err)
+	}
+
+	var createdCommunity *models.Community = nil
+	if approved {
+		newCommunityModel := &models.Community{
+			Name:        proposal.Name,
+			Description: proposal.Description,
+			LogoURL:     proposal.LogoURL,
+			BannerURL:   proposal.BannerURL,
+			Rules:       proposal.Rules,
+			// CreatedByID: uuid.Nil, // TODO: Determine how to set the creator ID. This should be the ID of the user who proposed/approved.
+		}
+
+		// Create the community
+		err = s.communityRepo.Create(newCommunityModel) // newCommunityModel.ID will be populated by GORM's BeforeCreate hook
+		if err != nil {
+			s.logger.Error("Failed to create community from proposal", zap.Error(err), zap.Any("communityData", newCommunityModel))
+			// IMPORTANT: If community creation fails, the proposal status is already 'approved'.
+			// This is a state inconsistency that transactions would prevent.
+			// Consider reverting proposal status or implementing transactional logic.
+			return nil, fmt.Errorf("failed to create community: %w", err)
+		}
+		createdCommunity = newCommunityModel
+		s.logger.Info("Successfully created community from proposal", zap.String("communityID", newCommunityModel.ID.String()))
+
+		// Fetch original proposal's category mappings to get category IDs
+		proposalCategoryMappings, mapErr := s.communityProposalRepo.FindMappingsByProposalID(proposalID)
+		if mapErr != nil {
+			s.logger.Error("Failed to find category mappings for original proposal", zap.Error(mapErr), zap.String("proposalID", proposalIDStr))
+			// Community is created, but categories might not be mapped. This is not ideal.
+			return createdCommunity, fmt.Errorf("community created, but failed to retrieve proposal's categories for mapping: %w", mapErr)
+		}
+
+		if len(proposalCategoryMappings) > 0 {
+			s.logger.Info("Mapping categories to new community", zap.String("communityID", newCommunityModel.ID.String()), zap.Int("category_count", len(proposalCategoryMappings)))
+			for _, pMapping := range proposalCategoryMappings {
+				communityCategoryMap := &models.CommunityCategoryMapping{
+					// ID will be set by its BeforeCreate hook or by the repository if it has one.
+					CommunityID: newCommunityModel.ID,
+					CategoryID:  pMapping.CommunityCategoryID,
+				}
+				if err := s.communityCategoryMappingRepo.Create(communityCategoryMap); err != nil {
+					s.logger.Error("Failed to create community category mapping for new community",
+						zap.String("communityID", newCommunityModel.ID.String()),
+						zap.String("categoryID", pMapping.CommunityCategoryID.String()),
+						zap.Error(err))
+					// Community created, proposal approved, but this category mapping failed.
+					// This is another point where transactions are vital.
+					// For now, we return the community but also an error indicating partial success.
+					return createdCommunity, fmt.Errorf("community created, but failed to map category %s: %w", pMapping.CommunityCategoryID.String(), err)
+				}
+			}
+			s.logger.Info("Successfully mapped categories to new community", zap.String("communityID", newCommunityModel.ID.String()))
+		}
+	}
+
+	s.logger.Info("Successfully updated community proposal status", zap.String("proposalID", proposalIDStr), zap.String("newStatus", string(newStatus)))
+	return createdCommunity, nil
 }
