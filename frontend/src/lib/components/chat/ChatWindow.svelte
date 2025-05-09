@@ -33,7 +33,9 @@
   let isUploading = $state(false);
   let uploadError: string | null = $state(null);
 
-  const dispatch = createEventDispatcher();
+  const dispatch = createEventDispatcher<{
+    backToList: void;
+  }>();
 
   const currentChatDetails = derived(chatStore, ($chatStore) => {
     if (!chatId) return undefined;
@@ -111,6 +113,10 @@
     unsubscribeChatDetails();
     unsubscribeWs();
   });
+
+  function handleBackToList() {
+    dispatch('backToList');
+  }
 
   function handleSendMessage() {
     if (!newMessageContent.trim() || !chatId || !currentUserId) return;
