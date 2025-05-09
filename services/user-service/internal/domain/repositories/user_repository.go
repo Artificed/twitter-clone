@@ -21,4 +21,5 @@ type UserRepository interface {
 	CheckUsersBlocked(ctx context.Context, userID_a, userID_b string) (aBlocksB bool, bBlocksA bool, err error)
 	UpdatePassword(ctx context.Context, email string, newPasswordHash string) error
 	GetAllUserDetails(ctx context.Context) ([]*dtos.UserDetails, error) // Added method
+	UpdateUserBanStatus(ctx context.Context, userID uuid.UUID, isBanned bool) error
 }

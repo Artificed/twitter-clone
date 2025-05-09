@@ -512,3 +512,36 @@ func (c *userRepositoryCache) UpdatePassword(ctx context.Context, email string, 
 	c.logger.Info("userRepositoryCache.UpdatePassword succeeded", zap.String("userID", userID), zap.String("email", email))
 	return nil // Return nil because the repository update was successful
 }
+
+// UpdateUserBanStatus updates the ban status in the repository and invalidates cache.
+func (c *userRepositoryCache) UpdateUserBanStatus(ctx context.Context, userID uuid.UUID, isBanned bool) error {
+	c.logger.Debug("userRepositoryCache.UpdateUserBanStatus called", zap.String("userID", userID.String()), zap.Bool("isBanned", isBanned))
+
+	err := c.userRepository.UpdateUserBanStatus(ctx, userID, isBanned)
+	if err != nil {
+		c.logger.Error("Failed to update user ban status in underlying repository", zap.String("userID", userID.String()), zap.Error(err))
+		return err
+	}
+
+	// Invalidate cache for the specific user and the all users list
+	user, findErr := c.FindUserById(userID.String()) // Use cached FindUserById to get details for key construction
+	if findErr == nil && user != nil {
+		cacheKeyUserByID := fmt.Sprintf("user:%s", userID.String())
+		cacheKeyUserByUsername := fmt.Sprintf("user:%s", user.Username)
+		cacheKeyUserByEmail := fmt.Sprintf("user:%s", user.Email)
+		cacheKeyAllUsers := "users:all"
+		cacheKeyAllUserDetails := "users_details:all"
+
+		errs := c.redis.Del(context.Background(), cacheKeyUserByID, cacheKeyUserByUsername, cacheKeyUserByEmail, cacheKeyAllUsers, cacheKeyAllUserDetails).Err()
+		if errs != nil {
+			c.logger.Warn("Failed to invalidate user cache after ban status update", zap.String("userID", userID.String()), zap.Error(errs))
+			// Non-fatal, proceed with operation
+		} else {
+			c.logger.Debug("Successfully invalidated user cache after ban status update", zap.String("userID", userID.String()))
+		}
+	} else {
+		c.logger.Warn("Could not find user to invalidate cache after ban status update", zap.String("userID", userID.String()), zap.Error(findErr))
+	}
+
+	return nil
+}

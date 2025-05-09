@@ -38,3 +38,13 @@ type UserDetails struct {
 	IsBanned               bool      `json:"is_banned"`
 	SubscribedToNewsletter bool      `json:"subscribed_to_newsletter"`
 }
+
+type UpdateUserBanRequest struct {
+	ID       uuid.UUID `json:"id"`
+	IsBanned bool      `json:"is_banned"`
+}
+
+type UpdateUserBanResponse struct {
+	Success bool   `json:"success"`
+	Message string `json:"message"`
+}

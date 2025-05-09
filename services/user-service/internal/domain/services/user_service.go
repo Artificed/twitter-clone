@@ -56,4 +56,5 @@ type UserService interface {
 	GetFollowerCount(ctx context.Context, userID uuid.UUID) (int64, error)
 	GetUserDetails(ctx context.Context) ([]*dtos.UserDetails, error)
 	GetAllUserDetails(ctx context.Context) ([]*dtos.UserDetails, error)
+	UpdateUserBanStatus(ctx context.Context, userID string, isBanned bool) error
 }

@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"context"
+	"fmt"
 	"log"
 	"time"
 
@@ -912,4 +913,34 @@ func (h *userHandler) GetAllUserDetails(ctx context.Context, req *pb.GetAllUserD
 
 	logger.Info("Successfully retrieved all user details", zap.Int("count", len(pbUserDetails)))
 	return &pb.GetAllUserDetailsResponse{UserDetails: pbUserDetails}, nil
+}
+
+func (h *userHandler) UpdateUserBan(ctx context.Context, req *pb.UpdateUserBanRequest) (*pb.UpdateUserBanResponse, error) {
+	logger := logging.GetLogger().Named("UpdateUserBanHandler")
+	userID := req.GetId()
+	isBanned := req.GetIsBanned()
+
+	logger.Debug("Handler called", zap.String("userID", userID), zap.Bool("isBanned", isBanned))
+
+	if userID == "" {
+		logger.Error("UserID is required")
+		return nil, status.Errorf(codes.InvalidArgument, "UserID is required")
+	}
+
+	err := h.userService.UpdateUserBanStatus(ctx, userID, isBanned)
+	if err != nil {
+		logger.Error("Failed to update user ban status via service", zap.String("userID", userID), zap.Bool("isBanned", isBanned), zap.Error(err))
+		// The service layer should return gRPC status errors
+		return &pb.UpdateUserBanResponse{Success: false, Message: err.Error()}, err
+	}
+
+	message := "User ban status updated successfully."
+	if isBanned {
+		message = fmt.Sprintf("User %s has been banned.", userID)
+	} else {
+		message = fmt.Sprintf("User %s has been unbanned.", userID)
+	}
+
+	logger.Info("User ban status updated successfully", zap.String("userID", userID), zap.Bool("isBanned", isBanned))
+	return &pb.UpdateUserBanResponse{Success: true, Message: message}, nil
 }

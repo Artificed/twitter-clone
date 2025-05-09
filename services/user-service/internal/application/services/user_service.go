@@ -1056,3 +1056,27 @@ func (s *UserService) GetAllUserDetails(ctx context.Context) ([]*dtos.UserDetail
 	s.logger.Debug("Successfully retrieved all user details", zap.Int("count", len(details)))
 	return details, nil
 }
+
+// UpdateUserBanStatus updates a user's ban status.
+func (s *UserService) UpdateUserBanStatus(ctx context.Context, userID string, isBanned bool) error {
+	s.logger.Debug("UpdateUserBanStatus service called", zap.String("userID", userID), zap.Bool("isBanned", isBanned))
+
+	parsedUserID, err := uuid.Parse(userID)
+	if err != nil {
+		s.logger.Error("Invalid UUID format for userID", zap.String("userID", userID), zap.Error(err))
+		return status.Errorf(codes.InvalidArgument, "invalid user ID format: %v", err)
+	}
+
+	// Call the repository to update the ban status
+	err = s.userRepository.UpdateUserBanStatus(ctx, parsedUserID, isBanned)
+	if err != nil {
+		s.logger.Error("Failed to update user ban status in repository", zap.String("userID", userID), zap.Bool("isBanned", isBanned), zap.Error(err))
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return status.Errorf(codes.NotFound, "user with ID %s not found", userID)
+		}
+		return status.Errorf(codes.Internal, "failed to update ban status: %v", err)
+	}
+
+	s.logger.Info("Successfully updated user ban status", zap.String("userID", userID), zap.Bool("isBanned", isBanned))
+	return nil
+}

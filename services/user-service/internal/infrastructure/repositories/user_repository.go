@@ -256,6 +256,26 @@ func (r *userRepository) GetAllUserDetails(ctx context.Context) ([]*dtos.UserDet
 	return userDetails, nil
 }
 
+// UpdateUserBanStatus updates the IsBanned status of a user.
+func (r *userRepository) UpdateUserBanStatus(ctx context.Context, userID uuid.UUID, isBanned bool) error {
+	logger := logging.GetLogger()
+	logger.Debug("userRepository.UpdateUserBanStatus called", zap.String("userID", userID.String()), zap.Bool("isBanned", isBanned))
+
+	result := r.db.WithContext(ctx).Model(&models.User{}).Where("id = ?", userID).Update("is_banned", isBanned)
+	if result.Error != nil {
+		logger.Error("Failed to update user ban status", zap.String("userID", userID.String()), zap.Error(result.Error))
+		return result.Error
+	}
+
+	if result.RowsAffected == 0 {
+		logger.Warn("No user found with ID to update ban status", zap.String("userID", userID.String()))
+		return gorm.ErrRecordNotFound // Or a custom error
+	}
+
+	logger.Debug("userRepository.UpdateUserBanStatus succeeded", zap.String("userID", userID.String()))
+	return nil
+}
+
 // Helper function to safely convert *uuid.UUID to string for logging
 func itemIDToString(id *uuid.UUID) *string {
 	if id == nil {
