@@ -37,6 +37,17 @@ message User {
   string display_font_color = 28;
 }
 
+message UserDetails {
+  string id = 1;
+  string name = 2;
+  string username = 3;
+  string email = 4;
+  string profile_image_url = 5;
+  bool is_verified = 6;
+  bool is_banned = 7;
+  bool subscribed_to_newsletter = 8;
+}
+
 message UserSettings {
   string user_id = 1; 
 
@@ -426,11 +437,29 @@ message UpdatePasswordResponse {
 
 // --- Follower Count Messages ---
 message GetUserFollowerCountRequest {
-  string user_id = 1; // ID of the user whose follower count is being requested
+  string user_id = 1;
 }
 
 message GetUserFollowerCountResponse {
-  int32 follower_count = 1; // Number of followers
+  int32 follower_count = 1; 
+}
+
+message GetAllUserDetailsRequest {
+
+}
+
+message GetAllUserDetailsResponse {
+  repeated UserDetails user_details = 1;
+}
+
+message UpdateUserBanRequest {
+  string id = 1;
+  bool is_banned = 2;
+}
+
+message UpdateUserBanResponse {
+  bool success = 1;
+  string message = 2;
 }
 
 service UserService {
@@ -476,4 +505,7 @@ service UserService {
   rpc UpdatePassword(UpdatePasswordRequest) returns (UpdatePasswordResponse);
 
   rpc GetUserFollowerCount(GetUserFollowerCountRequest) returns (GetUserFollowerCountResponse);
+
+  rpc GetAllUserDetails(GetAllUserDetailsRequest) returns (GetAllUserDetailsResponse);
+  rpc UpdateUserBan(UpdatePasswordRequest) returns (UpdateUserBanResponse);
 }

@@ -51,6 +51,8 @@ const (
 	UserService_GetBlockedUserSummaries_FullMethodName    = "/user.UserService/GetBlockedUserSummaries"
 	UserService_UpdatePassword_FullMethodName             = "/user.UserService/UpdatePassword"
 	UserService_GetUserFollowerCount_FullMethodName       = "/user.UserService/GetUserFollowerCount"
+	UserService_GetAllUserDetails_FullMethodName          = "/user.UserService/GetAllUserDetails"
+	UserService_UpdateUserBan_FullMethodName              = "/user.UserService/UpdateUserBan"
 )
 
 // UserServiceClient is the client API for UserService service.
@@ -92,6 +94,8 @@ type UserServiceClient interface {
 	GetBlockedUserSummaries(ctx context.Context, in *GetBlockedUserSummariesRequest, opts ...grpc.CallOption) (*GetBlockedUserSummariesResponse, error)
 	UpdatePassword(ctx context.Context, in *UpdatePasswordRequest, opts ...grpc.CallOption) (*UpdatePasswordResponse, error)
 	GetUserFollowerCount(ctx context.Context, in *GetUserFollowerCountRequest, opts ...grpc.CallOption) (*GetUserFollowerCountResponse, error)
+	GetAllUserDetails(ctx context.Context, in *GetAllUserDetailsRequest, opts ...grpc.CallOption) (*GetAllUserDetailsResponse, error)
+	UpdateUserBan(ctx context.Context, in *UpdatePasswordRequest, opts ...grpc.CallOption) (*UpdateUserBanResponse, error)
 }
 
 type userServiceClient struct {
@@ -422,6 +426,26 @@ func (c *userServiceClient) GetUserFollowerCount(ctx context.Context, in *GetUse
 	return out, nil
 }
 
+func (c *userServiceClient) GetAllUserDetails(ctx context.Context, in *GetAllUserDetailsRequest, opts ...grpc.CallOption) (*GetAllUserDetailsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetAllUserDetailsResponse)
+	err := c.cc.Invoke(ctx, UserService_GetAllUserDetails_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *userServiceClient) UpdateUserBan(ctx context.Context, in *UpdatePasswordRequest, opts ...grpc.CallOption) (*UpdateUserBanResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UpdateUserBanResponse)
+	err := c.cc.Invoke(ctx, UserService_UpdateUserBan_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // UserServiceServer is the server API for UserService service.
 // All implementations must embed UnimplementedUserServiceServer
 // for forward compatibility.
@@ -461,6 +485,8 @@ type UserServiceServer interface {
 	GetBlockedUserSummaries(context.Context, *GetBlockedUserSummariesRequest) (*GetBlockedUserSummariesResponse, error)
 	UpdatePassword(context.Context, *UpdatePasswordRequest) (*UpdatePasswordResponse, error)
 	GetUserFollowerCount(context.Context, *GetUserFollowerCountRequest) (*GetUserFollowerCountResponse, error)
+	GetAllUserDetails(context.Context, *GetAllUserDetailsRequest) (*GetAllUserDetailsResponse, error)
+	UpdateUserBan(context.Context, *UpdatePasswordRequest) (*UpdateUserBanResponse, error)
 	mustEmbedUnimplementedUserServiceServer()
 }
 
@@ -566,6 +592,12 @@ func (UnimplementedUserServiceServer) UpdatePassword(context.Context, *UpdatePas
 }
 func (UnimplementedUserServiceServer) GetUserFollowerCount(context.Context, *GetUserFollowerCountRequest) (*GetUserFollowerCountResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetUserFollowerCount not implemented")
+}
+func (UnimplementedUserServiceServer) GetAllUserDetails(context.Context, *GetAllUserDetailsRequest) (*GetAllUserDetailsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetAllUserDetails not implemented")
+}
+func (UnimplementedUserServiceServer) UpdateUserBan(context.Context, *UpdatePasswordRequest) (*UpdateUserBanResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UpdateUserBan not implemented")
 }
 func (UnimplementedUserServiceServer) mustEmbedUnimplementedUserServiceServer() {}
 func (UnimplementedUserServiceServer) testEmbeddedByValue()                     {}
@@ -1164,6 +1196,42 @@ func _UserService_GetUserFollowerCount_Handler(srv interface{}, ctx context.Cont
 	return interceptor(ctx, in, info, handler)
 }
 
+func _UserService_GetAllUserDetails_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetAllUserDetailsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserServiceServer).GetAllUserDetails(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserService_GetAllUserDetails_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserServiceServer).GetAllUserDetails(ctx, req.(*GetAllUserDetailsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _UserService_UpdateUserBan_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdatePasswordRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserServiceServer).UpdateUserBan(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserService_UpdateUserBan_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserServiceServer).UpdateUserBan(ctx, req.(*UpdatePasswordRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // UserService_ServiceDesc is the grpc.ServiceDesc for UserService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -1298,6 +1366,14 @@ var UserService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetUserFollowerCount",
 			Handler:    _UserService_GetUserFollowerCount_Handler,
+		},
+		{
+			MethodName: "GetAllUserDetails",
+			Handler:    _UserService_GetAllUserDetails_Handler,
+		},
+		{
+			MethodName: "UpdateUserBan",
+			Handler:    _UserService_UpdateUserBan_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
