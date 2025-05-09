@@ -132,7 +132,7 @@ message GetTrendingHashtagsResponse {
 
 message DeleteThreadRequest {
   string thread_id = 1;
-  string user_id = 2;  // The user who is requesting the deletion
+  string user_id = 2; 
 }
 
 message DeleteThreadResponse {
@@ -248,7 +248,6 @@ message GetUserThreadsWithMediaResponse {
   repeated UserThreadMediaItem items = 1;
 }
 
-// --- Check If Item Is Reply ---
 message IsItemReplyRequest {
   string item_id = 1;
 }

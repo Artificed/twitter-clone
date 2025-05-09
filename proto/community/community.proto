@@ -6,59 +6,48 @@ option go_package = "github.com/Acad600-TPA/WEB-PL-242/services/community-servic
 
 import "google/protobuf/timestamp.proto";
 
-// Request message for getting communities joined by a user
 message GetJoinedCommunitiesRequest {
-  string user_id = 1; // UUID of the user
-  int32 limit = 2;    // Number of communities per page
-  int32 offset = 3;   // Offset for pagination
+  string user_id = 1;
+  int32 limit = 2;
+  int32 offset = 3;
 }
 
-// Response message for communities joined by a user
 message GetJoinedCommunitiesResponse {
   repeated Community communities = 1;
-  int64 total = 2; // Total number of communities joined by the user
+  int64 total = 2;
 }
 
-// Request message for getting all communities
 message GetAllCommunitiesRequest {
-  int32 limit = 1;    // Number of communities per page
-  int32 offset = 2;   // Offset for pagination
+  int32 limit = 1;
+  int32 offset = 2;
 }
 
-// Response message for all communities
 message GetAllCommunitiesResponse {
   repeated Community communities = 1;
-  int64 total = 2; // Total number of available communities
+  int64 total = 2;
 }
 
-// Request message for getting communities with pending join requests for a user
 message GetPendingJoinRequestCommunitiesRequest {
-  string user_id = 1; // UUID of the user
-  int32 limit = 2;    // Number of communities per page
-  int32 offset = 3;   // Offset for pagination
+  string user_id = 1;
+  int32 limit = 2;
+  int32 offset = 3;
 }
 
-// Response message for communities with pending join requests for a user
 message GetPendingJoinRequestCommunitiesResponse {
   repeated Community communities = 1;
-  int64 total = 2; // Total number of communities with pending join requests for the user
+  int64 total = 2;
 }
 
-// Request message for getting all community categories
 message GetAllCommunityCategoriesRequest {
 }
 
-// Response message for all community categories
 message GetAllCommunityCategoriesResponse {
   repeated CategoryProto categories = 1;
-  // int64 total = 2; // If pagination is added
 }
 
-// Proto message for a community category
 message CategoryProto {
   string id = 1;
   string name = 2;
-  // We can add created_at and updated_at if needed for display
 }
 
 message Community {
@@ -70,24 +59,20 @@ message Community {
   string rules = 6;
   google.protobuf.Timestamp created_at = 7;
   google.protobuf.Timestamp updated_at = 8;
-  repeated CategoryProto categories = 9; // Added categories
+  repeated CategoryProto categories = 9;
 }
 
-// Request message for creating a join request
 message CreateJoinRequestRequest {
-  string user_id = 1; // UUID of the user
-  string community_id = 2; // UUID of the community
+  string user_id = 1;
+  string community_id = 2;
 }
 
-// Response message for creating a join request
 message CreateJoinRequestResponse {
-  string request_id = 1; // UUID of the created join request
+  string request_id = 1;
 }
-
-// MAKE SERVICE FUNCTIONS FOR EVEERYTHING BELOW THIS
 
 message GetCommunityDetailsRequest {
-  string community_id = 1; 
+  string community_id = 1;
 }
 
 message GetCommunityDetailsResponse {
@@ -96,9 +81,9 @@ message GetCommunityDetailsResponse {
 }
 
 message GetCommunityMembersRequest {
-  string community_id = 1; 
-  int32 limit = 2;        
-  int32 offset = 3;       
+  string community_id = 1;
+  int32 limit = 2;
+  int32 offset = 3;
 }
 
 message MemberSummary {
@@ -114,21 +99,21 @@ message MemberSummary {
 
 message GetCommunityMembersResponse {
   repeated MemberSummary members = 1;
-  int64 total = 2;          
+  int64 total = 2;
 }
 
 message PromoteMemberRequest {
   string community_id = 1;
-  string user_id = 2;  
+  string user_id = 2;
 }
 
 message PromoteMemberResponse {
-  string status = 1; 
+  string status = 1;
 }
 
 message DemoteModeratorRequest {
-  string community_id = 1; 
-  string user_id = 2;     
+  string community_id = 1;
+  string user_id = 2;
 }
 
 message DemoteModeratorResponse {
@@ -136,7 +121,7 @@ message DemoteModeratorResponse {
 }
 
 message GetTopMembersRequest {
-  string community_id = 1; 
+  string community_id = 1;
 }
 
 message GetTopMembersResponse {
@@ -144,7 +129,7 @@ message GetTopMembersResponse {
 }
 
 message GetCommunityAboutRequest {
-  string community_id = 1; // UUID of the community
+  string community_id = 1;
 }
 
 message GetCommunityAboutResponse {
@@ -155,18 +140,18 @@ message GetCommunityAboutResponse {
 }
 
 message UserSummary {
-   string id = 1;
-   string name = 2;
-   string username = 3;
-   string email = 4;
-   string profile_image_url = 5;
-   bool is_verified = 6;
+  string id = 1;
+  string name = 2;
+  string username = 3;
+  string email = 4;
+  string profile_image_url = 5;
+  bool is_verified = 6;
 }
 
 message JoinRequest {
-   string id = 1;
-   Community community = 2;
-   UserSummary user_summary = 3;
+  string id = 1;
+  Community community = 2;
+  UserSummary user_summary = 3;
 }
 
 message GetJoinRequestsRequest {
@@ -178,12 +163,12 @@ message GetJoinRequestsResponse {
 }
 
 message UpdateJoinRequestStatusRequest {
-  string request_id = 1; 
-  string status = 2;  
+  string request_id = 1;
+  string status = 2;
 }
 
 message UpdateJoinRequestStatusResponse {
-  string status = 1; 
+  string status = 1;
 }
 
 message GetCommunityCategoryRequest {
@@ -200,11 +185,10 @@ message CreateCommunityProposalRequest {
   string logo_url = 4;
   string banner_url = 5;
   string rules = 6;
-  repeated CategoryProto categories = 9; 
+  repeated CategoryProto categories = 9;
 }
 
 message CreateCommunityProposalResponse {
-
 }
 
 message CommunityProposalProto {
@@ -215,7 +199,7 @@ message CommunityProposalProto {
   string banner_url = 5;
   string rules = 6;
   repeated CategoryProto categories = 7;
-  string status = 8; 
+  string status = 8;
   google.protobuf.Timestamp created_at = 9;
   google.protobuf.Timestamp updated_at = 10;
 }
@@ -228,30 +212,27 @@ message GetCommunityProposalResponse {
 }
 
 message UpdateCommunityProposalRequest {
-  string id = 1; // Changed from proposal_id
-  bool approved = 2; // Changed from status enum
+  string id = 1;
+  bool approved = 2;
 }
 
 message UpdateCommunityProposalResponse {
-  // Empty as per user's definition
 }
 
 service CommunityService {
-  rpc GetJoinedCommunities(GetJoinedCommunitiesRequest) returns (GetJoinedCommunitiesResponse); 
-  rpc GetAllCommunities(GetAllCommunitiesRequest) returns (GetAllCommunitiesResponse); // New RPC for getting all communities
-  rpc GetPendingJoinRequestCommunities(GetPendingJoinRequestCommunitiesRequest) returns (GetPendingJoinRequestCommunitiesResponse); // New RPC for pending join requests
-  rpc GetAllCommunityCategories(GetAllCommunityCategoriesRequest) returns (GetAllCommunityCategoriesResponse); // New RPC for getting all categories
-  rpc CreateJoinRequest(CreateJoinRequestRequest) returns (CreateJoinRequestResponse); // New RPC for creating a join request
-
-  rpc GetTopMembers(GetTopMembersRequest) returns (GetTopMembersResponse); // New RPC for fetching top members
+  rpc GetJoinedCommunities(GetJoinedCommunitiesRequest) returns (GetJoinedCommunitiesResponse);
+  rpc GetAllCommunities(GetAllCommunitiesRequest) returns (GetAllCommunitiesResponse);
+  rpc GetPendingJoinRequestCommunities(GetPendingJoinRequestCommunitiesRequest) returns (GetPendingJoinRequestCommunitiesResponse);
+  rpc GetAllCommunityCategories(GetAllCommunityCategoriesRequest) returns (GetAllCommunityCategoriesResponse);
+  rpc CreateJoinRequest(CreateJoinRequestRequest) returns (CreateJoinRequestResponse);
+  rpc GetTopMembers(GetTopMembersRequest) returns (GetTopMembersResponse);
   rpc GetCommunityAbout(GetCommunityAboutRequest) returns (GetCommunityAboutResponse);
   rpc GetJoinRequests(GetJoinRequestsRequest) returns (GetJoinRequestsResponse);
-  rpc GetCommunityDetails(GetCommunityDetailsRequest) returns (GetCommunityDetailsResponse); // RPC for fetching community details
-  rpc GetCommunityMembers(GetCommunityMembersRequest) returns (GetCommunityMembersResponse); // RPC for fetching community members
+  rpc GetCommunityDetails(GetCommunityDetailsRequest) returns (GetCommunityDetailsResponse);
+  rpc GetCommunityMembers(GetCommunityMembersRequest) returns (GetCommunityMembersResponse);
   rpc PromoteMember(PromoteMemberRequest) returns (PromoteMemberResponse);
   rpc DemoteModerator(DemoteModeratorRequest) returns (DemoteModeratorResponse);
   rpc UpdateJoinRequestStatus(UpdateJoinRequestStatusRequest) returns (UpdateJoinRequestStatusResponse);
-
   rpc GetCommunityCategory(GetCommunityCategoryRequest) returns (GetCommunityCategoryResponse);
   rpc CreateCommunityProposal(CreateCommunityProposalRequest) returns (CreateCommunityProposalResponse);
   rpc GetCommunityProposal(GetCommunityProposalRequest) returns (GetCommunityProposalResponse);

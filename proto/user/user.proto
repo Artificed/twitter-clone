@@ -200,12 +200,12 @@ message UpdateUserResponse {
 
 // --- Follow Messages ---
 message ToggleFollowRequest {
-  string follower_id = 1; // User initiating the action
-  string following_id = 2; // User being followed/unfollowed
+  string follower_id = 1; 
+  string following_id = 2; 
 }
 
 message ToggleFollowResponse {
-  bool is_following = 1; // The state after the toggle (true if now following)
+  bool is_following = 1; 
 }
 
 // --- Report Messages ---
@@ -221,36 +221,13 @@ message ReportUserResponse {
 
 // --- Block Messages ---
 message ToggleBlockRequest {
-  string blocker_id = 1; // User initiating the action
-  string blocked_user_id = 2; // User being blocked/unblocked
+  string blocker_id = 1; 
+  string blocked_user_id = 2;
 }
 
 message ToggleBlockResponse {
-  bool is_blocking = 1; // The state after the toggle (true if now blocking)
+  bool is_blocking = 1; 
 }
-
-// --- Relationship Status Check Messages (Optional, could be part of GetUserProfile) ---
-// message IsFollowingRequest {
-//   string viewer_id = 1;
-//   string profile_user_id = 2;
-// }
-// message IsFollowingResponse {
-//   bool is_following = 1;
-// }
-// message IsBlockingRequest { // Checks if viewer is blocking profile user
-//   string viewer_id = 1;
-//   string profile_user_id = 2;
-// }
-// message IsBlockingResponse {
-//   bool is_blocking = 1;
-// }
-// message IsBlockedByRequest { // Checks if profile user is blocking viewer
-//   string viewer_id = 1;
-//   string profile_user_id = 2;
-// }
-// message IsBlockedByResponse {
-//   bool is_blocked_by = 1;
-// }
 
 // --- Update Pinned Item ---
 message UpdateUserPinnedItemRequest {
@@ -261,7 +238,6 @@ message UpdateUserPinnedItemRequest {
 message UpdateUserPinnedItemResponse {
 }
 
-// Basic user information for summaries
 message UserSummary {
   string id = 1;
   string name = 2;
@@ -271,34 +247,28 @@ message UserSummary {
   bool is_verified = 6;
 }
 
-// Request to get summaries for multiple users
 message GetUsersSummaryRequest {
   repeated string user_ids = 1;
 }
 
-// Response containing user summaries
 message GetUsersSummaryResponse {
   repeated UserSummary users = 1;
 }
 
-// Request to check block status between two users
 message CheckUsersBlockedRequest {
-  string user_id_a = 1; // The first user
-  string user_id_b = 2; // The second user
+  string user_id_a = 1;
+  string user_id_b = 2; 
 }
 
-// Response indicating block status
 message CheckUsersBlockedResponse {
-  bool a_blocks_b = 1; // True if user_id_a blocks user_id_b
-  bool b_blocks_a = 2; // True if user_id_b blocks user_id_a
+  bool a_blocks_b = 1;
+  bool b_blocks_a = 2; 
 }
 
-// Request to get summaries of users blocked by a specific user
 message GetBlockedUserSummariesRequest {
-  string user_id = 1; // The ID of the user whose blocked list is being requested
+  string user_id = 1; 
 }
 
-// Response containing summaries of blocked users
 message GetBlockedUserSummariesResponse {
   repeated UserSummary blocked_users = 1;
 }
@@ -340,23 +310,20 @@ message ToggleNotifyOnCommunityResponse {
   bool is_enabled = 1;
 }
 
-// Request to toggle account activation status
 message ToggleAccountActivationRequest {
   string user_id = 1;
 }
 
-// Response for toggling account activation status
 message ToggleAccountActivationResponse {
-  bool is_active = 1; // The new state of the account activation
+  bool is_active = 1; 
 }
 
 message ToggleAccountPrivacyRequest {
   string user_id = 1;
 }
 
-// Response for toggling account privacy status
 message ToggleAccountPrivacyResponse {
-  bool is_private = 1; // The new state of the account privacy
+  bool is_private = 1; 
 }
 
 message PremiumRequestInfo {
@@ -366,9 +333,9 @@ message PremiumRequestInfo {
   string reason = 4;
   string face_image_url = 5;
   string status = 6; // e.g., "Pending", "Approved", "Rejected"
-  optional google.protobuf.Timestamp approve_at = 7; // Changed to Timestamp and made optional
-  google.protobuf.Timestamp created_at = 8;         // Changed to Timestamp
-  google.protobuf.Timestamp updated_at = 9;         // Changed to Timestamp
+  optional google.protobuf.Timestamp approve_at = 7; 
+  google.protobuf.Timestamp created_at = 8;  
+  google.protobuf.Timestamp updated_at = 9;  
 }
 
 message CreatePremiumRequestRequest {
@@ -394,22 +361,19 @@ message GetPremiumRequestsByUserIDRequest {
   string user_id = 1;
 }
 
-// Common response for lists of premium requests
 message GetPremiumRequestsResponse {
   repeated PremiumRequestInfo premium_requests = 1;
 }
 
 message GetPremiumRequestsByStatusRequest {
-  string status = 1; // e.g., "Pending", "Approved", "Rejected"
+  string status = 1; // "Pending", "Approved", "Rejected"
 }
 
 message GetAllPremiumRequestsRequest {
-  // No parameters needed as pagination is removed
 }
 
 message ApprovePremiumRequestRequest {
   string id = 1;
-  // Admin User ID will be extracted from context/metadata on the server-side
 }
 
 message ApprovePremiumRequestResponse {
@@ -418,7 +382,6 @@ message ApprovePremiumRequestResponse {
 
 message RejectPremiumRequestRequest {
   string id = 1;
-  // Admin User ID will be extracted from context/metadata on the server-side
 }
 
 message RejectPremiumRequestResponse {
@@ -445,7 +408,6 @@ message GetUserFollowerCountResponse {
 }
 
 message GetAllUserDetailsRequest {
-  // Future: Add pagination or filtering options here
 }
 
 message GetAllUserDetailsResponse {
