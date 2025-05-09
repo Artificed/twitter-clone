@@ -445,7 +445,7 @@ message GetUserFollowerCountResponse {
 }
 
 message GetAllUserDetailsRequest {
-
+  // Future: Add pagination or filtering options here
 }
 
 message GetAllUserDetailsResponse {
@@ -507,5 +507,5 @@ service UserService {
   rpc GetUserFollowerCount(GetUserFollowerCountRequest) returns (GetUserFollowerCountResponse);
 
   rpc GetAllUserDetails(GetAllUserDetailsRequest) returns (GetAllUserDetailsResponse);
-  rpc UpdateUserBan(UpdatePasswordRequest) returns (UpdateUserBanResponse);
+  rpc UpdateUserBan(UpdateUserBanRequest) returns (UpdateUserBanResponse);
 }

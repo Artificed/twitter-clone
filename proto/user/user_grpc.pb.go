@@ -95,7 +95,7 @@ type UserServiceClient interface {
 	UpdatePassword(ctx context.Context, in *UpdatePasswordRequest, opts ...grpc.CallOption) (*UpdatePasswordResponse, error)
 	GetUserFollowerCount(ctx context.Context, in *GetUserFollowerCountRequest, opts ...grpc.CallOption) (*GetUserFollowerCountResponse, error)
 	GetAllUserDetails(ctx context.Context, in *GetAllUserDetailsRequest, opts ...grpc.CallOption) (*GetAllUserDetailsResponse, error)
-	UpdateUserBan(ctx context.Context, in *UpdatePasswordRequest, opts ...grpc.CallOption) (*UpdateUserBanResponse, error)
+	UpdateUserBan(ctx context.Context, in *UpdateUserBanRequest, opts ...grpc.CallOption) (*UpdateUserBanResponse, error)
 }
 
 type userServiceClient struct {
@@ -436,7 +436,7 @@ func (c *userServiceClient) GetAllUserDetails(ctx context.Context, in *GetAllUse
 	return out, nil
 }
 
-func (c *userServiceClient) UpdateUserBan(ctx context.Context, in *UpdatePasswordRequest, opts ...grpc.CallOption) (*UpdateUserBanResponse, error) {
+func (c *userServiceClient) UpdateUserBan(ctx context.Context, in *UpdateUserBanRequest, opts ...grpc.CallOption) (*UpdateUserBanResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(UpdateUserBanResponse)
 	err := c.cc.Invoke(ctx, UserService_UpdateUserBan_FullMethodName, in, out, cOpts...)
@@ -486,7 +486,7 @@ type UserServiceServer interface {
 	UpdatePassword(context.Context, *UpdatePasswordRequest) (*UpdatePasswordResponse, error)
 	GetUserFollowerCount(context.Context, *GetUserFollowerCountRequest) (*GetUserFollowerCountResponse, error)
 	GetAllUserDetails(context.Context, *GetAllUserDetailsRequest) (*GetAllUserDetailsResponse, error)
-	UpdateUserBan(context.Context, *UpdatePasswordRequest) (*UpdateUserBanResponse, error)
+	UpdateUserBan(context.Context, *UpdateUserBanRequest) (*UpdateUserBanResponse, error)
 	mustEmbedUnimplementedUserServiceServer()
 }
 
@@ -596,7 +596,7 @@ func (UnimplementedUserServiceServer) GetUserFollowerCount(context.Context, *Get
 func (UnimplementedUserServiceServer) GetAllUserDetails(context.Context, *GetAllUserDetailsRequest) (*GetAllUserDetailsResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetAllUserDetails not implemented")
 }
-func (UnimplementedUserServiceServer) UpdateUserBan(context.Context, *UpdatePasswordRequest) (*UpdateUserBanResponse, error) {
+func (UnimplementedUserServiceServer) UpdateUserBan(context.Context, *UpdateUserBanRequest) (*UpdateUserBanResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method UpdateUserBan not implemented")
 }
 func (UnimplementedUserServiceServer) mustEmbedUnimplementedUserServiceServer() {}
@@ -1215,7 +1215,7 @@ func _UserService_GetAllUserDetails_Handler(srv interface{}, ctx context.Context
 }
 
 func _UserService_UpdateUserBan_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(UpdatePasswordRequest)
+	in := new(UpdateUserBanRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
@@ -1227,7 +1227,7 @@ func _UserService_UpdateUserBan_Handler(srv interface{}, ctx context.Context, de
 		FullMethod: UserService_UpdateUserBan_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(UserServiceServer).UpdateUserBan(ctx, req.(*UpdatePasswordRequest))
+		return srv.(UserServiceServer).UpdateUserBan(ctx, req.(*UpdateUserBanRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }

@@ -4487,7 +4487,7 @@ const file_proto_user_user_proto_rawDesc = "" +
 	"\tis_banned\x18\x02 \x01(\bR\bisBanned\"K\n" +
 	"\x15UpdateUserBanResponse\x12\x18\n" +
 	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x18\n" +
-	"\amessage\x18\x02 \x01(\tR\amessage2\xa1\x17\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage2\xa0\x17\n" +
 	"\vUserService\x12E\n" +
 	"\fRegisterUser\x12\x19.user.RegisterUserRequest\x1a\x1a.user.RegisterUserResponse\x12W\n" +
 	"\x12FindUserByUsername\x12\x1f.user.FindUserByUsernameRequest\x1a .user.FindUserByUsernameResponse\x12E\n" +
@@ -4523,8 +4523,8 @@ const file_proto_user_user_proto_rawDesc = "" +
 	"\x17GetBlockedUserSummaries\x12$.user.GetBlockedUserSummariesRequest\x1a%.user.GetBlockedUserSummariesResponse\x12K\n" +
 	"\x0eUpdatePassword\x12\x1b.user.UpdatePasswordRequest\x1a\x1c.user.UpdatePasswordResponse\x12]\n" +
 	"\x14GetUserFollowerCount\x12!.user.GetUserFollowerCountRequest\x1a\".user.GetUserFollowerCountResponse\x12T\n" +
-	"\x11GetAllUserDetails\x12\x1e.user.GetAllUserDetailsRequest\x1a\x1f.user.GetAllUserDetailsResponse\x12I\n" +
-	"\rUpdateUserBan\x12\x1b.user.UpdatePasswordRequest\x1a\x1b.user.UpdateUserBanResponseB9Z7github.com/Acad600-TPA/WEB-PL-242/services/user-serviceb\x06proto3"
+	"\x11GetAllUserDetails\x12\x1e.user.GetAllUserDetailsRequest\x1a\x1f.user.GetAllUserDetailsResponse\x12H\n" +
+	"\rUpdateUserBan\x12\x1a.user.UpdateUserBanRequest\x1a\x1b.user.UpdateUserBanResponseB9Z7github.com/Acad600-TPA/WEB-PL-242/services/user-serviceb\x06proto3"
 
 var (
 	file_proto_user_user_proto_rawDescOnce sync.Once
@@ -4677,7 +4677,7 @@ var file_proto_user_user_proto_depIdxs = []int32{
 	65, // 58: user.UserService.UpdatePassword:input_type -> user.UpdatePasswordRequest
 	67, // 59: user.UserService.GetUserFollowerCount:input_type -> user.GetUserFollowerCountRequest
 	69, // 60: user.UserService.GetAllUserDetails:input_type -> user.GetAllUserDetailsRequest
-	65, // 61: user.UserService.UpdateUserBan:input_type -> user.UpdatePasswordRequest
+	71, // 61: user.UserService.UpdateUserBan:input_type -> user.UpdateUserBanRequest
 	7,  // 62: user.UserService.RegisterUser:output_type -> user.RegisterUserResponse
 	9,  // 63: user.UserService.FindUserByUsername:output_type -> user.FindUserByUsernameResponse
 	11, // 64: user.UserService.FindUserById:output_type -> user.FindUserByIdResponse
