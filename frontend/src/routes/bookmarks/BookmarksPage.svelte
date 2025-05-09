@@ -26,7 +26,7 @@
 
     if (userId){ 
       try {
-        const response = await contentService.getUserBookmarkedThreads({ userId });
+        const response = await contentService.getUserBookmarkedThreads({ user_id: userId });
         if (response.statusCode >= 200 && response.statusCode < 300 && response.payload) {
           bookmarkedThreads = response.payload.threads || [];
         } else {
