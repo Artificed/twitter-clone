@@ -186,6 +186,7 @@
     border-bottom: 1px solid var(--gray-color);
     position: sticky;
     top: 0;
+    padding-inline: 0.5rem;
     background-color: var(--bg-color);
     z-index: 10;
   }

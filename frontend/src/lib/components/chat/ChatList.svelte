@@ -219,6 +219,7 @@
       border-bottom: 1px solid var(--gray-color);
       display: flex;
       align-items: center;
+      position: relative;
   }
 
   .search-input {
