@@ -5,7 +5,7 @@ export interface JwtPayload {
   exp?: number;
   iat?: number;
   sub?: string;
-  is_admin?: boolean;
+  isadmin?: boolean;
 }
 
 export class JwtUtil {
@@ -34,6 +34,6 @@ export class JwtUtil {
 
   static isAdmin(token: string): boolean {
     const payload = this.decode(token);
-    return !!payload?.is_admin;
+    return !!payload?.isadmin;
   }
 }

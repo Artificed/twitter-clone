@@ -10,6 +10,7 @@
     import logoLight from "../../assets/logo-light.jpeg";
 
   let user: UserProfileResponse | null = $state(null);
+  let isAdmin: boolean = $state(false);
   let userId: string | null = $state(null);
   let isLoading = $state(true);
   let showLogoutPopup = $state(false);
@@ -23,6 +24,7 @@
     const accessToken = localStorage.getItem("access_token");
     if (accessToken) {
       userId = JwtUtil.getUserId(accessToken);
+      isAdmin = JwtUtil.isAdmin(accessToken);
     }
     const loadUserProfile = async () => {
       isLoading = true;
@@ -259,6 +261,21 @@
             <span>Settings</span>
           </a>
         </li>
+        {#if isAdmin}
+          <li class="nav-item">
+            <a href="/admin" class="nav-link" title="Admin">
+              <div class="nav-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <g>
+                    <path d="M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm0 2a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm-7 8a7 7 0 0 1 14 0c-.33-1.8-1.02-3.21-1.94-4.19C15.32 13.65 13.84 13 12 13s-3.32.65-4.4.81c-.92.98-1.61 2.39-1.94 4.19zM5 14a5 5 0 0 0 10 0H5zM3 21v-2c0-2.76 2.24-5 5-5h8c2.76 0 5 2.24 5 5v2H3z"/>
+                    <path d="M19 10l-2 2 2 2V10z"/>
+                  </g>
+                </svg>
+              </div>
+              <span>Admin</span>
+            </a>
+          </li>
+        {/if}
       </ul>
     </nav>
 
