@@ -5,7 +5,17 @@
   import LoadingSkeleton from "./LoadingSkeleton.svelte";
   import { JwtUtil } from "$lib/utils/jwt";
 
-  const currentUserId : string = JwtUtil.getUserId(localStorage.getItem('access_token'))
+  function getUserId() {
+    try {
+      const token = localStorage.getItem('access_token');
+      return token ? JwtUtil.getUserId(token) : null;
+    } catch (error) {
+      console.warn("Could not get user ID from token", error);
+      return null;
+    }
+  }
+  
+  let currentUserId = getUserId();
   const isInProfilePage = window.location.pathname.includes('/profile');
 
   let {
