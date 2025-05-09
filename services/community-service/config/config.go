@@ -21,6 +21,8 @@ type Config struct {
 
 	ContentServerGRPCPort string
 	ContentServiceAddress string
+
+	LogMode string
 }
 
 var config *Config
@@ -57,6 +59,8 @@ func GetInstance() *Config {
 
 		ContentServerGRPCPort: getEnv(("CONTENT_SERVER_GRPC_PORT")),
 		ContentServiceAddress: getEnv("CONTENT_SERVICE_ADDRESS"),
+
+		LogMode: getEnv("LOG_MODE"),
 	}
 
 	return config

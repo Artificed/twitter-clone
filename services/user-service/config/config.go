@@ -24,6 +24,8 @@ type Config struct {
 	RabbitMQPort     string
 	RabbitMQUsername string
 	RabbitMQPassword string
+
+	LogMode string
 }
 
 var config *Config
@@ -63,6 +65,8 @@ func GetInstance() *Config {
 		RabbitMQPort:     getEnv("RABBITMQ_PORT"),
 		RabbitMQUsername: getEnv("RABBITMQ_USERNAME"),
 		RabbitMQPassword: getEnv("RABBITMQ_PASSWORD"),
+
+		LogMode: getEnv("LOG_MODE"),
 	}
 
 	return config

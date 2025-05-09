@@ -19,6 +19,8 @@ type Config struct {
 	UserServiceAddress      string
 	ChatServiceAddress      string
 	CommunityServiceAddress string
+
+	LogMode string
 }
 
 var config *Config
@@ -53,6 +55,8 @@ func GetInstance() *Config {
 		UserServiceAddress:      getEnv("USER_SERVICE_ADDRESS"),
 		ChatServiceAddress:      getEnv("CHAT_SERVICE_ADDRESS"),
 		CommunityServiceAddress: getEnv("COMMUNITY_SERVICE_ADDRESS"),
+
+		LogMode: getEnv("LOG_MODE"),
 	}
 
 	return config

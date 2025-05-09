@@ -21,6 +21,8 @@ type Config struct {
 	SupabaseUrl    string
 	SupabaseKey    string
 	SupabaseBucket string
+
+	LogMode string
 }
 
 var config *Config
@@ -57,6 +59,8 @@ func GetInstance() *Config {
 		SupabaseUrl:    getEnv("SUPABASE_URL"),
 		SupabaseKey:    getEnv("SUPABASE_KEY"),
 		SupabaseBucket: getEnv("SUPABASE_BUCKET"),
+
+		LogMode: getEnv("LOG_MODE"),
 	}
 
 	return config
