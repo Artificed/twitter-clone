@@ -449,28 +449,31 @@ func (c *userRepositoryCache) UpdatePassword(ctx context.Context, email string, 
 func (c *userRepositoryCache) UpdateUserBanStatus(ctx context.Context, userID uuid.UUID, isBanned bool) error {
 	c.logger.Debug("userRepositoryCache.UpdateUserBanStatus called", zap.String("userID", userID.String()), zap.Bool("isBanned", isBanned))
 
+	user, _ := c.FindUserById(userID.String())
+
 	err := c.userRepository.UpdateUserBanStatus(ctx, userID, isBanned)
 	if err != nil {
 		c.logger.Error("Failed to update user ban status in underlying repository", zap.String("userID", userID.String()), zap.Error(err))
 		return err
 	}
 
-	user, findErr := c.FindUserById(userID.String())
-	if findErr == nil && user != nil {
-		cacheKeyUserByID := fmt.Sprintf("user:%s", userID.String())
-		cacheKeyUserByUsername := fmt.Sprintf("user:%s", user.Username)
-		cacheKeyUserByEmail := fmt.Sprintf("user:%s", user.Email)
-		cacheKeyAllUsers := "users:all"
-		cacheKeyAllUserDetails := "users_details:all"
+	cacheKeyUserByID := fmt.Sprintf("user:id:%s", userID.String())
+	cacheKeysToDelete := []string{cacheKeyUserByID, "users:all", "users_details:all", "users:details:all"}
 
-		errs := c.redis.Del(context.Background(), cacheKeyUserByID, cacheKeyUserByUsername, cacheKeyUserByEmail, cacheKeyAllUsers, cacheKeyAllUserDetails).Err()
-		if errs != nil {
-			c.logger.Warn("Failed to invalidate user cache after ban status update", zap.String("userID", userID.String()), zap.Error(errs))
-		} else {
-			c.logger.Debug("Successfully invalidated user cache after ban status update", zap.String("userID", userID.String()))
-		}
+	cacheKeySummary := fmt.Sprintf("user_summary:%s", userID.String())
+	cacheKeysToDelete = append(cacheKeysToDelete, cacheKeySummary)
+
+	if user != nil {
+		cacheKeyUserByUsername := fmt.Sprintf("user:username:%s", user.Username)
+		cacheKeyUserByEmail := fmt.Sprintf("user:email:%s", user.Email)
+		cacheKeysToDelete = append(cacheKeysToDelete, cacheKeyUserByUsername, cacheKeyUserByEmail)
+	}
+
+	errs := c.redis.Del(context.Background(), cacheKeysToDelete...).Err()
+	if errs != nil {
+		c.logger.Warn("Failed to invalidate user cache after ban status update", zap.String("userID", userID.String()), zap.Error(errs))
 	} else {
-		c.logger.Warn("Could not find user to invalidate cache after ban status update", zap.String("userID", userID.String()), zap.Error(findErr))
+		c.logger.Debug("Successfully invalidated user cache after ban status update", zap.String("userID", userID.String()), zap.Strings("keys", cacheKeysToDelete))
 	}
 
 	return nil

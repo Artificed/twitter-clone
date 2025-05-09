@@ -5,9 +5,9 @@
   import { onMount } from "svelte";
   import ThemeToggle from "./ui/ThemeToggle.svelte";
   import CreatePost from "$lib/components/features/post/CreatePost.svelte";
-    import { JwtUtil } from "$lib/utils/jwt";
-    import logoDark from "../../assets/logo-dark.jpeg";
-    import logoLight from "../../assets/logo-light.jpeg";
+  import { JwtUtil } from "$lib/utils/jwt";
+  import logoDark from "../../assets/logo-dark.jpeg";
+  import logoLight from "../../assets/logo-light.jpeg";
 
   let user: UserProfileResponse | null = $state(null);
   let isAdmin: boolean = $state(false);
@@ -16,9 +16,9 @@
   let showLogoutPopup = $state(false);
   let closeTimer: number | null = $state(null);
   let showPostModal = $state(false);
-  let isCollapsed = $state(false);
+  let isCollapsed = $state(false); 
 
-  let theme = localStorage.getItem("theme")
+  let theme = localStorage.getItem("theme") 
 
   onMount(() => {
     const accessToken = localStorage.getItem("access_token");
@@ -60,16 +60,25 @@
 
     loadUserProfile();
 
+    const handleThemeChange = () => {
+      theme = localStorage.getItem("theme");
+    }
+    window.addEventListener('storage', handleThemeChange);
     checkScreenSize();
     window.addEventListener('resize', checkScreenSize);
 
     return () => {
       window.removeEventListener('resize', checkScreenSize);
+      window.removeEventListener('storage', handleThemeChange);
     };
   });
 
   function checkScreenSize() {
-    isCollapsed = window.innerWidth < 768;
+    if (window.innerWidth < 1000) {
+      isCollapsed = true;
+    } else {
+      isCollapsed = false;
+    }
   }
 
   const logout = () => {
@@ -142,7 +151,7 @@
                 </g>
               </svg>
             </div>
-            <span>Home</span>
+            <span class="nav-text">Home</span>
           </a>
         </li>
         <li class="nav-item">
@@ -156,7 +165,7 @@
                 </g>
               </svg>
             </div>
-            <span>Explore</span>
+            <span class="nav-text">Explore</span>
           </a>
         </li>
         <li class="nav-item">
@@ -171,13 +180,13 @@
               </svg>
               <span class="notification-badge">13</span>
             </div>
-            <span>Notifications</span>
+            <span class="nav-text">Notifications</span>
           </a>
         </li>
         <li class="nav-item">
           <a href="/chat" class="nav-link" title="Messages">
             <div class="nav-icon">
-              <svg viewBox="0 24 24" aria-hidden="true">
+              <svg viewBox="0 0 24 24" aria-hidden="true"> 
                 <g>
                   <path
                     d="M1.998 5.5c0-1.381 1.119-2.5 2.5-2.5h15c1.381 0 2.5 1.119 2.5 2.5v13c0 1.381-1.119 2.5-2.5 2.5h-15c-1.381 0-2.5-1.119-2.5-2.5v-13zm2.5-.5c-.276 0-.5.224-.5.5v2.764l8 3.638 8-3.636V5.5c0-.276-.224-.5-.5-.5h-15zm15.5 5.463l-8 3.636-8-3.638V18.5c0 .276.224.5.5.5h15c.276 0 .5-.224.5-.5v-8.037z"
@@ -185,7 +194,7 @@
                 </g>
               </svg>
             </div>
-            <span>Messages</span>
+            <span class="nav-text">Messages</span>
           </a>
         </li>
         <li class="nav-item">
@@ -199,7 +208,7 @@
                 </g>
               </svg>
             </div>
-            <span>Bookmarks</span>
+            <span class="nav-text">Bookmarks</span>
           </a>
         </li>
         <li class="nav-item">
@@ -213,7 +222,7 @@
                 </g>
               </svg>
             </div>
-            <span>Communities</span>
+            <span class="nav-text">Communities</span>
           </a>
         </li>
         <li class="nav-item">
@@ -227,7 +236,7 @@
                 </g>
               </svg>
             </div>
-            <span>Premium</span>
+            <span class="nav-text">Premium</span>
           </a>
         </li>
         <li class="nav-item">
@@ -241,7 +250,7 @@
                 </g>
               </svg>
             </div>
-            <span>Profile</span>
+            <span class="nav-text">Profile</span>
           </a>
         </li>
         <li class="nav-item">
@@ -255,7 +264,7 @@
                 </g>
               </svg>
             </div>
-            <span>Settings</span>
+            <span class="nav-text">Settings</span>
           </a>
         </li>
         {#if isAdmin}
@@ -269,7 +278,7 @@
                   </g>
                 </svg>
               </div>
-              <span>Admin</span>
+              <span class="nav-text">Admin</span>
             </a>
           </li>
         {/if}
@@ -278,7 +287,7 @@
             <div class="nav-icon">
               <ThemeToggle />
             </div>
-            <span>Toggle theme</span>
+            <span class="nav-text">Toggle theme</span>
           </div>
         </li>
       </ul>
@@ -365,29 +374,24 @@
 <style>
   .left-sidebar {
     width: 275px;
-    min-width: 40px;
+    min-width: 88px; 
     height: 100vh;
     overflow-y: auto;
     background-color: var(--bg-color, #000);
     border-right: 1px solid rgb(47, 51, 54);
     display: flex;
-    justify-content: flex-end;
-    transition: width 0.3s ease;
-    position: relative;
-  }
-
-  /* Collapsed sidebar styles */
-  .left-sidebar.collapsed {
-    width: 68px;
-    min-width: 68px;
+    flex-direction: column; 
+    transition: width 0.3s ease, min-width 0.3s ease;
+    position: relative; 
   }
 
   .sidebar-content {
-    width: 88%;
-    padding-right: 16px;
+    width: 100%;
+    padding: 0 12px; 
     display: flex;
     flex-direction: column;
     color: var(--text-color, #fff);
+    height: 100%; 
   }
 
   .logo {
@@ -395,7 +399,7 @@
     justify-content: space-between;
     align-items: center;
     margin: 2px 0;
-    padding-right: 1rem;
+    min-height: 52px; 
   }
 
   .logo-container {
@@ -412,9 +416,15 @@
   .logo-container:hover {
     background-color: rgba(231, 233, 234, 0.1);
   }
+  
+  .logo-container img {
+    width: 30px; 
+    height: 30px;
+    border-radius: 3px; 
+  }
 
   .toggle-sidebar-button {
-    display: none;
+    display: none; 
     background: none;
     border: none;
     color: var(--text-color);
@@ -461,13 +471,20 @@
     align-items: center;
     width: 26.25px;
     height: 26.25px;
-    position: relative;
+    position: relative; 
+    flex-shrink: 0; 
   }
 
   .nav-icon svg {
     width: 100%;
     height: 100%;
     fill: currentColor;
+  }
+  
+  .nav-text { 
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .notification-icon {
@@ -491,13 +508,15 @@
   }
 
   .post-button {
-    margin: 8px 0;
+    margin: 16px 0; 
     padding: 15px 0;
-    width: 90%;
+    width: 90%; 
+    max-width: 250px; 
+    align-self: flex-start; 
     border: none;
     border-radius: 9999px;
-    background-color: var(--dark-gray-color);
-    color: var(--primary-color);
+    background-color: var(--primary-blue); 
+    color: white;
     font-size: 17px;
     font-weight: 700;
     cursor: pointer;
@@ -507,11 +526,19 @@
     align-items: center;
   }
 
+  .post-button:hover {
+    background-color: var(--primary-blue-hover);
+  }
+
   .post-icon {
-    display: none;
-    width: 20px;
-    height: 20px;
-    fill: currentColor;
+    display: none; 
+    width: 24px; 
+    height: 24px;
+    fill: white; 
+  }
+  
+  .post-text {
+    display: inline; 
   }
 
   .user-profile-container {
@@ -520,6 +547,7 @@
     margin-bottom: 12px;
     border-radius: 9999px;
     outline: none;
+    width: 100%; 
   }
 
   .user-profile-container:focus-visible {
@@ -528,11 +556,13 @@
 
   .logout-popup {
     position: absolute;
-    bottom: calc(100% + 10px);
+    bottom: calc(100% + 10px); 
     left: 0;
-    width: calc(100% - 24px);
-    margin-left: 12px;
-    margin-right: 12px;
+    right: 0; 
+    margin-left: auto; 
+    margin-right: auto;
+    width: 90%; 
+    max-width: 250px; 
     background-color: var(--bg-color, #000);
     border: 1px solid rgb(56, 68, 77);
     border-radius: 12px;
@@ -587,6 +617,7 @@
     border-radius: 50%;
     overflow: hidden;
     margin-right: 12px;
+    flex-shrink: 0; 
   }
 
   .user-avatar img {
@@ -597,23 +628,27 @@
 
   .user-info {
     flex-grow: 1;
+    min-width: 0; 
   }
 
+  .user-name, .user-handle {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin: 0;
+    font-size: 15px;
+  }
   .user-name {
     font-weight: 700;
-    margin: 0;
-    font-size: 15px;
   }
-
   .user-handle {
     color: rgb(113, 118, 123);
-    margin: 0;
-    font-size: 15px;
   }
 
   .more-options {
     width: 20px;
     height: 20px;
+    flex-shrink: 0;
   }
 
   .more-options svg {
@@ -624,125 +659,178 @@
 
   .user-profile-loading,
   .user-profile-error {
-    margin-top: auto;
+    margin-top: auto; 
     padding: 12px;
     margin-bottom: 12px;
     color: rgb(113, 118, 123);
     font-size: 15px;
     display: flex;
     align-items: center;
-    height: 64px;
+    justify-content: center; 
+    height: 64px; 
+    text-align: center;
   }
 
   @media (max-width: 1280px) {
-    .left-sidebar {
+    .left-sidebar:not(.collapsed) { 
       width: 230px;
     }
   }
 
-  @media (max-width: 1024px) {
-    .left-sidebar {
-      width: 88px;
-    }
-    
-    .left-sidebar span,
-    .user-info,
-    .more-options {
-      display: none;
-    }
-    
-    .nav-icon {
-      margin-right: 0;
-    }
-    
-    .post-text {
-      display: none;
-    }
-    
-    .post-icon {
-      display: block;
-    }
-    
-    .post-button {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      padding: 0;
-      display: flex;
-      margin-left: 8px;
+  @media (max-width: 1000px) {
+    .toggle-sidebar-button {
+      display: flex; 
       align-items: center;
       justify-content: center;
     }
 
-    .sidebar-content {
-      align-items: flex-start;
-      width: 100%;
-      padding-right: 0;
-      padding-left: 10px;
-    }
-    
-    .nav-link {
-      justify-content: flex-start;
-      padding: 12px;
-      width: auto;
-    }
-    
-    .logo {
-      justify-content: flex-start;
-      padding-right: 0;
-      width: 100%;
-    }
-  }
-
-  @media (max-width: 768px) {
-    .toggle-sidebar-button {
-      display: block;
+    .left-sidebar {
+      position: fixed; 
+      z-index: 1000;
+      height: 100vh;
+      width: 68px; /* ADJUSTED from 88px */
+      min-width: 68px; /* ADJUSTED from 88px */
     }
     
     .left-sidebar.collapsed {
-      width: 68px;
-      position: fixed;
-      z-index: 1000;
-      height: 100vh;
+        width: 68px; /* ADJUSTED from 88px */
+        min-width: 68px; /* ADJUSTED from 88px */
     }
-  
-    .left-sidebar:not(.collapsed) {
-      width: 230px;
-      position: fixed;
-      z-index: 1000;
-      height: 100vh;
-      box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+
+    .left-sidebar .sidebar-content {
+      padding: 0 4px; 
+      align-items: center; 
+    }
+
+    .left-sidebar .logo {
+      justify-content: center; 
+      width: 100%;
+    }
+     .left-sidebar .logo .logo-container {
+       margin-right: 0; 
+     }
+
+    .left-sidebar .nav-link {
+      justify-content: center; 
+      width: fit-content; 
+      padding: 12px;
+      margin: 4px auto; 
+    }
+
+    .left-sidebar .nav-text,
+    .left-sidebar .user-info,
+    .left-sidebar .more-options,
+    .left-sidebar .post-text {
+      display: none;
+    }
+
+    .left-sidebar .nav-icon {
+      margin-right: 0;
     }
     
+    .left-sidebar .user-avatar {
+       margin-right: 0;
+    }
+    
+    .left-sidebar .user-profile {
+        justify-content: center;
+    }
+
+    .left-sidebar .post-icon {
+      display: block;
+    }
+
+    .left-sidebar .post-button {
+      width: 50px; 
+      height: 50px;
+      padding: 0;
+      border-radius: 50%;
+      align-self: center; 
+    }
+    
+    .left-sidebar .logout-popup {
+      left: 100%; 
+      bottom: auto;
+      top: 50%;
+      transform: translateY(-50%);
+      margin-left: 10px; 
+      width: 220px; 
+    }
+
+    .left-sidebar:not(.collapsed) {
+      width: 250px; 
+      min-width: 250px;
+      box-shadow: 0 0 15px rgba(0, 0, 0, 0.2); 
+    }
+
+    .left-sidebar:not(.collapsed) .sidebar-content {
+      padding: 0 12px; 
+      align-items: stretch; 
+    }
+
+    .left-sidebar:not(.collapsed) .logo {
+      justify-content: space-between; 
+    }
+
+    .left-sidebar:not(.collapsed) .nav-link {
+      justify-content: flex-start; 
+      width: 100%; 
+      margin: 4px 0; 
+    }
+
+    .left-sidebar:not(.collapsed) .nav-text,
+    .left-sidebar:not(.collapsed) .user-info,
+    .left-sidebar:not(.collapsed) .more-options {
+      display: block; 
+    }
+     .left-sidebar:not(.collapsed) .nav-text {
+       display: inline; 
+     }
+
+    .left-sidebar:not(.collapsed) .post-text {
+      display: inline;
+    }
+
     .left-sidebar:not(.collapsed) .nav-icon {
       margin-right: 20px;
     }
     
-    .left-sidebar:not(.collapsed) span,
-    .left-sidebar:not(.collapsed) .user-info {
-      display: block;
+    .left-sidebar:not(.collapsed) .user-avatar {
+       margin-right: 12px;
     }
     
-    .left-sidebar:not(.collapsed) .post-text {
-      display: inline;
+    .left-sidebar:not(.collapsed) .user-profile {
+        justify-content: flex-start;
     }
-    
+
     .left-sidebar:not(.collapsed) .post-icon {
       display: none;
     }
-    
+
     .left-sidebar:not(.collapsed) .post-button {
-      width: 90%;
+      width: 90%; 
+      height: auto;
+      padding: 15px 0;
       border-radius: 9999px;
+      align-self: flex-start;
     }
     
-    .logo {
-      flex-wrap: wrap;
-      justify-content: space-between;
+    .left-sidebar:not(.collapsed) .logout-popup {
+        left: 0;
+        right: 0;
+        top: auto;
+        bottom: calc(100% + 10px);
+        transform: none;
+        margin-left: auto;
+        margin-right: auto;
+        width: 90%;
     }
   }
 
   .theme-nav-link {
     cursor: default;
+  }
+  .theme-nav-link:hover {
+    background-color: transparent; 
   }
 </style>

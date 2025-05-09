@@ -64,11 +64,11 @@ type UpdateUserRequest struct {
 	Name                   *string               `form:"name"`
 	Username               *string               `form:"username"`
 	Email                  *string               `form:"email"`
-	Password               *string               `form:"password"` 
+	Password               *string               `form:"password"`
 	Gender                 *string               `form:"gender"`
 	ProfileImage           *multipart.FileHeader `form:"profile_image"`
 	BannerImage            *multipart.FileHeader `form:"banner_image"`
-	DateOfBirth            *string               `form:"date_of_birth"` 
+	DateOfBirth            *string               `form:"date_of_birth"`
 	Bio                    *string               `form:"bio"`
 	IsPrivate              *bool                 `form:"is_private"`
 	SubscribedToNewsletter *bool                 `form:"subscribed_to_newsletter"`
@@ -89,7 +89,7 @@ func ParseUpdateUserRequest(c *gin.Context) (*UpdateUserRequest, error) {
 	req.BannerImage = bannerImg
 
 	if req.DateOfBirth != nil && *req.DateOfBirth != "" {
-		dob, err := time.Parse("2006-01-02", *req.DateOfBirth) 
+		dob, err := time.Parse("2006-01-02", *req.DateOfBirth)
 		if err != nil {
 			return nil, errors.New("invalid date_of_birth format, please use YYYY-MM-DD")
 		}
@@ -145,5 +145,5 @@ type GetAllUserDetailsRequest struct {
 }
 
 type UpdateUserBanRequestDTO struct {
-	IsBanned bool `json:"is_banned" binding:"required"`
+	IsBanned bool `json:"is_banned"`
 }
