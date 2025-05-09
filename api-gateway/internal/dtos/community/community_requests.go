@@ -1,5 +1,15 @@
 package communitydto
 
+import (
+	"encoding/json"
+	"fmt"
+	"log"
+	"mime/multipart"
+	"net/http"
+
+	"github.com/gin-gonic/gin"
+)
+
 // PaginationRequest is a common DTO for pagination parameters.
 type PaginationRequest struct {
 	Page  int32 `form:"page" binding:"omitempty,gte=1"`
@@ -87,13 +97,82 @@ type GetCommunityCategoryRequest struct {
 }
 
 // CreateCommunityProposalRequest defines the payload for creating a community proposal.
+// This will now be parsed from a multipart form.
 type CreateCommunityProposalRequest struct {
-	Name        string   `json:"name" binding:"required"`
-	Description string   `json:"description" binding:"required"`
-	LogoURL     string   `json:"logo_url" binding:"omitempty,url"`
-	BannerURL   string   `json:"banner_url" binding:"omitempty,url"`
-	Rules       string   `json:"rules" binding:"required"`
-	CategoryIDs []string `json:"category_ids" binding:"required,min=1"` // Expecting a list of category UUIDs
+	Name        string `form:"name" binding:"required"`
+	Description string `form:"description" binding:"required"`
+	Rules       string `form:"rules" binding:"required"`
+
+	// Fields for file uploads
+	LogoFile   *multipart.FileHeader `form:"logo_file"`
+	BannerFile *multipart.FileHeader `form:"banner_file"`
+
+	// CategoryIDs will be sent as a JSON string and parsed
+	CategoryIDsString string `form:"category_ids_string" binding:"required"`
+
+	// Parsed fields (not directly from form binding, but populated by ParseCreateCommunityProposalRequest)
+	CategoryIDs []string
+	LogoURL     string // Populated after successful upload
+	BannerURL   string // Populated after successful upload
+}
+
+// ParseCreateCommunityProposalRequest parses the multipart form for creating a community proposal.
+func ParseCreateCommunityProposalRequest(c *gin.Context) (*CreateCommunityProposalRequest, error) {
+	var req CreateCommunityProposalRequest
+
+	// Bind basic form fields first (name, description, rules, category_ids_string)
+	// It's okay if this initial c.ShouldBind(&req) has issues with multipart,
+	// as we'll manually retrieve fields and files.
+	_ = c.ShouldBind(&req) // We attempt binding but don't strictly fail here.
+
+	// Explicitly get form values
+	req.Name = c.PostForm("name")
+	req.Description = c.PostForm("description")
+	req.Rules = c.PostForm("rules")
+	req.CategoryIDsString = c.PostForm("category_ids_string")
+
+	// Handle file uploads
+	form, err := c.MultipartForm()
+	if err == nil { // If it is a multipart form
+		if logoFiles, ok := form.File["logo_file"]; ok && len(logoFiles) > 0 {
+			req.LogoFile = logoFiles[0]
+		}
+		if bannerFiles, ok := form.File["banner_file"]; ok && len(bannerFiles) > 0 {
+			req.BannerFile = bannerFiles[0]
+		}
+	} else if err != http.ErrNotMultipart {
+		log.Printf("Error parsing multipart form for community proposal: %v", err)
+		return nil, fmt.Errorf("error parsing multipart form: %w", err)
+	}
+	// If err is http.ErrNotMultipart, it means it wasn't a multipart form.
+	// This might be an issue if files are expected.
+
+	// Validate required string fields that might not have been caught by ShouldBind
+	if req.Name == "" {
+		return nil, fmt.Errorf("name is required")
+	}
+	if req.Description == "" {
+		return nil, fmt.Errorf("description is required")
+	}
+	if req.Rules == "" {
+		return nil, fmt.Errorf("rules are required")
+	}
+	if req.CategoryIDsString == "" {
+		return nil, fmt.Errorf("category_ids_string is required")
+	}
+
+	// Parse CategoryIDsString
+	var catIDs []string
+	if err := json.Unmarshal([]byte(req.CategoryIDsString), &catIDs); err != nil {
+		log.Printf("Error unmarshalling category_ids_string: %s, error: %v", req.CategoryIDsString, err)
+		return nil, fmt.Errorf("invalid format for category_ids_string: %w", err)
+	}
+	if len(catIDs) == 0 {
+		return nil, fmt.Errorf("category_ids cannot be empty")
+	}
+	req.CategoryIDs = catIDs
+
+	return &req, nil
 }
 
 // GetCommunityProposalRequest defines parameters for fetching community proposals.

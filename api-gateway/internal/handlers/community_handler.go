@@ -1,11 +1,13 @@
 package handlers
 
 import (
+	"fmt"
 	"net/http"
 	"strconv"
 
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/client/community"
 	communitydto "github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/dtos/community"
+	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/internal/utils"
 	"github.com/Acad600-TPA/WEB-PL-242/api-gateway/pkg/logging"
 	pb "github.com/Acad600-TPA/WEB-PL-242/proto/community"
 	"github.com/gin-gonic/gin"
@@ -675,47 +677,74 @@ func (h *CommunityHandler) GetCommunityCategory(c *gin.Context) {
 
 // CreateCommunityProposal godoc
 // @Summary Create a new community proposal
-// @Description Allows an authenticated user to create a new community proposal.
+// @Description Allows an authenticated user to create a new community proposal. Accepts multipart/form-data for details and optional logo/banner images.
 // @Tags community
-// @Accept json
+// @Accept mpfd // mpfd is short for multipart/form-data
 // @Produce json
-// @Param request body communitydto.CreateCommunityProposalRequest true "Community Proposal Payload"
+// @Param name formData string true "Name of the community"
+// @Param description formData string true "Description of the community"
+// @Param rules formData string true "Rules for the community"
+// @Param category_ids_string formData string true "JSON string array of category UUIDs. e.g., [\"uuid1\", \"uuid2\"]"
+// @Param logo_file formData file false "Logo image for the community"
+// @Param banner_file formData file false "Banner image for the community"
 // @Success 201 {object} communitydto.CreateCommunityProposalResponse
-// @Failure 400 {object} map[string]string "error: Invalid request payload"
+// @Failure 400 {object} map[string]string "error: Invalid request payload or format"
 // @Failure 401 {object} map[string]string "error: User ID not found in context or invalid"
 // @Failure 500 {object} map[string]string "error: Failed to create community proposal"
 // @Security BearerAuth
 // @Router /communities/proposals [post]
 func (h *CommunityHandler) CreateCommunityProposal(c *gin.Context) {
-	_, exists := c.Get("user_id") // Assuming user_id is needed for authorization/logging, but not in gRPC request
+	_, exists := c.Get("user_id") // Assuming user_id is needed for authorization/logging
 	if !exists {
 		h.logger.Warn("User ID not found in context for CreateCommunityProposal")
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "User ID not found in context"})
 		return
 	}
 
-	var req communitydto.CreateCommunityProposalRequest
-	if err := c.ShouldBindJSON(&req); err != nil {
-		h.logger.Error("Invalid request payload for CreateCommunityProposal", zap.Error(err))
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request payload: " + err.Error()})
+	req, err := communitydto.ParseCreateCommunityProposalRequest(c)
+	if err != nil {
+		h.logger.Error("Invalid request for CreateCommunityProposal", zap.Error(err))
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request: " + err.Error()})
 		return
+	}
+
+	if req.LogoFile != nil {
+		destinationPath := fmt.Sprintf("community_proposals/logos/%s", req.LogoFile.Filename)
+		fileURL, err := utils.UploadImageToSupabase(req.LogoFile, destinationPath) 
+		if err != nil {
+			h.logger.Error("Failed to upload logo for community proposal", zap.Error(err))
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to upload logo: " + err.Error()})
+			return
+		}
+		req.LogoURL = fileURL
+	}
+
+	if req.BannerFile != nil {
+		destinationPath := fmt.Sprintf("community_proposals/banners/%s", req.BannerFile.Filename)
+		fileURL, err := utils.UploadImageToSupabase(req.BannerFile, destinationPath)
+		if err != nil {
+			h.logger.Error("Failed to upload banner for community proposal", zap.Error(err))
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to upload banner: " + err.Error()})
+			return
+		}
+		req.BannerURL = fileURL
 	}
 
 	protoCategories := make([]*pb.CategoryProto, len(req.CategoryIDs))
 	for i, catID := range req.CategoryIDs {
-		protoCategories[i] = &pb.CategoryProto{Id: catID} // Assuming service handles fetching/validating category details
+		protoCategories[i] = &pb.CategoryProto{Id: catID}
 	}
 
 	grpcReq := &pb.CreateCommunityProposalRequest{
 		Name:        req.Name,
 		Description: req.Description,
-		LogoUrl:     req.LogoURL,
-		BannerUrl:   req.BannerURL,
+		LogoUrl:     req.LogoURL,   // Use the uploaded URL
+		BannerUrl:   req.BannerURL, // Use the uploaded URL
 		Rules:       req.Rules,
 		Categories:  protoCategories,
 	}
 
-	_, err := h.communityClient.CreateCommunityProposal(c.Request.Context(), grpcReq)
+	_, err = h.communityClient.CreateCommunityProposal(c.Request.Context(), grpcReq)
 	if err != nil {
 		h.logger.Error("Failed to create community proposal via gRPC", zap.Error(err))
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to create community proposal"})
@@ -723,7 +752,7 @@ func (h *CommunityHandler) CreateCommunityProposal(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusCreated, communitydto.CreateCommunityProposalResponse{
-		Status:     "pending_approval",
+		Status:     "created",
 	})
 }
 
