@@ -2,6 +2,7 @@
   import { toastStore } from "$lib/stores/toastStore";
   import type { UserProfileResponse } from "$lib/api/dtos/user/response/profile.d";
   import authService from "$lib/api/services/auth-service";
+  import communityService from "$lib/api/services/community-service";
   import Modal from "$lib/components/ui/Modal.svelte";
   import MediaUploader from "$lib/components/features/post/post-components/MediaUploader.svelte";
   import PollCreator from "$lib/components/features/post/post-components/PollCreator.svelte";
@@ -11,6 +12,7 @@
   import type { CategoryDTO } from "$lib/api/dtos/content/response/get-categories.d";
   import contentService from "$lib/api/services/content-service";
   import type { CreateThreadFormData } from "$lib/api/dtos/content/request/create-thread";
+  import type { CommunityPreview } from "$lib/api/dtos/community/response/community.d"; 
 
   const { show = false, onClose = () => {} } = $props();
 
@@ -26,11 +28,10 @@
   let isScheduled = $state(false);
   let postTarget = $state("personal");
   let selectedCommunity = $state("");
-  const communities = $state([
-    { id: "1", name: "Tech Enthusiasts" },
-    { id: "2", name: "Sports Fans" },
-    { id: "3", name: "Food Lovers" },
-  ]);
+  
+  let communities = $state<CommunityPreview[]>([]);
+  let loadingCommunities = $state(false);
+  
   let showPoll = $state(false);
   let pollOptions = $state(["", ""]);
   let pollDuration = $state("1d");
@@ -44,6 +45,7 @@
   $effect(() => {
     if (show) {
       loadUserProfile();
+      loadJoinedCommunities(); 
     }
   });
 
@@ -67,6 +69,35 @@
       user = null;
     } finally {
       isLoading = false;
+    }
+  }
+
+  async function loadJoinedCommunities() {
+    try {
+      const response = await communityService.getJoinedCommunities({
+        page: 1,
+        limit: 1000
+      });
+
+      console.log(response);
+      
+      if (
+        response.statusCode >= 200 &&
+        response.statusCode < 300 &&
+        response.payload
+      ) {
+        communities = response.payload.communities; 
+      } else {
+        communities = [];
+        toastStore.show(
+          "Failed to load communities",
+          response.error || "Could not retrieve your communities.",
+          "error"
+        );
+      }
+    } catch (e) {
+      console.error("Error loading joined communities:", e);
+      return [];
     }
   }
 
@@ -106,6 +137,15 @@
 
   async function submitPost() {
     if (isSubmitting) return;
+    
+    if (postTarget === "community" && !selectedCommunity) {
+      toastStore.show(
+        "Community Required",
+        "Please select a community to post in",
+        "error"
+      );
+      return;
+    }
 
     isSubmitting = true;
 
@@ -169,9 +209,13 @@
         response.statusCode < 300 &&
         response.payload
       ) {
+        const targetType = postTarget === "community" ? 
+          "in community" : 
+          "to your profile";
+        
         toastStore.show(
           "Success!",
-          `Thread created successfully (ID: ${response.payload.thread_id})`,
+          `Thread posted ${targetType} successfully`,
           "success",
         );
         resetForm();
@@ -273,13 +317,15 @@
       </button>
       <div class="post-target-selector">
         {#if postTarget === "community"}
-          <select bind:value={selectedCommunity} class="community-select">
+          <select bind:value={selectedCommunity} class="community-select" disabled={loadingCommunities}>
             <option value="" disabled>Select a community</option>
-            {#each communities as community, index (community)}
-              <option id={index.toString()} value={community.id}
-                >{community.name}</option
-              >
-            {/each}
+            {#if loadingCommunities}
+              <option value="" disabled>Loading communities...</option>
+            {:else}
+              {#each communities as community (community.id)}
+                <option value={community.id}>{community.name}</option>
+              {/each}
+            {/if}
           </select>
         {:else}
           <span class="post-target-label">Personal Post</span>
@@ -423,7 +469,10 @@
             type="button"
             class="target-button"
             class:active={postTarget === "personal"}
-            onclick={() => (postTarget = "personal")}
+            onclick={() => {
+              postTarget = "personal";
+              selectedCommunity = "";
+            }}
           >
             Personal
           </button>
@@ -431,7 +480,12 @@
             type="button"
             class="target-button"
             class:active={postTarget === "community"}
-            onclick={() => (postTarget = "community")}
+            onclick={() => {
+              postTarget = "community";
+              if (communities.length === 0 && !loadingCommunities) {
+                loadJoinedCommunities();
+              }
+            }}
           >
             Community
           </button>
@@ -447,10 +501,11 @@
         {remainingChars}
         {circlePercent}
         disabled={isSubmitting ||
-          remainingChars < 0 || // Disable button while submitting
+          remainingChars < 0 ||
           (postContent.trim() === "" &&
             selectedFiles.length === 0 &&
-            !showPoll)}
+            !showPoll) ||
+          (postTarget === "community" && !selectedCommunity)} 
         on:submitPost={submitPost}
       />
     </div>
@@ -514,6 +569,12 @@
     padding: 8px 12px;
     border-radius: var(--rounded-border-radius);
     font-weight: bold;
+    min-width: 200px;
+  }
+  
+  .community-select:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
   }
 
   .modal-body {

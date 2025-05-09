@@ -49,7 +49,7 @@
       const resp = await authService.login(request);
 
       if (resp.error != null) {
-        throw new Error("Did not receive access/refresh tokens!");
+        throw new Error("Failed to login user!");
       }
 
       localStorage.setItem("access_token", resp.payload.access_token);

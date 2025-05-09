@@ -23,7 +23,7 @@ func (s *loginHandler) LoginUser(ctx context.Context, req *pb.LoginUserRequest) 
 	if err != nil {
 		if err.Error() == "invalid reCAPTCHA token" || err.Error() == "failed to verify reCAPTCHA" {
 			return nil, status.Errorf(codes.InvalidArgument, "login failed: %v", err)
-		} else if err.Error() == "user not found" || err.Error() == "incorrect password" {
+		} else if err.Error() == "user not found" || err.Error() == "incorrect password" || err.Error() == "account is not active" || err.Error() == "account is banned" {
 			return nil, status.Errorf(codes.Unauthenticated, "login failed: %v", err)
 		}
 		return nil, status.Errorf(codes.Internal, "login failed: %v", err)
