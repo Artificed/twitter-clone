@@ -186,6 +186,56 @@ message UpdateJoinRequestStatusResponse {
   string status = 1; 
 }
 
+message GetCommunityCategoryRequest {
+}
+
+message GetCommunityCategoryResponse {
+  repeated CategoryProto categories = 1;
+}
+
+message CreateCommunityProposalRequest {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  string logo_url = 4;
+  string banner_url = 5;
+  string rules = 6;
+  repeated CategoryProto categories = 9; 
+}
+
+message CreateCommunityProposalResponse {
+
+}
+
+message CommunityProposalProto {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  string logo_url = 4;
+  string banner_url = 5;
+  string rules = 6;
+  repeated CategoryProto categories = 7;
+  string status = 8; 
+  google.protobuf.Timestamp created_at = 9;
+  google.protobuf.Timestamp updated_at = 10;
+}
+
+message GetCommunityProposalRequest {
+}
+
+message GetCommunityProposalResponse {
+  repeated CommunityProposalProto proposals = 1;
+}
+
+message UpdateCommunityProposalRequest {
+  string id = 1;
+  bool approved = 2;
+}
+
+message UpdateCommunityProposalResponse {
+
+}
+
 service CommunityService {
   rpc GetJoinedCommunities(GetJoinedCommunitiesRequest) returns (GetJoinedCommunitiesResponse); 
   rpc GetAllCommunities(GetAllCommunitiesRequest) returns (GetAllCommunitiesResponse); // New RPC for getting all communities
@@ -201,4 +251,8 @@ service CommunityService {
   rpc PromoteMember(PromoteMemberRequest) returns (PromoteMemberResponse);
   rpc DemoteModerator(DemoteModeratorRequest) returns (DemoteModeratorResponse);
   rpc UpdateJoinRequestStatus(UpdateJoinRequestStatusRequest) returns (UpdateJoinRequestStatusResponse);
+  rpc GetCommunityCategory(GetCommunityCategoryRequest) returns (GetCommunityCategoryResponse);
+  rpc CreateCommunityProposal(CreateCommunityProposalRequest) returns (CreateCommunityProposalResponse);
+  rpc GetCommunityProposal(GetCommunityProposalRequest) returns (GetCommunityProposalResponse);
+  rpc UpdateCommunityProposal(UpdateCommunityProposalRequest) returns (UpdateCommunityProposalResponse);
 }
