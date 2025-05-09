@@ -18,6 +18,7 @@ type CommunityService struct {
 	communityMemberRepo      repositories.CommunityMemberRepository
 	categoryRepo             repositories.CommunityCategoryRepository
 	communityJoinRequestRepo repositories.CommunityJoinRequestRepository
+	communityProposalRepo    repositories.CommunityProposalRepository // Added
 	logger                   *zap.Logger
 	userClient               user.Client // Add userClient field
 }
@@ -27,6 +28,7 @@ func NewCommunityService(
 	communityMemberRepo repositories.CommunityMemberRepository,
 	categoryRepo repositories.CommunityCategoryRepository,
 	communityJoinRequestRepo repositories.CommunityJoinRequestRepository,
+	communityProposalRepo repositories.CommunityProposalRepository, // Added
 	logger *zap.Logger,
 	userClient user.Client, // Add userClient parameter
 ) *CommunityService {
@@ -35,6 +37,7 @@ func NewCommunityService(
 		communityMemberRepo:      communityMemberRepo,
 		categoryRepo:             categoryRepo,
 		communityJoinRequestRepo: communityJoinRequestRepo,
+		communityProposalRepo:    communityProposalRepo, // Added
 		logger:                   logger,
 		userClient:               userClient, // Initialize userClient
 	}
@@ -513,4 +516,110 @@ func (s *CommunityService) GetJoinRequestsByCommunityID(communityID uuid.UUID) (
 
 	s.logger.Info("Successfully retrieved join requests", zap.Int("count", len(joinRequestDTOs)), zap.String("communityID", communityID.String()))
 	return joinRequestDTOs, total, nil
+}
+
+func (s *CommunityService) CreateCommunityProposal(dto *dtos.CreateCommunityProposalDTO) (uuid.UUID, error) {
+	s.logger.Info("CreateCommunityProposal called in service", zap.Any("dto", dto))
+
+	// proposalID will be set by the BeforeCreate hook in the model if not set here.
+	// However, setting it here allows us to use it immediately if needed, though the hook is a safeguard.
+	proposalID := uuid.New()
+
+	categoryUUIDs := make([]uuid.UUID, 0, len(dto.CategoryIDs))
+	for _, catIDStr := range dto.CategoryIDs {
+		catID, err := uuid.Parse(catIDStr)
+		if err != nil {
+			s.logger.Error("Invalid category ID format during proposal creation", zap.String("categoryID", catIDStr), zap.Error(err))
+			return uuid.Nil, fmt.Errorf("invalid category ID '%s': %w", catIDStr, err)
+		}
+		// Optional: Validate if category exists. This adds DB calls but ensures integrity.
+		// category, err := s.categoryRepo.GetByID(catID)
+		// if err != nil {
+		// 	s.logger.Error("Failed to get category by ID during proposal creation validation", zap.String("categoryID", catIDStr), zap.Error(err))
+		// 	return uuid.Nil, fmt.Errorf("failed to validate category '%s': %w", catIDStr, err)
+		// }
+		// if category == nil {
+		// 	s.logger.Warn("Category not found during proposal creation validation", zap.String("categoryID", catIDStr))
+		// 	return uuid.Nil, fmt.Errorf("category not found for validation: %s", catIDStr)
+		// }
+		categoryUUIDs = append(categoryUUIDs, catID)
+	}
+
+	proposal := &models.CommunityProposal{
+		ID:          proposalID, // Can be left as uuid.Nil if relying solely on BeforeCreate hook
+		Name:        dto.Name,
+		Description: dto.Description,
+		LogoURL:     dto.LogoURL,
+		BannerURL:   dto.BannerURL,
+		Rules:       dto.Rules,
+		Status:      models.ProposalStatusPending,
+	}
+
+	// Pass the slice of UUIDs to the repository method
+	err := s.communityProposalRepo.CreateCommunityProposal(proposal, categoryUUIDs)
+	if err != nil {
+		s.logger.Error("Failed to create community proposal in repository", zap.Error(err), zap.Any("proposal", proposal))
+		return uuid.Nil, err
+	}
+
+	// If relying on BeforeCreate hook for ID, proposal.ID might be updated by GORM after Create.
+	// If proposalID was set manually above, it's already known.
+	s.logger.Info("Successfully created community proposal", zap.String("proposalID", proposal.ID.String()))
+	return proposal.ID, nil
+}
+
+func (s *CommunityService) GetAllCommunityProposals() ([]*dtos.CommunityProposalDTO, error) {
+	s.logger.Info("GetAllCommunityProposals called in service")
+
+	proposals, err := s.communityProposalRepo.GetAllCommunityProposals()
+	if err != nil {
+		s.logger.Error("Error fetching all community proposals from repository", zap.Error(err))
+		return nil, err
+	}
+
+	if len(proposals) == 0 {
+		s.logger.Info("No community proposals found")
+		return []*dtos.CommunityProposalDTO{}, nil
+	}
+
+	proposalDTOs := make([]*dtos.CommunityProposalDTO, 0, len(proposals))
+
+	for _, proposal := range proposals {
+		mappings, err := s.communityProposalRepo.FindMappingsByProposalID(proposal.ID)
+		if err != nil {
+			s.logger.Error("Error fetching category mappings for proposal from repository", zap.Error(err), zap.String("proposalID", proposal.ID.String()))
+			mappings = []models.CommunityProposalCategoryMapping{}
+		}
+
+		categoryDTOs := make([]*dtos.CategoryDTO, 0, len(mappings))
+		for _, mapping := range mappings {
+			category, err := s.categoryRepo.GetByID(mapping.CommunityCategoryID)
+			if err != nil {
+				s.logger.Error("Error fetching category details for mapping", zap.Error(err), zap.String("categoryID", mapping.CommunityCategoryID.String()), zap.String("proposalID", proposal.ID.String()))
+				continue
+			}
+			if category != nil {
+				categoryDTOs = append(categoryDTOs, &dtos.CategoryDTO{
+					ID:   category.ID.String(),
+					Name: category.CategoryName,
+				})
+			}
+		}
+
+		proposalDTOs = append(proposalDTOs, &dtos.CommunityProposalDTO{
+			ID:          proposal.ID,
+			Name:        proposal.Name,
+			Description: proposal.Description,
+			LogoURL:     proposal.LogoURL,
+			BannerURL:   proposal.BannerURL,
+			Rules:       proposal.Rules,
+			Status:      proposal.Status,
+			Categories:  categoryDTOs,
+			CreatedAt:   proposal.CreatedAt,
+			UpdatedAt:   proposal.UpdatedAt,
+		})
+	}
+
+	s.logger.Info("Successfully fetched all community proposals", zap.Int("count", len(proposalDTOs)))
+	return proposalDTOs, nil
 }

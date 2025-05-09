@@ -16,7 +16,7 @@ const (
 )
 
 type CommunityProposal struct {
-	ID          uuid.UUID               `gorm:"type:uuid;default:uuid_generate_v4();primary_key"`
+	ID          uuid.UUID               `gorm:"type:uuid;primary_key"`
 	Name        string                  `gorm:"type:varchar(255);not null"`
 	Description string                  `gorm:"type:text;not null"`
 	LogoURL     string                  `gorm:"type:varchar(255)"`
@@ -26,6 +26,14 @@ type CommunityProposal struct {
 	CreatedAt   time.Time               `gorm:"autoCreateTime"`
 	UpdatedAt   time.Time               `gorm:"autoUpdateTime"`
 	DeletedAt   gorm.DeletedAt          `gorm:"index"`
+}
+
+// BeforeCreate will set a UUID for the CommunityProposal if it's not already set.
+func (cp *CommunityProposal) BeforeCreate(tx *gorm.DB) (err error) {
+	if cp.ID == uuid.Nil {
+		cp.ID = uuid.New()
+	}
+	return
 }
 
 type CommunityProposalCategoryMapping struct {

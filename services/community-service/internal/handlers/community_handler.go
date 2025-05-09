@@ -4,6 +4,7 @@ import (
 	"context"
 
 	pb "github.com/Acad600-TPA/WEB-PL-242/proto/community"
+	"github.com/Acad600-TPA/WEB-PL-242/services/community-service/internal/dtos"
 	"github.com/Acad600-TPA/WEB-PL-242/services/community-service/internal/models"
 	"github.com/Acad600-TPA/WEB-PL-242/services/community-service/internal/services"
 	"github.com/Acad600-TPA/WEB-PL-242/services/community-service/pkg/logging"
@@ -521,7 +522,7 @@ func (h *CommunityGRPCHandler) GetJoinRequests(ctx context.Context, req *pb.GetJ
 }
 
 func (h *CommunityGRPCHandler) GetCommunityCategory(ctx context.Context, req *pb.GetCommunityCategoryRequest) (*pb.GetCommunityCategoryResponse, error) {
-	h.logger.Info("GetCommunityCategory RPC called") 
+	h.logger.Info("GetCommunityCategory RPC called")
 
 	categories, err := h.communityService.GetAllCommunityCategories()
 	if err != nil {
@@ -540,5 +541,74 @@ func (h *CommunityGRPCHandler) GetCommunityCategory(ctx context.Context, req *pb
 	h.logger.Info("Successfully retrieved all community categories for GetCommunityCategory", zap.Int("count", len(categoryProtos)))
 	return &pb.GetCommunityCategoryResponse{
 		Categories: categoryProtos,
+	}, nil
+}
+
+func (h *CommunityGRPCHandler) CreateCommunityProposal(ctx context.Context, req *pb.CreateCommunityProposalRequest) (*pb.CreateCommunityProposalResponse, error) {
+	h.logger.Info("CreateCommunityProposal RPC called", zap.Any("request", req))
+
+	categoryIDs := make([]string, len(req.GetCategories()))
+	for i, catProto := range req.GetCategories() {
+		categoryIDs[i] = catProto.GetId()
+	}
+
+	createDTO := &dtos.CreateCommunityProposalDTO{
+		Name:        req.GetName(),
+		Description: req.GetDescription(),
+		LogoURL:     req.GetLogoUrl(),
+		BannerURL:   req.GetBannerUrl(),
+		Rules:       req.GetRules(),
+		CategoryIDs: categoryIDs,
+	}
+
+	proposalID, err := h.communityService.CreateCommunityProposal(createDTO)
+	if err != nil {
+		h.logger.Error("Failed to create community proposal via service", zap.Error(err), zap.Any("dto", createDTO))
+		return nil, status.Errorf(codes.Internal, "Failed to create community proposal: %v", err)
+	}
+
+	h.logger.Info("Successfully created community proposal", zap.String("proposalID", proposalID.String()))
+	return &pb.CreateCommunityProposalResponse{}, nil
+}
+
+func (h *CommunityGRPCHandler) GetCommunityProposal(ctx context.Context, req *pb.GetCommunityProposalRequest) (*pb.GetCommunityProposalResponse, error) {
+	h.logger.Info("GetCommunityProposal RPC called (fetching all)")
+
+	proposalDTOs, err := h.communityService.GetAllCommunityProposals()
+	if err != nil {
+		h.logger.Error("Failed to get all community proposals from service", zap.Error(err))
+		return nil, status.Errorf(codes.Internal, "Failed to get community proposals: %v", err)
+	}
+
+	if proposalDTOs == nil {
+		proposalDTOs = []*dtos.CommunityProposalDTO{}
+	}
+
+	pbProposals := make([]*pb.CommunityProposalProto, len(proposalDTOs))
+	for i, proposalDTO := range proposalDTOs {
+		categoryProtos := make([]*pb.CategoryProto, len(proposalDTO.Categories))
+		for j, catDTO := range proposalDTO.Categories {
+			categoryProtos[j] = &pb.CategoryProto{
+				Id:   catDTO.ID,
+				Name: catDTO.Name,
+			}
+		}
+		pbProposals[i] = &pb.CommunityProposalProto{
+			Id:          proposalDTO.ID.String(),
+			Name:        proposalDTO.Name,
+			Description: proposalDTO.Description,
+			LogoUrl:     proposalDTO.LogoURL,
+			BannerUrl:   proposalDTO.BannerURL,
+			Rules:       proposalDTO.Rules,
+			Categories:  categoryProtos,
+			Status:      string(proposalDTO.Status),
+			CreatedAt:   timestamppb.New(proposalDTO.CreatedAt),
+			UpdatedAt:   timestamppb.New(proposalDTO.UpdatedAt),
+		}
+	}
+
+	h.logger.Info("Successfully retrieved all community proposals", zap.Int("count", len(pbProposals)))
+	return &pb.GetCommunityProposalResponse{
+		Proposals: pbProposals,
 	}, nil
 }
