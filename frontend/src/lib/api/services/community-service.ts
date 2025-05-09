@@ -13,6 +13,10 @@ import type {
   GetTopMembersRequest,
   GetCommunityAboutRequest,
   GetJoinRequestsRequest,
+  GetCommunityCategoryRequest,
+  CreateCommunityProposalRequest,
+  GetCommunityProposalRequest,
+  UpdateCommunityProposalRequest,
 } from "../dtos/community/request/community.d";
 import type {
   GetJoinedCommunitiesResponse,
@@ -28,6 +32,10 @@ import type {
   GetTopMembersResponse,
   GetCommunityAboutResponse,
   GetJoinRequestsResponse,
+  GetCommunityCategoryResponse,
+  CreateCommunityProposalResponse,
+  GetCommunityProposalResponse,
+  UpdateCommunityProposalResponse,
 } from "../dtos/community/response/community.d";
 
 const getJoinedCommunities = async (
@@ -167,6 +175,39 @@ const getJoinRequests = async (
   );
 };
 
+const getCommunityCategory = async (
+): Promise<Response<GetCommunityCategoryResponse>> => {
+  return apiClient.get<GetCommunityCategoryResponse>(
+    `/communities/community-category`,
+  );
+};
+
+const createCommunityProposal = async (
+  payload: CreateCommunityProposalRequest,
+): Promise<Response<CreateCommunityProposalResponse>> => {
+  return apiClient.post<CreateCommunityProposalResponse, CreateCommunityProposalRequest>(
+    "/communities/proposals",
+    payload,
+  );
+};
+
+const getCommunityProposal = async (
+): Promise<Response<GetCommunityProposalResponse>> => {
+  return apiClient.get<GetCommunityProposalResponse>(
+    `/communities/proposals`,
+  );
+};
+
+const updateCommunityProposal = async (
+  proposalId: string,
+  payload: UpdateCommunityProposalRequest,
+): Promise<Response<UpdateCommunityProposalResponse>> => {
+  return apiClient.patch<UpdateCommunityProposalResponse, UpdateCommunityProposalRequest>(
+    `/communities/proposals/${proposalId}/status`,
+    payload,
+  );
+};
+
 const communityService = {
   getJoinedCommunities,
   getPendingJoinCommunities,
@@ -181,6 +222,10 @@ const communityService = {
   getTopMembers,
   getCommunityAbout,
   getJoinRequests,
+  getCommunityCategory,
+  createCommunityProposal,
+  getCommunityProposal,
+  updateCommunityProposal,
 };
 
 export default communityService;
