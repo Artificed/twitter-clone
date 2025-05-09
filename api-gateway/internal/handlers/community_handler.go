@@ -648,3 +648,179 @@ func (h *CommunityHandler) GetJoinRequests(c *gin.Context) {
 		JoinRequests: convertProtoJoinRequestsToDTO(resp.JoinRequests),
 	})
 }
+
+// GetCommunityCategory godoc
+// @Summary Get all community categories (alternative endpoint)
+// @Description Retrieves a list of all available community categories. This is an alternative to /communities/categories.
+// @Tags community
+// @Accept json
+// @Produce json
+// @Success 200 {object} communitydto.GetCommunityCategoryResponse
+// @Failure 500 {object} map[string]string "error": "Internal server error"
+// @Router /communities/community-category [get]
+func (h *CommunityHandler) GetCommunityCategory(c *gin.Context) {
+	grpcReq := &pb.GetCommunityCategoryRequest{} // Assuming no params for now
+
+	resp, err := h.communityClient.GetCommunityCategory(c.Request.Context(), grpcReq)
+	if err != nil {
+		h.logger.Error("Failed to fetch community categories from gRPC service", zap.Error(err))
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch community categories: " + err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, communitydto.GetCommunityCategoryResponse{
+		Categories: convertProtoCategoriesToDTO(resp.Categories),
+	})
+}
+
+// CreateCommunityProposal godoc
+// @Summary Create a new community proposal
+// @Description Allows an authenticated user to create a new community proposal.
+// @Tags community
+// @Accept json
+// @Produce json
+// @Param request body communitydto.CreateCommunityProposalRequest true "Community Proposal Payload"
+// @Success 201 {object} communitydto.CreateCommunityProposalResponse
+// @Failure 400 {object} map[string]string "error: Invalid request payload"
+// @Failure 401 {object} map[string]string "error: User ID not found in context or invalid"
+// @Failure 500 {object} map[string]string "error: Failed to create community proposal"
+// @Security BearerAuth
+// @Router /communities/proposals [post]
+func (h *CommunityHandler) CreateCommunityProposal(c *gin.Context) {
+	_, exists := c.Get("user_id") // Assuming user_id is needed for authorization/logging, but not in gRPC request
+	if !exists {
+		h.logger.Warn("User ID not found in context for CreateCommunityProposal")
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "User ID not found in context"})
+		return
+	}
+
+	var req communitydto.CreateCommunityProposalRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		h.logger.Error("Invalid request payload for CreateCommunityProposal", zap.Error(err))
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request payload: " + err.Error()})
+		return
+	}
+
+	protoCategories := make([]*pb.CategoryProto, len(req.CategoryIDs))
+	for i, catID := range req.CategoryIDs {
+		protoCategories[i] = &pb.CategoryProto{Id: catID} // Assuming service handles fetching/validating category details
+	}
+
+	grpcReq := &pb.CreateCommunityProposalRequest{
+		Name:        req.Name,
+		Description: req.Description,
+		LogoUrl:     req.LogoURL,
+		BannerUrl:   req.BannerURL,
+		Rules:       req.Rules,
+		Categories:  protoCategories,
+	}
+
+	_, err := h.communityClient.CreateCommunityProposal(c.Request.Context(), grpcReq)
+	if err != nil {
+		h.logger.Error("Failed to create community proposal via gRPC", zap.Error(err))
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to create community proposal"})
+		return
+	}
+
+	c.JSON(http.StatusCreated, communitydto.CreateCommunityProposalResponse{
+		Status:     "pending_approval",
+	})
+}
+
+// Helper function to convert proto CommunityProposalProto to DTO
+func convertProtoCommunityProposalToDTO(pcp *pb.CommunityProposalProto) communitydto.CommunityProposalDTO {
+	return communitydto.CommunityProposalDTO{
+		ID:          pcp.Id,
+		Name:        pcp.Name,
+		Description: pcp.Description,
+		LogoURL:     pcp.LogoUrl,
+		BannerURL:   pcp.BannerUrl,
+		Rules:       pcp.Rules,
+		Categories:  convertProtoCategoriesToDTO(pcp.Categories),
+		Status:      pcp.Status,
+		CreatedAt:   pcp.CreatedAt.AsTime().Format("2006-01-02T15:04:05Z07:00"),
+		UpdatedAt:   pcp.UpdatedAt.AsTime().Format("2006-01-02T15:04:05Z07:00"),
+	}
+}
+
+// GetCommunityProposal godoc
+// @Summary Get all community proposals
+// @Description Retrieves a list of all community proposals.
+// @Tags community
+// @Accept json
+// @Produce json
+// @Success 200 {object} communitydto.GetCommunityProposalResponse
+// @Failure 500 {object} map[string]string "error": "Internal server error"
+// @Router /communities/proposals [get]
+func (h *CommunityHandler) GetCommunityProposal(c *gin.Context) {
+	grpcReq := &pb.GetCommunityProposalRequest{} // Assuming no params for now
+
+	resp, err := h.communityClient.GetCommunityProposal(c.Request.Context(), grpcReq)
+	if err != nil {
+		h.logger.Error("Failed to fetch community proposals from gRPC service", zap.Error(err))
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch community proposals: " + err.Error()})
+		return
+	}
+
+	proposalsDTO := make([]communitydto.CommunityProposalDTO, len(resp.Proposals))
+	for i, pcp := range resp.Proposals {
+		proposalsDTO[i] = convertProtoCommunityProposalToDTO(pcp)
+	}
+
+	c.JSON(http.StatusOK, communitydto.GetCommunityProposalResponse{
+		Proposals: proposalsDTO,
+	})
+}
+
+// UpdateCommunityProposal godoc
+// @Summary Update a community proposal's status (approve/reject)
+// @Description Allows an authorized user (e.g., admin) to approve or reject a community proposal.
+// @Tags community
+// @Accept json
+// @Produce json
+// @Param proposal_id path string true "Community Proposal ID"
+// @Param request body communitydto.UpdateCommunityProposalRequest true "Update Proposal Payload (only 'approved' field is used from body, proposal_id from path)"
+// @Success 200 {object} communitydto.UpdateCommunityProposalResponse
+// @Failure 400 {object} map[string]string "error: Invalid request payload or Proposal ID is required"
+// @Failure 401 {object} map[string]string "error: Unauthorized"
+// @Failure 404 {object} map[string]string "error: Proposal not found"
+// @Failure 500 {object} map[string]string "error: Failed to update community proposal"
+// @Security BearerAuth
+// @Router /communities/proposals/{proposal_id}/status [patch]
+func (h *CommunityHandler) UpdateCommunityProposal(c *gin.Context) {
+	proposalID := c.Param("proposal_id")
+	if proposalID == "" {
+		h.logger.Warn("Proposal ID not provided for UpdateCommunityProposal")
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Proposal ID is required"})
+		return
+	}
+
+	var req communitydto.UpdateCommunityProposalRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		h.logger.Error("Invalid request payload for UpdateCommunityProposal", zap.Error(err))
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request payload: " + err.Error()})
+		return
+	}
+
+	grpcReq := &pb.UpdateCommunityProposalRequest{
+		Id:       proposalID,
+		Approved: req.Approved,
+	}
+
+	_, err := h.communityClient.UpdateCommunityProposal(c.Request.Context(), grpcReq) // resp is not used as per proto def
+	if err != nil {
+		h.logger.Error("Failed to update community proposal via gRPC", zap.Error(err), zap.String("proposalID", proposalID))
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to update community proposal"})
+		return
+	}
+
+	statusMsg := "rejected"
+	if req.Approved {
+		statusMsg = "approved"
+	}
+
+	c.JSON(http.StatusOK, communitydto.UpdateCommunityProposalResponse{
+		Status:  statusMsg,
+		Message: "Community proposal status updated successfully.",
+	})
+}

@@ -20,4 +20,10 @@ type Client interface {
 	GetTopMembers(ctx context.Context, req *pb.GetTopMembersRequest) (*pb.GetTopMembersResponse, error)
 	GetCommunityAbout(ctx context.Context, req *pb.GetCommunityAboutRequest) (*pb.GetCommunityAboutResponse, error)
 	GetJoinRequests(ctx context.Context, req *pb.GetJoinRequestsRequest) (*pb.GetJoinRequestsResponse, error)
+
+	// New RPCs for community category and proposals
+	GetCommunityCategory(ctx context.Context, req *pb.GetCommunityCategoryRequest) (*pb.GetCommunityCategoryResponse, error)
+	CreateCommunityProposal(ctx context.Context, req *pb.CreateCommunityProposalRequest) (*pb.CreateCommunityProposalResponse, error)
+	GetCommunityProposal(ctx context.Context, req *pb.GetCommunityProposalRequest) (*pb.GetCommunityProposalResponse, error)
+	UpdateCommunityProposal(ctx context.Context, req *pb.UpdateCommunityProposalRequest) (*pb.UpdateCommunityProposalResponse, error)
 }

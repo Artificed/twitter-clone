@@ -79,3 +79,32 @@ type GetCommunityAboutRequest struct {
 type GetJoinRequestsRequest struct {
 	CommunityID string `json:"community_id" binding:"required"`
 }
+
+// GetCommunityCategoryRequest defines parameters for fetching community categories.
+// Currently empty, but could be extended with pagination or filtering.
+type GetCommunityCategoryRequest struct {
+	// No parameters needed for now
+}
+
+// CreateCommunityProposalRequest defines the payload for creating a community proposal.
+type CreateCommunityProposalRequest struct {
+	Name        string   `json:"name" binding:"required"`
+	Description string   `json:"description" binding:"required"`
+	LogoURL     string   `json:"logo_url" binding:"omitempty,url"`
+	BannerURL   string   `json:"banner_url" binding:"omitempty,url"`
+	Rules       string   `json:"rules" binding:"required"`
+	CategoryIDs []string `json:"category_ids" binding:"required,min=1"` // Expecting a list of category UUIDs
+}
+
+// GetCommunityProposalRequest defines parameters for fetching community proposals.
+// Could be extended with pagination or filtering by status.
+type GetCommunityProposalRequest struct {
+	// No parameters needed for now, assuming fetching all proposals.
+	// Add pagination if needed: PaginationRequest
+}
+
+// UpdateCommunityProposalRequest defines the payload for updating a community proposal's status.
+type UpdateCommunityProposalRequest struct {
+	ProposalID string `json:"proposal_id" binding:"required"`
+	Approved   bool   `json:"approved"` // true for approve, false for reject
+}

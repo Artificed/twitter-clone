@@ -155,6 +155,12 @@ func NewRouter(userHandler *handlers.UserHandler, authHandler *handlers.AuthHand
 			communityRoutes.GET("/top-members/:community_id", communityHandler.GetTopMembers)
 			communityRoutes.GET("/about/:community_id", communityHandler.GetCommunityAbout)
 			communityRoutes.GET("/join-requests/:community_id", communityHandler.GetJoinRequests)
+
+			// New routes for community proposals and categories
+			communityRoutes.GET("/community-category", communityHandler.GetCommunityCategory) // Alternative to /categories
+			communityRoutes.POST("/proposals", communityHandler.CreateCommunityProposal)
+			communityRoutes.GET("/proposals", communityHandler.GetCommunityProposal)
+			communityRoutes.PATCH("/proposals/:proposal_id/status", communityHandler.UpdateCommunityProposal)
 		}
 
 		chatRoutes := protected.Group("/chats")

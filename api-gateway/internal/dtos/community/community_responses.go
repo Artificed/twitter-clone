@@ -119,9 +119,49 @@ type GetJoinRequestsResponse struct {
 	JoinRequests []JoinRequest `json:"join_requests"`
 }
 
+// GetCommunityCategoryResponse defines the response for fetching community categories.
+type GetCommunityCategoryResponse struct {
+	Categories []CategoryDTO `json:"categories"`
+}
+
+// CommunityProposalDTO represents a community proposal.
+type CommunityProposalDTO struct {
+	ID          string        `json:"id"`
+	Name        string        `json:"name"`
+	Description string        `json:"description"`
+	LogoURL     string        `json:"logo_url"`
+	BannerURL   string        `json:"banner_url"`
+	Rules       string        `json:"rules"`
+	Categories  []CategoryDTO `json:"categories"`
+	Status      string        `json:"status"` // e.g., "pending", "approved", "rejected"
+	CreatedAt   string        `json:"created_at"`
+	UpdatedAt   string        `json:"updated_at"`
+}
+
+// CreateCommunityProposalResponse defines the response for creating a community proposal.
+type CreateCommunityProposalResponse struct {
+	ProposalID string `json:"proposal_id"`
+	Status     string `json:"status"` // e.g., "pending_approval"
+}
+
+// GetCommunityProposalResponse defines the response for fetching community proposals.
+type GetCommunityProposalResponse struct {
+	Proposals []CommunityProposalDTO `json:"proposals"`
+	// Add pagination fields if GetCommunityProposalRequest includes pagination
+	// Total int64 `json:"total"`
+	// Page int32 `json:"page"`
+	// Limit int32 `json:"limit"`
+}
+
+// UpdateCommunityProposalResponse defines the response for updating a community proposal.
+type UpdateCommunityProposalResponse struct {
+	Status  string `json:"status"` // e.g., "approved", "rejected"
+	Message string `json:"message,omitempty"`
+}
+
 // JoinRequest represents a join request in a community.
 type JoinRequest struct {
-	ID string `json:"id"`
+	ID          string       `json:"id"`
 	Community   CommunityDTO `json:"community"`
 	UserSummary UserSummary  `json:"user_summary"`
 }
