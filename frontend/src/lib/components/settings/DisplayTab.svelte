@@ -108,7 +108,6 @@
     margin-left: 16px;
   }
   
-  /* Select and Color Picker Styles */
   .select-control {
     padding: 8px 12px;
     border-radius: 4px;
@@ -127,7 +126,6 @@
     cursor: pointer;
   }
   
-  /* Preview Section */
   .preview-section {
     margin-top: 24px;
     padding: 16px;
@@ -142,7 +140,6 @@
     border-radius: 8px;
   }
   
-  /* Button Styles */
   .save-button {
     padding: 10px 16px;
     background-color: var(--primary-accent-color);

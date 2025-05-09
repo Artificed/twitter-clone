@@ -14,7 +14,7 @@
     return chat?.participants?.[message.sender_id];
   });
 
-  let sender: any = undefined; // Keep 'any' or use a proper type if defined
+  let sender: any = undefined; 
   let isOwnMessage = false;
   let formattedTime = "";
 
@@ -32,7 +32,6 @@
     formattedTime = formatMessageTime(message.created_at);
     const now = new Date().getTime();
     const messageTime = new Date(message.created_at).getTime();
-    // Allow unsending media messages too
     canUnsend =
       now - messageTime < 60000 && !message.unsent_at;
   }
@@ -99,10 +98,8 @@
           <p class="message-content media-caption">{message.content}</p>
         {/if}
       {:else if message.content}
-        <!-- Text Only Message -->
         <p class="message-content">{message.content}</p>
       {:else}
-        <!-- Empty Message (Should ideally not happen) -->
         <p class="message-content empty"><i>Empty message</i></p>
       {/if}
 
@@ -126,7 +123,6 @@
           >
         </button>
       {/if}
-      <!-- Add other actions like reply, react later -->
     </div>
   {/if}
 </div>
@@ -179,16 +175,16 @@
     background-color: var(--light-gray-color);
     color: var(--text-color);
     border-radius: 18px;
-    padding: 0; /* Remove padding for media bubbles */
+    padding: 0; 
     word-wrap: break-word;
     position: relative;
     min-width: 40px;
     line-height: 1.4;
-    overflow: hidden; /* Ensure media fits */
+    overflow: hidden;
   }
 
   .message-bubble:not(.has-media) {
-     padding: 8px 12px; /* Restore padding for text-only bubbles */
+     padding: 8px 12px; 
   }
 
   .message-item-wrapper.own-message .message-bubble {
@@ -233,7 +229,7 @@
     font-size: 0.65rem;
   }
   .message-bubble.has-media:not(:hover) .timestamp {
-     opacity: 0.7; /* Slightly hide timestamp until hover */
+     opacity: 0.7;
   }
 
   .message-bubble:not(.has-media) .timestamp {
@@ -243,11 +239,11 @@
     text-align: right;
     margin-top: 4px;
     user-select: none;
-    padding: 0; /* Reset padding */
-    position: static; /* Reset position */
-    background-color: transparent; /* Reset background */
-    color: inherit; /* Reset color */
-    opacity: 1; /* Reset opacity */
+    padding: 0; 
+    position: static; 
+    background-color: transparent; 
+    color: inherit; 
+    opacity: 1; 
   }
 
   .message-item-wrapper.own-message .timestamp {
@@ -273,11 +269,11 @@
   }
 
   .message-item-wrapper.own-message .message-actions {
-    left: -45px; /* Move slightly further left */
+    left: -45px; 
     transform: translateY(-50%);
   }
   .message-item-wrapper:not(.own-message) .message-actions {
-    right: -45px; /* Move slightly further right */
+    right: -45px;
      transform: translateY(-50%);
   }
 
@@ -309,14 +305,14 @@
   }
 
   .media-container {
-    max-width: 300px; /* Limit media width */
-    max-height: 300px; /* Limit media height */
-    display: flex; /* Center media if smaller than container */
+    max-width: 300px; 
+    max-height: 300px;
+    display: flex;
     justify-content: center;
     align-items: center;
-    overflow: hidden; /* Clip if needed */
-    border-radius: 18px; /* Match bubble radius */
-    background-color: var(--light-gray-muted-color); /* Placeholder bg */
+    overflow: hidden; 
+    border-radius: 18px;
+    background-color: var(--light-gray-muted-color); 
   }
 
   .media-image,
@@ -324,8 +320,8 @@
     display: block;
     max-width: 100%;
     max-height: 100%;
-    object-fit: cover; /* Cover the container */
-    border-radius: 18px; /* Match bubble radius */
+    object-fit: cover; 
+    border-radius: 18px; 
   }
 
   .media-unsupported {
@@ -336,7 +332,7 @@
   }
 
   .message-content.media-caption {
-    padding: 4px 12px 8px 12px; /* Add padding for caption */
+    padding: 4px 12px 8px 12px; 
     margin: 0;
     white-space: pre-wrap;
     font-size: 15px;

@@ -8,10 +8,10 @@
     // import ReportManagement from "$lib/components/admin/ReportManagement.svelte";
     import ThreadCategories from "$lib/components/admin/ThreadCategories.svelte";
     // import CommunityCategories from "$lib/components/admin/CommunityCategories.svelte";
-    import authService from "$lib/api/services/auth-service";
-    import { toastStore } from "$lib/stores/toastStore";
-    import { JwtUtil } from "$lib/utils/jwt";
+    // import authService from "$lib/api/services/auth-service";
+    // import { toastStore } from "$lib/stores/toastStore";
     import ReportsManagement from "$lib/components/admin/ReportsManagement.svelte";
+    import { JwtUtil } from "$lib/utils/jwt";
 
     type AdminTab = 
         | "users" 
@@ -30,18 +30,15 @@
         const accessToken = await localStorage.getItem("access_token");
         if (!accessToken) {
             navigate('/login');
-            isLoading = false; // Set isLoading to false before navigating
+            isLoading = false; 
             return;
         }
 
-        // isAdmin = JwtUtil.isAdmin(accessToken); // Uncomment and set isAdmin
-        // if (!isAdmin) {
-        //     // navigate('/login'); // Or navigate to an unauthorized page
-        //     // For now, we'll allow access but the UI will show "Access Denied"
-        //     // because isAdmin will be false.
-        //     // If you want to redirect, uncomment the navigate line above.
-        // }
-        isLoading = false; // Set isLoading to false after checks
+        isAdmin = JwtUtil.isAdmin(accessToken); 
+        if (!isAdmin) {
+            navigate('/login'); 
+        }
+        isLoading = false;
     });
 
     function changeTab(tab: AdminTab) {

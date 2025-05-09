@@ -10,7 +10,7 @@
   import { createEventDispatcher } from "svelte";
   import AddParticipantModal from './modals/AddParticipantModal.svelte'; 
   import RemoveParticipantModal from './modals/RemoveParticipantModal.svelte';
-  import chatService from "../../api/services/chat-service"; // Ensure chatService is imported
+  import chatService from "../../api/services/chat-service"; 
 
   let { chatId = null } = $props<{ chatId: string | null }>();
 
@@ -183,32 +183,29 @@
     if (file && chatId) {
       isUploading = true;
       uploadError = null;
-      shouldScrollToBottom = true; // Expect a new message (or at least UI update)
+      shouldScrollToBottom = true;
 
-      console.log("Uploading file:", file.name); // Log start
+      console.log("Uploading file:", file.name);
 
       try {
-        // Use the imported chatService
         const result = await chatService.uploadChatMedia(chatId, file);
-        console.log("Upload result:", result); // Log result
+        console.log("Upload result:", result); 
 
         if (!result.success) {
           uploadError = result.error || 'Failed to upload file.';
-          console.error("Upload error:", uploadError); // Log error
+          console.error("Upload error:", uploadError); 
         } else {
-          // Success! The websocket message should handle adding the message to the UI.
           console.log("Upload successful, waiting for WebSocket message.");
         }
       } catch (err: any) {
-        console.error("Exception during upload:", err); // Log exception
+        console.error("Exception during upload:", err); 
         uploadError = err.message || 'An unexpected error occurred during upload.';
       } finally {
-        // Reset file input value to allow selecting the same file again
         if (fileInput) {
           fileInput.value = '';
         }
         isUploading = false;
-        console.log("Upload process finished."); // Log end
+        console.log("Upload process finished."); 
       }
     } else {
        console.log("File selection cancelled or chatId missing.");
@@ -220,15 +217,11 @@
   <div class="chat-header">
     {#if chatDetails}
       <div class="chat-header-info">
-          <!-- Add back button for mobile later -->
           <div class="chat-avatar-header">
-              <!-- Placeholder avatar -->
               <img src={chatDetails.group_image_url || "https://via.placeholder.com/32"} alt="Chat avatar" />
           </div>
           <div class="chat-header-text">
               <h3 class="chat-title">{getChatDisplayName(chatDetails, currentUserId)}</h3>
-              <!-- Optional: Add participant count or status -->
-              <!-- <span class="chat-subtitle">{chatDetails.participants?.length} participants</span> -->
           </div>
       </div>
       <div class="header-actions">
@@ -392,7 +385,7 @@
   
   .chat-title {
     margin: 0;
-    font-size: 1.1rem; /* 17px */
+    font-size: 1.1rem; 
     font-weight: bold;
     white-space: nowrap;
     overflow: hidden;
@@ -584,15 +577,14 @@
     opacity: 0.9;
   }
 
-  /* Basic CSS Loader */
   .loader {
-    border: 3px solid var(--light-gray-color); /* Light grey */
-    border-top: 3px solid var(--secondary-color); /* Blue */
+    border: 3px solid var(--light-gray-color);
+    border-top: 3px solid var(--secondary-color); 
     border-radius: 50%;
-    width: 16px; /* Smaller size */
+    width: 16px;
     height: 16px;
     animation: spin 1s linear infinite;
-    display: inline-block; /* Make it inline */
+    display: inline-block;
   }
 
   @keyframes spin {
@@ -603,10 +595,10 @@
   .media-button:disabled {
       opacity: 0.7;
       cursor: not-allowed;
-      background-color: transparent; /* Keep background transparent */
+      background-color: transparent; 
   }
   .media-button:disabled:hover {
-      background-color: transparent; /* Prevent hover effect when disabled */
+      background-color: transparent;
   }
 </style>
 

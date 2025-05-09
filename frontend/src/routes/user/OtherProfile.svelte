@@ -532,7 +532,7 @@
    }
 
    .follow-button {
-      min-width: 100px; /* Ensure consistent width */
+      min-width: 100px;
       text-align: center;
    }
    .follow-button.following {

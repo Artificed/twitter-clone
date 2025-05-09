@@ -7,7 +7,6 @@
   import { JwtUtil } from "../../utils/jwt";
   import { websocketStore, websocketActions } from "../../stores/websocketStore";
 
-  // Make activeChatId bindable
   let { activeChatId = $bindable(null) } = $props<{ activeChatId: string | null }>();
 
   const dispatch = createEventDispatcher();
@@ -17,9 +16,7 @@
   let wsStatus: 'disconnected' | 'connecting' | 'connected' | 'error' = $state('disconnected');
   let searchTerm = $state('');
 
-  // Replace derived with $derived for sorted chats
   const sortedChats = $derived(
-    // Sort chats by most recent message timestamp
     Object.values(get(chatStore).chats).sort((a, b) => {
       const timeA = new Date(a.last_message_timestamp || 0).getTime();
       const timeB = new Date(b.last_message_timestamp || 0).getTime();
@@ -27,7 +24,6 @@
     })
   );
 
-  // Filter chats based on search term
   const filteredChats = $derived(
     chats.filter(chat => {
       if (!searchTerm) return true;
@@ -36,12 +32,9 @@
     })
   );
 
-  // Update the subscription approach to use the chatStore directly
   const unsubscribeChats = chatStore.subscribe(($chatStore) => {
-    // Update activeChatId from the store if needed
     activeChatId = $chatStore.active_chat_id;
     
-    // Get sorted chats manually since we can't use derived in runes mode
     chats = Object.values($chatStore.chats).sort((a, b) => {
       const timeA = new Date(a.last_message_timestamp || 0).getTime();
       const timeB = new Date(b.last_message_timestamp || 0).getTime();
@@ -49,13 +42,9 @@
     });
   });
 
-  // Remove the separate activeChatId subscription since it's handled in the chatStore subscription above
-
-  // Monitor WebSocket connection status
   const unsubscribeWs = websocketStore.subscribe(($wsStore) => {
     wsStatus = $wsStore.status;
     
-    // Only request chat list once when WebSocket connects and we have no chats
     if (wsStatus === 'connected' && chats.length === 0) {
       websocketActions.requestChatList();
     }
@@ -67,7 +56,6 @@
       currentUserId = JwtUtil.getUserId(token);
     }
     
-    // If chats are empty but WebSocket is already connected, request chats
     const currentWsStatus = get(websocketStore).status;
     if (chats.length === 0 && currentWsStatus === 'connected') {
       websocketActions.requestChatList();
@@ -81,7 +69,7 @@
 
   function selectChat(chatId: string) {
     chatStore.setActiveChat(chatId);
-    dispatch('chatSelected', { chatId }); // Dispatch event
+    dispatch('chatSelected', { chatId });
   }
 
   function handleDeleteChat(event: MouseEvent, chatId: string) {
@@ -103,8 +91,8 @@
       if (diffSeconds < 60) return `${diffSeconds}s`;
       if (diffSeconds < 3600) return `${Math.floor(diffSeconds / 60)}m`;
       if (diffSeconds < 86400) return `${Math.floor(diffSeconds / 3600)}h`;
-      if (diffDays < 7) return date.toLocaleDateString(undefined, { weekday: 'short' }).slice(0, 3); // e.g., Mon
-      return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); // e.g., Jan 1
+      if (diffDays < 7) return date.toLocaleDateString(undefined, { weekday: 'short' }).slice(0, 3);
+      return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
   }
 
 </script>
@@ -161,13 +149,6 @@
                   </span>
                 {/if}
             </div>
-            <!-- <div class="last-message-preview">
-                {#if chat.last_message_content}
-                    {chat.last_message_content}
-                {:else}
-                    {chat.is_group ? 'Group chat created' : 'Chat started'}
-                {/if}
-            </div> -->
           </div>
           <button 
             class="delete-chat-button" 
@@ -198,7 +179,7 @@
     justify-content: space-between;
     align-items: center;
     padding: 12px 16px;
-    background-color: var(--bg-color); /* Match background */
+    background-color: var(--bg-color); 
     border-bottom: 1px solid var(--gray-color);
     position: sticky;
     top: 0;
@@ -207,7 +188,7 @@
   
   .chat-list-header h4 {
     margin: 0;
-    font-size: 1.25rem; /* Twitter uses 20px */
+    font-size: 1.25rem; 
     font-weight: 800;
   }
 
@@ -215,7 +196,7 @@
       background: none;
       border: none;
       padding: 8px;
-      margin: -8px; /* Offset padding */
+      margin: -8px; 
       cursor: pointer;
       border-radius: 50%;
       display: flex;
@@ -242,7 +223,7 @@
 
   .search-input {
       flex-grow: 1;
-      padding: 10px 15px 10px 40px; /* Add padding for icon */
+      padding: 10px 15px 10px 40px;
       border-radius: 9999px;
       border: 1px solid var(--gray-color);
       background-color: transparent;
@@ -257,11 +238,11 @@
 
   .search-icon {
     position: absolute;
-    left: 28px; /* Position icon inside padding */
+    left: 28px;
     top: 50%;
     transform: translateY(-50%);
     color: var(--dark-gray-color);
-    pointer-events: none; /* Allow clicks to pass through */
+    pointer-events: none;
   }
   .search-icon svg {
     width: 18px;
@@ -284,8 +265,8 @@
     cursor: pointer;
     display: flex;
     align-items: center;
-    gap: 8px; /* Adjusted gap */
-    position: relative; /* Needed for absolute positioning of delete button if used */
+    gap: 8px; 
+    position: relative; 
   }
   
   .chat-avatar {
@@ -303,8 +284,8 @@
 
   .chat-item-content {
     flex-grow: 1;
-    overflow: hidden; /* Prevent long names/messages from breaking layout */
-    min-width: 0; /* Prevent content from overflowing */
+    overflow: hidden; 
+    min-width: 0;
   }
 
   .chat-item-header {
@@ -327,44 +308,36 @@
     font-size: 14px;
     color: var(--dark-gray-color);
     white-space: nowrap;
-    margin-left: auto; /* Push time to the right if needed, but gap might suffice */
+    margin-left: auto; 
   }
-
-  /* .last-message-preview {
-      font-size: 15px;
-      color: var(--dark-gray-color);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-  } */
 
   .delete-chat-button {
     background: none;
     border: none;
-    padding: 6px; /* Smaller padding */
-    margin: -6px; /* Offset padding */
+    padding: 6px; 
+    margin: -6px; 
     cursor: pointer;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--dark-gray-color); /* Subtle color */
-    flex-shrink: 0; /* Prevent button from shrinking */
-    opacity: 0; /* Hide by default */
+    color: var(--dark-gray-color); 
+    flex-shrink: 0;
+    opacity: 0; 
     transition: opacity 0.2s ease-in-out, background-color 0.2s ease-in-out;
   }
 
   .chat-list-item:hover .delete-chat-button {
-    opacity: 1; /* Show on hover */
+    opacity: 1; 
   }
 
   .delete-chat-button:hover {
-    background-color: var(--light-gray-muted-color); /* Hover background */
-    color: var(--danger-color); /* Red color on hover */
+    background-color: var(--light-gray-muted-color); 
+    color: var(--danger-color); 
   }
 
   .delete-chat-button svg {
-    width: 18px; /* Smaller icon */
+    width: 18px;
     height: 18px;
     fill: currentColor;
   }

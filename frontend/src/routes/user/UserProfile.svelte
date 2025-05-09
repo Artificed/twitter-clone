@@ -10,7 +10,6 @@
   import UserProfileLikes from "$lib/components/user/UserProfileLikes.svelte";
   import UserProfileMedia from "$lib/components/user/UserProfileMedia.svelte";
 
-  // Get all props in a single destructuring assignment
   let { userId = "" } = $props();
 
   let userProfile = $state<GetUserProfileResponse | null>(null);
@@ -141,7 +140,7 @@
 {/if}
 
 <div class="profile-container">
-  {#if isLoading && !userProfile} <!-- Show loading only if no profile data exists yet -->
+  {#if isLoading && !userProfile}
     <div class="loading-indicator">Loading profile...</div>
   {:else if errorLoading}
     <div class="error-message">
@@ -255,12 +254,12 @@
     margin: 0 auto;
     background-color: var(--bg-color);
     color: var(--text-color);
-    border-left: 1px solid var(--gray-color); /* Use CSS var */
-    border-right: 1px solid var(--gray-color); /* Use CSS var */
+    border-left: 1px solid var(--gray-color);
+    border-right: 1px solid var(--gray-color); 
     min-height: 100vh;
     display: flex;
     flex-direction: column;
-    padding-bottom: 50px; /* Add padding to prevent content overlap */
+    padding-bottom: 50px; 
   }
 
   .loading-indicator,
@@ -277,13 +276,13 @@
    }
    .error-message p, .not-found p {
      font-size: 1rem;
-     color: var(--dark-gray-color); /* Use CSS var */
+     color: var(--dark-gray-color);
      margin-bottom: 16px;
    }
    .error-message button {
      padding: 8px 16px;
-     background-color: var(--secondary-color); /* Use CSS var */
-     color: var(--primary-color); /* Use CSS var */
+     background-color: var(--secondary-color); 
+     color: var(--primary-color); 
      border: 1px solid var(--secondary-color);
      border-radius: 999px;
      cursor: pointer;
@@ -295,13 +294,13 @@
    }
 
   .profile-header {
-    border-bottom: 1px solid var(--gray-color); /* Use CSS var */
+    border-bottom: 1px solid var(--gray-color);
   }
 
   .banner-container {
     position: relative;
-    height: 200px; /* Adjust height as needed */
-    background-color: var(--light-gray-color); /* Placeholder bg */
+    height: 200px; 
+    background-color: var(--light-gray-color); 
   }
 
   .banner-image {
@@ -312,7 +311,7 @@
    .banner-placeholder {
       width: 100%;
       height: 100%;
-      background-color: var(--light-gray-muted-color); /* Placeholder bg */
+      background-color: var(--light-gray-muted-color); 
    }
 
   .profile-info-bar {
@@ -320,7 +319,7 @@
      justify-content: space-between;
      align-items: flex-end;
      padding: 0 16px;
-     margin-top: -60px; /* Overlap banner */
+     margin-top: -60px;
      position: relative;
      z-index: 1;
   }
@@ -356,11 +355,6 @@
       border-radius: 50%;
       background-color: var(--gray-color);
    }
-
-   /* .profile-actions {
-      Styles for action buttons like Edit Profile, Follow, etc
-   } */
-
    .edit-profile-button {
       padding: 8px 16px;
       border: 1px solid var(--dark-gray-color);
@@ -383,22 +377,21 @@
   .user-name-line {
     display: flex;
     align-items: center;
-    gap: 6px; /* Adjust gap as needed */
+    gap: 6px; 
     margin-bottom: 4px;
   }
 
   .user-name {
     font-size: 1.5rem;
     font-weight: bold;
-    margin: 0; /* Remove default margin */
+    margin: 0;
     color: var(--text-color);
   }
 
   .verified-icon {
-    /* Styles copied from ThreadItem, adjust size if needed */
     vertical-align: middle; 
     flex-shrink: 0;
-    width: 20px; /* Slightly larger for profile */
+    width: 20px; 
     height: 20px;
   }
 
@@ -437,10 +430,10 @@
   .profile-tabs {
     display: flex;
     border-bottom: 1px solid var(--gray-color);
-    position: sticky; /* Make tabs sticky */
-    top: 0; /* Stick to the top of the viewport or parent scroll container */
-    background-color: var(--bg-color); /* Ensure background covers content when sticky */
-    z-index: 10; /* Keep tabs above scrolling content */
+    position: sticky; 
+    top: 0; 
+    background-color: var(--bg-color); 
+    z-index: 10;
   }
 
   .profile-tabs button {
@@ -466,7 +459,7 @@
   .profile-tabs button:hover {
     background-color: var(--light-gray-muted-color);
     color: var(--text-color);
-    background-color: var(--hover-overlay-color); /* Use a subtle hover effect */
+    background-color: var(--hover-overlay-color); 
   }
 
   .profile-tabs button.active {
@@ -483,20 +476,13 @@
     height: 4px;
     background-color: var(--secondary-color);
     border-radius: 2px;
-    background-color: var(--primary-accent-color); /* Use accent color for indicator */
+    background-color: var(--primary-accent-color); 
   }
-
-  /* .tab-pane {
-     padding: 24px 16px;
-     text-align: center;
-     color: var(--dark-gray-color);
-     width: 100%;
-  } */
 
   .modal-overlay.profile-picture-overlay {
     z-index: 10001;
-    background-color: rgba(0, 0, 0, 0.7); /* Darker overlay */
-    display: flex; /* Use flexbox for centering */
+    background-color: rgba(0, 0, 0, 0.7);
+    display: flex; 
     position: fixed;
     top: 0;
     left: 0;
@@ -511,10 +497,10 @@
      padding: 20px;
      z-index: 10002;
      padding: 15px;
-     display: flex; /* Use flex for internal alignment */
+     display: flex;
      flex-direction: column;
-     align-items: center; /* Center content horizontally */
-     justify-content: center; /* Center content vertically */
+     align-items: center; 
+     justify-content: center; 
   }
 
   .modal-overlay {
@@ -548,18 +534,18 @@
     cursor: pointer;
     line-height: 1;
     padding: 0 5px;
-    position: absolute; /* Position relative to modal-content */
+    position: absolute; 
     top: 10px;
     right: 10px;
-    background: rgba(0, 0, 0, 0.3); /* Semi-transparent background */
+    background: rgba(0, 0, 0, 0.3); 
     border-radius: 50%;
     width: 30px;
     height: 30px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.5rem; /* Adjusted size */
-    color: white; /* White cross */
+    font-size: 1.5rem;
+    color: white; 
     cursor: pointer;
     line-height: 1;
     padding: 0;
@@ -576,7 +562,7 @@
     max-height: 80vh;
     object-fit: contain;
     margin: auto;
-    max-height: calc(90vh - 60px); /* Adjust max height considering padding/button */
-    border-radius: 4px; /* Optional: slightly rounded corners */
+    max-height: calc(90vh - 60px); 
+    border-radius: 4px; 
   }
 </style>

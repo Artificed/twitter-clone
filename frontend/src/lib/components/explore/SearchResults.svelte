@@ -7,18 +7,15 @@
     import type { UserSummary } from "$lib/api/dtos/content/response/thread-display";
     import type { CommunityPreview as CommunityPreviewType } from "$lib/api/dtos/community/response/community.d";
     
-    // Props
     let { query, userFilter, categoryFilter } = $props<{
         query: string;
         userFilter: "all" | "following" | "verified";
         categoryFilter: string | null;
     }>();
     
-    // Tabs state
     type TabType = "top" | "latest" | "people" | "media" | "communities";
     let activeTab = $state<TabType>("top");
     
-    // Search results state
     let isLoading = $state(true);
     let topProfiles = $state<UserSummary[]>([]);
     let topThreads = $state<ThreadDisplay[]>([]);
@@ -27,36 +24,30 @@
     let mediaThreads = $state<{thread: ThreadDisplay, media_url: string, media_type: string}[]>([]);
     let communities = $state<CommunityPreviewType[]>([]);
     
-    // Pagination for people and communities
     let peoplePage = $state(1);
     let peoplePerPage = $state(25);
     let communitiesPage = $state(1);
     let communitiesPerPage = $state(25);
     
-    // Load more state
     let hasMorePeople = $state(true);
     let hasMoreCommunities = $state(true);
     let hasMoreMedia = $state(true);
     let isLoadingMore = $state(false);
     
-    // Observer for infinite scrolling
     let mediaObserver: IntersectionObserver;
     let mediaObserverTarget: HTMLDivElement;
     
     $effect(() => {
-        // Reset search results when query changes
         resetSearchResults();
         performSearch();
     });
     
     $effect(() => {
-        // Reset and reload when filters change
         resetSearchResults();
         performSearch();
     });
     
     onMount(() => {
-        // Setup infinite scrolling for Media tab
         setupMediaInfiniteScroll();
         
         return () => {
@@ -97,10 +88,8 @@
     
     async function performSearch() {
         try {
-            // In a real implementation, these would be API calls
             await mockAPISearchDelay();
             
-            // Load data based on the active tab
             switch(activeTab) {
                 case "top":
                     await loadTopResults();
@@ -130,7 +119,6 @@
         
         activeTab = tab;
         
-        // Load the data for the newly selected tab if it's empty
         if (
             (tab === "top" && topProfiles.length === 0) ||
             (tab === "latest" && latestThreads.length === 0) ||
@@ -143,7 +131,6 @@
         }
     }
     
-    // Load more functions
     async function loadMorePeople() {
         if (!hasMorePeople || isLoadingMore) return;
         
@@ -156,7 +143,7 @@
             const moreResults = generateMockPeopleResults(query, 5);
             peopleResults = [...peopleResults, ...moreResults];
             
-            hasMorePeople = peoplePage < 5; // Mock has 5 pages total
+            hasMorePeople = peoplePage < 5;
         } catch (error) {
             console.error("Error loading more people:", error);
         } finally {
@@ -176,7 +163,7 @@
             const moreResults = generateMockCommunityResults(query, 5);
             communities = [...communities, ...moreResults];
             
-            hasMoreCommunities = communitiesPage < 5; // Mock has 5 pages total
+            hasMoreCommunities = communitiesPage < 5; 
         } catch (error) {
             console.error("Error loading more communities:", error);
         } finally {
@@ -195,7 +182,7 @@
             const moreResults = generateMockMediaResults(query, 9);
             mediaThreads = [...mediaThreads, ...moreResults];
             
-            hasMoreMedia = mediaThreads.length < 40; // Mock max of 40 media items
+            hasMoreMedia = mediaThreads.length < 40; 
         } catch (error) {
             console.error("Error loading more media:", error);
         } finally {
@@ -203,7 +190,6 @@
         }
     }
     
-    // Tab-specific load functions
     async function loadTopResults() {
         await mockAPISearchDelay();
         
@@ -265,19 +251,15 @@
         });
     }
     
-    // Navigation function
     function navigateToAllPeople() {
         switchTab("people");
     }
 
-    // Mock API delay
     function mockAPISearchDelay(ms = 1000) {
         return new Promise(resolve => setTimeout(resolve, ms));
     }
     
-    // Mock data generators
     function generateMockProfileResults(query: string, count: number): UserSummary[] {
-        // Filter based on userFilter
         const profiles = [];
         
         for (let i = 0; i < count; i++) {
@@ -328,11 +310,9 @@
             });
         }
         
-        // Sort by date for latest tab
         if (sortByDate) {
             threads.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
         } else {
-            // Sort by likes for top tab
             threads.sort((a, b) => b.like_count - a.like_count);
         }
         
@@ -404,35 +384,35 @@
         <button 
             class="tab-button" 
             class:active={activeTab === "top"}
-            on:click={() => switchTab("top")}
+            onclick={() => switchTab("top")}
         >
             Top
         </button>
         <button 
             class="tab-button" 
             class:active={activeTab === "latest"}
-            on:click={() => switchTab("latest")}
+            onclick={() => switchTab("latest")}
         >
             Latest
         </button>
         <button 
             class="tab-button" 
             class:active={activeTab === "people"}
-            on:click={() => switchTab("people")}
+            onclick={() => switchTab("people")}
         >
             People
         </button>
         <button 
             class="tab-button" 
             class:active={activeTab === "media"}
-            on:click={() => switchTab("media")}
+            onclick={() => switchTab("media")}
         >
             Media
         </button>
         <button 
             class="tab-button" 
             class:active={activeTab === "communities"}
-            on:click={() => switchTab("communities")}
+            onclick={() => switchTab("communities")}
         >
             Communities
         </button>
@@ -478,7 +458,7 @@
                                 </div>
                             {/each}
                             
-                            <button type="button" class="view-all-button" on:click={navigateToAllPeople}>
+                            <button type="button" class="view-all-button" onclick={navigateToAllPeople}>
                                 View all people
                             </button>
                         </div>
@@ -521,7 +501,7 @@
                     <div class="items-per-page">
                         <span>Show:</span>
                         <select 
-                            on:change={(e) => handleChangeItemsPerPage('people', parseInt(e.currentTarget.value))}
+                            onchange={(e) => handleChangeItemsPerPage('people', parseInt(e.currentTarget.value))}
                             value={peoplePerPage}
                         >
                             <option value="25">25</option>
@@ -569,7 +549,7 @@
                             <button 
                                 type="button" 
                                 class="load-more-button" 
-                                on:click={loadMorePeople}
+                                onclick={loadMorePeople}
                                 disabled={isLoadingMore}
                             >
                                 {isLoadingMore ? 'Loading...' : 'Load more'}
@@ -634,7 +614,7 @@
                     <div class="items-per-page">
                         <span>Show:</span>
                         <select 
-                            on:change={(e) => handleChangeItemsPerPage('communities', parseInt(e.currentTarget.value))}
+                            onchange={(e) => handleChangeItemsPerPage('communities', parseInt(e.currentTarget.value))}
                             value={communitiesPerPage}
                         >
                             <option value="25">25</option>
@@ -656,7 +636,7 @@
                             <button 
                                 type="button" 
                                 class="load-more-button" 
-                                on:click={loadMoreCommunities}
+                                onclick={loadMoreCommunities}
                                 disabled={isLoadingMore}
                             >
                                 {isLoadingMore ? 'Loading...' : 'Load more'}

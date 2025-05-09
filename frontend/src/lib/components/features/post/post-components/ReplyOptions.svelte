@@ -52,6 +52,8 @@
   </button>
 
   {#if showDropdown}
+    <!-- svelte-ignore a11y_click_events_have_key_events -->
+    <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div class="dropdown-content">
       <div class="reply-option" onclick={() => selectOption("everyone")}>
         {#if selectedOption === "everyone"}
@@ -149,7 +151,7 @@
     transform: translateY(-50%);
     width: 18px;
     height: 18px;
-    fill: var(--text-color); /* Changed from primary-color to text-color */
+    fill: var(--text-color);
   }
 </style>
 

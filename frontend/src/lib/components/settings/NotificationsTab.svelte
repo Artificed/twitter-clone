@@ -248,7 +248,6 @@
     margin-left: 16px;
   }
   
-  /* Toggle Switch Styles */
   .toggle-switch {
     position: relative;
     display: inline-block;

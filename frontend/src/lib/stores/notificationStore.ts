@@ -17,17 +17,14 @@ const initialState: NotificationState = {
 
 const { subscribe, update, set } = writable<NotificationState>(initialState);
 
-// Helper to sort notifications by date (newest first)
 function sortNotifications(notifs: NotificationWithSender[]): NotificationWithSender[] {
     return notifs.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
 }
 
-// Helper to calculate unread count
 function calculateUnreadCount(notifs: NotificationWithSender[]): number {
     return notifs.filter(n => !n.is_read).length;
 }
 
-// --- Store Actions ---
 
 function setNotifications(newNotifications: NotificationWithSender[]) {
     update(state => {
@@ -44,7 +41,6 @@ function setNotifications(newNotifications: NotificationWithSender[]) {
 
 function addNotification(notification: NotificationWithSender) {
     update(state => {
-        // Avoid duplicates
         if (state.notifications.some(n => n.id === notification.id)) {
             return state;
         }
@@ -68,7 +64,7 @@ function markAsRead(notificationId: string) {
             return n;
         });
 
-        if (!changed) return state; // No change needed
+        if (!changed) return state;
 
         return {
             ...state,
@@ -76,7 +72,6 @@ function markAsRead(notificationId: string) {
             unreadCount: calculateUnreadCount(updatedNotifications),
         };
     });
-    // TODO: Add API call here to mark as read on the backend
     console.log(`Notification ${notificationId} marked as read locally.`);
 }
 
@@ -99,7 +94,6 @@ function markAllAsRead() {
             unreadCount: 0,
         };
     });
-    // TODO: Add API call here to mark all as read on the backend
     console.log("All notifications marked as read locally.");
 }
 
@@ -112,7 +106,6 @@ function setError(errorMessage: string | null) {
     update(state => ({ ...state, error: errorMessage, isLoading: false }));
 }
 
-// Export the store and actions
 export const notificationStore = {
     subscribe,
     setNotifications,
@@ -123,7 +116,6 @@ export const notificationStore = {
     setError,
 };
 
-// Optional derived stores for convenience
 export const notifications = derived(notificationStore, $store => $store.notifications);
 export const isLoadingNotifications = derived(notificationStore, $store => $store.isLoading);
 export const notificationError = derived(notificationStore, $store => $store.error);

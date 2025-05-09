@@ -11,19 +11,15 @@
     import NotificationsTab from "$lib/components/settings/NotificationsTab.svelte";
     import type { UserSummaryDto } from "$lib/api/dtos/user/response/summary";
   
-  // Define the active tab state
   let activeTab = $state<"security" | "display" | "account" | "blocked" | "notifications">("security");
   
-  // Settings state
   let settings = $state<UserSettingsDto | null>(null);
   let isLoading = $state(true);
   let error = $state<string | null>(null);
   
-  // Blocked accounts
   let blockedUsers = $state<UserSummaryDto[]>([]);
   let isLoadingBlockedUsers = $state(false);
   
-  // Initialize settings on mount
   onMount(async () => {
     const status = await authService.checkAuthStatus();
     if (!status.isAuthenticated) {
@@ -231,7 +227,6 @@
     padding: 24px 16px;
   }
   
-  /* Loading and Error States */
   .loading-indicator, .error-message {
     text-align: center;
     padding: 24px;
@@ -258,7 +253,6 @@
     opacity: 0.9;
   }
   
-  /* Responsive Adjustments */
   @media (max-width: 768px) {
     .settings-tabs {
       justify-content: flex-start;

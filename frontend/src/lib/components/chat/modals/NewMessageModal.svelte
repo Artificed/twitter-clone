@@ -5,10 +5,8 @@
   import { onMount } from 'svelte';
     import { JwtUtil } from '$lib/utils/jwt';
 
-  // Props for the modal
   let { onClose } = $props<{ onClose: () => void }>();
 
-  // State variables
   let allUsers = $state<UserSummaryDto[]>([]);
   let searchTerm = $state('');
   let selectedUsers = $state<UserSummaryDto[]>([]);
@@ -17,7 +15,6 @@
   let isLoading = $state(true);
   let error = $state<string | null>(null);
 
-  // Fetch users on mount
   onMount(async () => {
     isLoading = true;
     error = null;
@@ -42,7 +39,6 @@
     }
   });
 
-  // Refactored search function
   function searchUsers(query: string): UserSummaryDto[] {
     if (!query) return allUsers;
 
@@ -53,7 +49,6 @@
     );
   }
 
-  // Watch for search term changes
   $effect(() => {
     filteredUsers = searchUsers(searchTerm);
   });
@@ -117,18 +112,15 @@
       <h2 class="modal-title">
         New message
       </h2>
-      <!-- Changed button logic: Show "Start chat" when users are selected -->
       {#if selectedUsers.length > 0}
         <button class="next-button" type="button" onclick={handleStartChat} disabled={isSubmitting}>
           {isSubmitting ? 'Starting...' : 'Start chat'}
         </button>
       {:else}
-        <!-- Placeholder to keep alignment -->
         <div class="placeholder-button"></div>
       {/if}
     </div>
 
-    <!-- Only show user selection view -->
     <div class="modal-content">
       <div class="search-section">
         <div class="selected-users-container">
@@ -200,7 +192,6 @@
 </div>
 
 <style>
-  /* ... existing styles ... */
   .loading-indicator, .error-message {
     padding: 20px;
     text-align: center;
@@ -211,8 +202,6 @@
     color: var(--error-color);
   }
 
-  /* Removed styles related to compose view like .compose-content, .recipients-bar, .message-compose-area, .message-input */
-  /* ... rest of the existing styles ... */
   .modal-overlay {
     position: fixed;
     top: 0;
@@ -247,7 +236,7 @@
     border-bottom: 1px solid var(--gray-color);
   }
 
-  .close-button { /* Removed .back-button */
+  .close-button {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -261,11 +250,11 @@
     height: 36px;
   }
 
-  .close-button:hover { /* Removed .back-button:hover */
+  .close-button:hover { 
     background-color: var(--light-gray-muted-color);
   }
 
-  .close-button svg { /* Removed .back-button svg */
+  .close-button svg {
     width: 20px;
     height: 20px;
     fill: currentColor;
@@ -278,7 +267,7 @@
     flex-grow: 1;
   }
 
-  .next-button { /* Renamed from .next-button, but keeping class name for consistency */
+  .next-button { 
     background-color: var(--secondary-color);
     color: var(--primary-color);
     border: none;
@@ -295,8 +284,8 @@
   }
 
   .placeholder-button {
-    width: 76px; /* Match the width of the Start chat button */
-    min-width: 76px; /* Ensure it doesn't collapse */
+    width: 76px; 
+    min-width: 76px; 
   }
 
   .modal-content {
@@ -444,7 +433,6 @@
     border-top: 1px solid var(--gray-color);
   }
 
-  /* Media queries for responsive design */
   @media (max-width: 480px) {
     .modal-container {
       width: 100%;

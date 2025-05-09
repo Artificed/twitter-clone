@@ -15,7 +15,6 @@
         activeChatId = $chatStore.active_chat_id;
     });
 
-    // Keep WS subscription for potential status display
     const unsubscribeWs = websocketStore.subscribe(($wsStore) => {});
 
     onMount(async () => {
@@ -42,8 +41,6 @@
     }
 
     function handleChatSelected(event: CustomEvent<{ chatId: string }>) {
-        // This might be handled directly by chatStore.setActiveChat in ChatList now
-        // but keeping it in case direct interaction is needed
         console.log("Chat selected in page:", event.detail.chatId);
     }
 
@@ -59,7 +56,6 @@
     </div>
     <div class="chat-window-panel">
         {#if activeChatId}
-            <!-- Corrected prop name: chatId -->
             <ChatWindow chatId={activeChatId} />
         {:else}
             <!-- Corrected closing div placement -->
@@ -72,7 +68,6 @@
             </div>
         {/if}
     </div>
-    <!-- Potential third column for details could go here -->
 </div>
 
 {#if showNewMessageModal}
@@ -82,7 +77,7 @@
 <style>
     .chat-page-container {
         display: flex;
-        height: 100%; /* Fill the main content area */
+        height: 100%;
         width: 100%;
         overflow: hidden; 
         background-color: var(--bg-color);
@@ -90,11 +85,11 @@
     }
 
     .chat-list-panel {
-        width: 350px; /* Typical width for chat list */
+        width: 350px;
         min-width: 300px;
-        max-width: 40%; /* Responsive constraint */
+        max-width: 40%;
         height: 100%;
-        border-right: 1px solid var(--gray-color); /* Use theme variable */
+        border-right: 1px solid var(--gray-color); 
         display: flex;
         flex-direction: column;
     }
@@ -124,7 +119,7 @@
     }
 
     .no-chat-selected p {
-        color: var(--dark-gray-color); /* Adjust based on theme */
+        color: var(--dark-gray-color); 
         margin-bottom: 1.5rem;
         max-width: 300px;
     }
@@ -144,7 +139,6 @@
         opacity: 0.9;
     }
 
-    /* Responsive adjustments */
     @media (max-width: 768px) {
         .chat-list-panel {
             width: 100%;
@@ -152,16 +146,7 @@
             border-right: none;
         }
         .chat-window-panel {
-            display: none; /* Hide window on small screens initially */
+            display: none;
         }
-        
-        /* Add logic later to show window when a chat is selected, potentially overlaying
-        .chat-page-container.show-chat-window .chat-list-panel {
-             display: none;
-        }
-        .chat-page-container.show-chat-window .chat-window-panel {
-             display: flex;
-             width: 100%;
-        } */
     }
 </style>

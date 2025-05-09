@@ -55,14 +55,12 @@
         try {
             websocketActions.addParticipant({ chat_id: chatId, user_id: userId });
 
-            // Optimistically update the UI
             currentParticipantIds.add(userId);
-            currentParticipantIds = currentParticipantIds; // Trigger reactivity
+            currentParticipantIds = currentParticipantIds; 
 
             console.log(`Sent request to add participant ${userId} to chat ${chatId}`);
         } catch (err) {
             console.error(`Failed to send add participant request for user ${userId}:`, err);
-            // Optionally show an error message to the user
             error = `Failed to add participant. Please try again.`;
         }
     }

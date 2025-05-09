@@ -49,7 +49,6 @@
       isLoadingCategories = false;
     }
     
-    // Load initial data based on active tab
     loadCommunities();
   });
   
@@ -137,30 +136,26 @@
       isLoadingPending = false;
     }
   }
-  
-  // Handle tab change
+
   function handleTabChange(tab: string) {
     if (tab !== activeTab) {
       activeTab = tab;
-      currentPage = 1; // Reset to first page when changing tabs
+      currentPage = 1; 
       loadCommunities();
     }
   }
   
-  // Handle pagination change
   function handlePageChange(newPage: number) {
     currentPage = newPage;
     loadCommunities();
   }
   
-  // Handle page size change
   function handlePageSizeChange(newSize: number) {
     pageSize = newSize;
-    currentPage = 1; // Reset to first page when changing page size
+    currentPage = 1; 
     loadCommunities();
   }
   
-  // Apply search and category filters
   function applyFilters() {
     let communitiesToFilter: CommunityPreview[] = [];
     
@@ -172,7 +167,6 @@
       communitiesToFilter = [...pendingCommunities];
     }
     
-    // Apply search filter
     if (searchQuery) {
       const query = searchQuery.toLowerCase();
       communitiesToFilter = communitiesToFilter.filter(community => 
@@ -180,7 +174,6 @@
       );
     }
     
-    // Apply category filter
     if (selectedCategories.length > 0) {
       communitiesToFilter = communitiesToFilter.filter(community => 
         community.categories.some(category => 
@@ -192,25 +185,20 @@
     filteredCommunities = communitiesToFilter;
   }
   
-  // Handle search query change
   function handleSearchChange(query: string) {
     searchQuery = query;
     applyFilters();
   }
   
-  // Handle category selection change
   function handleCategoryChange(categories: string[]) {
     selectedCategories = categories;
     applyFilters();
   }
   
-  // Navigate to create community page
   function navigateToCreateCommunity() {
-    // Placeholder - will be implemented later
     window.location.href = "/communities/create";
   }
   
-  // Computed property to determine which list to show based on active tab
   const currentCommunityList = $derived(activeTab === "joined" 
     ? joinedCommunities 
     : activeTab === "pending"

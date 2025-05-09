@@ -42,9 +42,9 @@
     max-width: 350px;
     padding: 1rem 1.2rem;
     border-radius: var(--rounded-border-radius);
-    border: 1.5px solid var(--input-border-color); /* Default border */
-    background-color: var(--bg-color); /* Default background */
-    color: var(--text-color); /* Default text color */
+    border: 1.5px solid var(--input-border-color);
+    background-color: var(--bg-color);
+    color: var(--text-color);
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
     font-size: 1rem;
     transition:

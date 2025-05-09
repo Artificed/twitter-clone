@@ -98,8 +98,6 @@
         community = response.payload.community;
         memberCount = response.payload.member_count;
         
-        // Check for pending join requests only if the user is not already a member.
-        // loadUserRole runs first and sets isUserMember.
         if (!isUserMember) {
           try {
             const pendingCommunitiesResp = await communityService.getPendingJoinCommunities({});
@@ -107,14 +105,14 @@
               isJoinRequestPending = pendingCommunitiesResp.payload.communities.some(c => c.id === communityId);
             } else {
               console.warn("Could not fetch pending join requests:", pendingCommunitiesResp.error);
-              isJoinRequestPending = false; // Default if fetch fails
+              isJoinRequestPending = false; 
             }
           } catch (e) {
             console.error("Error fetching pending join requests:", e);
-            isJoinRequestPending = false; // Default on error
+            isJoinRequestPending = false; 
           }
         } else {
-          isJoinRequestPending = false; // User is a member, so no pending request for this community
+          isJoinRequestPending = false;
         }
       } else {
         error = `Failed to load community: ${response.error}`;

@@ -8,7 +8,7 @@
     previewUrl = null,
     fieldName = "file",
     isWide = false,
-    id = "file-dropzone" // Added id prop for label association
+    id = "file-dropzone"
   } = $props<{ 
     onChange?: (file: File | null) => void;
     acceptedFileTypes?: string;
@@ -59,19 +59,16 @@
   function validateAndProcessFile(file: File) {
     error = "";
     
-    // Check file type
     if (!file.type.match(acceptedFileTypes)) {
       error = `Invalid file type. Please upload ${acceptedFileTypes.replace('*', '')} files.`;
       return;
     }
     
-    // Check file size
     if (file.size > maxSizeBytes) {
       error = `File is too large. Maximum size is ${maxSizeMB}MB.`;
       return;
     }
     
-    // File is valid, call the onChange callback
     onChange(file);
   }
 

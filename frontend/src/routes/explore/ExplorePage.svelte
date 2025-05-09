@@ -8,22 +8,17 @@
     import SearchResults from "$lib/components/explore/SearchResults.svelte";
     import LoadingSkeleton from "$lib/components/home/LoadingSkeleton.svelte";
 
-    // Authentication check
     let isLoading = $state(true);
     
-    // Search state
     let searchQuery = $state("");
     let isSearching = $state(false);
     
-    // Trending hashtags
     let trendingHashtags = $state<TrendingHashtagDTO[]>([]);
     let isLoadingTrending = $state(true);
     
-    // Filter states
     let selectedUserFilter = $state<"all" | "following" | "verified">("all");
     let selectedCategoryFilter = $state<string | null>(null);
     
-    // Available categories (to be fetched from API)
     let categories = $state<{id: string, name: string}[]>([
         { id: "1", name: "Technology" },
         { id: "2", name: "Sports" },
@@ -39,7 +34,6 @@
             return;
         }
         
-        // Load trending hashtags
         try {
             const response = await contentService.getTrendingHashtags({ limit: 10 });
             if (response.statusCode === 200) {
@@ -54,13 +48,8 @@
             isLoading = false;
         }
         
-        // Load categories
         try {
             // Placeholder for actual API call
-            // const categoriesResponse = await contentService.getCategories();
-            // if (categoriesResponse.statusCode === 200) {
-            //     categories = categoriesResponse.payload.categories;
-            // }
         } catch (error) {
             console.error("Error fetching categories:", error);
         }

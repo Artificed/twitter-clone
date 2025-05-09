@@ -110,26 +110,22 @@ export interface CommunityProposal {
   banner_url: string;
   rules: string;
   categories: Category[];
-  status: string; // e.g., "pending", "approved", "rejected"
+  status: string; // "pending", "approved", "rejected"
   created_at: string;
   updated_at: string;
 }
 
 export interface CreateCommunityProposalResponse {
   proposal_id: string;
-  status: string; // e.g., "pending_approval"
+  status: string;
 }
 
 export interface GetCommunityProposalResponse {
   proposals: CommunityProposal[];
-  // Add pagination fields if GetCommunityProposalRequest includes pagination
-  // total: number;
-  // page: number;
-  // limit: number;
 }
 
 export interface UpdateCommunityProposalResponse {
-  status: string; // e.g., "approved", "rejected"
+  status: string; 
   message?: string;
 }
 

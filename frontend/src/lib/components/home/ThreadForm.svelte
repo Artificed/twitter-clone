@@ -127,11 +127,6 @@
       }
     }
 
-    // Community logic can be added back if needed
-    // if (postTarget === 'community' && selectedCommunity) {
-    //   formData.community_id = selectedCommunity;
-    // }
-
     if (selectedCategories.length > 0) {
       formData.category_ids = JSON.stringify(selectedCategories.map((c) => c.id));
     }
@@ -208,8 +203,6 @@
     pollDuration = "1d";
   }
 
-  // No handleClose needed
-
   function handleFileUpload(e: CustomEvent) {
     const { files, previews } = e.detail;
     selectedFiles = files;
@@ -259,8 +252,6 @@
       {:else}
         <div class="avatar-placeholder"></div>
       {/if}
-      <!-- Optional: Add post line if desired -->
-      <!-- <div class="post-line"></div> -->
     </div>
 
     <div class="post-content">
@@ -376,9 +367,6 @@
             </svg>
           </button>
 
-          <!-- Community target selector removed for simplicity, can be added back -->
-          <!-- <div class="target-selector"> ... </div> -->
-
           <ReplyOptions
             selectedOption={replyOption}
             on:optionChange={(e) => (replyOption = e.detail.option)}
@@ -404,7 +392,7 @@
   .create-thread {
     padding: 16px;
     border-bottom: 1px solid var(--light-gray-color); 
-    color: var(--text-color); /* Ensure text color is set */
+    color: var(--text-color); 
   }
 
   .thread-form {
@@ -413,11 +401,11 @@
   }
 
   .user-info {
-    margin-right: 12px; /* Adjust spacing if needed */
+    margin-right: 12px; 
     display: flex;
     flex-direction: column;
     align-items: center;
-    flex-shrink: 0; /* Prevent avatar from shrinking */
+    flex-shrink: 0;
   }
 
   .user-avatar {
@@ -501,10 +489,9 @@
   .media-button svg {
     width: 20px;
     height: 20px;
-    fill: currentColor; /* Changed from "black" to inherit color */
+    fill: currentColor;
   }
 
-  /* Styles for selected categories and schedule container */
   .selected-categories {
     display: flex;
     flex-wrap: wrap;
@@ -572,13 +559,4 @@
     align-items: center;
     justify-content: center;
   }
-
-  /* Remove old tool button styles if not needed */
-  /* .tool-button { ... } */
-
-  /* Ensure PostActions component aligns correctly */
-  /* No specific style needed if PostActions handles its own layout */
-
-  /* Remove old post button style */
-  /* .post-button { ... } */
 </style>

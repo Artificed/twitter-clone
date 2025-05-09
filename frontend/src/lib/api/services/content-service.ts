@@ -115,8 +115,6 @@ const getTrendingHashtags = async (
   return apiClient.get<GetTrendingHashtagsResponse>(url);
 };
 
-// --- Interaction Service Functions ---
-
 const likeThread = async (
   data: LikeThreadRequest,
 ): Promise<Response<LikeThreadResponse>> => {

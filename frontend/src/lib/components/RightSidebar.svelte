@@ -46,7 +46,7 @@
       }
 
       try {
-        isLoadingUserSuggestions = true; // Ensure this is set before the call
+        isLoadingUserSuggestions = true; 
         const response = await userService.getSuggestedUsers(); 
         if (response.statusCode == 200) {
           usersToFollow = response.payload.suggested_users;
@@ -56,15 +56,12 @@
       } catch (error) {
         console.error("Error calling getSuggestedUsers:", error);
       } finally {
-        // Correctly set isLoadingUserSuggestions to false here
         isLoadingUserSuggestions = false; 
       }
     };
 
-    // Start the async data loading
     initializeData();
 
-    // Set up event listeners for UI interactions
     const handleClickOutside = (event: MouseEvent) => {
       const sidebar = document.querySelector('.right-sidebar');
       if (isSidebarVisible && sidebar && !sidebar.contains(event.target as Node)) {
@@ -74,14 +71,13 @@
 
     const handleResize = () => {
       if (window.innerWidth > 900) {
-        isSidebarVisible = false; // Reset when returning to larger screens
+        isSidebarVisible = false; 
       }
     };
 
     document.addEventListener('click', handleClickOutside);
     window.addEventListener('resize', handleResize);
 
-    // Return a cleanup function (not wrapped in a Promise)
     return () => {
       document.removeEventListener('click', handleClickOutside);
       window.removeEventListener('resize', handleResize);
@@ -599,7 +595,6 @@
     margin-top: 0.5rem;
   }
 
-  /* Responsive styles for different screen sizes */
   @media (max-width: 1280px) { 
     .right-sidebar {
       width: 290px; 
@@ -674,7 +669,6 @@
     background-color: rgba(231, 233, 234, 0.1);
   }
   
-  /* Floating button to open the sidebar on mobile */
   .sidebar-open-button {
     display: none;
     position: fixed;

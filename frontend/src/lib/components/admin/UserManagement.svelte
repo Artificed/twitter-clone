@@ -1,10 +1,9 @@
 <script lang="ts">
     import { onMount } from "svelte";
     import { toastStore } from "$lib/stores/toastStore";
-    import userService from "$lib/api/services/user-service"; // Added import
-    import type { UserDetailsDTO } from "$lib/api/dtos/user/response/summary"; // Added import
+    import userService from "$lib/api/services/user-service"; 
+    import type { UserDetailsDTO } from "$lib/api/dtos/user/response/summary"; 
     
-    // Updated User interface to match UserDetailsDTO and component needs
     interface User {
         id: string;
         name: string;
@@ -13,10 +12,9 @@
         profile_image_url: string;
         is_verified: boolean;
         is_banned: boolean;
-        subscribed_to_newsletter: boolean; // Added from UserDetailsDTO
+        subscribed_to_newsletter: boolean; 
     }
     
-    // State
     let users = $state<User[]>([]);
     let filteredUsers = $state<User[]>([]);
     let isLoading = $state(true);
@@ -24,7 +22,6 @@
     let showBanModal = $state(false);
     let selectedUser = $state<User | null>(null);
     
-    // Pagination
     let currentPage = $state(1);
     let itemsPerPage = $state(10);
     let totalPages = $derived(Math.ceil(filteredUsers.length / itemsPerPage));
@@ -54,13 +51,13 @@
                 applyFilters();
             } else {
                 toastStore.show("Error", "Failed to load users", "error");
-                users = []; // Clear users on error
+                users = []; 
                 filteredUsers = [];
             }
         } catch (error) {
             console.error('Error loading users:', error);
             toastStore.show("Error", "An unexpected error occurred while loading users.", "error");
-            users = []; // Clear users on error
+            users = []; 
             filteredUsers = [];
         } finally {
             isLoading = false;
@@ -76,7 +73,6 @@
             user.email.toLowerCase().includes(query)
         );
         
-        // Reset to first page when filters change
         currentPage = 1;
     }
     
@@ -105,7 +101,6 @@
             console.log(response)
             
             if (response.statusCode === 200) {
-                // Update local state
                 users = users.map(user => {
                     if (user.id === selectedUser!.id) {
                         return {
@@ -115,15 +110,12 @@
                     }
                     return user;
                 });
-                applyFilters(); // Re-apply filters to update filteredUsers and paginatedUsers
+                applyFilters(); 
                 
                 const action = newBanStatus ? 'banned' : 'unbanned';
                 toastStore.show("Success",  `User ${selectedUser.username} has been ${action}.`, "success");
                 
-                // If this was a ban action (not an unban), we might send an email notification
-                // This logic would typically be on the backend.
                 if (newBanStatus) {
-                    // Mock email notification for now, or remove if handled by backend
                     console.log(`Email notification for ban would be sent to ${selectedUser.email}`);
                 }
                 
@@ -427,12 +419,12 @@
     }
     
     .subscription-badge.subscribed {
-        background-color: rgba(0, 186, 124, 0.1); /* Similar to active */
+        background-color: rgba(0, 186, 124, 0.1); 
         color: rgb(0, 186, 124);
     }
     
     .subscription-badge.unsubscribed {
-        background-color: rgba(110, 118, 125, 0.1); /* Similar to free/neutral */
+        background-color: rgba(110, 118, 125, 0.1);
         color: var(--secondary-text-color);
     }
     
@@ -573,8 +565,6 @@
         background-color: rgb(244, 33, 46);
         color: white;
     }
-    
-    /* Removed disabled state for ban button as reason is no longer required */
     
     .confirm-button.unban {
         background-color: rgb(0, 186, 124);

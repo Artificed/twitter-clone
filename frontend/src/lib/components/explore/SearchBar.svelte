@@ -6,26 +6,22 @@
         clearSearch: void;
     }>();
 
-    // Props
     let { onSearch, onClearSearch } = $props<{
         onSearch: (query: string) => void;
         onClearSearch: () => void;
     }>();
 
-    // State
     let searchQuery = $state("");
     let recentSearches = $state<string[]>([]);
     let showRecentSearches = $state(false);
     let isTyping = $state(false);
     let suggestedUsers = $state<{id: string, name: string, username: string, profile_image_url: string, is_verified: boolean}[]>([]);
     
-    // Constants
     const STORAGE_KEY = "exploreRecentSearches";
     const DEBOUNCE_DELAY = 300;
     let debounceTimer: number | undefined;
 
     onMount(() => {
-        // Load recent searches from localStorage
         const storedSearches = localStorage.getItem(STORAGE_KEY);
         if (storedSearches) {
             try {
@@ -50,13 +46,9 @@
         
         const trimmedQuery = query.trim();
         
-        // Remove the search term if it already exists to avoid duplicates
         recentSearches = recentSearches.filter(s => s !== trimmedQuery);
-        
-        // Add the new search term to the beginning of the array
         recentSearches = [trimmedQuery, ...recentSearches].slice(0, 3);
         
-        // Save to localStorage
         localStorage.setItem(STORAGE_KEY, JSON.stringify(recentSearches));
     }
 
@@ -76,7 +68,6 @@
     }
 
     function handleInputBlur() {
-        // Small delay to allow click events to register
         setTimeout(() => {
             if (!document.activeElement?.closest(".search-container")) {
                 showRecentSearches = false;
@@ -87,12 +78,10 @@
     function debouncedSearch(query: string) {
         isTyping = true;
         
-        // Clear any existing timer
         if (debounceTimer) {
             clearTimeout(debounceTimer);
         }
         
-        // Set a new timer
         debounceTimer = setTimeout(() => {
             if (query.trim()) {
                 searchUsers(query);
@@ -108,7 +97,6 @@
         
         if (!searchQuery.trim()) {
             suggestedUsers = [];
-            // If search bar is cleared, dispatch clear event
             onClearSearch();
         }
     }
@@ -127,13 +115,7 @@
         }
     }
     
-    // Mock function to search users
-    // In a real implementation, this would call your API service
     async function searchUsers(query: string) {
-        // This would be replaced with an actual API call
-        // Example: const response = await userService.searchUsers(query);
-        
-        // For now, we'll use mock data
         suggestedUsers = [
             {
                 id: "1",
@@ -160,18 +142,6 @@
             user.name.toLowerCase().includes(query.toLowerCase()) || 
             user.username.toLowerCase().includes(query.toLowerCase())
         );
-        
-        // In a production environment, you would implement the Damerau-Levenshtein
-        // distance algorithm here for fuzzy matching
-        
-        // Example pseudocode for Damerau-Levenshtein implementation:
-        // for each user in allUsers:
-        //   nameDistance = calculateDLDistance(user.name, query)
-        //   usernameDistance = calculateDLDistance(user.username, query)
-        //   minDistance = min(nameDistance, usernameDistance)
-        //   if minDistance < threshold:
-        //     suggestedUsers.push({...user, relevanceScore: minDistance})
-        // sort suggestedUsers by relevanceScore
     }
 </script>
 
@@ -183,6 +153,7 @@
                     <path fill="currentColor" d="M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z" />
                 </svg>
             </div>
+            <!-- svelte-ignore event_directive_deprecated -->
             <input
                 type="text"
                 placeholder="Search"
@@ -193,6 +164,7 @@
                 on:input={handleInputChange}
             />
             {#if searchQuery}
+                <!-- svelte-ignore event_directive_deprecated -->
                 <button 
                     type="button" 
                     class="clear-button" 
@@ -212,6 +184,7 @@
                 <ul>
                     {#each recentSearches as search}
                         <li>
+                            <!-- svelte-ignore event_directive_deprecated -->
                             <button 
                                 type="button" 
                                 class="recent-search-button" 
@@ -227,6 +200,7 @@
                         </li>
                     {/each}
                 </ul>
+                <!-- svelte-ignore event_directive_deprecated -->
                 <button class="clear-all-button" on:mousedown={clearAllSearches}>
                     Clear All
                 </button>
@@ -268,6 +242,7 @@
                         </li>
                     {/each}
                 </ul>
+                <!-- svelte-ignore event_directive_deprecated -->
                 <button 
                     class="view-all-button" 
                     on:click={handleSearchSubmit}>

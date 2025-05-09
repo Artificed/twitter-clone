@@ -27,9 +27,10 @@
         </div>
     {:else}
         <div class="trending-list">
+            <!-- svelte-ignore a11y_no_static_element_interactions -->
             {#each hashtags as hashtag, index}
-                <!-- svelte-ignore a11y-click-events-have-key-events -->
-                <!-- svelte-ignore a11y-no-static-element-interactions -->
+                <!-- svelte-ignore a11y_click_events_have_key_events -->
+                <!-- svelte-ignore event_directive_deprecated -->
                 <div 
                     class="trending-item" 
                     on:click={() => navigateToHashtagResults(hashtag.text.replace('#', ''))}

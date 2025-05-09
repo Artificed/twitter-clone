@@ -95,18 +95,18 @@
     width: 100%;
   }
   .media-grid-container {
-    padding-top: 2px; /* Small gap between tabs and grid */
+    padding-top: 2px;
   }
   .media-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 2px; /* Creates the thin lines between items */
+    gap: 2px; 
   }
   .media-item {
     position: relative;
     cursor: pointer;
-    background-color: var(--light-gray-color); /* Placeholder bg */
-    aspect-ratio: 1 / 1; /* Make items square */
+    background-color: var(--light-gray-color); 
+    aspect-ratio: 1 / 1; 
     overflow: hidden;
   }
   .media-item img,
@@ -115,7 +115,7 @@
     display: block;
     width: 100%;
     height: 100%;
-    object-fit: cover; /* Cover the square area */
+    object-fit: cover;
   }
    .media-item:hover::after {
      content: '';
@@ -124,8 +124,8 @@
      left: 0;
      right: 0;
      bottom: 0;
-     background-color: rgba(0, 0, 0, 0.2); /* Dark overlay on hover */
-     pointer-events: none; /* Allow clicks to pass through */
+     background-color: rgba(0, 0, 0, 0.2);
+     pointer-events: none;
    }
 
   .video-container {
@@ -140,8 +140,8 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    background-color: rgba(0, 0, 0, 0.3); /* Slight dark overlay on videos */
-    pointer-events: none; /* Let clicks go to the container */
+    background-color: rgba(0, 0, 0, 0.3); 
+    pointer-events: none; 
   }
   .play-icon-overlay svg {
      opacity: 0.8;
@@ -180,7 +180,6 @@
       background-color: var(--primary-accent-hover-color);
    }
 
-  /* Responsive grid styles */
   @media (max-width: 768px) {
     .media-grid {
       grid-template-columns: repeat(2, 1fr);

@@ -17,12 +17,12 @@
   }>();
   
   let allCommunityMembersFromAPI = $state<MemberSummary[]>([]);
-  let filteredMembers = $state<MemberSummary[]>([]); // This is the paginated list for display
+  let filteredMembers = $state<MemberSummary[]>([]); 
   let isLoading = $state(true);
   let error = $state("");
   let activeTab = $state("members");
   let searchQuery = $state("");
-  let currentPage = $state(1); // For the current view/tab
+  let currentPage = $state(1); 
   let pageSize = $state(25);
   
   let totalItemsInCurrentView = $state(0);
@@ -56,11 +56,9 @@
     isLoading = true;
     error = "";
     try {
-      // Attempt to fetch all members. Adjust limit as necessary or implement
-      // progressive loading if communities can be extremely large.
       const response = await communityService.getCommunityMembers({
         community_id: communityId,
-        limit: 10000, // Assuming a large limit fetches most/all members
+        limit: 10000, 
         offset: 0
       });
       
@@ -81,7 +79,6 @@
   function updateFilteredAndPaginatedView() {
     let processedMembers = [...allCommunityMembersFromAPI];
     
-    // 1. Filter by search query
     if (searchQuery) {
       const query = searchQuery.toLowerCase();
       processedMembers = processedMembers.filter(member => 
@@ -90,30 +87,26 @@
       );
     }
     
-    // 2. Filter by active tab (role)
     if (activeTab === "moderators") {
       processedMembers = processedMembers.filter(member => member.role === "moderator");
     } else if (activeTab === "members") {
       processedMembers = processedMembers.filter(member => member.role === "member");
     }
     
-    // 3. Update total items and pages for the current view
     totalItemsInCurrentView = processedMembers.length;
     totalPagesForCurrentView = Math.ceil(totalItemsInCurrentView / pageSize) || 1;
     
-    // 4. Ensure currentPage is valid
     if (currentPage > totalPagesForCurrentView) {
       currentPage = totalPagesForCurrentView;
     }
     if (currentPage < 1 && totalPagesForCurrentView > 0) {
       currentPage = 1;
     }
-     if (totalItemsInCurrentView === 0) { // Handles empty list
+     if (totalItemsInCurrentView === 0) { 
         currentPage = 1;
         totalPagesForCurrentView = 1;
     }
 
-    // 5. Paginate the processedMembers for display
     const startIndex = (currentPage - 1) * pageSize;
     const endIndex = startIndex + pageSize;
     filteredMembers = processedMembers.slice(startIndex, endIndex);
@@ -121,14 +114,14 @@
   
   function handleTabChange(tab: string) {
     activeTab = tab;
-    currentPage = 1; // Reset page when tab changes
+    currentPage = 1; 
     updateFilteredAndPaginatedView();
   }
   
   function handleSearch(event: Event) {
     const target = event.target as HTMLInputElement;
     searchQuery = target.value;
-    currentPage = 1; // Reset page when search query changes
+    currentPage = 1; 
     updateFilteredAndPaginatedView();
   }
   
@@ -142,7 +135,7 @@
   function handlePageSizeChange(event: Event) {
     const target = event.target as HTMLSelectElement;
     pageSize = parseInt(target.value);
-    currentPage = 1; // Reset page when page size changes
+    currentPage = 1; 
     updateFilteredAndPaginatedView();
   }
   

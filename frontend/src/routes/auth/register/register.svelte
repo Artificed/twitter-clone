@@ -942,11 +942,11 @@
     max-height: 100px;
     border-radius: var(
       --rounded-border-radius
-    ); /* Rectangular preview for banner */
+    );
   }
 
   .recaptcha-placeholder {
-    min-height: 78px; /* Standard reCAPTCHA v2 height */
+    min-height: 78px; 
     display: flex;
     align-items: center;
     justify-content: center;
@@ -957,12 +957,12 @@
 
   .submit-btn {
     width: 100%;
-    padding: 0.7rem; /* Reduced button padding */
+    padding: 0.7rem;
     background-color: var(--secondary-color);
     color: var(--primary-color);
     border: none;
     border-radius: var(--rounded-border-radius);
-    font-size: 1rem; /* Slightly smaller button font */
+    font-size: 1rem;
     font-weight: bold;
     cursor: pointer;
     transition:

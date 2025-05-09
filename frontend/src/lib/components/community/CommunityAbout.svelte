@@ -4,7 +4,6 @@
   import communityService from "$lib/api/services/community-service";
   import type { MemberSummary } from "$lib/api/dtos/community/response/community.d";
   import LoadingSpinner from "../ui/LoadingSpinner.svelte";
-  import { formatDate } from "$lib/utils/dateUtils";
 
   let { communityId } = $props<{ communityId: string }>();
   

@@ -6,7 +6,7 @@ export interface RegisterResponse {
   gender: string;
   profile_image_url: string;
   banner_image_url: string;
-  date_of_birth: Timestamp;
+  date_of_birth: Date;
   bio: string;
   is_admin: boolean;
   is_verified: boolean;
@@ -15,9 +15,9 @@ export interface RegisterResponse {
   is_private: boolean;
   pinned_thread_id: string;
   pinned_reply_id: string;
-  created_at: Timestamp;
-  updated_at: Timestamp;
-  last_login_at: Timestamp;
+  created_at: Date;
+  updated_at: Date;
+  last_login_at: Date;
   subscribed_to_newsletter: boolean;
 }
 

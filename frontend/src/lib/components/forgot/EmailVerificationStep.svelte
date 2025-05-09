@@ -3,7 +3,7 @@
     import userService from "$lib/api/services/user-service";
 
   const { onVerified } = $props<{
-    onVerified: (email: string, userId?: string) => void; // Modified to include userId
+    onVerified: (email: string, userId?: string) => void; 
   }>();
 
   let email = $state("");

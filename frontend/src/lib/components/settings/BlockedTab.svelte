@@ -74,7 +74,6 @@
     margin-bottom: 24px;
   }
   
-  /* Blocked Users List */
   .blocked-users-list {
     margin-top: 16px;
   }
@@ -129,7 +128,6 @@
     background-color: var(--light-gray-muted-color);
   }
   
-  /* Loading and Error States */
   .loading-indicator, .empty-state {
     text-align: center;
     padding: 24px;
@@ -144,7 +142,7 @@
     
     .unblock-button {
       margin-top: 12px;
-      margin-left: 52px; /* Align with the user info text */
+      margin-left: 52px; 
     }
   }
 </style>

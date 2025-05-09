@@ -144,7 +144,6 @@
     
     {#if hasMore} 
       <div id="load-more-trigger" class="load-more-trigger">
-        <!-- This div persists as long as hasMore is true -->
         <!-- The observer callback handles the isLoadingMore check -->
       </div>
     {/if}

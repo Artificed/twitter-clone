@@ -7,7 +7,6 @@
     import type { CreatePremiumRequestDto } from "$lib/api/dtos/user/request/premium";
     import type Response from "$lib/api/client/response";
   
-    // Form state
     let nationalIdNumber = $state("");
     let verificationReason = $state("");
     let faceImage: File | null = $state(null);
@@ -19,7 +18,6 @@
       faceImage: ""
     });
   
-    // User state
     let user: UserProfileResponse | null = $state(null);
     let isLoading = $state(true);
     let isAuthenticated = $state(false);

@@ -124,8 +124,6 @@ const reportUser = async (
   );
 };
 
-// --- Settings API Functions ---
-
 const getUserSettings = async (): Promise<Response<GetUserSettingsResponse>> => {
   return apiClient.get<GetUserSettingsResponse>("/users/me/settings/all");
 };
@@ -215,7 +213,7 @@ const updateUserBan = async (
   data: UpdateUserBanRequestDto,
 ): Promise<Response<UpdateUserBanResponseDto>> => {
   return apiClient.patch<UpdateUserBanResponseDto, UpdateUserBanRequestDto>(
-    `/admin/users/${userId}/ban`,
+    `/users/${userId}/ban`,
     data,
   );
 };

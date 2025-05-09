@@ -34,16 +34,13 @@
   let repostCount = $state(thread.repost_count);
   let commentCount = $state(thread.comment_count);
   
-  // Menu state for thread options
   let showOptionsMenu = $state(false);
 
-  // Function to toggle the options menu
   function toggleOptionsMenu(event: MouseEvent) {
     event.stopPropagation();
     showOptionsMenu = !showOptionsMenu;
   }
   
-  // Close menu when clicking elsewhere
   function handleClickOutside(event: MouseEvent) {
     if (showOptionsMenu) {
       const target = event.target as HTMLElement;
@@ -56,7 +53,6 @@
     }
   }
   
-  // Add event listener when component mounts
   $effect(() => {
     if (deletable || pinnable) {
       document.addEventListener('click', handleClickOutside);

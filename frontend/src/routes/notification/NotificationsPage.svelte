@@ -30,7 +30,6 @@
       if (response.statusCode === 200) {
         userSettings = response.payload.settings;
         console.log("User settings loaded:", userSettings);
-        // Potentially filter notifications based on settings here if needed
       } else {
         console.error("Failed to load user settings:", response.error);
       }
@@ -111,7 +110,6 @@
   });
 </script>
 
-<!-- svelte-ignore script_context_deprecated -->
 <div class="notifications-container">
   <header class="notifications-header">
     <h1>Notifications</h1>
@@ -240,7 +238,7 @@
     border-bottom: 1px solid var(--gray-color);
     background-color: var (--bg-color);
     position: sticky;
-    top: 60px; /* Adjust based on header height */
+    top: 60px; 
     z-index: 1;
   }
 
@@ -379,7 +377,7 @@
     align-items: center;
     justify-content: center;
     color: white;
-    border: 2px solid var(--bg-color); /* Add border to separate from avatar */
+    border: 2px solid var(--bg-color);
   }
 
   .notification-icon.like {
@@ -442,7 +440,7 @@
 
   .unread-indicator {
     position: absolute;
-    top: 1rem; /* Align with top padding */
+    top: 1rem; 
     right: 1rem;
     width: 8px;
     height: 8px;

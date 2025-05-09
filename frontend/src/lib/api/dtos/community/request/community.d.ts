@@ -53,25 +53,21 @@ export interface GetJoinRequestsRequest {
 }
 
 export interface GetCommunityCategoryRequest {
-  // No parameters needed for now
 }
 
 export interface CreateCommunityProposalRequest {
   name: string;
   description: string;
   rules: string;
-  category_ids: string[]; // Will be stringified before sending
+  category_ids: string[]; 
   logo_file?: File;
   banner_file?: File;
 }
 
 export interface GetCommunityProposalRequest {
-  // No parameters needed for now, assuming fetching all proposals.
-  // Add pagination if needed: PaginationRequest
 }
 
 export interface UpdateCommunityProposalRequest {
-  // proposal_id is part of the URL path, but approved status is in the body
   approved: boolean;
 }
 

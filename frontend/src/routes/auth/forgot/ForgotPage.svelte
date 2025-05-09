@@ -7,17 +7,14 @@
     import SecurityQuestionStep from "$lib/components/forgot/SecurityQuestionStep.svelte";
     import ResetPasswordStep from "$lib/components/forgot/ResetPasswordStep.svelte";
 
-  // Current step in the forgot password flow
   let currentStep = $state(1);
   
-  // Global state shared between steps
   let email = $state("");
-  let userId = $state(""); // Added to store the actual User ID (UUID)
+  let userId = $state(""); 
   let securityQuestion = $state("");
   let securityAnswer = $state("");
   let isLoading = $state(false);
   
-  // Check if user is already authenticated
   onMount(async () => {
     const status = await authService.checkAuthStatus();
     if (status.isAuthenticated) {
@@ -32,7 +29,7 @@
       isLoading = false;
       return;
     }
-    userId = returnedUserId; // Store the UUID
+    userId = returnedUserId; 
     
     try {
       isLoading = true;
@@ -114,6 +111,6 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    min-height: 200px; /* Adjust as needed */
+    min-height: 200px;
   }
 </style>

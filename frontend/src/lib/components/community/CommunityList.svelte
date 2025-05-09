@@ -11,7 +11,7 @@
     isLoading = false, 
     onPageChange, 
     onPageSizeChange,
-    showJoinButton = true // Added showJoinButton prop
+    showJoinButton = true 
   } = $props<{
     communities?: CommunityPreview[];
     pageSize?: number;
@@ -26,12 +26,10 @@
   
   const pageSizeOptions = [25, 30, 35];
   
-  // Calculate pagination range
   const getPaginationRange = () => {
     let start = Math.max(1, currentPage - 2);
     let end = Math.min(totalPages, start + 4);
     
-    // Adjust start if we're near the end
     if (end === totalPages) {
       start = Math.max(1, end - 4);
     }

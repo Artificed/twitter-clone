@@ -99,7 +99,7 @@
     color: var(--text-color);
     resize: vertical;
     min-height: 80px;
-    box-sizing: border-box; /* Include padding and border in the element's total width and height */
+    box-sizing: border-box; 
   }
   textarea:focus {
     outline: none;

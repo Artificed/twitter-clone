@@ -15,7 +15,7 @@
     loadMore,
     emptyMessage,
     initialLoad = false,
-    redirectToParent = false // Add the new prop here
+    redirectToParent = false 
   }: {
     threads: ThreadDisplay[];
     loading: boolean;
@@ -24,7 +24,7 @@
     emptyMessage: { title: string; description: string };
     initialLoad?: boolean;
     pinnable?: boolean;
-    redirectToParent?: boolean; // Define the type for the new prop
+    redirectToParent?: boolean; 
   } = $props();
 
   const showInitialLoad = $derived(initialLoad);

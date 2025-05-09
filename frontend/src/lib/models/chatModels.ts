@@ -1,4 +1,3 @@
-// Models and types for the chat functionality
 export interface UserSummary {
     id: string;
     name: string;
@@ -7,7 +6,6 @@ export interface UserSummary {
     is_verified: boolean;
 }
 
-// Chat message model
 export interface Message {
     id: string;
     chat_id: string;
@@ -20,7 +18,6 @@ export interface Message {
     media_type?: string;
 }
 
-// Chat details model for storing in the chatStore
 export interface ChatDetails {
     id: string;
     is_group: boolean;
@@ -35,7 +32,6 @@ export interface ChatDetails {
     is_fetching_messages: boolean;
 }
 
-// Chat store state interface
 export interface ChatState {
     chats: Record<string, ChatDetails>;
     active_chat_id: string | null;
@@ -43,15 +39,11 @@ export interface ChatState {
     error: string | null;
 }
 
-// Helper functions
 export function sortMessages(messages: Message[]): Message[] {
-    // Fixed message sorting to properly sort by timestamp
     return [...messages].sort((a, b) => {
-        // Convert to milliseconds for reliable comparison
         const timeA = new Date(a.created_at).getTime();
         const timeB = new Date(b.created_at).getTime();
         
-        // Use a fallback to id comparison if timestamps are equal
         if (timeA === timeB) {
             return a.id.localeCompare(b.id);
         }
@@ -76,7 +68,6 @@ export function getChatDisplayName(chat: ChatDetails, currentUserId: string | nu
         return chat.group_name || `Group Chat (${chat.id.substring(0, 6)})`;
     }
     
-    // For direct chats, show the other person's name
     const otherParticipant = Object.values(chat.participants || {}).find(
         (p) => p.id !== currentUserId
     );

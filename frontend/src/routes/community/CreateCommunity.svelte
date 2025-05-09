@@ -157,19 +157,17 @@
   }
 
   async function handleSubmit() {
-    // 1. Client-side validation
     if (!validateForm()) {
       toastStore.show(
         "Error",
         "Please fill in all required fields correctly",
         "error"
       );
-      return; // << If form is invalid, execution stops here. No API call, no redirect.
+      return; 
     }
 
     try {
       isSubmitting = true;
-      // ... (data preparation) ...
 
       const categoryIds = selectedCategories.map(category => category.id);
       
@@ -184,26 +182,20 @@
 
       const response = await communityService.createCommunityProposal(payload);
       
-      // 2. Check API response status
       if (response.statusCode === 201 && response.payload) {
-        // SUCCESS!
         toastStore.show(
           "Success",
           "Your community proposal has been submitted for review",
           "success"
         );
-        // ... (form reset) ...
       } else {
-        // API returned an error status (not 201)
         toastStore.show(
           "Error",
           `Failed to submit proposal: ${response.error || "Unknown error"}`,
           "error"
         );
-        // NO REDIRECT in this 'else' block
       }
     } catch (error) {
-      // Network error or other exception during API call
       console.error("Error submitting community proposal:", error);
       toastStore.show(
         "Error",

@@ -26,7 +26,6 @@
 
     try {
       const response = await contentService.getUserLikedThreads(userId);
-      // await new Promise(r => setTimeout(r, 500));
 
       if (response.statusCode >= 200 && response.statusCode < 300 && response.payload) {
         likedThreads = response.payload.threads || [];
