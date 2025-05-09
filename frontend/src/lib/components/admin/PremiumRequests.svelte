@@ -2,7 +2,6 @@
     import { onMount } from "svelte";
     import { toastStore } from "$lib/stores/toastStore";
     
-    // Types
     interface PremiumRequest {
         id: string;
         user: {
@@ -20,7 +19,6 @@
         subscription_price: number;
     }
     
-    // State
     let isLoading = $state(true);
     let premiumRequests = $state<PremiumRequest[]>([]);
     let showDetailModal = $state(false);
@@ -31,10 +29,8 @@
         premiumRequests.filter(req => req.status === 'pending').length
     );
     
-    // Filter state
     let statusFilter = $state<'all' | 'pending' | 'approved' | 'rejected'>('all');
     
-    // Filtered requests
     let filteredRequests = $derived(
         statusFilter === 'all' 
             ? premiumRequests 
@@ -48,19 +44,16 @@
     async function loadPremiumRequests() {
         isLoading = true;
         try {
-            // Mock API call - replace with actual API
             await new Promise(resolve => setTimeout(resolve, 1000));
             
-            // Mock data
             const paymentMethods = ['Credit Card', 'PayPal', 'Bank Transfer', 'Cryptocurrency'];
-            const subscriptionPlanOptions: ('monthly' | 'annual')[] = ['monthly', 'annual']; // Corrected definition
+            const subscriptionPlanOptions: ('monthly' | 'annual')[] = ['monthly', 'annual']; 
             
             premiumRequests = Array.from({ length: 20 }, (_, i) => {
                 const status: ('pending' | 'approved' | 'rejected')[] = ['pending', 'approved', 'rejected'];
-                // More pending than others for demo purposes
                 const statusIdx = i < 10 ? 0 : i < 15 ? 1 : 2;
                 const planTypeIdx = i % 2;
-                const planType = subscriptionPlanOptions[planTypeIdx]; // Corrected usage
+                const planType = subscriptionPlanOptions[planTypeIdx]; 
                 
                 return {
                     id: `pr-${i + 1}`,
@@ -80,7 +73,6 @@
                 };
             });
             
-            // Sort by request_date (newest first)
             premiumRequests.sort((a, b) => new Date(b.request_date).getTime() - new Date(a.request_date).getTime());
         } catch (error) {
             console.error('Error loading premium requests:', error);
@@ -106,10 +98,8 @@
         isProcessing = true;
         
         try {
-            // Mock API call - replace with actual API
             await new Promise(resolve => setTimeout(resolve, 1000));
             
-            // Update the request status locally
             premiumRequests = premiumRequests.map(req => {
                 if (req.id === selectedRequest!.id) {
                     return { ...req, status: 'approved' };
@@ -117,7 +107,6 @@
                 return req;
             });
             
-            // Mock email notification
             console.log(`Email would be sent to ${selectedRequest.user.email} informing them their premium request was approved`);
             
             toastStore.show("Success", "Premium request approved", "success");
@@ -139,10 +128,8 @@
         isProcessing = true;
         
         try {
-            // Mock API call - replace with actual API
             await new Promise(resolve => setTimeout(resolve, 1000));
             
-            // Update the request status locally
             premiumRequests = premiumRequests.map(req => {
                 if (req.id === selectedRequest!.id) {
                     return { ...req, status: 'rejected' };
@@ -150,7 +137,6 @@
                 return req;
             });
             
-            // Mock email notification
             console.log(`Email would be sent to ${selectedRequest.user.email} informing them their premium request was rejected with reason: ${rejectionReason}`);
             
             toastStore.show("Success", "Premium request rejected", "success");

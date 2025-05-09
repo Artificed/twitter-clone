@@ -2,7 +2,6 @@
     import { onMount } from "svelte";
     import { toastStore } from "$lib/stores/toastStore";
     
-    // Types
     interface Category {
         id: string;
         name: string;
@@ -13,14 +12,12 @@
         created_at: string;
     }
     
-    // State
     let isLoading = $state(true);
     let categories = $state<Category[]>([]);
     let showAddModal = $state(false);
     let showEditModal = $state(false);
     let selectedCategory = $state<Category | null>(null);
     
-    // Form state
     let newCategoryName = $state("");
     let newCategoryDescription = $state("");
     let newCategoryIcon = $state("");
@@ -33,10 +30,8 @@
     async function loadCategories() {
         isLoading = true;
         try {
-            // Mock API call - replace with actual API
             await new Promise(resolve => setTimeout(resolve, 1000));
             
-            // Mock data
             categories = [
                 {
                     id: "cat-1",
@@ -130,7 +125,6 @@
                 }
             ];
             
-            // Sort by thread count descending
             categories.sort((a, b) => b.thread_count - a.thread_count);
             
         } catch (error) {
@@ -174,14 +168,13 @@
         isSubmitting = true;
         
         try {
-            // Mock API call - replace with actual API
             await new Promise(resolve => setTimeout(resolve, 1000));
             
             const newCategory: Category = {
                 id: `cat-${categories.length + 1}`,
                 name: newCategoryName.trim(),
                 description: newCategoryDescription.trim(),
-                icon: newCategoryIcon || "📂", // Default icon if none selected
+                icon: newCategoryIcon || "📂", 
                 thread_count: 0,
                 status: 'active',
                 created_at: new Date().toISOString()
@@ -207,7 +200,6 @@
         isSubmitting = true;
         
         try {
-            // Mock API call - replace with actual API
             await new Promise(resolve => setTimeout(resolve, 1000));
             
             categories = categories.map(category => {
@@ -234,7 +226,6 @@
     
     async function toggleCategoryStatus(category: Category) {
         try {
-            // Mock API call - replace with actual API
             await new Promise(resolve => setTimeout(resolve, 800));
             
             const newStatus = category.status === 'active' ? 'inactive' : 'active';
@@ -265,7 +256,6 @@
         });
     }
     
-    // Common emoji options for category icons
     const commonEmojis = [
         "💻", "🔬", "🎮", "📚", "💪", "🎬", "🍲", "✈️", "🎵", "🎨", 
         "⚽", "🏀", "🎯", "🧩", "🌿", "🐾", "🚗", "📱", "💼", "🏠",
@@ -341,7 +331,6 @@
         </div>
     {/if}
     
-    <!-- Add Category Modal -->
     {#if showAddModal}
         <div class="modal-overlay">
             <div class="modal">
@@ -404,7 +393,6 @@
         </div>
     {/if}
     
-    <!-- Edit Category Modal -->
     {#if showEditModal && selectedCategory}
         <div class="modal-overlay">
             <div class="modal">

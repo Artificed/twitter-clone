@@ -2,7 +2,6 @@
     import { onMount } from "svelte";
     import { toastStore } from "$lib/stores/toastStore";
     
-    // Types
     interface Report {
         id: string;
         type: 'thread' | 'comment' | 'user' | 'community';
@@ -26,7 +25,6 @@
         };
     }
     
-    // State
     let isLoading = $state(true);
     let reports = $state<Report[]>([]);
     let showDetailModal = $state(false);
@@ -34,11 +32,9 @@
     let actionNotes = $state("");
     let isProcessing = $state(false);
     
-    // Filter state
     let statusFilter = $state<'all' | 'pending' | 'reviewed' | 'actioned' | 'dismissed'>('all');
     let typeFilter = $state<'all' | 'thread' | 'comment' | 'user' | 'community'>('all');
     
-    // Derived state
     let pendingCount = $derived(
         reports.filter(report => report.status === 'pending').length
     );
@@ -58,21 +54,17 @@
     async function loadReports() {
         isLoading = true;
         try {
-            // Mock API call - replace with actual API
             await new Promise(resolve => setTimeout(resolve, 1000));
             
-            // Mock data
             reports = Array.from({ length: 20 }, (_, i) => {
                 const types: ('thread' | 'comment' | 'user' | 'community')[] = 
                     ['thread', 'comment', 'user', 'community'];
                 const statuses: ('pending' | 'reviewed' | 'actioned' | 'dismissed')[] = 
                     ['pending', 'reviewed', 'actioned', 'dismissed'];
                 
-                // More pending than others for demo purposes
                 const typeIndex = i % 4;
                 const statusIndex = i < 12 ? 0 : i % 3 + 1;
                 
-                // Generate appropriate content preview based on type
                 let contentPreview = '';
                 switch(types[typeIndex]) {
                     case 'thread':
@@ -113,7 +105,6 @@
                 };
             });
             
-            // Sort by created_at (newest first) and status (pending first)
             reports.sort((a, b) => {
                 if (a.status === 'pending' && b.status !== 'pending') return -1;
                 if (a.status !== 'pending' && b.status === 'pending') return 1;
@@ -180,10 +171,8 @@
         isProcessing = true;
         
         try {
-            // Mock API call - replace with actual API
             await new Promise(resolve => setTimeout(resolve, 800));
             
-            // Update the report status locally
             reports = reports.map(report => {
                 if (report.id === selectedReport!.id) {
                     return { ...report, status: 'reviewed' };
@@ -210,10 +199,8 @@
         isProcessing = true;
         
         try {
-            // Mock API call - replace with actual API
             await new Promise(resolve => setTimeout(resolve, 1000));
             
-            // Update the report status locally
             reports = reports.map(report => {
                 if (report.id === selectedReport!.id) {
                     return { ...report, status: 'actioned' };
@@ -221,10 +208,8 @@
                 return report;
             });
             
-            // Log action that would be taken based on report type
             console.log(`Action taken on ${selectedReport.type} report: ${actionNotes}`);
             
-            // Would also notify reported user here in a real implementation
             if (selectedReport.reported_user) {
                 console.log(`Notification would be sent to user ${selectedReport.reported_user.username}`);
             }
@@ -244,10 +229,8 @@
         isProcessing = true;
         
         try {
-            // Mock API call - replace with actual API
             await new Promise(resolve => setTimeout(resolve, 800));
             
-            // Update the report status locally
             reports = reports.map(report => {
                 if (report.id === selectedReport!.id) {
                     return { ...report, status: 'dismissed' };

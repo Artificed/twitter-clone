@@ -2,7 +2,6 @@
     import { onMount } from "svelte";
     import { toastStore } from "$lib/stores/toastStore";
     
-    // Types
     interface NewsletterHistory {
         id: string;
         title: string;
@@ -12,7 +11,6 @@
         open_count: number;
     }
     
-    // State
     let isLoading = $state(true);
     let newsletters = $state<NewsletterHistory[]>([]);
     let showCreateModal = $state(false);
@@ -33,10 +31,8 @@
     async function loadNewsletterHistory() {
         isLoading = true;
         try {
-            // Mock API call - replace with actual API
             await new Promise(resolve => setTimeout(resolve, 1000));
             
-            // Mock data
             newsletters = Array.from({ length: 5 }, (_, i) => ({
                 id: `newsletter-${i + 1}`,
                 title: `Newsletter #${i + 1}: ${getRandomTitle()}`,
@@ -46,7 +42,6 @@
                 open_count: Math.floor(Math.random() * 3000) + 500
             }));
             
-            // Sort by sent_at (newest first)
             newsletters.sort((a, b) => new Date(b.sent_at).getTime() - new Date(a.sent_at).getTime());
         } catch (error) {
             console.error('Error loading newsletter history:', error);
@@ -58,10 +53,8 @@
     
     async function getSubscriberCount() {
         try {
-            // Mock API call - replace with actual API
             await new Promise(resolve => setTimeout(resolve, 800));
             
-            // Mock subscriber count
             subscriberCount = Math.floor(Math.random() * 20000) + 5000;
         } catch (error) {
             console.error('Error getting subscriber count:', error);
@@ -98,10 +91,8 @@
         isSending = true;
         
         try {
-            // Mock API call - replace with actual API
             await new Promise(resolve => setTimeout(resolve, 2000));
             
-            // Create a new newsletter object
             const newNewsletter: NewsletterHistory = {
                 id: `newsletter-${Date.now()}`,
                 title: newsletterTitle,
@@ -111,7 +102,6 @@
                 open_count: 0
             };
             
-            // Add to the top of the newsletters array
             newsletters = [newNewsletter, ...newsletters];
             
             toastStore.show("Success", "Newsletter sent successfully!", "success");
