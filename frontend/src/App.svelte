@@ -131,7 +131,7 @@
     </MainLayout>
   </Route>
 
-  <Route path="/communities/explore/" >
+  <Route path="/explore/" >
     <MainLayout>
       <ExplorePage />
     </MainLayout>
