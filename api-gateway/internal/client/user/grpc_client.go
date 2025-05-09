@@ -13,13 +13,13 @@ import (
 
 type grpcClient struct {
 	userServiceClient             pb.UserServiceClient
-	securityQuestionServiceClient pbsecurity.SecurityQuestionServiceClient // Added security question service client
+	securityQuestionServiceClient pbsecurity.SecurityQuestionServiceClient 
 }
 
 func NewUserGRPCClient(conn *grpc.ClientConn) Client {
 	return &grpcClient{
 		userServiceClient:             pb.NewUserServiceClient(conn),
-		securityQuestionServiceClient: pbsecurity.NewSecurityQuestionServiceClient(conn), // Initialize security question service client
+		securityQuestionServiceClient: pbsecurity.NewSecurityQuestionServiceClient(conn), 
 	}
 }
 
@@ -113,30 +113,27 @@ func (c *grpcClient) UpdateUser(ctx context.Context, req *pb.UpdateUserRequest) 
 	return res, nil
 }
 
-// UpdateUserPinnedItem calls the user service to pin or unpin an item.
 func (c *grpcClient) UpdateUserPinnedItem(ctx context.Context, userID string, itemID string) error {
 	req := &pb.UpdateUserPinnedItemRequest{
 		UserId: userID,
-		ItemId: itemID, // Pass the itemID (can be empty for unpinning)
+		ItemId: itemID, 
 	}
 
 	_, err := c.userServiceClient.UpdateUserPinnedItem(ctx, req)
 	if err != nil {
-		// Log or handle the error appropriately
 		st, ok := status.FromError(err)
 		if ok {
 			fmt.Printf("gRPC Client: UpdateUserPinnedItem failed with code %s: %v\n", st.Code(), st.Message())
 		} else {
 			fmt.Printf("gRPC Client: UpdateUserPinnedItem failed with non-gRPC error: %v\n", err)
 		}
-		return err // Return the original error for the handler to process
+		return err 
 	}
 
 	fmt.Printf("gRPC Client: Successfully called UpdateUserPinnedItem for user %s\n", userID)
 	return nil
 }
 
-// ToggleFollow calls the user service to toggle the follow status.
 func (c *grpcClient) ToggleFollow(ctx context.Context, req *pb.ToggleFollowRequest) (*pb.ToggleFollowResponse, error) {
 	res, err := c.userServiceClient.ToggleFollow(ctx, req)
 	if err != nil {
@@ -152,7 +149,6 @@ func (c *grpcClient) ToggleFollow(ctx context.Context, req *pb.ToggleFollowReque
 	return res, nil
 }
 
-// ToggleBlock calls the user service to toggle the block status.
 func (c *grpcClient) ToggleBlock(ctx context.Context, req *pb.ToggleBlockRequest) (*pb.ToggleBlockResponse, error) {
 	res, err := c.userServiceClient.ToggleBlock(ctx, req)
 	if err != nil {
@@ -318,8 +314,6 @@ func (c *grpcClient) ToggleNotifyOnCommunity(ctx context.Context, req *pb.Toggle
 	return res, nil
 }
 
-// --- Other Toggle Implementations ---
-
 func (c *grpcClient) ToggleAccountActivation(ctx context.Context, req *pb.ToggleAccountActivationRequest) (*pb.ToggleAccountActivationResponse, error) {
 	res, err := c.userServiceClient.ToggleAccountActivation(ctx, req)
 	if err != nil {
@@ -349,8 +343,6 @@ func (c *grpcClient) ToggleAccountPrivacy(ctx context.Context, req *pb.ToggleAcc
 	fmt.Printf("gRPC Client: Successfully called ToggleAccountPrivacy for user %s\n", req.GetUserId())
 	return res, nil
 }
-
-// --- Premium Request gRPC Client Implementations ---
 
 func (c *grpcClient) CreatePremiumRequest(ctx context.Context, req *pb.CreatePremiumRequestRequest) (*pb.CreatePremiumRequestResponse, error) {
 	res, err := c.userServiceClient.CreatePremiumRequest(ctx, req)

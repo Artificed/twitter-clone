@@ -44,7 +44,6 @@ func (h *CommunityHandler) parsePagination(c *gin.Context) (page, limit int32) {
 	if err != nil || limitInt < 1 {
 		limitInt = defaultLimit
 	}
-	// You might want to add a max limit check here, e.g., if limitInt > 100 { limitInt = 100 }
 
 	return int32(pageInt), int32(limitInt)
 }
@@ -70,7 +69,6 @@ func convertProtoCommunityToPreviewDTO(pc *pb.Community) communitydto.CommunityP
 	}
 }
 
-// Helper function to convert proto community to CommunityDTO
 func convertProtoCommunityToDTO(pc *pb.Community) communitydto.CommunityDTO {
 	return communitydto.CommunityDTO{
 		ID:          pc.Id,
@@ -85,7 +83,6 @@ func convertProtoCommunityToDTO(pc *pb.Community) communitydto.CommunityDTO {
 	}
 }
 
-// Helper function to convert proto members to DTO
 func convertProtoMembersToDTO(protoMembers []*pb.MemberSummary) []communitydto.MemberSummary {
 	members := make([]communitydto.MemberSummary, len(protoMembers))
 	for i, pm := range protoMembers {
@@ -103,7 +100,6 @@ func convertProtoMembersToDTO(protoMembers []*pb.MemberSummary) []communitydto.M
 	return members
 }
 
-// Helper function to convert proto join requests to DTO
 func convertProtoJoinRequestsToDTO(protoJoinRequests []*pb.JoinRequest) []communitydto.JoinRequest {
 	joinRequests := make([]communitydto.JoinRequest, len(protoJoinRequests))
 	for i, pj := range protoJoinRequests {
@@ -679,7 +675,6 @@ func (h *CommunityHandler) GetCommunityCategory(c *gin.Context) {
 // @Summary Create a new community proposal
 // @Description Allows an authenticated user to create a new community proposal. Accepts multipart/form-data for details and optional logo/banner images.
 // @Tags community
-// @Accept mpfd // mpfd is short for multipart/form-data
 // @Produce json
 // @Param name formData string true "Name of the community"
 // @Param description formData string true "Description of the community"
@@ -738,8 +733,8 @@ func (h *CommunityHandler) CreateCommunityProposal(c *gin.Context) {
 	grpcReq := &pb.CreateCommunityProposalRequest{
 		Name:        req.Name,
 		Description: req.Description,
-		LogoUrl:     req.LogoURL,   // Use the uploaded URL
-		BannerUrl:   req.BannerURL, // Use the uploaded URL
+		LogoUrl:     req.LogoURL,   
+		BannerUrl:   req.BannerURL,
 		Rules:       req.Rules,
 		Categories:  protoCategories,
 	}
@@ -756,7 +751,6 @@ func (h *CommunityHandler) CreateCommunityProposal(c *gin.Context) {
 	})
 }
 
-// Helper function to convert proto CommunityProposalProto to DTO
 func convertProtoCommunityProposalToDTO(pcp *pb.CommunityProposalProto) communitydto.CommunityProposalDTO {
 	return communitydto.CommunityProposalDTO{
 		ID:          pcp.Id,
@@ -782,7 +776,7 @@ func convertProtoCommunityProposalToDTO(pcp *pb.CommunityProposalProto) communit
 // @Failure 500 {object} map[string]string "error": "Internal server error"
 // @Router /communities/proposals [get]
 func (h *CommunityHandler) GetCommunityProposal(c *gin.Context) {
-	grpcReq := &pb.GetCommunityProposalRequest{} // Assuming no params for now
+	grpcReq := &pb.GetCommunityProposalRequest{} 
 
 	resp, err := h.communityClient.GetCommunityProposal(c.Request.Context(), grpcReq)
 	if err != nil {
@@ -836,7 +830,7 @@ func (h *CommunityHandler) UpdateCommunityProposal(c *gin.Context) {
 		Approved: req.Approved,
 	}
 
-	_, err := h.communityClient.UpdateCommunityProposal(c.Request.Context(), grpcReq) // resp is not used as per proto def
+	_, err := h.communityClient.UpdateCommunityProposal(c.Request.Context(), grpcReq) 
 	if err != nil {
 		h.logger.Error("Failed to update community proposal via gRPC", zap.Error(err), zap.String("proposalID", proposalID))
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to update community proposal"})

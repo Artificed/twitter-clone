@@ -60,41 +60,36 @@ type GetUserProfileRequest struct {
 	ProfileUserID string `uri:"user_id" binding:"required,uuid"`
 }
 
-// UpdateUserRequest defines the structure for parsing the update user request form data.
 type UpdateUserRequest struct {
 	Name                   *string               `form:"name"`
 	Username               *string               `form:"username"`
 	Email                  *string               `form:"email"`
-	Password               *string               `form:"password"` // New password
+	Password               *string               `form:"password"` 
 	Gender                 *string               `form:"gender"`
 	ProfileImage           *multipart.FileHeader `form:"profile_image"`
 	BannerImage            *multipart.FileHeader `form:"banner_image"`
-	DateOfBirth            *string               `form:"date_of_birth"` // String to parse date
+	DateOfBirth            *string               `form:"date_of_birth"` 
 	Bio                    *string               `form:"bio"`
 	IsPrivate              *bool                 `form:"is_private"`
 	SubscribedToNewsletter *bool                 `form:"subscribed_to_newsletter"`
 
-	// Parsed fields (not directly from form)
 	ParsedDateOfBirth *time.Time
 }
 
-// ParseUpdateUserRequest parses the multipart form data for updating a user.
 func ParseUpdateUserRequest(c *gin.Context) (*UpdateUserRequest, error) {
 	var req UpdateUserRequest
 	if err := c.ShouldBind(&req); err != nil {
 		return nil, err
 	}
 
-	// Handle file uploads explicitly
 	profileImg, _ := c.FormFile("profile_image")
 	req.ProfileImage = profileImg
 
 	bannerImg, _ := c.FormFile("banner_image")
 	req.BannerImage = bannerImg
 
-	// Parse DateOfBirth if provided
 	if req.DateOfBirth != nil && *req.DateOfBirth != "" {
-		dob, err := time.Parse("2006-01-02", *req.DateOfBirth) // Assuming YYYY-MM-DD format
+		dob, err := time.Parse("2006-01-02", *req.DateOfBirth) 
 		if err != nil {
 			return nil, errors.New("invalid date_of_birth format, please use YYYY-MM-DD")
 		}
@@ -104,35 +99,19 @@ func ParseUpdateUserRequest(c *gin.Context) (*UpdateUserRequest, error) {
 	return &req, nil
 }
 
-// UpdateUserPinnedItemRequest defines the structure for the request body
-// when pinning or unpinning an item (thread or reply) to a user's profile.
 type UpdateUserPinnedItemRequest struct {
-	// ItemID is the ID of the thread or reply to pin.
-	// Send an empty string or omit the field to unpin the currently pinned item.
-	ItemID string `json:"item_id"` // Allow empty string for unpinning
+	ItemID string `json:"item_id"`
 }
-
-// ToggleFollowRequest - No body needed, IDs typically come from Auth Context and URI param.
-// type ToggleFollowRequest struct {}
-
-// ToggleBlockRequest - No body needed, IDs typically come from Auth Context and URI param.
-// type ToggleBlockRequest struct {}
-
-// ReportUserRequest defines the structure for the request body when reporting a user.
 type ReportUserRequest struct {
 	Reason string `json:"reason" binding:"required"`
 }
 
-// --- Premium Request DTOs ---
-
-// CreatePremiumRequestRequest defines the structure for a user submitting a premium request.
 type CreatePremiumRequestRequest struct {
 	IdentityCardNumber int                   `form:"identity_card_number" binding:"required"`
 	Reason             string                `form:"reason" binding:"required"`
 	FaceImage          *multipart.FileHeader `form:"face_image" binding:"required"`
 }
 
-// ParseCreatePremiumRequest parses the multipart form data for creating a premium request.
 func ParseCreatePremiumRequest(c *gin.Context) (*CreatePremiumRequestRequest, error) {
 	var req CreatePremiumRequestRequest
 	if err := c.ShouldBind(&req); err != nil {
@@ -162,10 +141,7 @@ type UpdatePasswordRequest struct {
 	NewPassword string `json:"new_password" binding:"required"`
 }
 
-// GetAllUserDetailsRequest defines the request for fetching all user details.
-// It's currently empty but can be extended with pagination/filtering later.
 type GetAllUserDetailsRequest struct {
-	// No parameters for now, could add pagination, filters etc.
 }
 
 type UpdateUserBanRequestDTO struct {

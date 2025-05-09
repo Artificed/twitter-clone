@@ -57,8 +57,6 @@ func (c *grpcClient) GetTrendingHashtags(ctx context.Context, req *pb.GetTrendin
 	return res, nil
 }
 
-// --- Thread Detail Client Method ---
-
 func (c *grpcClient) GetThreadDetails(ctx context.Context, req *pb.GetThreadDetailsRequest) (*pb.GetThreadDetailsResponse, error) {
 	res, err := c.contentServiceClient.GetThreadDetails(ctx, req)
 	if err != nil {
@@ -67,8 +65,6 @@ func (c *grpcClient) GetThreadDetails(ctx context.Context, req *pb.GetThreadDeta
 	}
 	return res, nil
 }
-
-// --- Interaction Client Methods ---
 
 func (c *grpcClient) LikeThread(ctx context.Context, req *pb.LikeThreadRequest) (*pb.LikeThreadResponse, error) {
 	res, err := c.contentServiceClient.LikeThread(ctx, req)

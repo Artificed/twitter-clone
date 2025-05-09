@@ -22,6 +22,98 @@
     "host": "localhost:8080",
     "basePath": "/",
     "paths": {
+        "/admin/users/{user_id}/ban": {
+            "patch": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Allows an admin to ban or unban a user.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "users",
+                    "admin"
+                ],
+                "summary": "Update User Ban Status (Admin)",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "User ID to ban/unban",
+                        "name": "user_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Ban status",
+                        "name": "banRequest",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/userdto.UpdateUserBanRequestDTO"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "User ban status updated successfully",
+                        "schema": {
+                            "$ref": "#/definitions/userdto.UpdateUserBanResponseDTO"
+                        }
+                    },
+                    "400": {
+                        "description": "error\": \"Invalid request payload or user ID",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "error\": \"Unauthorized (not an admin)",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "error\": \"User not found",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "error\": \"Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "error\": \"User service unavailable",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/auth/google/callback": {
             "post": {
                 "description": "Processes the OAuth callback from Google, exchanging the code for tokens",
@@ -896,10 +988,7 @@
                         "BearerAuth": []
                     }
                 ],
-                "description": "Allows an authenticated user to create a new community proposal.",
-                "consumes": [
-                    "application/json"
-                ],
+                "description": "Allows an authenticated user to create a new community proposal. Accepts multipart/form-data for details and optional logo/banner images.",
                 "produces": [
                     "application/json"
                 ],
@@ -909,13 +998,44 @@
                 "summary": "Create a new community proposal",
                 "parameters": [
                     {
-                        "description": "Community Proposal Payload",
-                        "name": "request",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/communitydto.CreateCommunityProposalRequest"
-                        }
+                        "type": "string",
+                        "description": "Name of the community",
+                        "name": "name",
+                        "in": "formData",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Description of the community",
+                        "name": "description",
+                        "in": "formData",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Rules for the community",
+                        "name": "rules",
+                        "in": "formData",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "JSON string array of category UUIDs. e.g., [\\",
+                        "name": "category_ids_string",
+                        "in": "formData",
+                        "required": true
+                    },
+                    {
+                        "type": "file",
+                        "description": "Logo image for the community",
+                        "name": "logo_file",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "file",
+                        "description": "Banner image for the community",
+                        "name": "banner_file",
+                        "in": "formData"
                     }
                 ],
                 "responses": {
@@ -926,7 +1046,7 @@
                         }
                     },
                     "400": {
-                        "description": "error: Invalid request payload",
+                        "description": "error: Invalid request payload or format",
                         "schema": {
                             "type": "object",
                             "additionalProperties": {
@@ -2441,6 +2561,58 @@
                         "description": "List of user summaries",
                         "schema": {
                             "$ref": "#/definitions/userdto.GetAllUsersResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "error\": \"Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "error\": \"Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "error\": \"User service unavailable",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/users/all/details": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Retrieves a detailed list of all users in the system.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "users"
+                ],
+                "summary": "Get All User Details",
+                "responses": {
+                    "200": {
+                        "description": "Detailed list of users",
+                        "schema": {
+                            "$ref": "#/definitions/userdto.GetAllUserDetailsResponse"
                         }
                     },
                     "401": {
@@ -4511,44 +4683,10 @@
                     "type": "string"
                 },
                 "status": {
-                    "description": "e.g., \"pending\", \"approved\", \"rejected\"",
+                    "description": "\"pending\", \"approved\", \"rejected\"",
                     "type": "string"
                 },
                 "updated_at": {
-                    "type": "string"
-                }
-            }
-        },
-        "communitydto.CreateCommunityProposalRequest": {
-            "type": "object",
-            "required": [
-                "category_ids",
-                "description",
-                "name",
-                "rules"
-            ],
-            "properties": {
-                "banner_url": {
-                    "type": "string"
-                },
-                "category_ids": {
-                    "description": "Expecting a list of category UUIDs",
-                    "type": "array",
-                    "minItems": 1,
-                    "items": {
-                        "type": "string"
-                    }
-                },
-                "description": {
-                    "type": "string"
-                },
-                "logo_url": {
-                    "type": "string"
-                },
-                "name": {
-                    "type": "string"
-                },
-                "rules": {
                     "type": "string"
                 }
             }
@@ -4560,7 +4698,6 @@
                     "type": "string"
                 },
                 "status": {
-                    "description": "e.g., \"pending_approval\"",
                     "type": "string"
                 }
             }
@@ -4840,7 +4977,6 @@
             ],
             "properties": {
                 "approved": {
-                    "description": "true for approve, false for reject",
                     "type": "boolean"
                 },
                 "proposal_id": {
@@ -4855,7 +4991,6 @@
                     "type": "string"
                 },
                 "status": {
-                    "description": "e.g., \"approved\", \"rejected\"",
                     "type": "string"
                 }
             }
@@ -5368,6 +5503,17 @@
                 }
             }
         },
+        "userdto.GetAllUserDetailsResponse": {
+            "type": "object",
+            "properties": {
+                "users": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/userdto.UserDetailsDTO"
+                    }
+                }
+            }
+        },
         "userdto.GetAllUsersResponse": {
             "type": "object",
             "properties": {
@@ -5422,7 +5568,6 @@
                     "type": "string"
                 },
                 "email": {
-                    "description": "Fields typically only shown for Own Profile, but included here.\nThey will be null if not provided by the service (e.g., for other users).",
                     "type": "string"
                 },
                 "followers_count": {
@@ -5444,7 +5589,6 @@
                     "type": "boolean"
                 },
                 "is_following": {
-                    "description": "Viewer-specific fields (pointers to include presence information)",
                     "type": "boolean"
                 },
                 "is_private": {
@@ -5596,7 +5740,6 @@
             "type": "object",
             "properties": {
                 "message": {
-                    "description": "Optional message",
                     "type": "string"
                 },
                 "success": {
@@ -5745,11 +5888,32 @@
                 }
             }
         },
+        "userdto.UpdateUserBanRequestDTO": {
+            "type": "object",
+            "required": [
+                "is_banned"
+            ],
+            "properties": {
+                "is_banned": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "userdto.UpdateUserBanResponseDTO": {
+            "type": "object",
+            "properties": {
+                "message": {
+                    "type": "string"
+                },
+                "success": {
+                    "type": "boolean"
+                }
+            }
+        },
         "userdto.UpdateUserPinnedItemRequest": {
             "type": "object",
             "properties": {
                 "item_id": {
-                    "description": "ItemID is the ID of the thread or reply to pin.\nSend an empty string or omit the field to unpin the currently pinned item.",
                     "type": "string"
                 }
             }
@@ -5758,6 +5922,35 @@
             "type": "object",
             "properties": {
                 "message": {
+                    "type": "string"
+                }
+            }
+        },
+        "userdto.UserDetailsDTO": {
+            "type": "object",
+            "properties": {
+                "email": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "is_banned": {
+                    "type": "boolean"
+                },
+                "is_verified": {
+                    "type": "boolean"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "profile_image_url": {
+                    "type": "string"
+                },
+                "subscribed_to_newsletter": {
+                    "type": "boolean"
+                },
+                "username": {
                     "type": "string"
                 }
             }

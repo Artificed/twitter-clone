@@ -16,12 +16,7 @@ type GetThreadDisplaysRequest struct {
 	RequestingUserID string `form:"requesting_user_id"`
 }
 
-// MediaInputDTO is now primarily for the JSON string part if needed,
-// but files will be handled separately.
 type MediaInputDTO struct {
-	// We might not need this if we just rely on the file headers,
-	// but keeping it for potential future use or if metadata is sent separately.
-	// MediaType string `json:"media_type"` // Example: Could be inferred or sent separately
 }
 
 type PollOptionInputDTO struct {
@@ -119,49 +114,44 @@ type UnbookmarkThreadRequest struct {
 }
 
 type DeleteThreadRequest struct {
-	ThreadID         string `uri:"thread_id" binding:"required,uuid"` // From path parameter
-	RequestingUserID string // Set internally from middleware/context
+	ThreadID         string `uri:"thread_id" binding:"required,uuid"`
+	RequestingUserID string 
 }
 
-// --- User Profile Content Requests ---
-
 type GetUserPostsRequest struct {
-	TargetUserID     string `uri:"user_id" binding:"required,uuid"` // From path parameter
-	RequestingUserID string // Set internally from middleware/context
+	TargetUserID     string `uri:"user_id" binding:"required,uuid"` 
+	RequestingUserID string
 }
 
 type GetUserRepliesRequest struct {
-	TargetUserID     string `uri:"user_id" binding:"required,uuid"` // From path parameter
-	RequestingUserID string // Set internally from middleware/context
+	TargetUserID     string `uri:"user_id" binding:"required,uuid"`
+	RequestingUserID string 
 }
 
 type GetUserLikedThreadsRequest struct {
-	TargetUserID     string `uri:"user_id" binding:"required,uuid"` // From path parameter
-	RequestingUserID string // Set internally from middleware/context
+	TargetUserID     string `uri:"user_id" binding:"required,uuid"` 
+	RequestingUserID string 
 }
 
 type GetUserThreadsWithMediaRequest struct {
-	TargetUserID string `uri:"user_id" binding:"required,uuid"` // From path parameter
+	TargetUserID string `uri:"user_id" binding:"required,uuid"` 
 }
 
 type GetUserBookmarkedThreadsRequest struct {
-	TargetUserID     string `uri:"user_id" binding:"required,uuid"` // From path parameter
-	RequestingUserID string // Set internally from middleware/context
+	TargetUserID     string `uri:"user_id" binding:"required,uuid"` 
+	RequestingUserID string 
 }
 
-// GetTopCommunityThreadsRequest defines parameters for fetching top threads in a community.
 type GetTopCommunityThreadsRequest struct {
 	CommunityID string `json:"community_id" binding:"required"`
 }
 
-// GetCommunityMediaItemRequest defines parameters for fetching media items in a community.
 type GetCommunityMediaItemRequest struct {
 	CommunityID string `json:"community_id" binding:"required"`
 	Limit       int32  `json:"limit" binding:"omitempty,gte=1,lte=100"`
 	Offset      int32  `json:"offset" binding:"omitempty,gte=0"`
 }
 
-// GetLatestCommunityThreadsRequest defines parameters for fetching the latest threads in a community.
 type GetLatestCommunityThreadsRequest struct {
 	CommunityID string `json:"community_id" binding:"required"`
 }

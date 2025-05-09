@@ -50,8 +50,6 @@ type GetSuggestedUsersResponseDTO struct {
 	SuggestedUsers []*SuggestedUserDTO `json:"suggested_users"`
 }
 
-// GetUserProfileResponse mirrors the structure of userProto.GetUserProfileResponse
-// but uses JSON tags and standard Go types.
 type GetUserProfileResponse struct {
 	ID              string    `json:"id"`
 	Name            string    `json:"name"`
@@ -68,39 +66,31 @@ type GetUserProfileResponse struct {
 	PinnedThreadID *string `json:"pinned_thread_id"`
 	PinnedReplyID  *string `json:"pinned_reply_id"`
 
-	// Viewer-specific fields (pointers to include presence information)
 	IsFollowing      *bool `json:"is_following"`
 	IsBlocked        *bool `json:"is_blocked"`
 	IsBlockingViewer *bool `json:"is_blocking_viewer"`
 
-	// Fields typically only shown for Own Profile, but included here.
-	// They will be null if not provided by the service (e.g., for other users).
 	Email                  *string    `json:"email"`
 	DateOfBirth            *time.Time `json:"date_of_birth"`
 	Gender                 *string    `json:"gender"`
 	SubscribedToNewsletter *bool      `json:"subscribed_to_newsletter"`
 }
 
-// UpdateUserPinnedItemResponse defines the structure for the response
-// after successfully pinning or unpinning an item.
 type UpdateUserPinnedItemResponse struct {
 	Message string `json:"message"`
 }
 
-// ToggleFollowResponse defines the structure for the response after toggling follow status.
 type ToggleFollowResponse struct {
 	IsFollowing bool `json:"is_following"`
 }
 
-// ToggleBlockResponse defines the structure for the response after toggling block status.
 type ToggleBlockResponse struct {
 	IsBlocking bool `json:"is_blocking"`
 }
 
-// ReportUserResponse defines the structure for the response after reporting a user.
 type ReportUserResponse struct {
 	Success bool   `json:"success"`
-	Message string `json:"message,omitempty"` // Optional message
+	Message string `json:"message,omitempty"`
 }
 
 type UserSummaryDTO struct {
@@ -115,9 +105,6 @@ type GetAllUsersResponse struct {
 	Users []*UserSummaryDTO `json:"users"`
 }
 
-// --- Responses for Settings/Toggles ---
-
-// UserSettingsDTO mirrors pb.UserSettings
 type UserSettingsDTO struct {
 	IsPrivate         bool   `json:"is_private"`
 	DisplayFontSize   string `json:"display_font_size"`
@@ -130,29 +117,21 @@ type UserSettingsDTO struct {
 	NotifyOnCommunity bool   `json:"notify_on_community"`
 }
 
-// GetUserSettingsResponse wraps the UserSettingsDTO
 type GetUserSettingsResponse struct {
 	Settings UserSettingsDTO `json:"settings"`
 }
 
-// ToggleResponse is a generic response for toggle operations
 type ToggleResponse struct {
-	IsEnabled bool `json:"is_enabled"` // Use IsEnabled for notification toggles
+	IsEnabled bool `json:"is_enabled"` 
 }
 
-// ToggleAccountActivationResponse defines the response for toggling account activation
 type ToggleAccountActivationResponse struct {
 	IsActive bool `json:"is_active"`
 }
 
-// ToggleAccountPrivacyResponse defines the response for toggling account privacy
 type ToggleAccountPrivacyResponse struct {
 	IsPrivate bool `json:"is_private"`
 }
-
-// Specific toggle responses can alias the generic one if preferred,
-// or be defined explicitly if they might diverge later.
-// Using explicit types for clarity:
 
 type ToggleNotifyOnLikeResponse struct {
 	IsEnabled bool `json:"is_enabled"`
@@ -174,7 +153,6 @@ type ToggleNotifyOnCommunityResponse struct {
 	IsEnabled bool `json:"is_enabled"`
 }
 
-// --- Premium Request DTOs ---
 type PremiumRequestInfoDTO struct {
 	ID                 string     `json:"id"`
 	UserID             string     `json:"user_id"`

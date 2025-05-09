@@ -70,8 +70,6 @@ type GetCategoriesResponse struct {
 	Categories []CategoryDTO `json:"categories"`
 }
 
-// --- Create Thread DTOs ---
-
 type CreateThreadResponse struct {
 	ThreadID string `json:"thread_id"`
 }
@@ -121,8 +119,6 @@ type UnbookmarkThreadResponse struct {
 type DeleteThreadResponse struct {
 	Message string `json:"message"`
 }
-
-// --- User Profile Content Responses ---
 
 type GetUserPostsResponse struct {
 	Threads []ThreadDisplay `json:"threads"`

@@ -121,7 +121,7 @@ func (h *ContentHandler) GetThreadDisplays(c *gin.Context) {
 			}
 		}
 
-		threadDTO := contentdto.ThreadDisplay{ // Renamed 'threads' to 'threadDTO' for clarity in this scope
+		threadDTO := contentdto.ThreadDisplay{
 			ID:                 t.Id,
 			UserID:             t.UserId,
 			User:               user,
@@ -139,15 +139,14 @@ func (h *ContentHandler) GetThreadDisplays(c *gin.Context) {
 			IsRepostedByUser:   t.IsRepostedByUser,
 			IsCommentedByUser:  t.IsCommentedByUser,
 			Categories:         t.Categories,
-			IsPinned:           t.IsPinned, // Map IsPinned
+			IsPinned:           t.IsPinned, 
 		}
 
-		// Map ParentThreadID if it exists
 		if t.ParentThreadId != nil {
-			threadDTO.ParentThreadID = t.ParentThreadId // Assign pointer directly
+			threadDTO.ParentThreadID = t.ParentThreadId 
 		}
 
-		threads = append(threads, threadDTO) // Append the constructed DTO
+		threads = append(threads, threadDTO) 
 	}
 	c.JSON(http.StatusOK, contentdto.GetThreadDisplaysResponse{
 		Threads:     threads,
@@ -662,7 +661,7 @@ func (h *ContentHandler) GetThreadDetails(c *gin.Context) {
 		replyDTO, err := convertProtoToThreadDisplayDTO(replyProto)
 		if err != nil {
 			log.Printf("Error converting reply proto to DTO: %v", err)
-			continue // Skip problematic reply
+			continue
 		}
 		replyDTOs = append(replyDTOs, *replyDTO)
 	}
@@ -746,12 +745,11 @@ func convertProtoToThreadDisplayDTO(t *pb.ThreadDisplay) (*contentdto.ThreadDisp
 		IsRepostedByUser:   t.IsRepostedByUser,
 		IsCommentedByUser:  t.IsCommentedByUser,
 		Categories:         t.Categories,
-		IsPinned:           t.IsPinned, // Map IsPinned
+		IsPinned:           t.IsPinned, 
 	}
 
-	// Map ParentThreadID if it exists
 	if t.ParentThreadId != nil {
-		threadDTO.ParentThreadID = t.ParentThreadId // Assign pointer directly
+		threadDTO.ParentThreadID = t.ParentThreadId 
 	}
 
 	return threadDTO, nil
@@ -802,7 +800,7 @@ func (h *ContentHandler) GetUserPosts(c *gin.Context) {
 		threadDTO, err := convertProtoToThreadDisplayDTO(threadProto)
 		if err != nil {
 			log.Printf("Error converting user post proto to DTO: %v", err)
-			continue // Skip problematic thread
+			continue 
 		}
 		threadsDTO = append(threadsDTO, *threadDTO)
 	}
@@ -999,7 +997,7 @@ func (h *ContentHandler) DeleteThread(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Invalid User ID format in context"})
 		return
 	}
-	req.RequestingUserID = userIDStr // Set the user ID from context
+	req.RequestingUserID = userIDStr 
 
 	grpcReq := &pb.DeleteThreadRequest{
 		ThreadId: req.ThreadID,
@@ -1009,11 +1007,9 @@ func (h *ContentHandler) DeleteThread(c *gin.Context) {
 	resp, err := h.contentClient.DeleteThread(c.Request.Context(), grpcReq)
 	if err != nil {
 		log.Printf("gRPC DeleteThread failed: %v", err)
-		// TODO: Map specific gRPC error codes (NotFound, PermissionDenied) to HTTP status codes
-		// For now, using a generic error message, but ideally check err details
-		if err.Error() == "rpc error: code = NotFound desc = thread not found" { // Example check
+		if err.Error() == "rpc error: code = NotFound desc = thread not found" { 
 			c.JSON(http.StatusNotFound, gin.H{"error": "Thread not found"})
-		} else if err.Error() == "rpc error: code = PermissionDenied desc = user does not have permission to delete this thread" { // Example check
+		} else if err.Error() == "rpc error: code = PermissionDenied desc = user does not have permission to delete this thread" { 
 			c.JSON(http.StatusForbidden, gin.H{"error": "User does not have permission to delete this thread"})
 		} else {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to delete thread: " + err.Error()})
@@ -1022,7 +1018,6 @@ func (h *ContentHandler) DeleteThread(c *gin.Context) {
 	}
 
 	if !resp.Success {
-		// This case might be redundant if errors are handled above, but included for completeness
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to delete thread, operation reported unsuccessful"})
 		return
 	}
@@ -1224,10 +1219,9 @@ func (h *ContentHandler) GetLatestCommunityThreads(c *gin.Context) {
 
 	var threads []contentdto.ThreadDisplay
 	for _, threadProto := range resp.Threads {
-		dto, err := convertProtoToThreadDisplayDTO(threadProto) // Use the correct conversion function
+		dto, err := convertProtoToThreadDisplayDTO(threadProto) 
 		if err != nil {
 			log.Printf("Error converting latest community thread proto to DTO: %v for thread ID %s", err, threadProto.GetId())
-			// Optionally skip this thread or return an error for the whole request
 			continue
 		}
 		if dto != nil {
@@ -1240,7 +1234,6 @@ func (h *ContentHandler) GetLatestCommunityThreads(c *gin.Context) {
 	})
 }
 
-// Map gRPC ThreadMedia to DTO
 func mapThreadMediaToDTO(mediaItems []*pb.ThreadMedia) []contentdto.ThreadMedia {
 	mapped := make([]contentdto.ThreadMedia, len(mediaItems))
 	for i, media := range mediaItems {
@@ -1252,7 +1245,6 @@ func mapThreadMediaToDTO(mediaItems []*pb.ThreadMedia) []contentdto.ThreadMedia 
 	return mapped
 }
 
-// Updated mapThreadDisplayToDTO to use mapThreadMediaToDTO
 func mapThreadDisplayToDTO(thread *pb.ThreadDisplay) contentdto.ThreadDisplay {
 	return contentdto.ThreadDisplay{
 		ID:                 thread.Id,
@@ -1269,7 +1261,6 @@ func mapThreadDisplayToDTO(thread *pb.ThreadDisplay) contentdto.ThreadDisplay {
 	}
 }
 
-// Map gRPC CommunityThreadMediaItem to DTO
 func mapMediaItemsToDTO(mediaItems []*pb.CommunityThreadMediaItem) []contentdto.CommunityThreadMediaItem {
 	mapped := make([]contentdto.CommunityThreadMediaItem, len(mediaItems))
 	for i, media := range mediaItems {

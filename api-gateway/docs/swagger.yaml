@@ -169,41 +169,16 @@ definitions:
       rules:
         type: string
       status:
-        description: e.g., "pending", "approved", "rejected"
+        description: '"pending", "approved", "rejected"'
         type: string
       updated_at:
         type: string
-    type: object
-  communitydto.CreateCommunityProposalRequest:
-    properties:
-      banner_url:
-        type: string
-      category_ids:
-        description: Expecting a list of category UUIDs
-        items:
-          type: string
-        minItems: 1
-        type: array
-      description:
-        type: string
-      logo_url:
-        type: string
-      name:
-        type: string
-      rules:
-        type: string
-    required:
-    - category_ids
-    - description
-    - name
-    - rules
     type: object
   communitydto.CreateCommunityProposalResponse:
     properties:
       proposal_id:
         type: string
       status:
-        description: e.g., "pending_approval"
         type: string
     type: object
   communitydto.CreateJoinRequestRequest:
@@ -382,7 +357,6 @@ definitions:
   communitydto.UpdateCommunityProposalRequest:
     properties:
       approved:
-        description: true for approve, false for reject
         type: boolean
       proposal_id:
         type: string
@@ -394,7 +368,6 @@ definitions:
       message:
         type: string
       status:
-        description: e.g., "approved", "rejected"
         type: string
     type: object
   communitydto.UpdateJoinRequestStatusRequest:
@@ -724,6 +697,13 @@ definitions:
       username:
         type: string
     type: object
+  userdto.GetAllUserDetailsResponse:
+    properties:
+      users:
+        items:
+          $ref: '#/definitions/userdto.UserDetailsDTO'
+        type: array
+    type: object
   userdto.GetAllUsersResponse:
     properties:
       users:
@@ -759,9 +739,6 @@ definitions:
       date_of_birth:
         type: string
       email:
-        description: |-
-          Fields typically only shown for Own Profile, but included here.
-          They will be null if not provided by the service (e.g., for other users).
         type: string
       followers_count:
         type: integer
@@ -776,7 +753,6 @@ definitions:
       is_blocking_viewer:
         type: boolean
       is_following:
-        description: Viewer-specific fields (pointers to include presence information)
         type: boolean
       is_private:
         type: boolean
@@ -876,7 +852,6 @@ definitions:
   userdto.ReportUserResponse:
     properties:
       message:
-        description: Optional message
         type: string
       success:
         type: boolean
@@ -971,17 +946,47 @@ definitions:
       success:
         type: boolean
     type: object
+  userdto.UpdateUserBanRequestDTO:
+    properties:
+      is_banned:
+        type: boolean
+    required:
+    - is_banned
+    type: object
+  userdto.UpdateUserBanResponseDTO:
+    properties:
+      message:
+        type: string
+      success:
+        type: boolean
+    type: object
   userdto.UpdateUserPinnedItemRequest:
     properties:
       item_id:
-        description: |-
-          ItemID is the ID of the thread or reply to pin.
-          Send an empty string or omit the field to unpin the currently pinned item.
         type: string
     type: object
   userdto.UpdateUserPinnedItemResponse:
     properties:
       message:
+        type: string
+    type: object
+  userdto.UserDetailsDTO:
+    properties:
+      email:
+        type: string
+      id:
+        type: string
+      is_banned:
+        type: boolean
+      is_verified:
+        type: boolean
+      name:
+        type: string
+      profile_image_url:
+        type: string
+      subscribed_to_newsletter:
+        type: boolean
+      username:
         type: string
     type: object
   userdto.UserSettingsDTO:
@@ -1104,6 +1109,66 @@ paths:
       tags:
       - users
       - security
+  /admin/users/{user_id}/ban:
+    patch:
+      consumes:
+      - application/json
+      description: Allows an admin to ban or unban a user.
+      parameters:
+      - description: User ID to ban/unban
+        in: path
+        name: user_id
+        required: true
+        type: string
+      - description: Ban status
+        in: body
+        name: banRequest
+        required: true
+        schema:
+          $ref: '#/definitions/userdto.UpdateUserBanRequestDTO'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: User ban status updated successfully
+          schema:
+            $ref: '#/definitions/userdto.UpdateUserBanResponseDTO'
+        "400":
+          description: 'error": "Invalid request payload or user ID'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: 'error": "Unauthorized (not an admin)'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: 'error": "User not found'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 'error": "Internal server error'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "503":
+          description: 'error": "User service unavailable'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Update User Ban Status (Admin)
+      tags:
+      - users
+      - admin
   /auth/google/callback:
     post:
       consumes:
@@ -1680,16 +1745,37 @@ paths:
       tags:
       - community
     post:
-      consumes:
-      - application/json
       description: Allows an authenticated user to create a new community proposal.
+        Accepts multipart/form-data for details and optional logo/banner images.
       parameters:
-      - description: Community Proposal Payload
-        in: body
-        name: request
+      - description: Name of the community
+        in: formData
+        name: name
         required: true
-        schema:
-          $ref: '#/definitions/communitydto.CreateCommunityProposalRequest'
+        type: string
+      - description: Description of the community
+        in: formData
+        name: description
+        required: true
+        type: string
+      - description: Rules for the community
+        in: formData
+        name: rules
+        required: true
+        type: string
+      - description: JSON string array of category UUIDs. e.g., [\
+        in: formData
+        name: category_ids_string
+        required: true
+        type: string
+      - description: Logo image for the community
+        in: formData
+        name: logo_file
+        type: file
+      - description: Banner image for the community
+        in: formData
+        name: banner_file
+        type: file
       produces:
       - application/json
       responses:
@@ -1698,7 +1784,7 @@ paths:
           schema:
             $ref: '#/definitions/communitydto.CreateCommunityProposalResponse'
         "400":
-          description: 'error: Invalid request payload'
+          description: 'error: Invalid request payload or format'
           schema:
             additionalProperties:
               type: string
@@ -3109,6 +3195,39 @@ paths:
       security:
       - BearerAuth: []
       summary: Get All Users
+      tags:
+      - users
+  /users/all/details:
+    get:
+      description: Retrieves a detailed list of all users in the system.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Detailed list of users
+          schema:
+            $ref: '#/definitions/userdto.GetAllUserDetailsResponse'
+        "401":
+          description: 'error": "Unauthorized'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 'error": "Internal server error'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "503":
+          description: 'error": "User service unavailable'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get All User Details
       tags:
       - users
   /users/me:

@@ -14,7 +14,6 @@ type grpcClient struct {
 	logger                 *zap.Logger
 }
 
-// NewCommunityGRPCClient creates a new gRPC client for the community service.
 func NewCommunityGRPCClient(conn *grpc.ClientConn) Client {
 	return &grpcClient{
 		communityServiceClient: pb.NewCommunityServiceClient(conn),
@@ -139,7 +138,6 @@ func (c *grpcClient) GetJoinRequests(ctx context.Context, req *pb.GetJoinRequest
 	return res, nil
 }
 
-// GetCommunityCategory implements the client interface for GetCommunityCategory RPC.
 func (c *grpcClient) GetCommunityCategory(ctx context.Context, req *pb.GetCommunityCategoryRequest) (*pb.GetCommunityCategoryResponse, error) {
 	res, err := c.communityServiceClient.GetCommunityCategory(ctx, req)
 	if err != nil {
@@ -149,7 +147,6 @@ func (c *grpcClient) GetCommunityCategory(ctx context.Context, req *pb.GetCommun
 	return res, nil
 }
 
-// CreateCommunityProposal implements the client interface for CreateCommunityProposal RPC.
 func (c *grpcClient) CreateCommunityProposal(ctx context.Context, req *pb.CreateCommunityProposalRequest) (*pb.CreateCommunityProposalResponse, error) {
 	res, err := c.communityServiceClient.CreateCommunityProposal(ctx, req)
 	if err != nil {
@@ -159,7 +156,6 @@ func (c *grpcClient) CreateCommunityProposal(ctx context.Context, req *pb.Create
 	return res, nil
 }
 
-// GetCommunityProposal implements the client interface for GetCommunityProposal RPC.
 func (c *grpcClient) GetCommunityProposal(ctx context.Context, req *pb.GetCommunityProposalRequest) (*pb.GetCommunityProposalResponse, error) {
 	res, err := c.communityServiceClient.GetCommunityProposal(ctx, req)
 	if err != nil {
@@ -169,7 +165,6 @@ func (c *grpcClient) GetCommunityProposal(ctx context.Context, req *pb.GetCommun
 	return res, nil
 }
 
-// UpdateCommunityProposal implements the client interface for UpdateCommunityProposal RPC.
 func (c *grpcClient) UpdateCommunityProposal(ctx context.Context, req *pb.UpdateCommunityProposalRequest) (*pb.UpdateCommunityProposalResponse, error) {
 	res, err := c.communityServiceClient.UpdateCommunityProposal(ctx, req)
 	if err != nil {

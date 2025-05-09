@@ -132,7 +132,7 @@ func NewRouter(userHandler *handlers.UserHandler, authHandler *handlers.AuthHand
 			userRoutes.POST("/:target_user_id/report", userHandler.ReportUser)
 
 			userRoutes.GET("/all/details", userHandler.GetAllUserDetails)
-			userRoutes.PATCH("/users/:user_id/ban", userHandler.UpdateUserBan)
+			userRoutes.PATCH("/:user_id/ban", userHandler.UpdateUserBan)
 
 			premiumRoutes := userRoutes.Group("/me/premium")
 			{
@@ -159,8 +159,7 @@ func NewRouter(userHandler *handlers.UserHandler, authHandler *handlers.AuthHand
 			communityRoutes.GET("/about/:community_id", communityHandler.GetCommunityAbout)
 			communityRoutes.GET("/join-requests/:community_id", communityHandler.GetJoinRequests)
 
-			// New routes for community proposals and categories
-			communityRoutes.GET("/community-category", communityHandler.GetCommunityCategory) // Alternative to /categories
+			communityRoutes.GET("/community-category", communityHandler.GetCommunityCategory) 
 			communityRoutes.POST("/proposals", communityHandler.CreateCommunityProposal)
 			communityRoutes.GET("/proposals", communityHandler.GetCommunityProposal)
 			communityRoutes.PATCH("/proposals/:proposal_id/status", communityHandler.UpdateCommunityProposal)
