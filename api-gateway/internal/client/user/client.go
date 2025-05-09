@@ -46,4 +46,5 @@ type Client interface {
 	GetSecurityQuestionByUserID(ctx context.Context, req *pbsecurity.GetSecurityQuestionByUserIdRequest) (*pbsecurity.GetSecurityQuestionByUserIdResponse, error)
 	UpdatePassword(ctx context.Context, req *pb.UpdatePasswordRequest) (*pb.UpdatePasswordResponse, error)
 	GetAllUserDetails(ctx context.Context, req *pb.GetAllUserDetailsRequest) (*pb.GetAllUserDetailsResponse, error)
+	UpdateUserBan(ctx context.Context, req *pb.UpdateUserBanRequest) (*pb.UpdateUserBanResponse, error)
 }

@@ -167,3 +167,7 @@ type UpdatePasswordRequest struct {
 type GetAllUserDetailsRequest struct {
 	// No parameters for now, could add pagination, filters etc.
 }
+
+type UpdateUserBanRequestDTO struct {
+	IsBanned bool `json:"is_banned" binding:"required"`
+}

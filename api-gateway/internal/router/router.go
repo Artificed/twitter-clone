@@ -132,6 +132,7 @@ func NewRouter(userHandler *handlers.UserHandler, authHandler *handlers.AuthHand
 			userRoutes.POST("/:target_user_id/report", userHandler.ReportUser)
 
 			userRoutes.GET("/all/details", userHandler.GetAllUserDetails)
+			userRoutes.PATCH("/users/:user_id/ban", userHandler.UpdateUserBan)
 
 			premiumRoutes := userRoutes.Group("/me/premium")
 			{

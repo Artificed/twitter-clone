@@ -253,3 +253,8 @@ type UserDetailsDTO struct {
 type GetAllUserDetailsResponse struct {
 	Users []*UserDetailsDTO `json:"users"`
 }
+
+type UpdateUserBanResponseDTO struct {
+	Success bool   `json:"success"`
+	Message string `json:"message"`
+}

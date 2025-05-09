@@ -509,3 +509,18 @@ func (c *grpcClient) GetAllUserDetails(ctx context.Context, req *pb.GetAllUserDe
 	fmt.Printf("gRPC Client: Successfully called GetAllUserDetails, received %d users\n", len(res.GetUserDetails()))
 	return res, nil
 }
+
+func (c *grpcClient) UpdateUserBan(ctx context.Context, req *pb.UpdateUserBanRequest) (*pb.UpdateUserBanResponse, error) {
+	res, err := c.userServiceClient.UpdateUserBan(ctx, req)
+	if err != nil {
+		st, ok := status.FromError(err)
+		if ok {
+			fmt.Printf("gRPC Client: UpdateUserBan failed with code %s: %v\n", st.Code(), st.Message())
+		} else {
+			fmt.Printf("gRPC Client: UpdateUserBan failed with non-gRPC error: %v\n", err)
+		}
+		return nil, err
+	}
+	fmt.Printf("gRPC Client: Successfully called UpdateUserBan for user %s\n", req.GetId())
+	return res, nil
+}

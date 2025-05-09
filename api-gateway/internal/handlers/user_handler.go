@@ -1874,3 +1874,77 @@ func (h *UserHandler) GetAllUserDetails(c *gin.Context) {
 	logger.Info("Successfully retrieved all user details", zap.Int("count", len(usersDTO)))
 	c.JSON(http.StatusOK, responseDTO)
 }
+
+// UpdateUserBan godoc
+// @Summary Update User Ban Status (Admin)
+// @Description Allows an admin to ban or unban a user.
+// @Tags users, admin
+// @Accept json
+// @Produce json
+// @Security BearerAuth
+// @Param user_id path string true "User ID to ban/unban"
+// @Param banRequest body userdto.UpdateUserBanRequestDTO true "Ban status"
+// @Success 200 {object} userdto.UpdateUserBanResponseDTO "User ban status updated successfully"
+// @Failure 400 {object} map[string]string "error": "Invalid request payload or user ID"
+// @Failure 401 {object} map[string]string "error": "Unauthorized (not an admin)"
+// @Failure 404 {object} map[string]string "error": "User not found"
+// @Failure 500 {object} map[string]string "error": "Internal server error"
+// @Failure 503 {object} map[string]string "error": "User service unavailable"
+// @Router /admin/users/{user_id}/ban [patch]
+func (h *UserHandler) UpdateUserBan(c *gin.Context) {
+	logger := logging.GetLogger().Named("UpdateUserBanHandler_API")
+
+	userID := c.Param("user_id")
+	if userID == "" {
+		logger.Error("User ID path parameter is required")
+		c.JSON(http.StatusBadRequest, gin.H{"error": "User ID path parameter is required"})
+		return
+	}
+
+	var req userdto.UpdateUserBanRequestDTO
+	if err := c.ShouldBindJSON(&req); err != nil {
+		logger.Error("Invalid request payload", zap.Error(err))
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request payload: " + err.Error()})
+		return
+	}
+
+	logger.Debug("Handler called", zap.String("userID", userID), zap.Bool("is_banned", req.IsBanned))
+
+	grpcReq := &userpb.UpdateUserBanRequest{
+		Id:       userID,
+		IsBanned: req.IsBanned,
+	}
+
+	grpcResp, err := h.userClient.UpdateUserBan(c.Request.Context(), grpcReq)
+	if err != nil {
+		st, ok := status.FromError(err)
+		if ok {
+			switch st.Code() {
+			case codes.InvalidArgument:
+				logger.Error("gRPC InvalidArgument", zap.String("userID", userID), zap.Error(err))
+				c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid argument: " + st.Message()})
+			case codes.NotFound:
+				logger.Error("gRPC NotFound", zap.String("userID", userID), zap.Error(err))
+				c.JSON(http.StatusNotFound, gin.H{"error": "User not found: " + st.Message()})
+			case codes.Unavailable:
+				logger.Error("gRPC Unavailable for user service", zap.String("userID", userID), zap.Error(err))
+				c.JSON(http.StatusServiceUnavailable, gin.H{"error": "User service unavailable: " + st.Message()})
+			default:
+				logger.Error("gRPC error", zap.String("userID", userID), zap.Error(err))
+				c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to update user ban status: " + st.Message()})
+			}
+		} else {
+			logger.Error("Non-gRPC error", zap.String("userID", userID), zap.Error(err))
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "An unexpected error occurred: " + err.Error()})
+		}
+		return
+	}
+
+	response := userdto.UpdateUserBanResponseDTO{
+		Success: grpcResp.Success,
+		Message: grpcResp.Message,
+	}
+
+	logger.Info("User ban status updated successfully via API", zap.String("userID", userID), zap.Bool("is_banned", req.IsBanned))
+	c.JSON(http.StatusOK, response)
+}
