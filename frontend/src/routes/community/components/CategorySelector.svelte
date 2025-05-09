@@ -47,7 +47,6 @@
   }
 
   function handleInputBlur() {
-    // Delay hiding the dropdown to allow for click events to register
     setTimeout(() => {
       if (!document.activeElement?.closest(".category-selector")) {
         showDropdown = false;
