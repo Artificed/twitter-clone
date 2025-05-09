@@ -34,8 +34,17 @@ import type { CreatePremiumRequestResponseDto } from "../dtos/user/response/prem
 import type { GetSecurityQuestionByUserIdRequestParams, UpdatePasswordRequestBody, VerifyEmailRequestParams, VerifySecurityAnswerRequestBody } from "../dtos/user/request/forgot";
 import type { GetSecurityQuestionByUserIdResponse, UpdatePasswordResponse, VerifyEmailResponse, VerifySecurityAnswerResponse } from "../dtos/user/response/forgot";
 import type { GetAllUserDetailsResponse } from "../dtos/user/response/summary";
-import type { UpdateUserBanRequestDto } from "../dtos/user/request/admin";
-import type { UpdateUserBanResponseDto } from "../dtos/user/response/admin";
+import type { 
+  UpdateUserBanRequestDto, 
+  ApprovePremiumRequestDto, 
+  RejectPremiumRequestDto 
+} from "../dtos/user/request/admin";
+import type { 
+  UpdateUserBanResponseDto, 
+  GetAllPremiumRequestsResponseDto,
+  ApprovePremiumRequestResponseDto,
+  RejectPremiumRequestResponseDto 
+} from "../dtos/user/response/admin";
 
 const getAllUsers = async (): Promise<Response<GetAllUsersResponse>> => {
   return apiClient.get<GetAllUsersResponse>("/users/all");
@@ -218,6 +227,28 @@ const updateUserBan = async (
   );
 };
 
+const getAllPremiumRequests = async (): Promise<Response<GetAllPremiumRequestsResponseDto>> => {
+  return apiClient.get<GetAllPremiumRequestsResponseDto>("/users/get-all-premium-requests");
+};
+
+const approvePremiumRequest = async (
+  data: ApprovePremiumRequestDto,
+): Promise<Response<ApprovePremiumRequestResponseDto>> => {
+  return apiClient.post<ApprovePremiumRequestResponseDto, ApprovePremiumRequestDto>(
+    "/users/approve-premium",
+    data,
+  );
+};
+
+const rejectPremiumRequest = async (
+  data: RejectPremiumRequestDto,
+): Promise<Response<RejectPremiumRequestResponseDto>> => {
+  return apiClient.post<RejectPremiumRequestResponseDto, RejectPremiumRequestDto>(
+    "/users/reject-premium",
+    data,
+  );
+};
+
 const userService = {
   getAllUsers,
   getAllUserDetails,
@@ -243,6 +274,9 @@ const userService = {
   verifySecurityAnswer,
   updatePassword,
   updateUserBan,
+  getAllPremiumRequests,
+  approvePremiumRequest,
+  rejectPremiumRequest,
 };
 
 export default userService;

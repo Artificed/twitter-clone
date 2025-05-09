@@ -1,22 +1,18 @@
 <script lang="ts">
     import { onMount } from "svelte";
     import { toastStore } from "$lib/stores/toastStore";
+    import userService from "$lib/api/services/user-service";
     
     interface PremiumRequest {
         id: string;
-        user: {
-            id: string;
-            name: string;
-            username: string;
-            profile_image_url: string;
-            email: string;
-        };
-        request_date: string;
-        status: 'pending' | 'approved' | 'rejected';
-        payment_method: string;
-        payment_details: string;
-        subscription_plan: 'monthly' | 'annual';
-        subscription_price: number;
+        user_id: string;
+        identity_card_number: number;
+        reason: string;
+        face_image_url: string;
+        status: string;
+        approve_at?: string;
+        created_at: string;
+        updated_at: string;
     }
     
     let isLoading = $state(true);
@@ -34,7 +30,7 @@
     let filteredRequests = $derived(
         statusFilter === 'all' 
             ? premiumRequests 
-            : premiumRequests.filter(req => req.status === statusFilter)
+            : premiumRequests.filter(req => req.status.toLowerCase() === statusFilter)
     );
     
     onMount(async () => {
@@ -44,36 +40,14 @@
     async function loadPremiumRequests() {
         isLoading = true;
         try {
-            await new Promise(resolve => setTimeout(resolve, 1000));
+            const response = await userService.getAllPremiumRequests();
             
-            const paymentMethods = ['Credit Card', 'PayPal', 'Bank Transfer', 'Cryptocurrency'];
-            const subscriptionPlanOptions: ('monthly' | 'annual')[] = ['monthly', 'annual']; 
-            
-            premiumRequests = Array.from({ length: 20 }, (_, i) => {
-                const status: ('pending' | 'approved' | 'rejected')[] = ['pending', 'approved', 'rejected'];
-                const statusIdx = i < 10 ? 0 : i < 15 ? 1 : 2;
-                const planTypeIdx = i % 2;
-                const planType = subscriptionPlanOptions[planTypeIdx]; 
-                
-                return {
-                    id: `pr-${i + 1}`,
-                    user: {
-                        id: `user-${i + 20}`,
-                        name: `User ${i + 20}`,
-                        username: `user${i + 20}`,
-                        profile_image_url: `https://i.pravatar.cc/150?u=user${i + 20}`,
-                        email: `user${i + 20}@example.com`
-                    },
-                    request_date: new Date(2024, 4, Math.floor(Math.random() * 30) + 1).toISOString(),
-                    status: status[statusIdx],
-                    payment_method: paymentMethods[i % paymentMethods.length],
-                    payment_details: `**** **** **** ${1000 + i}`,
-                    subscription_plan: planType,
-                    subscription_price: planType === 'monthly' ? 9.99 : 99.99
-                };
-            });
-            
-            premiumRequests.sort((a, b) => new Date(b.request_date).getTime() - new Date(a.request_date).getTime());
+            if (response.payload) {
+                premiumRequests = response.payload.premium_requests;
+                premiumRequests.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+            } else {
+                toastStore.show("Error", "Failed to load premium requests", "error");
+            }
         } catch (error) {
             console.error('Error loading premium requests:', error);
             toastStore.show("Error", "Failed to load premium requests", "error");
@@ -98,19 +72,25 @@
         isProcessing = true;
         
         try {
-            await new Promise(resolve => setTimeout(resolve, 1000));
-            
-            premiumRequests = premiumRequests.map(req => {
-                if (req.id === selectedRequest!.id) {
-                    return { ...req, status: 'approved' };
-                }
-                return req;
+            const response = await userService.approvePremiumRequest({
+                request_id: selectedRequest.id
             });
             
-            console.log(`Email would be sent to ${selectedRequest.user.email} informing them their premium request was approved`);
-            
-            toastStore.show("Success", "Premium request approved", "success");
-            closeDetailModal();
+            if (response.payload) {
+                // Update the request in the local state
+                premiumRequests = premiumRequests.map(req => {
+                    if (req.id === selectedRequest!.id) {
+                        return response.payload.premium_request;
+                    }
+                    return req;
+                });
+                
+                toastStore.show("Success", "Premium request approved", "success");
+                closeDetailModal();
+                await loadPremiumRequests(); // Reload to get latest status
+            } else {
+                toastStore.show("Error", "Failed to approve premium request", "error");
+            }
         } catch (error) {
             console.error('Error approving request:', error);
             toastStore.show("Error", "Failed to approve premium request", "error");
@@ -128,19 +108,24 @@
         isProcessing = true;
         
         try {
-            await new Promise(resolve => setTimeout(resolve, 1000));
-            
-            premiumRequests = premiumRequests.map(req => {
-                if (req.id === selectedRequest!.id) {
-                    return { ...req, status: 'rejected' };
-                }
-                return req;
+            const response = await userService.rejectPremiumRequest({
+                request_id: selectedRequest.id
             });
             
-            console.log(`Email would be sent to ${selectedRequest.user.email} informing them their premium request was rejected with reason: ${rejectionReason}`);
-            
-            toastStore.show("Success", "Premium request rejected", "success");
-            closeDetailModal();
+            if (response.payload) {
+                premiumRequests = premiumRequests.map(req => {
+                    if (req.id === selectedRequest!.id) {
+                        return response.payload.premium_request;
+                    }
+                    return req;
+                });
+                
+                toastStore.show("Success", "Premium request rejected", "success");
+                closeDetailModal();
+                await loadPremiumRequests(); 
+            } else {
+                toastStore.show("Error", "Failed to reject premium request", "error");
+            }
         } catch (error) {
             console.error('Error rejecting request:', error);
             toastStore.show("Error", "Failed to reject premium request", "error");
@@ -155,13 +140,6 @@
             month: 'short',
             day: 'numeric'
         });
-    }
-    
-    function formatCurrency(amount: number): string {
-        return new Intl.NumberFormat('en-US', {
-            style: 'currency',
-            currency: 'USD'
-        }).format(amount);
     }
 </script>
 
@@ -202,37 +180,22 @@
             <table>
                 <thead>
                     <tr>
-                        <th>User</th>
-                        <th>Date</th>
-                        <th>Plan</th>
-                        <th>Payment Method</th>
+                        <th>User ID</th>
+                        <th>ID Card Number</th>
+                        <th>Request Date</th>
                         <th>Status</th>
                         <th>Actions</th>
                     </tr>
                 </thead>
                 <tbody>
                     {#each filteredRequests as request}
-                        <tr class={request.status}>
+                        <tr class={request.status.toLowerCase()}>
+                            <td>{request.user_id}</td>
+                            <td>{request.identity_card_number}</td>
+                            <td>{formatDate(request.created_at)}</td>
                             <td>
-                                <div class="user-info">
-                                    <img src={request.user.profile_image_url} alt={request.user.name} class="user-avatar" />
-                                    <div class="user-details">
-                                        <div class="user-name">{request.user.name}</div>
-                                        <div class="user-handle">@{request.user.username}</div>
-                                    </div>
-                                </div>
-                            </td>
-                            <td>{formatDate(request.request_date)}</td>
-                            <td>
-                                <div class="plan-info">
-                                    <div class="plan-type">{request.subscription_plan.charAt(0).toUpperCase() + request.subscription_plan.slice(1)}</div>
-                                    <div class="plan-price">{formatCurrency(request.subscription_price)}</div>
-                                </div>
-                            </td>
-                            <td>{request.payment_method}</td>
-                            <td>
-                                <span class={`status-badge ${request.status}`}>
-                                    {request.status.charAt(0).toUpperCase() + request.status.slice(1)}
+                                <span class={`status-badge ${request.status.toLowerCase()}`}>
+                                    {request.status.charAt(0).toUpperCase() + request.status.slice(1).toLowerCase()}
                                 </span>
                             </td>
                             <td>
@@ -258,49 +221,49 @@
                     <button class="close-button" onclick={closeDetailModal}>×</button>
                 </div>
                 <div class="modal-content">
-                    <div class={`status-indicator ${selectedRequest.status}`}>
-                        {selectedRequest.status.charAt(0).toUpperCase() + selectedRequest.status.slice(1)}
+                    <div class={`status-indicator ${selectedRequest.status.toLowerCase()}`}>
+                        {selectedRequest.status.charAt(0).toUpperCase() + selectedRequest.status.slice(1).toLowerCase()}
                     </div>
                     
-                    <div class="user-profile">
-                        <img src={selectedRequest.user.profile_image_url} alt={selectedRequest.user.name} class="profile-image" />
-                        <div class="user-details">
-                            <h4>{selectedRequest.user.name}</h4>
-                            <p>@{selectedRequest.user.username}</p>
-                            <p class="user-email">{selectedRequest.user.email}</p>
+                    <div class="detail-section">
+                        <h4>User Information</h4>
+                        
+                        <div class="detail-item">
+                            <strong>User ID:</strong> {selectedRequest.user_id}
+                        </div>
+                        
+                        <div class="detail-item">
+                            <strong>ID Card Number:</strong> {selectedRequest.identity_card_number}
                         </div>
                     </div>
                     
                     <div class="detail-section">
-                        <h4>Subscription Details</h4>
+                        <h4>Request Details</h4>
                         
                         <div class="detail-item">
-                            <strong>Plan:</strong> {selectedRequest.subscription_plan.charAt(0).toUpperCase() + selectedRequest.subscription_plan.slice(1)}
+                            <strong>Request Date:</strong> {formatDate(selectedRequest.created_at)}
                         </div>
                         
                         <div class="detail-item">
-                            <strong>Price:</strong> {formatCurrency(selectedRequest.subscription_price)} 
-                            {selectedRequest.subscription_plan === 'monthly' ? 'per month' : 'per year'}
+                            <strong>Reason:</strong> {selectedRequest.reason}
                         </div>
                         
+                        {#if selectedRequest.approve_at}
                         <div class="detail-item">
-                            <strong>Request Date:</strong> {formatDate(selectedRequest.request_date)}
+                            <strong>Approved Date:</strong> {formatDate(selectedRequest.approve_at)}
                         </div>
+                        {/if}
                     </div>
                     
                     <div class="detail-section">
-                        <h4>Payment Information</h4>
+                        <h4>Verification Image</h4>
                         
-                        <div class="detail-item">
-                            <strong>Payment Method:</strong> {selectedRequest.payment_method}
-                        </div>
-                        
-                        <div class="detail-item">
-                            <strong>Payment Details:</strong> {selectedRequest.payment_details}
+                        <div class="face-image">
+                            <img src={selectedRequest.face_image_url} alt="Face verification image" />
                         </div>
                     </div>
                     
-                    {#if selectedRequest.status === 'pending'}
+                    {#if selectedRequest.status.toLowerCase() === 'pending'}
                         <div class="action-section">
                             <h4>Take Action</h4>
                             
@@ -681,6 +644,18 @@
     .detail-item strong {
         width: 150px;
         font-weight: 600;
+    }
+    
+    .face-image {
+        margin-top: 10px;
+        text-align: center;
+    }
+    
+    .face-image img {
+        max-width: 100%;
+        max-height: 300px;
+        border-radius: 8px;
+        border: 1px solid var(--border-color);
     }
     
     .action-section {
