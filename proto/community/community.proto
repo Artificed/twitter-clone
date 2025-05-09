@@ -251,6 +251,7 @@ service CommunityService {
   rpc PromoteMember(PromoteMemberRequest) returns (PromoteMemberResponse);
   rpc DemoteModerator(DemoteModeratorRequest) returns (DemoteModeratorResponse);
   rpc UpdateJoinRequestStatus(UpdateJoinRequestStatusRequest) returns (UpdateJoinRequestStatusResponse);
+
   rpc GetCommunityCategory(GetCommunityCategoryRequest) returns (GetCommunityCategoryResponse);
   rpc CreateCommunityProposal(CreateCommunityProposalRequest) returns (CreateCommunityProposalResponse);
   rpc GetCommunityProposal(GetCommunityProposalRequest) returns (GetCommunityProposalResponse);

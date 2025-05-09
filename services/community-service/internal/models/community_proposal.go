@@ -1,0 +1,39 @@
+package models
+
+import (
+	"time"
+
+	"github.com/google/uuid"
+	"gorm.io/gorm"
+)
+
+type CommunityProposalStatus string
+
+const (
+	ProposalStatusPending  CommunityProposalStatus = "pending"
+	ProposalStatusApproved CommunityProposalStatus = "approved"
+	ProposalStatusRejected CommunityProposalStatus = "rejected"
+)
+
+type CommunityProposal struct {
+	ID          uuid.UUID               `gorm:"type:uuid;default:uuid_generate_v4();primary_key"`
+	Name        string                  `gorm:"type:varchar(255);not null"`
+	Description string                  `gorm:"type:text;not null"`
+	LogoURL     string                  `gorm:"type:varchar(255)"`
+	BannerURL   string                  `gorm:"type:varchar(255)"`
+	Rules       string                  `gorm:"type:text"`
+	Status      CommunityProposalStatus `gorm:"type:varchar(50);not null;default:'pending'"`
+	CreatedAt   time.Time               `gorm:"autoCreateTime"`
+	UpdatedAt   time.Time               `gorm:"autoUpdateTime"`
+	DeletedAt   gorm.DeletedAt          `gorm:"index"`
+}
+
+type CommunityProposalCategoryMapping struct {
+	CommunityProposalID uuid.UUID `gorm:"type:uuid;primaryKey"`
+	CommunityCategoryID uuid.UUID `gorm:"type:uuid;primaryKey"`
+	CreatedAt           time.Time
+}
+
+func (m *CommunityProposalCategoryMapping) TableName() string {
+	return "community_proposal_categories"
+}

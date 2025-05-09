@@ -519,3 +519,26 @@ func (h *CommunityGRPCHandler) GetJoinRequests(ctx context.Context, req *pb.GetJ
 		JoinRequests: joinRequestProtos,
 	}, nil
 }
+
+func (h *CommunityGRPCHandler) GetCommunityCategory(ctx context.Context, req *pb.GetCommunityCategoryRequest) (*pb.GetCommunityCategoryResponse, error) {
+	h.logger.Info("GetCommunityCategory RPC called") 
+
+	categories, err := h.communityService.GetAllCommunityCategories()
+	if err != nil {
+		h.logger.Error("Failed to get all community categories from service", zap.Error(err))
+		return nil, status.Errorf(codes.Internal, "Failed to get all community categories: %v", err)
+	}
+
+	categoryProtos := make([]*pb.CategoryProto, len(categories))
+	for i, category := range categories {
+		categoryProtos[i] = &pb.CategoryProto{
+			Id:   category.ID.String(),
+			Name: category.CategoryName,
+		}
+	}
+
+	h.logger.Info("Successfully retrieved all community categories for GetCommunityCategory", zap.Int("count", len(categoryProtos)))
+	return &pb.GetCommunityCategoryResponse{
+		Categories: categoryProtos,
+	}, nil
+}
