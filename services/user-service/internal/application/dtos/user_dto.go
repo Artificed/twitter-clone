@@ -27,3 +27,14 @@ type UserSummary struct {
 	ProfileImageURL string    `json:"profile_image_url"`
 	IsVerified      bool      `json:"is_verified"`
 }
+
+type UserDetails struct {
+	ID                     uuid.UUID `json:"id"`
+	Name                   string    `json:"name"`
+	Username               string    `json:"username"`
+	Email                  string    `json:"email"`
+	ProfileImageURL        string    `json:"profile_image_url"`
+	IsVerified             bool      `json:"is_verified"`
+	IsBanned               bool      `json:"is_banned"`
+	SubscribedToNewsletter bool      `json:"subscribed_to_newsletter"`
+}

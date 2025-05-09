@@ -402,6 +402,54 @@ func (c *userRepositoryCache) CheckUsersBlocked(ctx context.Context, userID_a, u
 	return c.userRepository.CheckUsersBlocked(ctx, userID_a, userID_b)
 }
 
+// GetUserDetails retrieves all users with their details, with caching.
+// This method is added to satisfy the UserRepository interface. It calls GetAllUserDetails.
+func (c *userRepositoryCache) GetUserDetails(ctx context.Context) ([]*dtos.UserDetails, error) {
+	return c.GetAllUserDetails(ctx)
+}
+
+// GetAllUserDetails retrieves all users with their details, with caching.
+func (c *userRepositoryCache) GetAllUserDetails(ctx context.Context) ([]*dtos.UserDetails, error) {
+	cacheKey := "users:details:all"
+	logger := c.logger.Named("GetAllUserDetails")
+
+	// 1. Try fetching from cache
+	cachedData, err := c.redis.Get(ctx, cacheKey).Result()
+	if err == nil {
+		var details []*dtos.UserDetails
+		if jsonErr := json.Unmarshal([]byte(cachedData), &details); jsonErr == nil {
+			logger.Debug("Cache hit for GetAllUserDetails")
+			return details, nil
+		} else {
+			logger.Warn("Failed to unmarshal cached user details", zap.Error(jsonErr))
+			//  to fetch from DB, cache will be overwritten
+		}
+	} else if err != redis.Nil {
+		logger.Warn("Redis error while getting all user details", zap.Error(err))
+		// Fallback to DB, but log the error
+	}
+
+	logger.Debug("Cache miss for GetAllUserDetails")
+	// 2. Fetch from underlying repository if cache miss or error
+	details, err := c.userRepository.GetAllUserDetails(ctx)
+	if err != nil {
+		logger.Error("Failed to get all user details from repository", zap.Error(err))
+		return nil, err
+	}
+
+	// 3. Cache Proceedthe result
+	data, marshalErr := json.Marshal(details)
+	if marshalErr != nil {
+		logger.Warn("Failed to marshal user details for caching", zap.Error(marshalErr))
+	} else {
+		if setErr := c.redis.Set(ctx, cacheKey, data, 10*time.Minute).Err(); setErr != nil { // Cache for 10 minutes
+			logger.Warn("Failed to cache all user details", zap.Error(setErr))
+		}
+	}
+
+	return details, nil
+}
+
 // UpdatePassword updates a user's password and invalidates relevant caches.
 // It now takes an email instead of a userID.
 func (c *userRepositoryCache) UpdatePassword(ctx context.Context, email string, newPasswordHash string) error {

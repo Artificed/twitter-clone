@@ -809,7 +809,7 @@ func (s *UserService) toggleSpecificNotification(ctx context.Context, userID str
 	user, err := s.userRepository.FindUserById(userID)
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return false, status.Errorf(codes.NotFound, "User with ID %s not found")
+			return false, status.Errorf(codes.NotFound, "User with ID %s not found", userID) // Added userID
 		}
 		logger.Error("Failed to find user for toggling notification", zap.String("userID", userID), zap.String("field", fieldName), zap.Error(err))
 		return false, status.Errorf(codes.Internal, "Failed to retrieve user data")
@@ -1024,4 +1024,35 @@ func (s *UserService) GetFollowerCount(ctx context.Context, userID uuid.UUID) (i
 
 	logger.Info("GetFollowerCount service success", zap.String("userID", userID.String()), zap.Int64("followerCount", followerCount))
 	return followerCount, nil
+}
+
+func (s *UserService) GetUserDetails(ctx context.Context) ([]*dtos.UserDetails, error) {
+	logger := logging.GetLogger()
+
+	logger.Debug("GetUserDetails service called")
+
+	// Corrected to call the repository's GetAllUserDetails method
+	details, err := s.userRepository.GetAllUserDetails(ctx) // Changed from GetUsersSummary
+	if err != nil {
+		logger.Error("Failed to get all user details from repository", zap.Error(err))
+		return nil, status.Errorf(codes.Internal, "failed to retrieve all user details: %v", err)
+	}
+
+	logger.Debug("Successfully retrieved all user details", zap.Int("count", len(details)))
+	return details, nil
+}
+
+// GetAllUserDetails retrieves all users with their details.
+func (s *UserService) GetAllUserDetails(ctx context.Context) ([]*dtos.UserDetails, error) {
+	s.logger.Debug("GetAllUserDetails service called")
+
+	details, err := s.userRepository.GetAllUserDetails(ctx)
+	if err != nil {
+		s.logger.Error("Failed to get all user details from repository", zap.Error(err))
+		// It's good practice to return gRPC status errors from the service layer if it's intended for gRPC handlers
+		return nil, status.Errorf(codes.Internal, "failed to retrieve all user details: %v", err)
+	}
+
+	s.logger.Debug("Successfully retrieved all user details", zap.Int("count", len(details)))
+	return details, nil
 }

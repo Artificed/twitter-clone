@@ -230,6 +230,32 @@ func (r *userRepository) UpdatePassword(ctx context.Context, email string, newPa
 	return nil
 }
 
+// GetUserDetails retrieves all users with their details.
+// This method is added to satisfy the UserRepository interface. It calls GetAllUserDetails.
+func (r *userRepository) GetUserDetails(ctx context.Context) ([]*dtos.UserDetails, error) {
+	return r.GetAllUserDetails(ctx)
+}
+
+// GetAllUserDetails retrieves all users with their details.
+func (r *userRepository) GetAllUserDetails(ctx context.Context) ([]*dtos.UserDetails, error) {
+	logger := logging.GetLogger()
+	var userDetails []*dtos.UserDetails
+
+	// Select all necessary fields from the User model and scan into UserDetails DTO
+	// Ensure your dtos.UserDetails struct matches the fields being selected.
+	result := r.db.WithContext(ctx).Model(&models.User{}).
+		Select("id, name, username, email, profile_image as profile_image_url, is_verified, is_banned, subscribed_to_newsletter").
+		Find(&userDetails)
+
+	if result.Error != nil {
+		logger.Error("Failed to retrieve all user details", zap.Error(result.Error))
+		return nil, fmt.Errorf("failed to retrieve all user details: %w", result.Error)
+	}
+
+	logger.Debug("Successfully retrieved all user details", zap.Int("count", len(userDetails)))
+	return userDetails, nil
+}
+
 // Helper function to safely convert *uuid.UUID to string for logging
 func itemIDToString(id *uuid.UUID) *string {
 	if id == nil {

@@ -54,4 +54,6 @@ type UserService interface {
 	UpdatePassword(ctx context.Context, email string, newPassword string) error
 
 	GetFollowerCount(ctx context.Context, userID uuid.UUID) (int64, error)
+	GetUserDetails(ctx context.Context) ([]*dtos.UserDetails, error)
+	GetAllUserDetails(ctx context.Context) ([]*dtos.UserDetails, error)
 }

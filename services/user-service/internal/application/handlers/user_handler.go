@@ -742,7 +742,7 @@ func (h *userHandler) CreatePremiumRequest(ctx context.Context, req *pb.CreatePr
 	if err != nil {
 		logger.Error("Failed to create premium request via service", zap.Error(err))
 		if err.Error() == "user already has a Pending premium request" || err.Error() == "user already has a Approved premium request" {
-			return nil, status.Errorf(codes.AlreadyExists, err.Error())
+			return nil, status.Errorf(codes.AlreadyExists, "%s", err.Error()) // Replaced err.Error() with %s format specifier
 		}
 		return nil, status.Errorf(codes.Internal, "Failed to create premium request: %v", err)
 	}
@@ -883,4 +883,33 @@ func (h *userHandler) GetUserFollowerCount(ctx context.Context, req *pb.GetUserF
 
 	logger.Info("GetUserFollowerCount handler success", zap.String("userID", req.GetUserId()), zap.Int64("followerCount", followerCount))
 	return &pb.GetUserFollowerCountResponse{FollowerCount: int32(followerCount)}, nil
+}
+
+func (h *userHandler) GetAllUserDetails(ctx context.Context, req *pb.GetAllUserDetailsRequest) (*pb.GetAllUserDetailsResponse, error) {
+	logger := logging.GetLogger().Named("GetAllUserDetailsHandler")
+	logger.Debug("Handler called")
+
+	details, err := h.userService.GetAllUserDetails(ctx)
+	if err != nil {
+		logger.Error("Failed to get all user details via service", zap.Error(err))
+		// The service layer should return gRPC status errors
+		return nil, err
+	}
+
+	pbUserDetails := make([]*pb.UserDetails, len(details))
+	for i, d := range details {
+		pbUserDetails[i] = &pb.UserDetails{
+			Id:                     d.ID.String(),
+			Name:                   d.Name,
+			Username:               d.Username,
+			Email:                  d.Email,
+			ProfileImageUrl:        d.ProfileImageURL,
+			IsVerified:             d.IsVerified,
+			IsBanned:               d.IsBanned,
+			SubscribedToNewsletter: d.SubscribedToNewsletter,
+		}
+	}
+
+	logger.Info("Successfully retrieved all user details", zap.Int("count", len(pbUserDetails)))
+	return &pb.GetAllUserDetailsResponse{UserDetails: pbUserDetails}, nil
 }
