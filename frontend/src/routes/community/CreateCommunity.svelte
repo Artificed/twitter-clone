@@ -6,8 +6,8 @@
   import FileDropzone from "./components/FileDropzone.svelte";
   import CategorySelector from "./components/CategorySelector.svelte";
   import LoadingSpinner from "$lib/components/ui/LoadingSpinner.svelte";
+    import { navigate } from "svelte-routing";
 
-  // Form data
   let name = $state("");
   let description = $state("");
   let rules = $state("");
@@ -15,7 +15,6 @@
   let logoFile = $state<File | null>(null);
   let bannerFile = $state<File | null>(null);
   
-  // UI states
   let isSubmitting = $state(false);
   let isLoading = $state(true);
   let allCategories = $state<Category[]>([]);
@@ -31,6 +30,12 @@
   });
 
   onMount(async () => {
+    const accessToken = await localStorage.getItem("access_token");
+    if (!accessToken) {
+      navigate("/login");
+      return;
+    }
+
     try {
       isLoading = true;
       const response = await communityService.getCommunityCategory();
