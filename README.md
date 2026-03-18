@@ -1,4 +1,4 @@
-# TPA-Web
+# Twitter/X Clone
 
 A full-stack social media and community platform built with a microservices architecture.
 
